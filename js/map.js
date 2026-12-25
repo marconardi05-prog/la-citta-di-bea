@@ -35,7 +35,9 @@ export const BR = [
 export const arcoY = (b, z) => { const L = b.z1 - b.z0, t = clamp((z - b.z0) / L), u = (t * (L > 14 ? 2 : 1)) % 1; return Math.min(-.02, -2.6 + 2.6 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2))) + Math.min(bridgeY(b, z), 1) * .55; };
 // pontili della barchetta: [x, sponda (-1 nord, 1 sud)]; la scaletta scende lungo il muro
 export const PONTILI = [[-57, -1], [20, -1], [88, -1], [-40, 1], [-92, 1], [122, 1]].map(([x, s]) => { const f = u => zr(u) + s * wr(u), a = Math.atan2(f(x + 3) - f(x - 3), 6), ry = -a + (s < 0 ? 0 : Math.PI), c = Math.cos(ry), n = Math.sin(ry); return { x, z: f(x), s, ry, w: (lx, lz) => [x + lx * c + lz * n, f(x) - lx * n + lz * c] }; });
-export const suPontile = (x, z, m = 1) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > -1.6 - m && a < 6.5 + m && b > -1.6 - m && b < 3 + m; });
+export const suPontile = (x, z, m = 1) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > -1.6 - m && a < 8.4 + m && b > -1.6 - m && b < 3 + m; });
+// la zatterina in fondo al pontile, quella dove si pesca
+export const suZattera = (x, z) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > 6.5 && a < 8.7 && b > -.1 && b < 1.9; });
 export const bridgeY = (b, z) => { const t = clamp((z - b.z0) / (b.z1 - b.z0)); return .10 + b.h * Math.sin(Math.PI * t); };
 // l'isola di cioccolata: sospesa fra le nuvole in fondo al viale della Torre, con il suo ponte di wafer
 export const CIO = { x: -66, z: 186, r: 36, // centro e raggio

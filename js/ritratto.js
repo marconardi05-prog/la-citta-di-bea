@@ -1,13 +1,13 @@
 // Il ritratto di Bea, dipinto dal vivo dal pittore di turno: cinque stili, il basco e il cappotto che ha addosso.
 import { bea, tarta, el, rr, lg, rg, line, arc, star, heart, nuvola, txt, corsivo, TAU, PI } from './disegno.js';
 import { petali, foglia, torre, tetti } from './pitture.js';
-import { COAT, BASCO, LOOK0 } from './figure.js';
+import { COAT, BASCO, LOOK0, POM, SCIARPE } from './figure.js';
 import { el as nodo } from './ui.js';
 import { S, save } from './save.js';
 import { sfx, note } from './audio.js';
 export const STILI = ['Notte di stelle', 'Campo di girasoli', 'Le ninfee del mattino', 'Quattro volte Bea', 'La Torre in rosa', 'Mille puntini'];
 const caso = n => { let s = n * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-const veste = q => { const l = { ...LOOK0, ...(S.look || {}) }, [a, b] = COAT[q.c || l.coat] || COAT.panna, h = (BASCO[q.h || l.basco || 'rosso'] || BASCO.rosso)[0]; return { coat: a, coat2: b, hat: h }; };
+const veste = q => { const l = { ...LOOK0, ...(S.look || {}) }, [a, b] = COAT[q.c || l.coat] || COAT.panna, h = (BASCO[q.h || l.basco || 'rosso'] || BASCO.rosso)[0]; return { coat: a, coat2: b, hat: h, pom: !q.h && l.testa === 'pom' ? POM[l.pom] : null, sciarpona: SCIARPE[l.sciarpa] }; };
 // W x H in unità della tela 420 x 300
 export function dipinto(c, q) {
   const r = caso((q.n || 1) + 3), v = veste(q), W = 420, H = 300; c.save(); c.lineCap = 'round';

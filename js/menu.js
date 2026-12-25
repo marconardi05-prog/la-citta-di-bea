@@ -13,7 +13,7 @@ import { nTimbri, LUOGHI, passaporto } from './mondo.js';
 import { PESCI } from './giochi4.js';
 import { FILM } from './pellicole.js';
 import { CINEMA, MUSEO } from './noi.js';
-import { STORIE, ARREDI, BASCHI, CAPPOTTI, SPILLE, PERTARTA, DISCHI, PROFUMI } from './compra.js';
+import { STORIE, ARREDI, BASCHI, BERRETTI, LANA, CAPPOTTI, SPILLE, PERTARTA, DISCHI, PROFUMI } from './compra.js';
 import { TRUCCHI, livello, NOMIL } from './cura.js';
 import { DOLCI } from './golosi.js';
 const conta = o => Object.keys(o || {}).length, cp = k => Object.keys(S.visti).filter(v => v.startsWith(k)).length;
@@ -24,7 +24,7 @@ const GIOCHI = () => { const L = []; BOTTEGHE.forEach((b, k) => { if (!L.some(o 
 export const giocato = id => (S.n['g:' + id] || 0) > 0;
 const STE = n => { let s = ''; for (let i = 0; i < 3; i++) s += `<svg viewBox="0 0 24 24" class="${i < n ? 'si' : ''}"><path d="M12 2.600l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>`; return s; };
 // ---------------------------------------------------------------- le raccolte del diario
-const RACC = g => { const C = elenco(g.W), foto = MUSEO.sale.flatMap(s => s.foto || []).length, ab = [...BASCHI, ...CAPPOTTI, ...SPILLE, ...PERTARTA, ...DISCHI, ...PROFUMI, ...ARREDI], T = [...FILM, ...(CINEMA.video || [])]; return [
+const RACC = g => { const C = elenco(g.W), foto = MUSEO.sale.flatMap(s => s.foto || []).length, ab = [...BASCHI, ...BERRETTI, ...LANA, ...CAPPOTTI, ...SPILLE, ...PERTARTA, ...DISCHI, ...PROFUMI, ...ARREDI], T = [...FILM, ...(CINEMA.video || [])]; return [
   { n: 'Cuori di luce', ic: 'cuore', c: '#ff7f9d', v: g.done(), t: 8, d: 'Una sfida in ogni quartiere. L’ultima è in cima alla Torre.', cuori: 1 },
   { n: 'Caccia al tesoro', ic: 'pergamena', c: '#e8a24a', v: Math.min(9, S.tes?.k || 0), t: 9, d: S.tes?.k ? 'Nove pezzi di mappa. Il pulsante con la pergamena apre l’ultimo indizio.' : 'Vicino a un pontile galleggia qualcosa che luccica…', va: S.tes?.k ? null : { su: 'barca' } },
   { n: 'Stelline nascoste', ic: 'stella', c: '#ffc53d', v: S.n.csa || 0, t: C.length, d: 'Ce n’è una in ogni casa. Dietro, sotto, sopra: guarda bene.', va: { tipo: 'case' } },

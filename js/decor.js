@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Geo, rng, lerp, clamp, mixc, col, mat } from './core.js';
 import { R, zr, wr, ISLE, P, ST, STAIRS, HILL, along, dStreet, dRiver, BR, H, inHill, PONTILI } from './map.js';
+import { PISTA } from './svaghi.js';
 import { thing, THINGS } from './things.js';
 import { aiuola } from './flora.js';
 import { ware } from './house.js';
@@ -15,7 +16,7 @@ export async function decorate(X) {
   const inHouse = (x, z, m) => H1.some(h => { const dx = x - h.x, dz = z - h.z; return Math.abs(dx * h.c - dz * h.s) < h.hx + m && Math.abs(dx * h.s + dz * h.c) < h.hz + m; }), busy = (x, z, m) => { for (const [a, b] of [[0, 0], [m, m], [-m, m], [m, -m], [-m, -m]]) for (const o of C.near(x + a, z + b)) { const y = H(x, z); if (o.y1 < y + .1 || o.y0 > y + 1.6) continue; if (o.r != null) { if (Math.hypot(x - o.x, z - o.z) < o.r + m) return true; } else { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + m && Math.abs(dx * o.s + dz * o.c) < o.hz + m) return true; } } return false; }, L = {}, KEEP = [];
   const put = (n, v, x, z, ry = 0, s = 1, force) => { const y = H(x, z), rr = (R0[n] ??= THINGS[n](new Geo(), v, rng(1))) * s; if (!force && (busy(x, z, rr + .12) || inHouse(x, z, rr) || dRiver(x, z) < rr + .7 || Math.hypot(x, z) > R - 3 || KEEP.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + rr))) return false; const q = { x, y, z, ry, s }; (L[n + v] ??= []).push(q); const u = { n, v, q, rr }; MESSI.push(u); if (n !== 'cuccia') u.o = C.cyl(x, z, rr * .82, y - .5, y + (n === 'palloncini' || n === 'frecce' ? 1.2 : n === 'macarons' ? 1.9 : n === 'tazza' ? .8 : 1.05) * s); return true; }, R0 = {}, MESSI = []; W.put = put;
   for (const k of ['troc', 'louvre', 'notre', 'mont', 'arc', 'cafe', 'lux', 'caro', 'tower']) KEEP.push([P[k].x, P[k].z, 1.6]); KEEP.push([8, -5.2, 2.4], [31, zr(31), 2.4], [21, -89, 2.4], [-94.8, -57, 2.4], [90, -35.8, 2.4], [63.4, 79.6, 2], [-10, 23.4, 2.4], [-66, 38.5, 2.4], [P.troc.x, P.troc.z - 6, 3], [P.canale.x, P.canale.z, 7.4], [8, -26.5, 5.2]);
-  for (const p of PONTILI) KEEP.push([...p.w(0, -1.9), 1.7]); KEEP.push([P.cine.x, P.cine.z, 7.5], [P.cine.x - 4, P.cine.z + 7.5, 4.5], [P.cine.x + 4, P.cine.z + 7.5, 4.5]);
+  for (const p of PONTILI) KEEP.push([...p.w(0, -1.9), 1.7]); KEEP.push([PISTA.x, PISTA.z, 2.3], [P.cine.x, P.cine.z, 7.5], [P.cine.x - 4, P.cine.z + 7.5, 4.5], [P.cine.x + 4, P.cine.z + 7.5, 4.5]);
   // ------------------------------------------------ lungo i marciapiedi
   { const N = Object.keys(THINGS), bag = []; const nx = () => { if (!bag.length) bag.push(...N.map(n => [r(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1])); return bag.pop(); }; for (const s of ST) { if (s.soft) continue; for (let d = 6; d < s.len - 5; d += 4.6 / full + r() * 1.8) for (const k of r() < .55 ? [1] : [-1, 1]) { const a = along(s, d), w = s.w - .10 + (s.quai ? .3 : 0), x = a.x - a.dz * k * w, z = a.z + a.dx * k * w, ry = Math.atan2(a.dz * k, -a.dx * k) + (r() - .5) * .5; if (Math.abs(x - P.troc.x) < 8 && z > -40 && z < 24 || BR.some(b => Math.abs(b.x - x) < b.w + 1.6 && z > b.z0 - 4 && z < b.z1 + 4) || ST.some(q => q !== s && dStreet(x, z, s) < .6)) continue; const n = nx(); if (!put(n, r() * 3 | 0, x, z, ry)) bag.push(n); } } }
   // ------------------------------------------------ piazze
