@@ -1,0 +1,52 @@
+// Il palcoscenico: qualità secondo il dispositivo, luci del tramonto e della notte, ombre, bagliori.
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { U, lerp, vita } from './core.js';
+import { LUCE, Ombra, conOmbra } from './motore.js';
+// scala: [nitidezza (pixel per punto), peso (quanto semplificare le cose lontane)], dal meglio al più leggero
+export const TIERS = {
+  alta: { specchio: 512, name: 'alta', aniso: 8, trees: 400, bush: 340, petals: 420, flies: 240, clouds: 80, grass: 5200, hi: true, bloom: true, fur: 14, ombra: 4096, stanza: 2048, scala: [[2, 1], [1.7, 1], [1.4, 1.1], [1.2, 1.3], [1, 1.6]], da: 0 },
+  media: { specchio: 320, name: 'media', aniso: 4, trees: 400, bush: 340, petals: 240, flies: 140, clouds: 60, grass: 1900, hi: false, bloom: false, fur: 8, ombra: 4096, stanza: 1536, scala: [[3, 1], [2.6, 1], [2.25, 1], [1.95, 1.15], [1.7, 1.35], [1.5, 1.6], [1.25, 1.9], [1, 2.3]], da: 2 },
+  leggera: { name: 'leggera', aniso: 2, trees: 320, bush: 240, petals: 120, flies: 70, clouds: 40, grass: 700, hi: false, bloom: false, fur: 6, ombra: 2048, stanza: 1024, scala: [[2, 1.2], [1.7, 1.4], [1.5, 1.6], [1.25, 1.9], [1, 2.3], [.8, 2.8]], da: 2 },
+};
+const MELA = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+export function pickTier() { const touch = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 6, c = navigator.hardwareConcurrency || 6; return MELA ? 'media' : touch ? (mem <= 3 || c <= 4 ? 'leggera' : 'media') : c <= 4 ? 'media' : 'alta'; }
+const A = s => new T.Color(s), SOLE = new T.Vector3(-66, 82, 50);
+export class Stage {
+  constructor(Q, host, da) {
+    this.Q = Q; const r = this.r = new T.WebGLRenderer({ antialias: !Q.bloom, powerPreference: 'high-performance' }); this.gr = Math.min(Q.scala.length - 1, da ?? Q.da); this.px = Math.min(devicePixelRatio || 1, Q.scala[this.gr][0]); r.setPixelRatio(this.px); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = false; host.prepend(r.domElement); host.classList.toggle('sfuma', !Q.bloom);
+    const s = this.scene = new T.Scene(); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5; s.fog = new T.Fog('#ffd3b8', 130, 560);
+    this.hl = new T.HemisphereLight('#fff4fa', '#f0b2b4', 1.9); this.sun = new T.DirectionalLight('#ffe2b4', 2.75); this.sun.position.copy(SOLE); s.add(this.hl, this.sun, this.sun.target);
+    this.cam = new T.PerspectiveCamera(55, 1, .12, 1300); if (Q.bloom) { const rt = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 }); this.fx = new EffectComposer(r, rt); this.fx.addPass(new RenderPass(s, this.cam)); this.bloom = new UnrealBloomPass(new T.Vector2(8, 8), .15, .6, .93); this.fx.addPass(this.bloom); this.fx.addPass(new OutputPass()); this.fx.addPass(this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec3 c = texture2D( tDiffuse, vUv ).rgb; float l = dot( c, vec3( .3, .59, .11 ) ), s = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) ); c = mix( vec3( l ), c, 1.0 + .52 * ( 1.0 - s ) ); c = mix( c, c * c * ( 3.0 - 2.0 * c ), .16 ); vec2 q = vUv - .5; c *= 1.0 - .30 * smoothstep( .28, .95, dot( q, q ) * 2.0 ); gl_FragColor = vec4( c, 1.0 ); }' })); }
+    this.night(0); this.resize(); addEventListener('resize', () => this.resize());
+  }
+  // la città: il motore e le sue ombre, disegnate una volta sola
+  citta(mo, mossi) { this.mo = mo; mo.peso = this.Q.scala[this.gr][1]; mo.ombre(this.r, SOLE, mossi); }
+  // un giro veloce dietro il sipario: tutto passa sulla scheda grafica e ogni materiale si disegna almeno una volta, così poi non ci sono scatti
+  async riscalda(giro, su = () => { }) {
+    await this.mo.carica(this.r, this.scene, k => su(k * .7)); const c = this.cam, p = c.position.clone(), q = c.quaternion.clone(), B = LUCE.uBea.value, b = B.clone(); let i = 0;
+    for (const [x, y, z, a] of giro) { c.position.set(x, y, z); c.rotation.set(-.12, a, 0, 'YXZ'); B.set(x - Math.sin(a) * 5, y - .8, z - Math.cos(a) * 5, 1); this.draw(); su(.7 + .3 * ++i / giro.length); await new Promise(r => setTimeout(r, 0)); }
+    c.position.copy(p); c.quaternion.copy(q); B.copy(b); c.updateMatrixWorld(); this.mo.pr = 0;
+  }
+  // luci calde da interno, ombre della stanza
+  dentro(r) {
+    this.ind = r; const s = this.scene; s.background = r?.sfondo || null; if (!r) { s.fog.near = 130; s.fog.far = 560; this.sun.position.copy(SOLE); this.mo?.om?.usa(); this.night(this.n); return; }
+    s.fog.near = 900; s.fog.far = 2000; const l = r.luci || {}, d = this.sun.position.fromArray(r.sole || [-20, 84, 56]); this.hl.color.set(l.cielo || '#fffaf2'); this.hl.groundColor.set(l.terra || '#ffd9b8'); this.hl.intensity = l.hi ?? 2.0; this.sun.color.set(l.sole || '#fff0d2'); this.sun.intensity = l.si ?? 1.9; if (this.bloom) this.bloom.strength = l.bloom ?? .14;
+    const p = [], q = r.root, vis = q.visible; q.visible = true; q.updateMatrixWorld(true); q.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) if (m.isMeshStandardMaterial) conOmbra(m); if (!o.castShadow || !o.visible) return; const L = o.geometry.userData.L, e = { g: o.geometry, f: !!o.material.uniforms?.uFo, ...(L ? { a: L[0], n: L[1] } : {}) }; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const M = new T.Matrix4(); o.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(o.matrixWorld) }); } else p.push({ ...e, m: o.matrixWorld.clone() }); }); q.visible = vis;
+    const R = r.ombra || 9; this.om ||= new Ombra(this.Q.stanza); this.om.cuoci(this.r, p, d, new T.Box3(new T.Vector3(-R, -.5, -R), new T.Vector3(R, Math.min(14, R * 1.2), R))); this.om.usa(); this.tinte();
+  }
+  night(n) { U.uNight.value = n; this.n = n; if (this.ind) return; this.hl.color.copy(A('#ffffff')).lerp(A('#a6a2ff'), n * .85); this.hl.groundColor.copy(A('#ffd2a0')).lerp(A('#7d5fb0'), n * .85); this.hl.intensity = lerp(1.95, 1.6, n); this.sun.color.copy(A('#ffedc4')).lerp(A('#b9c0ff'), n); this.sun.intensity = lerp(2.95, 1.3, n); this.scene.fog.color.copy(A('#ffd3b8')).lerp(A('#7a62b8'), n); if (this.bloom) this.bloom.strength = lerp(.14, .40, n); this.tinte(); }
+  // le stesse luci per i materiali della città
+  tinte() { const f = this.scene.fog; LUCE.uSole.value.copy(this.sun.color).multiplyScalar(this.sun.intensity); LUCE.uCielo.value.copy(this.hl.color).multiplyScalar(this.hl.intensity); LUCE.uTerra.value.copy(this.hl.groundColor).multiplyScalar(this.hl.intensity); if (this.fx) LUCE.uNebC.value.copy(f.color); else f.color.getRGB(LUCE.uNebC.value, T.SRGBColorSpace); LUCE.uNeb.value.set(f.near, f.far); }
+  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.px); this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.fx) { this.fx.setPixelRatio(this.px); this.fx.setSize(w, h); } }
+  setPx(v) { this.px = v; this.resize(); }
+  // un gradino in più o in meno sulla scala della qualità
+  gradino(i) { const S = this.Q.scala; i = Math.max(0, Math.min(S.length - 1, i)); if (i === this.gr) return false; const px = Math.min(devicePixelRatio || 1, S[i][0]), p = S[i][1], ug = px === this.px && p === (this.mo?.peso ?? 1); this.gr = i; if (this.mo) this.mo.peso = p; if (this.acqua) this.acqua.h = i > 4 ? 0 : this.Q.specchio || 0; if (px !== this.px) this.setPx(px); return !ug; }
+  px2() { return this.r.domElement.height / 2 / Math.tan(this.cam.fov * Math.PI / 360); }
+  draw() { vita(); if (!this.ind && this.mo) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
+}
