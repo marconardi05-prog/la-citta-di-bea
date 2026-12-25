@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-v="19b769bf14">
+<html lang="it" data-v="7add333513">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -235,6 +235,9 @@ body.spia .hud{opacity:0!important;pointer-events:none!important;visibility:hidd
 /* il bordo: in cima il gioco sfuma nella striscia dell'app, ai lati si tengono libere l'isola e gli angoli */
 html{background:#8f86e0}#gioco{isolation:isolate}#orlo{position:fixed;left:0;right:0;top:0;height:42px;z-index:1;pointer-events:none;display:none}#sfida{visibility:hidden;transition:transform .35s cubic-bezier(.2,1.2,.4,1),visibility 0s .35s}#sfida.on{visibility:visible;transition:transform .35s cubic-bezier(.2,1.2,.4,1)}#orlo.on{display:block}
 .velo{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.gvelo{padding-left:calc(14px + var(--sl));padding-right:calc(14px + var(--sr))}.vedi{padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}.vedi .chiudi{right:calc(14px + var(--sr))}#salta{right:calc(18px + var(--sr))}
+/* il secchiello dei colori */
+.vern{padding:2px 4px 10px}.vern h4{margin:10px 2px 6px;font:600 15px Fredoka,sans-serif;color:var(--ink2)}.vern .vf{display:flex;flex-wrap:wrap;gap:10px}.vern .vf button{width:82px;padding:6px 4px 7px;border:0;border-radius:18px;background:#fff;box-shadow:0 2px 0 var(--carta2);font:500 12px Fredoka,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s,box-shadow .15s}.vern .vf button:active{transform:scale(.95)}.vern .vf button.si{box-shadow:0 0 0 3px var(--rosa),0 4px 12px rgba(255,95,138,.28)}.vern i,.vern canvas{width:54px;height:54px;border-radius:14px;display:block;box-shadow:inset 0 0 0 1px rgba(90,48,96,.10)}.vern .gfila{margin-top:14px}
+@media (orientation:portrait) and (max-width:520px){.vern i,.vern canvas{width:46px;height:46px}.vern .vf{gap:8px}.vern .vf button{width:calc(33.3% - 6px)}.vern h4{margin:7px 2px 5px}.vern .gfila{margin-top:10px}}@media (max-height:460px){.vern{display:grid;grid-template-columns:auto auto;gap:4px 26px;align-items:start;justify-content:start}.vern h4{margin:2px 2px 4px;font-size:13px}.vern .vf{gap:7px;flex-wrap:nowrap}.vern .vf button{width:58px;padding:5px 2px 6px;font-size:10.5px;border-radius:14px;gap:3px;line-height:1.1}.vern i,.vern canvas{width:40px;height:40px;border-radius:11px}.vern .gfila{margin:18px 0 0;align-self:center}}@media (max-height:460px) and (max-width:700px){.vern{grid-template-columns:auto}}
 /* l'app: tutto lo schermo, anche sotto l'orologio e dietro l'isola */
 html.app{height:100vh}html.corto{height:var(--alto)}html.corto body{position:absolute;left:0;top:0;right:0;height:var(--alto);transform:translateZ(0)}
 [hidden]{display:none!important}

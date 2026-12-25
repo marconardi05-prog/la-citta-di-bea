@@ -5,7 +5,7 @@ import { Stanza, sfumato } from './interni.js';
 import { attrezzi } from './negozi.js';
 import { CIBI } from './compra.js';
 import { unaAlGiorno, giro } from './azioni.js';
-import { PI, TAU, W0, GOLD, LEAF, FL, sin, cos, anima, tra, scoppio, bagliore } from './arredi.js';
+import { PI, TAU, W0, GOLD, LEAF, FL, sin, cos, anima, tra, scoppio, bagliore, davanti } from './arredi.js';
 import { casa, CASE, amico, amicizia, cuoricini, voglia, nuovoPacco, dove, DENTRO } from './vicini.js';
 import { S, save } from './save.js';
 import { sfx, seq } from './audio.js';
@@ -14,7 +14,7 @@ import { STANZE as A1 } from './stanze1.js';
 import { STANZE as A2 } from './stanze2.js';
 import { STANZE as A3 } from './stanze3.js';
 import { STANZE as A4 } from './stanze4.js';
-const TUTTE = { ...A1, ...A2, ...A3, ...A4 };
+export const TUTTE = { ...A1, ...A2, ...A3, ...A4 };
 export function dimora(g, d, j) {
   const A = casa(j), B = TUTTE[A.k], v = A.v, s = (j * 7 + v) % 2 ? -1 : 1, notte = U.uNight.value > .45 || !!B.notte, [c1, c2, c3, bc, zoc, p1, p2, p3, tinta] = B.pal[v % B.pal.length], ce = B.cielo || ['#8fd0ff', '#ffe9d0'];
   const r = new Stanza(g, { nome: 'Casa di ' + A.nome, sotto: A.so, w: 8.8, d: 5.8, h: 3.1, seed: j * 13 + 5, dist: 5.2, pitch: .43, centro: .36, sp: 4.6, porta: 0, amb: notte ? .76 : .86, luci: { hi: notte ? 2.0 : 2.25, si: notte ? 1.25 : 1.7, cielo: notte ? '#dcd8ff' : '#ffffff', terra: notte ? '#b79cff' : '#ffe2ea', sole: notte ? '#ffe6c8' : '#fff8ee', bloom: .24, ...(B.luci || {}) }, sfondo: notte ? sfumato('#20246a', '#6a58b8', '#b08ad0') : sfumato(ce[0], ce[1]) });
@@ -45,5 +45,3 @@ function sale(g, r, a) { const j = r.j, n = amicizia(j); a.chi.name = r.casa.nom
 function cuori(g, r, a) { a.salto = 1; for (let i = 0; i < 14; i++) g.fx.add(a.x + (Math.random() - .5) * .7, 1 + Math.random() * .5, a.z + .3, (Math.random() - .5) * .5, .7 + Math.random() * .7, .2, ['#ff7f9d', '#ffb3c8', '#ff5f83'][i % 3], .15, 1.4, -.1); sfx.heart(); g.hero.joy = 2; g.pet.joy = 2; }
 // ---- la stellina nascosta
 function nascosta(r, j, [x, y, z]) { const g = r.g, m = r.pezzo(G => G.lit(1, () => G.shape('stella', { oro: '#ffe27a' }, 0, 0, 0, .20)), x, y, z, 0, null, false); let via = 0, w = 1; r.nascosta = m; r.upd.push((dt, t) => { if (via) return; m.rotation.y = t * 2.2; m.position.y = y + sin(t * 2) * .03; if ((w -= dt) < 0) { w = 1.6 + Math.random() * 1.6; g.fx.add(x, y + .1, z, 0, .35, 0, '#fff3b0', .11, .8, -.1); } const p = g.p; if (Math.hypot(p.x - x, p.z - z) < .85 && y - p.y < 1.75) { via = 1; S.visti['cs' + j] = 1; const n = S.n.csa = (S.n.csa || 0) + 1; save(); sfx.win?.(); g.hero.joy = 2; g.pet.joy = 2; scoppio(g, x, y + .1, z, 26, ['#ffe27a', '#ffffff', '#ffc83d'], 2.2, .15, 1.2, 1.4); g.gain(5, x, y + .3, z); anima(r, .5, k => { m.scale.setScalar(1 + k * 1.4); m.position.y = y + k * .8; m.rotation.y += .5; }, () => { m.visible = false; }); g.ui.toast(`Stellina nascosta: ${n} di ${CASE.length}`, 'stella', 3200); g.emit('nascosta', n); const P = { 5: 15, 10: 25, 25: 50, 50: 100, 75: 150 }[n] || (n === CASE.length ? 500 : 0); if (P) tra(r, 1500, () => { g.gain(P, g.p.x, g.p.y + 1, g.p.z); g.ui.big(n + ' stelline nascoste', 'Che occhio! ' + P + ' stelline in regalo', 3400); }); } }); }
-// ---- davanti: una fioriera lunga quanto la casa
-function davanti(r, c, j) { const G = r.F, W = r.w + .5, z = r.d / 2 + .30, n = 44; G.box(0, -.34, z, W, .26, .30, mixc(c, '#ffffff', .20), { b: .03 }); G.box(0, -.13, z, W + .06, .05, .36, W0, { b: .015 }); G.box(0, -.10, z, W - .04, .05, .30, '#2f8f44', { b: .02 }); for (let i = 0; i < 9; i++) { G.at((i - 4) * W / 9, -.21, z + .155); const k = (j + i) % 2; G.shape(k ? 'cuore' : 'stella', k ? { rosa: W0 } : { oro: '#ffe08a' }, 0, 0, 0, .14); G.up(); } for (let i = 0; i < n * 2; i++) { const x = ((i + .5) / n / 2 - .5) * (W - .1), h = sin(i * 2.7 + j) * .018; G.ball(x, -.052 + h, z + (i % 2 ? .075 : -.06) + sin(i * 5.1) * .025, .088, LEAF[(i * 3 + j) % 4], 6, .72); } for (let i = 0; i < n; i++) { const f = FL[(i * 3 + j) % 7], x = ((i + .5) / n - .5) * (W - .14), y = .018 + sin(i * 2.7 + j) * .018, Z = z + (i % 2 ? .085 : -.05), R = .036 + (i % 3) * .005; for (let e = 0; e < 5; e++) { const a = e / 5 * TAU + i; G.ball(x + cos(a) * R * 1.2, y, Z + sin(a) * R * 1.2, R, f, 6, .7); } G.ball(x, y + .018, Z, R * .85, f === '#ffc21f' ? '#ff7a2a' : GOLD, 6); } }
