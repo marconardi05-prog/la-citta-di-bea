@@ -34,7 +34,7 @@ export function luce({ due, foglie, rim = .22, extra = '', pars = '', mossa = ''
         wm = modelMatrix * instanceMatrix;
       #endif
       vec3 p = position; ${mossa}
-      vec4 w = wm * vec4( p, 1.0 ); vN = normalize( mat3( wm ) * normal ); ${bianco || foglie || nuvola ? '' : 'vF = vN.xz;'}
+      vec4 w = wm * vec4( p, 1.0 ); vN = normalize( mat3( wm ) * normal + vec3( 0.0, 1e-5, 0.0 ) ); ${bianco || foglie || nuvola ? '' : 'vF = vN.xz;'}
       ${foglie ? 'vU = vec3( uv, aK.w ); { float hh = aK.z * 7.0; w.x += ( sin( uTime * 1.25 + w.x * .23 + w.z * .31 ) + .5 * sin( uTime * 2.7 + w.x + w.y * 3.0 ) ) * .016 * hh; w.z += cos( uTime * 1.05 + w.z * .27 ) * .0112 * hh; }' : ''}
       vW = w.xyz; vT = aK.y * 255.0;
       #ifdef USE_COLOR_ALPHA
@@ -53,7 +53,7 @@ export function luce({ due, foglie, rim = .22, extra = '', pars = '', mossa = ''
     ${LIFE} ${OMBRA} ${EROI} ${pars} ${vicino ? VELO : ''}
     float rnd2( vec2 p ) { return fract( sin( dot( p, vec2( 12.98, 78.2 ) ) ) * 437.5 ); } ${bianco || foglie || nuvola ? '' : ZUCCHE}
     void main() {
-      vec3 a = vC.rgb, N = normalize( vN ); float K = vC.a, k = vT, al = 1.0; ${vicino ? 'float ve = velo( vW ); if ( ve < .1 ) discard;' : ''} ${bianco || foglie || nuvola ? '' : 'bool acq = k > 6.5 && k < 7.5; if ( acq ) k = 2.0; float lu = 0.0;'}
+      vec3 a = vC.rgb, N = normalize( vN + vec3( 0.0, 1e-5, 0.0 ) ); float K = vC.a, k = vT, al = 1.0; ${vicino ? 'float ve = velo( vW ); if ( ve < .1 ) discard;' : ''} ${bianco || foglie || nuvola ? '' : 'bool acq = k > 6.5 && k < 7.5; if ( acq ) k = 2.0; float lu = 0.0;'}
       ${foglie ? 'vec2 tx = texture2D( uFo, vU.xy ).rg; float ca = clamp( ( tx.g - .5 ) / max( fwidth( tx.g ), .001 ) + .5, 0.0, 1.0 ); vec3 an = abs( N ); float tp = texture2D( uTa, ( an.y > max( an.x, an.z ) ? vW.xz : an.x > an.z ? vW.zy : vW.xy ) * 1.25 )[ vU.z > .5 ? 1 : 0 ]; al = vU.z > .25 ? 1.0 : ca; if ( al < .02 ) discard; a *= vU.z > .75 ? 1.0 : vU.z > .25 ? .26 + .92 * tp : .22 + .96 * tx.r; if ( k > 3.5 ) { vec2 b = texture2D( uNoise, vec2( ( vW.x + vW.z ) * 1.1, vW.y * .16 ) ).rg; a *= .62 + .55 * b.r + .25 * b.g; }' : `
       #ifdef DOUBLE_SIDED
         N *= gl_FrontFacing ? 1.0 : - 1.0;
