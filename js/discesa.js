@@ -1,10 +1,14 @@
 // La discesa di Cima Bea, solo regole: come si scia, porte, cuori, salti, giravolte, pupazzi, la palla di neve. Niente disegno, così si prova anche da sola.
 const { sin, cos, abs, min, max, exp, sign, floor, round, sqrt } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const PISTE = [
-  { k: 'azzurra', nome: 'Azzurra', sotto: 'La passeggiata', v: 10.6, w: 3.1, aiuto: 1, abeti: 0, ghiaccio: 0, palla: 0 },
-  { k: 'rossa', nome: 'Rossa', sotto: 'Lo slalom', v: 13.2, w: 2.7, aiuto: .6, abeti: 6, ghiaccio: 2, palla: 0 },
-  { k: 'nera', nome: 'Nera', sotto: 'La palla di neve', v: 15.4, w: 2.6, aiuto: .42, abeti: 8, ghiaccio: 3, palla: 1 }];
-export const NPORTE = 24, AMAX = .92, GIRO = .50;
+  { k: 'azzurra', nome: 'Azzurra', sotto: 'La passeggiata', v: 9.3, w: 3.1, aiuto: 1, abeti: 0, ghiaccio: 0, palla: 0 },
+  { k: 'rossa', nome: 'Rossa', sotto: 'Lo slalom', v: 11.5, w: 2.7, aiuto: .7, abeti: 6, ghiaccio: 2, palla: 0 },
+  { k: 'nera', nome: 'Nera', sotto: 'La palla di neve', v: 13.2, w: 2.7, aiuto: .55, abeti: 8, ghiaccio: 3, palla: 1 }];
+export const NPORTE = 24, GIRO = .50;
+// lo sterzo: a = quanto al massimo si gira di lato (radianti), r = quanto in fretta gli sci obbediscono
+const A0 = .42; export const STERZO = { a: A0, r: 6.5 }, FORZA = () => .92 / STERZO.a;
+// la palla di neve: quanto corre rispetto a chi scia, da lontana a vicinissima
+export const PALLA = [1.16, 1.035, .957, .878, .81];
 // «Jingle Bells» (1857), una battuta per porta: la strofa e il ritornello. Note e quarti
 const G = 67, A = 69, B = 71, C = 72, D = 74, E = 76, F = 77, G2 = 79;
 export const CANTO = [[[G, 0], [E, 1], [D, 2], [C, 3]], [[G, 0], [G, 3], [G, 3.5]], [[G, 0], [E, 1], [D, 2], [C, 3]], [[A, 0]], [[A, 0], [F, 1], [E, 2], [D, 3]], [[B, 0]], [[G2, 0], [G2, 1], [F, 2], [D, 3]], [[E, 0], [G2, 3]],
@@ -17,7 +21,7 @@ export function disponi(M, via, fine, liv) {
   const porte = Array.from({ length: NPORTE }, (_, i) => { const s = lib[round((i + .15) / (NPORTE - .7) * (lib.length - 1))], k = M.val('k', s), am = lerp(1.35, 2.05, i / NPORTE) * (liv ? 1 : .86); return { s, d: abs(k) > .055 ? -sign(k) * 1.35 + (i % 2 ? .35 : -.35) : (i % 2 ? 1 : -1) * am, w: Q.w, c: i % 2, i }; });
   const linea = s => { let i = 0; while (i < porte.length && porte[i].s < s) i++; const a = porte[i - 1] || { s: via, d: 0 }, b = porte[i] || { s: fine, d: 0 }; return lerp(a.d, b.d, ss(0, 1, (s - a.s) / max(1, b.s - a.s))); };
   // la traccia di chi scia bene: i cuori stanno lì, gli ostacoli appena fuori
-  const tr = []; { let d = 0, a = 0; const v = Q.v, L = 5 + v * .35; for (let s = via; s <= fine + 1; s += .5) { tr.push(d); const e = linea(min(fine, s + L)) - d, u = clamp(e / L * 2.1 - M.val('k', s + 4) * v * .08, -1, 1), dt = .5 / max(4, v * cos(a)); a += (u * AMAX - a) * (1 - exp(-dt * 7.2)); d = clamp(d + (v * sin(a) + M.val('k', s) * v * v * .072) * dt, -M.LARGO, M.LARGO); } } const pista = s => tr[clamp(round((s - via) / .5), 0, tr.length - 1)];
+  const tr = []; { let d = 0, a = 0; const v = Q.v, L = 5 + v * .35; for (let s = via; s <= fine + 1; s += .5) { tr.push(d); const e = linea(min(fine, s + L)) - d, u = clamp((e / L * 2.1 - M.val('k', s + 4) * v * .08) * .92 / A0, -1, 1), dt = .5 / max(4, v * cos(a)); a += (u * A0 - a) * (1 - exp(-dt * 6.5)); d = clamp(d + (v * sin(a) + M.val('k', s) * v * v * .072) * dt, -M.LARGO, M.LARGO); } } const pista = s => tr[clamp(round((s - via) / .5), 0, tr.length - 1)];
   const cuori = []; for (let i = 0; i < porte.length - 1; i++) { const a = porte[i], b = porte[i + 1]; if (b.s - a.s > 16) continue; for (const t of [.36, .64]) { const s = lerp(a.s, b.s, t); if (!salto(s)) cuori.push({ s, d: pista(s), y: 0 }); } } for (const q of M.salti) for (let i = 0; i < 4; i++) cuori.push({ s: q.s + q.l + 1.6 + i * 2.1, d: pista(q.s + q.l + 1.6 + i * 2.1), y: q.h + [.55, .95, .95, .45][i] }); cuori.sort((a, b) => a.s - b.s);
   const pieno = (s, d, L, m) => L.some(o => abs(o.s - s) < m && abs(o.d - d) < 2), pupazzi = [], abeti = [], ghiaccio = [];
   for (let i = 0, n = 0; i < 60 && pupazzi.length < 8; i++) { const s = lib[floor((pupazzi.length + .3 + .6 * caso(i)) / 8 * lib.length)], d = -sign(pista(s) || 1) * lerp(1.7, 2.9, caso(i + 70)); if (abs(d - pista(s)) < 1.6 || porte.some(p => abs(p.s - s) < 3.2) || pieno(s, d, pupazzi, 9)) continue; pupazzi.push({ s, d }); }
@@ -34,10 +38,10 @@ export class Discesa {
     if (this.fase === 'via') return; const { M, Q, cose } = this, fin = this.fase === 'fine', s0 = this.s, k = M.val('k', s0), pe = (M.val('y', s0 - 1.5) - M.val('y', s0 + 1.5)) / 3; if (!fin) this.t += dt; else this.coda += dt; for (const w of ['turbo', 'storta', 'tonda', 'salva']) if (this[w] > 0) { this[w] = max(0, this[w] - dt); if (w === 'tonda' && !this.tonda) { this.salva = 1.1; this.dopo('sboccia'); } }
     const gh = !this.aria && cose.ghiaccio.some(g => s0 > g.s && s0 < g.s + g.l && abs(this.d - g.d) < g.w), x = fin ? clamp(-this.d * .5, -1, 1) : clamp(i.x || 0, -1, 1) * (this.tonda ? .35 : 1);
     // la porta più vicina chiama un poco a sé, se il dito non dice il contrario
-    let at = x * AMAX; const p = cose.porte[this.ip]; if (p && !fin && !this.aria) { const ds = p.s - s0, e = p.d - this.d; if (ds > .5 && ds < 9.5 && abs(e) < 2.6 && x * e >= -.12) at += clamp(e / max(2.4, ds) * 1.05, -.42, .42) * Q.aiuto * (1 - .35 * abs(x)); }
-    this.a += (clamp(at, -1.02, 1.02) - this.a) * (1 - exp(-dt * (this.aria ? 2.4 : gh ? 1.9 : 7.2)));
+    let at = x * STERZO.a; const p = cose.porte[this.ip]; if (p && !fin && !this.aria) { const ds = p.s - s0, e = p.d - this.d; if (ds > .5 && ds < 9.5 && abs(e) < 2.6 && x * e >= -.12) at += clamp(e / max(2.4, ds) * .95, -.26, .26) * Q.aiuto * (1 - .35 * abs(x)); }
+    this.a += (clamp(at, -STERZO.a - .08, STERZO.a + .08) - this.a) * (1 - exp(-dt * (this.aria ? 2.4 : gh ? 1.9 : STERZO.r)));
     // la velocità: la pendenza spinge, le curve strette rallentano, dritta come un fuso si vola
-    const v1 = Q.v * (.84 + .95 * clamp(pe, 0, .42)) * (1 - .26 * (abs(this.a) / AMAX) ** 1.6) * (1 + .055 * min(1, this.fila / 8)) * (this.turbo ? 1.30 : 1) * (this.tonda ? .70 : 1) * (this.storta ? .74 : 1) * (this.sul ? .78 : 1) * (gh ? 1.08 : 1);
+    const v1 = Q.v * (.84 + .95 * clamp(pe, 0, .42)) * (1 - .16 * min(1, abs(this.a) / STERZO.a) ** 1.6) * (1 + .055 * min(1, this.fila / 8)) * (this.turbo ? 1.30 : 1) * (this.tonda ? .70 : 1) * (this.storta ? .74 : 1) * (this.sul ? .78 : 1) * (gh ? 1.08 : 1);
     if (fin) { const r = max(.05, M.L - 2.2 - s0); this.v += (min(this.v, sqrt(2 * 9 * r) * .92) - this.v) * (1 - exp(-dt * 9)); if (r < .4) this.v = 0; } else this.v += (v1 - this.v) * (1 - exp(-dt * (this.aria ? .3 : v1 > this.v ? 1.15 : 1.9))); this.vmax = max(this.vmax, this.v);
     const fuori = k * this.v * this.v * (this.aria ? 0 : .072), vd = this.v * sin(this.a) + fuori; this.s = min(M.L - .5, s0 + this.v * cos(this.a) * dt / max(.35, 1 + k * this.d)); this.d += vd * dt;
     // i bordi: neve alta, poi la sponda che rimette in pista. Non si cade mai
@@ -51,7 +55,7 @@ export class Discesa {
     for (const c of cose.pupazzi) if (!c.via && passa(c) && abs(this.d - c.d) < .92 && this.h < 1.0) { c.via = 1; this.pupazzi++; this.dopo('pupazzo', { c }); }
     for (const c of cose.abeti) if (!c.via && passa(c) && abs(this.d - c.d) < .62 && this.h < .75 && !this.tonda && !this.salva) { c.via = 1; this.tonda = 1.35; this.cadute++; this.fila = 0; this.dopo('tonda', { c }); }
     // la palla di neve gigante: parte in ritardo, si avvicina a chi rallenta e respira un poco quando è vicinissima
-    const b = this.palla; if (b) { const gap = this.s - b.s - b.r, m = this.t < 1.2 ? 0 : Q.v * (gap > 26 ? 1.16 : gap > 16 ? 1.03 : gap > 9 ? .965 : .90) * lerp(1, 1.03, s1 / M.L); b.v += (m - b.v) * (1 - exp(-dt * 1.3)); b.s += b.v * dt; b.r = lerp(2.0, 3.3, clamp(b.s / M.L)); b.gap = gap; this.vicina = min(this.vicina ?? 99, gap); if (gap < .25 && !b.presa) { b.presa = 1; this.dopo('presa'); this.fase = 'presa'; return; } }
+    const b = this.palla; if (b) { const gap = this.s - b.s - b.r, m = this.t < 1.2 ? 0 : Q.v * (gap > 26 ? PALLA[0] : gap > 16 ? PALLA[1] : gap > 9 ? PALLA[2] : gap > 5 ? PALLA[3] : PALLA[4]) * (this.tonda ? .84 : 1); b.v += (m - b.v) * (1 - exp(-dt * 1.3)); b.s += b.v * dt; b.r = lerp(2.0, 3.3, clamp(b.s / M.L)); b.gap = gap; this.vicina = min(this.vicina ?? 99, gap); if (gap < .25 && !b.presa) { b.presa = 1; this.dopo('presa'); this.fase = 'presa'; return; } }
     if (s1 >= this.fine) { this.fase = 'fine'; this.dopo('traguardo'); }
   }
   // tre stelle, tre obiettivi chiari
@@ -59,5 +63,5 @@ export class Discesa {
 }
 export const OBIETTIVI = [
   [{ k: 'fine', t: 'Arriva in fondo' }, { k: 'porte', n: 18, t: '18 porte su 24' }, { k: 'cuori', n: 42, t: 'Raccogli 42 cuori' }],
-  [{ k: 'porte', n: 20, t: '20 porte su 24' }, { k: 'acro', n: 6, t: '6 giravolte riuscite' }, { k: 'tempo', n: 34, t: 'Sotto i 34 secondi' }],
+  [{ k: 'porte', n: 20, t: '20 porte su 24' }, { k: 'acro', n: 6, t: '6 giravolte riuscite' }, { k: 'tempo', n: 39, t: 'Sotto i 39 secondi' }],
   [{ k: 'fine', t: 'Scappa dalla palla di neve' }, { k: 'porte', n: 20, t: '20 porte su 24' }, { k: 'acro', n: 7, t: '7 giravolte riuscite' }]];

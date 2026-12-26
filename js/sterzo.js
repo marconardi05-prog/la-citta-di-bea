@@ -1,7 +1,11 @@
 // Il pollice che guida: dove lo si appoggia è il centro, da lì a destra e a sinistra si sterza.
-// La corsa è corta e il centro lo insegue subito: per cambiare verso basta tornare indietro, senza strada a vuoto.
-const CORSA = 44, FERMO = 2.5;
-export function dito() {
-  let c = 0; const u = x => { const d = x - c, l = Math.abs(d); return l < FERMO ? 0 : Math.sign(d) * Math.min(1, (l - FERMO) / (CORSA - FERMO)); };
-  return { giu(x) { c = x; return 0; }, su() { return 0; }, centro: () => c, muovi(x) { const d = x - c; if (Math.abs(d) > CORSA) c = x - Math.sign(d) * CORSA; return u(x); } };
+// Il centro insegue subito il dito che va oltre la corsa: per cambiare verso basta tornare indietro, senza strada a vuoto.
+// curva > 1: vicino al centro la mano è delicata, e solo spingendo fino in fondo si sterza forte.
+const FERMO = 2.5;
+export function dito(CORSA = 44, curva = 1) {
+  let c = 0, q = 0; const u = () => { const l = Math.abs(q); return l < FERMO ? 0 : Math.sign(q) * Math.min(1, (l - FERMO) / (CORSA - FERMO)) ** curva; };
+  return { giu(x) { c = x; q = 0; return 0; }, su() { q = 0; return 0; }, centro: () => c, scarto: () => q, muovi(x) { q = x - c; if (Math.abs(q) > CORSA) { q = Math.sign(q) * CORSA; c = x - q; } return u(); } };
 }
+// quanto è pronto lo sterzo di sci e kart: lo sceglie chi gioca, dalla pausa o dalle impostazioni
+export const MANO = [['dolce', 'Dolce', .76], ['', 'Normale', 1], ['pronto', 'Pronto', 1.3]];
+export const mano = set => (MANO.find(m => m[0] === (set.ster || '')) || MANO[1])[2];
