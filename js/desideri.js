@@ -24,6 +24,11 @@ const TUTTI = [
   { k: 'giostra', t: 'Un giro sulla giostra', d: 'È accanto alla Senna, coi cavalli che volano.', ic: 'giostra', n: 1 },
   { k: 'ruota', t: 'Salire sulla ruota panoramica', d: 'Dall’alto si vede tutto. Anche i pensieri.', ic: 'ruotona', n: 1 },
   { k: 'kart', t: 'Un giro sui kart', d: 'Al Kartodromo, a due passi dalla Torre.', ic: 'kart', n: 1 },
+  { k: 'chianti', t: 'Una serata ai tavoli', d: 'Al Chianti: Anna Rita cerca una mano.', ic: 'gnam', n: 1 },
+  { k: 'slurp', t: 'Un turno dietro il bancone', d: 'Da Slurp: Cannella stende, tu fai volare.', ic: 'tazza', n: 1 },
+  { k: 'slurpato', t: 'Qualcosa di caldo in mano', d: 'Da Slurp offre la casa. Si beve passeggiando.', ic: 'tazza', n: 1 },
+  { k: 'marsh', t: 'Un marshmallow dorato', d: 'Al falò di Slurp. Né bianco né nero.', ic: 'fuoco', n: 1 },
+  { k: 'gondola', t: 'Farsi cantare una canzone in gondola', d: 'Nel canale davanti al ristorante Al Chianti.', ic: 'barca', n: 1 },
   { k: 'scivolo', t: 'Lo scivolo di cioccolato', d: 'Oltre il ponte di cialda.', ic: 'scivolo', n: 1 },
 ];
 export function oggi() { const o = S.wish ||= {}; if (o.d !== today()) { const q = rng([...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 11)), prima = (o.l || []).map(w => w.k), P = TUTTI.map((w, i) => i).filter(i => !prima.includes(TUTTI[i].k)), L = []; while (L.length < 3) L.push(P.splice(q() * P.length | 0, 1)[0]); if (o.fin && o.d) { const g = (new Date(today()) - new Date(o.d)) / 864e5; if (g > 1.5) S.streak = 0; } else if (o.d) S.streak = 0; o.d = today(); o.l = L.map(i => ({ k: TUTTI[i].k, v: 0, u: [] })); o.fin = 0; save(); } return o.l.map(w => ({ ...TUTTI.find(t => t.k === w.k), w })); }
