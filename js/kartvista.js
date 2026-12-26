@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { U, Geo, clamp, lerp, col, mixc } from './core.js';
 import { KART as P } from './map.js';
-import { telaio, ruotaGeo, rivale, RUOTE, SEDILE, VERNICI, RIVALI } from './kartmodello.js';
+import { vesti, telaio, ruotaGeo, rivale, RUOTE, SEDILE, VERNICI, RIVALI } from './kartmodello.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, abs, min, max, hypot, exp } = Math, W0 = '#fffaf2', GOLD = '#ffc83d';
 const V = new T.Vector3(), V2 = new T.Vector3(), N1 = new T.Vector3(), F1 = new T.Vector3(), X1 = new T.Vector3(), M = new T.Matrix4(), M2 = new T.Matrix4(), M3 = new T.Matrix4(), Q = new T.Quaternion(), S1 = new T.Vector3(), E = new T.Euler(), C = new T.Color(), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 export const LIV = ['#ffffff', '#58c8ff', '#ffa21f', '#ff4fd8'];
@@ -21,7 +21,7 @@ export class Vista {
   }
   nuovo(m) { return { m, n: new T.Vector3(0, 1, 0), M: new T.Matrix4(), giro: 0, yaw: 0, rol: 0, pit: 0, imp: 0, sc: 1, u: [null, null], fum: 0 }; }
   // il kart di Bea nel colore scelto (si costruisce una volta per colore)
-  vernicia(k) { let g = this.colori.get(k); if (!g) { const G = new Geo(); telaio(G, (VERNICI[k] || VERNICI.fragola).c); this.colori.set(k, g = G.build()); } if (!this.mio) { this.mio = this.mo.mobile(g, 'both', this.g.world); this.v[0].m = this.mio; } this.mio.geometry = g; this.vern = k; }
+  vernicia(k) { let g = this.colori.get(k); if (!g) { const G = new Geo(); vesti(G, k); this.colori.set(k, g = G.build()); } if (!this.mio) { this.mio = this.mo.mobile(g, 'both', this.g.world); this.v[0].m = this.mio; } this.mio.geometry = g; this.vern = k; }
   // ---------------------------------------------------------------- pacchi, stelline, sorprese in volo, bolle, fiamme
   cose() {
     const W = this.g.W, inst = (g, n, m = W.mats.both) => { const o = new T.InstancedMesh(g, m, n); o.frustumCulled = false; for (let i = 0; i < n; i++) o.setMatrixAt(i, ZERO); this.root.add(o); return o; };

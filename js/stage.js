@@ -54,6 +54,6 @@ export class Stage {
   gradino(i) { const S = this.Q.scala; i = Math.max(0, Math.min(S.length - 1, i)); this.grs[this.ctx] = i; if (i === this.gr) return false; const px = Math.min(devicePixelRatio || 1, S[i][0]), p = S[i][1], ug = px === this.px && p === (this.mo?.peso ?? 1); this.gr = i; if (this.mo) this.mo.peso = p; if (this.acqua) this.acqua.h = i > 4 ? 0 : this.Q.specchio || 0; if (px !== this.px) this.setPx(px); return !ug; }
   px2() { return this.r.domElement.height / 2 / Math.tan(this.cam.fov * Math.PI / 360); }
   // dentro una stanza si sta a due passi da tutto: il dettaglio si calcola lì, fine, senza badare a quanto la città stava risparmiando
-  vicino() { OCCHIO.k = 1.2 * Math.tan(this.cam.fov * Math.PI / 360) / this.r.domElement.height; }
+  vicino() { OCCHIO.k = OCCHIO.n = 1.2 * Math.tan(this.cam.fov * Math.PI / 360) / Math.max(900, this.r.domElement.height); }
   draw() { vita(); if (!this.ind && this.mo) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } else this.vicino(); if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
 }

@@ -1,4 +1,4 @@
-// La discesa di Cima Bea, solo regole: come si scia, porte, cuori, salti, giravolte, pupazzi, la palla di neve. Niente disegno, così si prova anche da sola.
+// La discesa di Monte Faloria, solo regole: come si scia, porte, cuori, salti, giravolte, pupazzi, la palla di neve. Niente disegno, così si prova anche da sola.
 const { sin, cos, abs, min, max, exp, sign, floor, round, sqrt } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const PISTE = [
   { k: 'azzurra', nome: 'Azzurra', sotto: 'La passeggiata', v: 9.3, w: 3.1, aiuto: 1, abeti: 0, ghiaccio: 0, palla: 0 },

@@ -1,4 +1,4 @@
-// Cima Bea, la montagna dietro la chiesa, e la sua pista da sci. Solo numeri: la forma, le altezze, i salti. Niente disegno, così si prova anche da sola.
+// Monte Faloria, la montagna dietro la chiesa, e la sua pista da sci. Solo numeri: la forma, le altezze, i salti. Niente disegno, così si prova anche da sola.
 const { sin, cos, abs, min, max, hypot, floor, round, sqrt, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t;
 export const LARGO = 3.7, SPONDA = 1.5, BORDO = LARGO + SPONDA; // mezza pista battuta, la sponda di neve ai lati
 // dalla cima al traguardo: [x, z, altezza]

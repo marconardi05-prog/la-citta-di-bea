@@ -1,4 +1,4 @@
-// Cima Bea disegnata: il pendio visto di fronte come sulle cartine degli impianti (menu e mappa grande) e la pianta vera per la mappa tonda.
+// Monte Faloria disegnata: il pendio visto di fronte come sulle cartine degli impianti (menu e mappa grande) e la pianta vera per la mappa tonda.
 import { SCI as M, SEGGIO } from './map.js';
 import { VIA } from './monte.js';
 import { FINE } from './cimabea.js';

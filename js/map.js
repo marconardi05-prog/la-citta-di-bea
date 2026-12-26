@@ -67,11 +67,11 @@ export const dKart = (x, z) => griglia(KD, x, z, 99), hKart = (x, z) => griglia(
 // il ponte della pista: altezza della strada lassù, o null
 const PO = []; for (let i = 0; i < KART.N; i++) if (KART.po[i]) PO.push(i); const PB = PO.reduce((b, i) => [Math.min(b[0], KART.x[i]), Math.max(b[1], KART.x[i]), Math.min(b[2], KART.z[i]), Math.max(b[3], KART.z[i])], [1e9, -1e9, 1e9, -1e9]);
 export const ponteKart = (x, z) => { if (x < PB[0] - 6 || x > PB[1] + 6 || z < PB[2] - 1 || z > PB[3] + 1) return null; let m = 1e9, b = 0; for (const i of PO) { const d = (x - KART.x[i]) ** 2 + (z - KART.z[i]) ** 2; if (d < m) { m = d; b = i; } } const d = -(x - KART.x[b]) * KART.tz[b] + (z - KART.z[b]) * KART.tx[b]; return m > 36 || m - d * d > 1 ? null : KART.y[b] - KART.b[b] * clamp(d, -5.7, 5.7); };
-export function suolo(x, z) { // altezza del terreno, senza Cima Bea
+export function suolo(x, z) { // altezza del terreno, senza Monte Faloria
   const r = Math.hypot(x, z); if (r > R) return z > 145 ? HI(x, z) : -40; if (dRiver(x, z) < 0) return -3;
   const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z); return h;
 }
-// ---------------------------------------------------------------- Cima Bea: la montagna con la pista da sci, dietro la chiesa
+// ---------------------------------------------------------------- Monte Faloria: la montagna con la pista da sci, dietro la chiesa
 export const SCI = new Monte(suolo, R);
 // la seggiovia: sale dritta verso nord, dal mulino alla cima
 export const SEGGIO = { x: -31.2, w: 1.35, giu: 2.62, P: [[-92.5, 3.45], [-134.5, 49.5], [-154.5, 56], [-177.6, 65.4], [-184.6, 63.7]] };

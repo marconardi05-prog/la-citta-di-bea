@@ -7,7 +7,7 @@ const PI = Math.PI, TAU = PI * 2, W0 = '#fffaf2', GOLD = '#ffc83d', SC = '#3d356
 // i colori: [carrozzeria, fascia, dettagli]. I primi sono di Bea, si sbloccano giocando
 export const VERNICI = {
   fragola: { n: 'Fragola', c: ['#ff4f7d', W0, GOLD] }, menta: { n: 'Menta', c: ['#2fcf9c', W0, GOLD] }, cielo: { n: 'Cielo', c: ['#3fa4ff', W0, GOLD] }, limone: { n: 'Limone', c: ['#ffc81f', W0, '#ff6f9c'] }, lavanda: { n: 'Lavanda', c: ['#9a6cff', W0, GOLD] },
-  cioccolato: { n: 'Cioccolato', c: ['#8a4f2f', '#ffe6c4', '#ff8fb0'] }, notte: { n: 'Notte stellata', c: ['#33358f', '#ffd84a', '#ff8fd0'] }, oro: { n: 'Tutto d\'oro', c: ['#ffc22e', '#fff3c8', '#ff4f7d'] } };
+  cioccolato: { n: 'Cioccolato', c: ['#8a4f2f', '#ffe6c4', '#ff8fb0'] }, arcobaleno: { n: 'Arcobaleno', c: ['#ff6f9c', W0, GOLD], sf: ['#ff4468', '#ff9333', '#ffd52f', '#3fcf86', '#37a2ff', '#9560ff'] }, zucchero: { n: 'Zucchero filato', c: ['#ff9fd6', W0, '#ff5f9f'], sf: ['#ff7fc2', '#ffb3e0', '#cdb8ff', '#8fd4ff'] }, aurora: { n: 'Aurora', c: ['#2fcfa8', '#d9fff2', '#ffd84a'], sf: ['#25246e', '#2a6fb0', '#22e09c', '#7a55ee', '#e24fd2'] }, notte: { n: 'Notte stellata', c: ['#33358f', '#ffd84a', '#ff8fd0'] }, oro: { n: 'Tutto d\'oro', c: ['#ffc22e', '#fff3c8', '#ff4f7d'] } };
 export const RIVALI = [
   { id: 'marmitta', nome: 'Marmitta', k: 'marmotta', seme: 0, c: ['#ff8a2f', W0, '#7a4ae0'], cap: '#7a4ae0', s: 1.36, tinta: '#ff8a2f' },
   { id: 'nitro', nome: 'Nitro', k: 'gatto', seme: 4, c: ['#3f7dff', W0, '#ffd23f'], cap: '#ffd23f', s: 1.40, tinta: '#3f7dff' },
@@ -19,6 +19,8 @@ export const SEDILE = [0, .235, -.13], VOLANTE = [0, .495, .275];
 const ovo = (G, x, y, z, r, s, c, n = 16) => { G.at(x, y, z, 0, s); G.ball(0, 0, 0, r, c, n); G.up(); };
 // una fascia di colore appoggiata sulla curva di un uovo: x0..x1 di lato, a0..a1 l'angolo (0 davanti, PI/2 in alto)
 const fascia = (G, [cx, cy, cz], r, [sx, sy, sz], x0, x1, a0, a1, c, n = 14) => { let pv; const e = 1.014, P = (x, a) => { const u = x / (r * sx), q = Math.sqrt(Math.max(0, 1 - u * u)) * e; return [cx + x, cy + r * sy * q * Math.sin(a), cz + r * sz * q * Math.cos(a)]; }; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, w = Math.sin(Math.PI * Math.min(1, Math.max(0, .10 + .80 * i / n))) ** .5, m = (x0 + x1) / 2, h = (x1 - x0) / 2 * w, row = [P(m - h, a), P(m, a), P(m + h, a)]; if (pv) for (let k = 0; k < 2; k++) G.quad(pv[k], pv[k + 1], row[k + 1], row[k], c); pv = row; } };
+// le vernici sfumate: si costruisce il kart color magenta e poi ogni punto prende il suo colore, dalla coda al muso
+export const vesti = (G, k) => { const v = VERNICI[k] || VERNICI.fragola; if (!v.sf) return telaio(G, v.c); telaio(G, ['#ff00ff', v.c[1], v.c[2]]); const P = G.P.a, C = G.C.a, L = v.sf.map(q => new T.Color(q)), n = L.length - 1; for (let i = 0; i < G.C.length; i += 3) { const r = C[i], q = C[i + 1], b = C[i + 2], m = Math.max(r, b), l = Math.min(r, b); if (l < 9000 || q > l * .36 || m - l > m * .30) continue; const t = Math.min(.9999, Math.max(0, (P[i + 2] + .98) / 2.02)) * n, j = t | 0, a = L[j], z = L[j + 1], u = t - j, w = q / m, S = m; C[i] = S * ((a.r + (z.r - a.r) * u) * (1 - w) + w); C[i + 1] = S * ((a.g + (z.g - a.g) * u) * (1 - w) + w); C[i + 2] = S * ((a.b + (z.b - a.b) * u) * (1 - w) + w); } return G; };
 export function telaio(G, [c, f, d], { volante = 1 } = {}) {
   const ch = mixc(c, '#ffffff', .22), cs = mixc(c, '#3a1f6a', .22);
   G.box(0, .10, .02, .74, .09, 1.40, SC, { b: .035, skip: '' }); G.box(0, .185, .16, .54, .02, .60, '#5a4f86');

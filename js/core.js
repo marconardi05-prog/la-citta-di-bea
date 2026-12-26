@@ -6,7 +6,7 @@ export const RESA = `#ifdef TONE_MAPPING
   { vec3 cc = clamp( gl_FragColor.rgb, 0.0, 1.0 ); float cl = dot( cc, vec3( .3, .59, .11 ) ), cs = max( cc.r, max( cc.g, cc.b ) ) - min( cc.r, min( cc.g, cc.b ) ); cc = clamp( mix( vec3( cl ), cc, 1.0 + .52 * ( 1.0 - cs ) ), 0.0, 1.0 ); gl_FragColor.rgb = mix( cc, cc * cc * ( 3.0 - 2.0 * cc ), .16 ); }
 #endif`;
 T.ShaderChunk.colorspace_fragment = 'gl_FragColor = linearToOutputTexel( gl_FragColor );\n' + RESA;
-export const U = { uTime: { value: 0 }, uLit: { value: Array.from({ length: N_LIT }, () => new T.Vector3(0, 0, 0)) }, uNight: { value: 0 }, uNoise: { value: null }, uFest: { value: 0 }, uHero: { value: new T.Vector3() }, uVita: { value: null }, uLampi: { value: null } };
+export const U = { uTime: { value: 0 }, uLit: { value: Array.from({ length: N_LIT }, () => new T.Vector3(0, 0, 0)) }, uNight: { value: 0 }, uNoise: { value: null }, uFest: { value: 0 }, uNeve: { value: 0 }, uHero: { value: new T.Vector3() }, uVita: { value: null }, uLampi: { value: null } };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const cc = new Map(); export const col = c => { if (c.isColor) return c; let v = cc.get(c); if (!v) cc.set(c, v = new T.Color(c)); return v; };
@@ -135,7 +135,7 @@ export const posa = t => { t.onUpdate = () => { t.onUpdate = null; const q = t.i
 export const disegni = (root, f) => root.traverse(o => { for (const m of [o.material].flat()) if (m) { for (const k in m) if (m[k]?.isTexture) f(m[k]); for (const k in m.uniforms || {}) { const t = m.uniforms[k]?.value; if (t?.isTexture) f(t); } } });
 export const pesa = (root, tranne) => { const X = new Set(), G = new Set(); let n = 0; disegni(root, t => tranne?.has(t) || X.add(t)); root.traverse(o => o.geometry && G.add(o.geometry)); for (const t of X) n += (t.image?.width || 0) * (t.image?.height || 0) * (t.generateMipmaps ? 5.33 : 4); for (const g of G) for (const a of [...Object.values(g.attributes), g.index]) if (a) n += a.count * a.itemSize * (a.array?.constructor.BYTES_PER_ELEMENT || 4); return n; };
 // ------- il dettaglio giusto per ogni distanza: MPP = metri coperti da un pixel dello schermo
-export const MPP = [.004, .008, .016, .032, .064, .128, .256], NL = MPP.length, OCCHIO = { k: .001 };
+export const MPP = [.004, .008, .016, .032, .064, .128, .256], NL = MPP.length, OCCHIO = { k: .001, n: .001, m: d => d <= 8 ? OCCHIO.n : d >= 24 ? OCCHIO.k : OCCHIO.n + (OCCHIO.k - OCCHIO.n) * (d - 8) / 16 }; // k: le cose lontane, n: quelle vicine (mai semplificate anche se il telefono fatica), m: gli animaletti
 // quanti pixel deve misurare un pezzo per essere disegnato (z grandezza, s spessore) e di quanto può sbagliare una curva (e)
 export const SOGLIA = { z: [0, 1.2, 1.3, 1.4, 1.5, 1.7, 1.7], s: [0, .5, .5, .5, .55, .6, .6], e: [.5, .4, .42, .6, .9, 1, 1], fz: .85, fs: .6 };
 export const liv = m => { let k = 0; while (k < NL - 1 && m > MPP[k]) k++; return k; };

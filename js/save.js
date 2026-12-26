@@ -5,9 +5,11 @@ const START = () => ({ v: 1, t: 0, name: '', pet: '', hearts: [1, 0, 0, 0, 0, 0,
 export const S = START();
 const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; };
 let tm = 0, db = null, me = null, busy = false, dirty = false; export const cloud = { db: null, me: null, ready: null, on: null };
-export function load() { try { const s = localStorage.getItem(KEY); if (s) merge(S, JSON.parse(s)); } catch { /* niente memoria sul dispositivo */ } return S; }
+// due copie: se la prima è rovinata si riparte dalla seconda, che è quella dell'ultima apertura riuscita
+const leggi = k => { try { const s = localStorage.getItem(k), v = s && JSON.parse(s); return v && v.v ? [v, s] : null; } catch { return null; } };
+export function load() { const a = leggi(KEY) || leggi(KEY + '-copia'); if (a) { merge(S, a[0]); try { localStorage.setItem(KEY + '-copia', a[1]); } catch { /* pieno o vietato */ } } return S; }
 async function push() { if (!db || !me) return; if (busy) { dirty = true; return; } busy = true; try { await db.doc(`data/users/${me}/diario`).set({ json: JSON.stringify(S), t: S.t }); } catch { /* riproveremo al prossimo salvataggio */ } busy = false; if (dirty) { dirty = false; setTimeout(push, 4000); } }
 let pt = 0; export function save(now) { S.t = Date.now(); clearTimeout(tm); tm = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pieno o vietato */ } if (Date.now() - pt > 15000 || now) { pt = Date.now(); push(); } }, now ? 0 : 500); }
-export function wipe() { try { localStorage.removeItem(KEY); } catch { /* niente */ } const f = START(); for (const k in S) delete S[k]; Object.assign(S, f); }
+export function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-copia'); } catch { /* niente */ } const f = START(); for (const k in S) delete S[k]; Object.assign(S, f); }
 // collega lo spazio condiviso della pagina, se c'è; restituisce true se ha trovato un salvataggio più recente
 export async function link() { try { if (!window.claude?.use) return false; const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!d) return false; db = cloud.db = d; cloud.user = u; me = cloud.me = u ? await u.id() : null; if (!me) return false; const s = await d.doc(`data/users/${me}/diario`).get(); if (s?.exists) { const v = s.data(); if (v?.t > (S.t || 0)) { merge(S, JSON.parse(v.json)); return true; } } } catch { /* si gioca comunque, salvando sul dispositivo */ } return false; }
