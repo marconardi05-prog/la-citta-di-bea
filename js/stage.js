@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { U, lerp, vita } from './core.js';
+import { U, OCCHIO, lerp, vita } from './core.js';
 import { LUCE, Ombra, conOmbra } from './motore.js';
 // scala: [nitidezza (pixel per punto), peso (quanto semplificare le cose lontane)], dal meglio al più leggero
 export const TIERS = {
@@ -53,5 +53,7 @@ export class Stage {
   scegli(c) { if (c === this.ctx) return; this.ctx = c; this.gradino(this.grs[c]); }
   gradino(i) { const S = this.Q.scala; i = Math.max(0, Math.min(S.length - 1, i)); this.grs[this.ctx] = i; if (i === this.gr) return false; const px = Math.min(devicePixelRatio || 1, S[i][0]), p = S[i][1], ug = px === this.px && p === (this.mo?.peso ?? 1); this.gr = i; if (this.mo) this.mo.peso = p; if (this.acqua) this.acqua.h = i > 4 ? 0 : this.Q.specchio || 0; if (px !== this.px) this.setPx(px); return !ug; }
   px2() { return this.r.domElement.height / 2 / Math.tan(this.cam.fov * Math.PI / 360); }
-  draw() { vita(); if (!this.ind && this.mo) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
+  // dentro una stanza si sta a due passi da tutto: il dettaglio si calcola lì, fine, senza badare a quanto la città stava risparmiando
+  vicino() { OCCHIO.k = 1.2 * Math.tan(this.cam.fov * Math.PI / 360) / this.r.domElement.height; }
+  draw() { vita(); if (!this.ind && this.mo) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } else this.vicino(); if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
 }
