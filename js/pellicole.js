@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { PI, TAU, INK, cl, mix, eo, rr, el, lg, rg, line, arc, txt, corsivo, star, heart, nuvola, bea, tarta, macaron, muso } from './disegno.js';
 import { tetti, torre } from './pitture.js';
+import { posa } from './core.js';
 export const FW = 640, FH = 360;
 const io = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, sc = (t, a, b) => cl((t - a) / (b - a)), R = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -90,6 +91,6 @@ function onde2(c) { ['#6ec6f0', '#3f9fe0', '#2a78c4'].forEach((k, j) => { c.fill
 export const bordo = (c, W, H) => { c.lineWidth = 9; c.strokeStyle = '#fff3e0'; c.strokeRect(4.5, 4.5, W - 9, H - 9); };
 export function telaLoc(id, k = 1) { const q = document.createElement('canvas'); q.width = 320 * k; q.height = 486 * k; const c = q.getContext('2d'); c.scale(k, k); (LOC[id] || LOC.presto)(c); bordo(c, 320, 486); return q; }
 const TX = new Map();
-export function locandina(id) { let t = TX.get(id); if (!t) { t = new T.CanvasTexture(telaLoc(id)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; TX.set(id, t); } return t; }
+export function locandina(id) { let t = TX.get(id); if (!t) { t = new T.CanvasTexture(telaLoc(id)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.via = () => TX.delete(id); TX.set(id, posa(t)); } return t; }
 // la locandina di un video vero: il suo fotogramma, col titolo
 export function telaVideo(v, im) { const q = document.createElement('canvas'); q.width = 320; q.height = 486; const c = q.getContext('2d'); cielo2(c, '#5a1f66', '#e8305f'); if (im) { const s = Math.max(320 / im.width, 486 / im.height), w = im.width * s, h = im.height * s; c.drawImage(im, (320 - w) / 2, (486 - h) / 2, w, h); c.fillStyle = lg(c, 250, 486, 'rgba(50,10,60,0)', 'rgba(50,10,60,.88)'); c.fillRect(0, 250, 320, 236); } else { raggi(c); heart(c, 160, 180, 84, '#ff7fa4'); } const p = String(v.t || 'Un ricordo').split(' '), L = ['']; c.font = `400 46px ${corsivo}`; for (const w of p) { const s = (L.at(-1) + ' ' + w).trim(); if (c.measureText(s).width > 286 && L.at(-1)) L.push(w); else L[L.length - 1] = s; } L.slice(0, 3).forEach((s, i, A) => txt(c, s, 160, 432 - (A.length - 1 - i) * 44, 46, '#fff6ea', { fam: corsivo, w: 400 })); if (v.d) txt(c, v.d, 160, 464, 15, '#ffd9e8'); bordo(c, 320, 486); return q; }

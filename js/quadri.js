@@ -1,7 +1,7 @@
 // La pinacoteca: capolavori rifatti con la tartarughina, e cartoline illustrate di Bea e della sua compagna di guscio.
 import * as T from 'three';
 import { PI, TAU, INK, cl, mix, rr, el, lg, rg, line, arc, txt, corsivo, star, heart, nuvola, bea, tarta, macaron, muso, abete } from './disegno.js';
-import { rng } from './core.js';
+import { posa, rng } from './core.js';
 const poly = (c, P, f) => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = f; c.fill(); };
 const colle = (c, y, a, f, w = 100, k = 1, p = 0) => { c.beginPath(); c.moveTo(-5, 200); c.lineTo(-5, y); for (let x = -5; x <= w + 5; x += 3) c.lineTo(x, y - a * Math.sin(x / w * PI * k + p)); c.lineTo(w + 5, 200); c.closePath(); c.fillStyle = f; c.fill(); };
 const fiorello = (c, x, y, s, a, b = '#ffd84a') => { for (let i = 0; i < 5; i++) el(c, x + Math.cos(i * 1.257) * s * .62, y + Math.sin(i * 1.257) * s * .62, s * .5, s * .5, a); el(c, x, y, s * .38, s * .38, b); };
@@ -41,4 +41,4 @@ export const Q = {
 };
 export const CAPOLAVORI = ['gioconda', 'notte', 'perla', 'onda', 'girasoli', 'bacio', 'urlo', 'ninfee', 'venere', 'viandante', 'gotico'], CARTOLINE = ['torre', 'monti', 'mare', 'baita', 'mongolfiera', 'luna', 'senna', 'pioggia', 'picnic', 'torta', 'giostra', 'natale'];
 export function dipingi(k, px = 512) { const q = Q[k], W = q.p >= 1 ? px : Math.round(px * q.p), H = Math.round(W / q.p), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.scale(W / 100, W / 100); c.save(); q.f(c, 100 / q.p, rng(k.length * 31 + k.charCodeAt(0))); c.restore(); return cv; }
-const TX = {}; export function quadroTex(k, px = 512) { const id = k + px; if (TX[id]) return TX[id]; const t = new T.CanvasTexture(dipingi(k, px)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.keep = true; return TX[id] = t; }
+const TX = {}; export function quadroTex(k, px = 512) { const id = k + px; if (TX[id]) return TX[id]; const t = new T.CanvasTexture(dipingi(k, px)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.via = () => { delete TX[id]; }; return TX[id] = posa(t); }

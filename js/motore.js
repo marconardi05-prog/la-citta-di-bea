@@ -73,7 +73,7 @@ export function luce({ due, foglie, rim = .22, extra = '', pars = '', mossa = ''
       if ( K > .02 && ( k < 4.5 || k > 5.5 ) ) a = K > .985 ? day * .92 : mix( vec3( .16, .50, .92 ) * ( .8 + .5 * fract( vW.y * .43 + vW.x * .11 ) ), day * .60, L );
       float nl = dot( N, uDir ); if ( nl > 0.0 ) nl *= ombraFissa( vO.xyz ) * ombraEroi( vW ); else nl = 0.0;
       vec3 o = a * .31831 * ( uSole * nl + mix( uTerra, uCielo, .5 * N.y + .5 ) ); float rf = 1.0 - clamp( dot( N, normalize( cameraPosition - vW ) ), 0.0, 1.0 );
-      o += a * rf * rf * rf * ${rim.toFixed(2)} * mix( vec3( .95, .95, 1.1 ), vec3( 1.15, .92, .92 ), L ) + gl * max( L, K > .985 ? .30 : 0.0 ) * ( .95 + .75 * uNight ) + vec3( 1.0, .72, .38 ) * ed * .55${bianco || foglie || nuvola ? '' : ' + a * ba'}${nuvola ? ' + ' + nuvola.toFixed(2) : ''};
+      o += a * rf * rf * rf * ${rim.toFixed(2)} * mix( vec3( .95, .95, 1.1 ), vec3( 1.15, .92, .92 ), L ) + ${nuvola ? '' : 'a * lampi( vW ) + '}gl * max( L, K > .985 ? .30 : 0.0 ) * ( .95 + .75 * uNight ) + vec3( 1.0, .72, .38 ) * ed * .55${bianco || foglie || nuvola ? '' : ' + a * ba'}${nuvola ? ' + ' + nuvola.toFixed(2) : ''};
       ${bianco || foglie || nuvola ? '' : LUCIDO} ${dopo}
       gl_FragColor = vec4( o, al${vicino ? ' * ve' : ''} );
       #include <tonemapping_fragment>

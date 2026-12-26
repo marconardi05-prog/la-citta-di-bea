@@ -1,6 +1,6 @@
 // Il motore: movimento, planata con la tartarughina, telecamera, comandi, scintille, cose con cui interagire.
 import * as T from 'three';
-import { U, Geo, rng, clamp, lerp, ss, propGeo, col } from './core.js';
+import { lampadaA, pesa, disegni, U, Geo, rng, clamp, lerp, ss, propGeo, col } from './core.js';
 import { LUCE } from './motore.js';
 import { R, zr, wr, dRiver, H, P, HILL, ST, along, suIsola, dKart } from './map.js';
 import { Porta } from './porte.js';
@@ -52,7 +52,7 @@ export class Game {
   update(dt) {
     this.t += dt; const t = this.t; U.uTime.value = t; if (!this.inside) this.W.upd.forEach(u => u(dt, t, this.cam.position)); if (this.jb > 0) this.jb -= dt; for (const f of [...this.ups]) f(dt, t);
     if (this.cine) this.cine(dt); else if (this.ride) this.ride.update(dt, t); else this.move(this.modal ? 0 : 1, dt); if (this.act && !this.modal) this.act.update?.(dt, t);
-    this.petMove(dt); this.camera(dt); this.inside?.update(dt, t, this.cam); U.uHero.value.copy(this.p); this.sagome(); this.fx.update(dt); this.findNear();
+    this.petMove(dt); this.camera(dt); this.inside?.update(dt, t, this.cam); U.uHero.value.copy(this.p); this.st.calore(U.uNight.value > .03 ? lampadaA(this.p.x, this.p.y, this.p.z) * U.uNight.value : 0); this.sagome(); this.fx.update(dt); this.findNear();
     const px = this.st.px2(); this.W.halo.uniforms.uPx.value = px; this.wm.uniforms.uPx.value = px; this.fx.m.uniforms.uPx.value = px; for (const m of this.W.px) m.uniforms.uPx.value = px; mood.night = U.uNight.value; mood.busy = this.act?.fast ? 1 : 0;
     this.sv = (this.sv || 0) + dt; if (this.sv > 6 && this.ground && !this.ride && !this.cine && !this.inside) { this.sv = 0; if (this.p.y > -1 && !this.act) { S.pos = [+this.p.x.toFixed(1), +this.p.y.toFixed(1), +this.p.z.toFixed(1), +this.yaw.toFixed(2)]; save(); } }
   }
@@ -91,12 +91,16 @@ export class Game {
   // entra in una stanza: id per ritrovarla, fare() la costruisce, torna = dove si riesce
   async entra(id, fare, torna, porta) {
     if (this.busy || this.act || this.ride) return; const da = this.inside, b = torna || { x: this.p.x, y: this.p.y, z: this.p.z, head: this.head + PI, yaw: this.yaw + PI }; let P = null, room = null; this.stanze ||= new Map(); if (porta && !da) try { P = porta.ante ? porta : new Porta(this, porta); } catch (e) { console.error(e); } this.busy = 1; this.modal++; if (P) await P.varca(); else sfx.porta();
-    await this.ui.sipario(async () => { let pronta = 0; try { room = this.stanze.get(id); if (!room) { room = await fare(); room.id = id; for (const [k, r] of this.stanze) if (this.stanze.size > 5 && !r.tieni && r !== da) { r.butta?.(); this.stanze.delete(k); } } else this.stanze.delete(id); this.stanze.set(id, room); P?.dentro(); room.torna = { ...b, room: da, porta: P && porta }; const q = room.ingresso; this.posto(room, q[0], q[1], q[2], q[3] ?? PI, q[4] ?? 0); room.prima?.(); this.update(.016); pronta = 1; } catch (e) { console.error(e); }
+    await this.ui.sipario(async () => { let pronta = 0; try { room = this.stanze.get(id); if (!room) { room = await fare(); room.id = id; room.mole = pesa(room.root, this.diCitta); } else this.stanze.delete(id); this.stanze.set(id, room); P?.dentro(); room.torna = { ...b, room: da, porta: P && porta }; const q = room.ingresso; this.posto(room, q[0], q[1], q[2], q[3] ?? PI, q[4] ?? 0); room.prima?.(); this.sfolla(); this.update(.016); pronta = 1; } catch (e) { console.error(e); }
       // qualcosa non si è aperto: si torna davanti alla porta, e il gioco va avanti
       if (!pronta) { try { P?.dentro(); room?.butta?.(); } catch { /* */ } room = null; this.stanze.delete(id); this.posto(da, b.x, b.y, b.z, b.head, b.yaw); } });
     this.modal--; this.busy = 0; if (!room) { this.say('pet', 'Questa porta è incastrata. Riproviamo più tardi?'); return; } S.stanze[id] = (S.stanze[id] || 0) + 1; save(); if (room.nome) this.ui.big(room.nome, room.sotto || '', 2400); room.dopo?.(S.stanze[id]); this.emit('stanza', id);
   }
-  async esci() { const r = this.inside, b = r?.torna; if (!r || this.busy) return; this.busy = 1; this.modal++; sfx.porta(); await this.ui.sipario(() => { this.posto(b.room, b.x, b.y, b.z, b.head, b.yaw); if (b.porta) (b.porta.ante ? b.porta : new Porta(this, b.porta)).esce(b); this.update(.016); }); this.modal--; this.busy = 0; }
+  // i disegni che servono alla città: quelli non si buttano mai
+  get diCitta() { if (!this._dc) { const X = this._dc = new Set(); disegni(this.world, t => X.add(t)); for (const k in U) if (U[k]?.value?.isTexture) X.add(U[k].value); } return this._dc; }
+  // le stanze già viste restano pronte finché pesano poco; le più vecchie, e quelle enormi come il museo, si liberano
+  sfolla() { const qui = new Set(), L = []; for (let r = this.inside; r; r = r.torna?.room) qui.add(r); let tot = 0; for (const [k, r] of this.stanze || []) if (!qui.has(r) && !r.tieni) { r.mole ??= pesa(r.root, this.diCitta); tot += r.mole; L.push([k, r]); } let n = L.length; for (const [k, r] of L) { if (tot <= this.Q.stanze && n < 5) break; tot -= r.mole; n--; this.stanze.delete(k); r.butta?.(); } }
+  async esci() { const r = this.inside, b = r?.torna; if (!r || this.busy) return; this.busy = 1; this.modal++; sfx.porta(); await this.ui.sipario(() => { this.posto(b.room, b.x, b.y, b.z, b.head, b.yaw); if (b.porta) (b.porta.ante ? b.porta : new Porta(this, b.porta)).esce(b); this.sfolla(); this.update(.016); }); this.modal--; this.busy = 0; }
   // eventi per desideri e scoperte
   on2(f) { (this.ls ||= []).push(f); } emit(k, v) { for (const f of this.ls || []) f(k, v); }
   gain(n, x, y, z) { S.pts += n; S.tot += n; this.ui.pts(S.pts, n); if (x != null) this.fx.burst(x, y, z, 10); save(); }
