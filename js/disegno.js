@@ -1,8 +1,13 @@
 // Matite colorate per i giochi su carta: Bea, la tartarughina, pesci, dolci, alberi e nuvole disegnati a tratto morbido.
 export const PI = Math.PI, TAU = PI * 2, INK = '#4a3563';
 export const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, eo = t => 1 - (1 - t) ** 3;
-export const rr = (c, x, y, w, h, r, f) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } };
-export const el = (c, x, y, rx, ry, f, a = 0) => { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), a, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } };
+// L'ombra morbida: una macchia sfumata già pronta, stirata in nove pezzi attorno al riquadro. Le ombre vere della tela, ricalcolate a ogni fotogramma, sui telefoni sono lentissime.
+let OMB = 0, OMY = 4; const MAC = new Map(), macchia = (r, b) => { const k = r * 128 + b; let q = MAC.get(k); if (!q) { const T = (r + b * 2) * 2 + 2; q = document.createElement('canvas'); q.width = q.height = T; const c = q.getContext('2d'); c.shadowColor = 'rgba(74,40,96,.30)'; c.shadowBlur = b; c.shadowOffsetX = 2000; c.beginPath(); c.roundRect(b - 2000, b, T - b * 2, T - b * 2, r); c.fill(); MAC.set(k, q); } return q; };
+export const sfuma = (c, x, y, w, h, r, b = 10, dy = 4) => { r = Math.round(Math.max(0, Math.min(Array.isArray(r) ? r[0] : r, w / 2, h / 2))); const q = macchia(r, b), C = r + b * 2, T = q.width, W = w + b * 2, H = h + b * 2, X = x - b, Y = y - b + dy, cx = Math.min(C, W / 2), cy = Math.min(C, H / 2), A = [[0, C, X, cx], [C, T - C * 2, X + cx, W - cx * 2], [T - C, C, X + W - cx, cx]], B = [[0, C, Y, cy], [C, T - C * 2, Y + cy, H - cy * 2], [T - C, C, Y + H - cy, cy]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = A[i], d = B[j]; if ((i === 1 && j === 1) || a[3] <= 0 || d[3] <= 0) continue; c.drawImage(q, a[0], d[0], a[1], d[1], a[2], d[2], a[3], d[3]); } };
+// quello che si disegna dentro f con rr o el prende l'ombra sotto
+export const ombra = (c, f, b = 10, dy = 4) => { OMB = b; OMY = dy; try { f(); } finally { OMB = 0; } };
+export const rr = (c, x, y, w, h, r, f) => { if (OMB && f) sfuma(c, x, y, w, h, r, OMB, OMY); c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } };
+export const el = (c, x, y, rx, ry, f, a = 0) => { if (OMB && f) sfuma(c, x - rx, y - ry, rx * 2, ry * 2, Math.min(rx, ry), OMB, OMY); c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), a, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } };
 export const lg = (c, y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((q, i) => g.addColorStop(s.length > 1 ? i / (s.length - 1) : 0, q)); return g; };
 export const rg = (c, x, y, r, ...s) => { const g = c.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r); s.forEach((q, i) => g.addColorStop(i / (s.length - 1), q)); return g; };
 export const line = (c, P, w, s, cap = 'round') => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineWidth = w; c.strokeStyle = s; c.lineCap = cap; c.lineJoin = 'round'; c.stroke(); };

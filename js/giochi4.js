@@ -4,11 +4,10 @@ import { sfx, note } from './audio.js';
 import { S, save } from './save.js';
 import { NOI } from './noi.js';
 import { rng } from './core.js';
-import { PI, TAU, INK, cl, mix, eo, rr, el, lg, rg, line, arc, txt, corsivo, star, heart, nuvola, tarta, bea, macaron, muso, abete, pesci } from './disegno.js';
+import { PI, TAU, INK, cl, mix, eo, rr, el, lg, rg, line, arc, txt, corsivo, star, heart, nuvola, tarta, bea, macaron, muso, abete, pesci, ombra } from './disegno.js';
 import { P2, FIORI, fondo, strato, tende, tetti, torre as eiffel, fra, lucido, petali, icona, viso, COL } from './pitture.js';
 const R = Math.random, PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], pick = a => a[R() * a.length | 0];
 const barra = (c, x, y, w, h, v, f = '#ff7f9d') => { rr(c, x, y, w, h, h / 2, 'rgba(255,255,255,.55)'); if (v > .01) rr(c, x + 2, y + 2, Math.max(h - 4, (w - 4) * cl(v)), h - 4, h / 2, f); };
-const ombra = (c, f) => { c.shadowColor = 'rgba(74,40,96,.25)'; c.shadowBlur = 10; c.shadowOffsetY = 4; f(); c.shadowColor = 'transparent'; c.shadowBlur = c.shadowOffsetY = 0; };
 const cuori = (c, x, y, n, tot, s = 13) => { for (let i = 0; i < tot; i++) { heart(c, x + i * s * 2.3, y + 1.5, s, 'rgba(74,40,96,.28)'); heart(c, x + i * s * 2.3, y, s, i < n ? '#ff5f8a' : 'rgba(255,255,255,.55)'); } };
 const poli = (c, P, f) => { c.fillStyle = f; c.beginPath(); P.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); };
 
