@@ -1,6 +1,7 @@
 // La pianta della città: Senna, colline, piazze, strade. Tutto quello che serve a sapere "cosa c'è qui".
 import { clamp, lerp, ss } from './core.js';
 import { Pista, PISTE, POSTI } from './pista.js';
+import { Monte } from './monte.js';
 export const R = 150;
 export const zr = x => 8 + 12 * Math.sin((x + 30) * .021) + 4 * Math.sin(x * .05);
 const bell = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
@@ -66,8 +67,18 @@ export const dKart = (x, z) => griglia(KD, x, z, 99), hKart = (x, z) => griglia(
 // il ponte della pista: altezza della strada lassù, o null
 const PO = []; for (let i = 0; i < KART.N; i++) if (KART.po[i]) PO.push(i); const PB = PO.reduce((b, i) => [Math.min(b[0], KART.x[i]), Math.max(b[1], KART.x[i]), Math.min(b[2], KART.z[i]), Math.max(b[3], KART.z[i])], [1e9, -1e9, 1e9, -1e9]);
 export const ponteKart = (x, z) => { if (x < PB[0] - 6 || x > PB[1] + 6 || z < PB[2] - 1 || z > PB[3] + 1) return null; let m = 1e9, b = 0; for (const i of PO) { const d = (x - KART.x[i]) ** 2 + (z - KART.z[i]) ** 2; if (d < m) { m = d; b = i; } } const d = -(x - KART.x[b]) * KART.tz[b] + (z - KART.z[b]) * KART.tx[b]; return m > 36 || m - d * d > 1 ? null : KART.y[b] - KART.b[b] * clamp(d, -5.7, 5.7); };
-export function H(x, z) { // altezza del terreno
+export function suolo(x, z) { // altezza del terreno, senza Cima Bea
   const r = Math.hypot(x, z); if (r > R) return z > 145 ? HI(x, z) : -40; if (dRiver(x, z) < 0) return -3;
   const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z); return h;
 }
+// ---------------------------------------------------------------- Cima Bea: la montagna con la pista da sci, dietro la chiesa
+export const SCI = new Monte(suolo, R);
+// la seggiovia: sale dritta verso nord, dal mulino alla cima
+export const SEGGIO = { x: -31.2, w: 1.35, giu: 2.62, P: [[-92.5, 3.45], [-134.5, 49.5], [-154.5, 56], [-177.6, 65.4], [-184.6, 63.7]] };
+export const dMonte = (x, z) => z < -94 ? SCI.dentro(x, z) : 99; // <0 dentro la montagna
+export function H(x, z) { if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) return Math.hypot(x, z) > R ? m : Math.max(m, suolo(x, z)); } return suolo(x, z); } // altezza del terreno
+// il muro di pietra che regge l'arrivo della pista: di qua la strada, di là la neve [x, z, quota in cima, quanto è largo il terrazzino]
+export const MURO = [[-29.3, -108.6, 0, 2.2, -27.2, -109.4], [-28.7, -106.6, 3.0, 2.2, -26.4, -107.0], [-28.3, -104.5, 4.9, 2.3, -25.9, -104.6], [-28.0, -102.4, 5.0, 2.4, -25.5, -102.6], [-27.8, -100.4, 4.85, 2.6, -25.1, -101.0], [-27.6, -98.4, 4.7, 3.2, -24.4, -99.8], [-27.0, -96.7, 4.62, 3.2, -23.8, -99.3], [-25.6, -95.75, 4.6, 3.2, -23.2, -99.2], [-23.8, -95.5, 4.6, 3.2, -22.5, -99.1], [-22.0, -95.6, 4.66, 2.6, -21.4, -98.9], [-20.9, -96.0, 0, 2.2, -20.1, -98.4]];
+const strada = (x, z) => { if (x < -34 || x > -20.9 || z < -108.6 || z > -93) return false; for (let i = 0; i < 6; i++) { const a = MURO[i], b = MURO[i + 1]; if (z >= a[1] && z <= b[1]) return x < a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } for (let i = 6; i < 10; i++) { const a = MURO[i], b = MURO[i + 1]; if (x >= a[0] && x <= b[0]) return z > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return true; };
+export const sgombro = (x, z) => dMonte(x, z) < .6 || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
 export const inHill = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1;

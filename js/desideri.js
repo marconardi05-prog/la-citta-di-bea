@@ -23,7 +23,7 @@ const TUTTI = [
   { k: 'foto', t: 'Guardare tre quadri al museo', d: 'Il Museo dei Ricordi è sotto la piramide.', ic: 'foto', n: 3 },
   { k: 'giostra', t: 'Un giro sulla giostra', d: 'È accanto alla Senna, coi cavalli che volano.', ic: 'giostra', n: 1 },
   { k: 'ruota', t: 'Salire sulla ruota panoramica', d: 'Dall’alto si vede tutto. Anche i pensieri.', ic: 'ruotona', n: 1 },
-  { k: 'kart', t: 'Un giro sui kart', d: 'Al Kartodromo, a due passi dalla Torre.', ic: 'kart', n: 1 },
+  { k: 'kart', t: 'Un giro sui kart', d: 'Al Kartodromo, a due passi dalla Torre.', ic: 'kart', n: 1 }, { k: 'sci', t: 'Una discesa con gli sci', d: 'A Cima Bea, la montagna dietro la chiesa.', ic: 'scia', n: 1 },
   { k: 'chianti', t: 'Una serata ai tavoli', d: 'Al Chianti: Anna Rita cerca una mano.', ic: 'gnam', n: 1 },
   { k: 'slurp', t: 'Un turno dietro il bancone', d: 'Da Slurp: Cannella stende, tu fai volare.', ic: 'tazza', n: 1 },
   { k: 'slurpato', t: 'Qualcosa di caldo in mano', d: 'Da Slurp offre la casa. Si beve passeggiando.', ic: 'tazza', n: 1 },
