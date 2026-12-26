@@ -10,8 +10,6 @@ import { sky } from './air.js';
 import { canale } from './canale.js';
 import { cinema } from './cinema.js';
 import { isola } from './isola.js';
-import { chianti } from './chianti.js';
-import { slurp } from './slurp.js';
 const PI = Math.PI, TAU = PI * 2, W0 = '#fffaf0', GOLD = '#ffc83d', VIVI = ['#ff3f66', '#ff8a24', '#ffd21f', '#2fc46a', '#2f9fff', '#a04df0', '#ff7fb8'];
 export async function decorate(X) {
   const { W, Q, C, H1, tr, add, mo, maskAt } = X, r = rng(2024), D = new Geo(), full = 1;
@@ -50,5 +48,5 @@ export async function decorate(X) {
   mo.fisso(D);
   // ------------------------------------------------ barche sulla Senna
   { const mk = (c, v) => { const G = new Geo(); G.at(0, 0, 0, PI / 2); const p = [[0, 1.55, .42], [.42, .9, .30], [.56, 0, .28], [.46, -.9, .30], [.30, -1.25, .34]]; for (let i = 0; i < p.length - 1; i++) for (const s of [-1, 1]) { const [x0, z0, y0] = p[i], [x1, z1, y1] = p[i + 1], A = [s * x0, y0, z0], B2 = [s * x1, y1, z1], c0 = [s * x1 * .6, -.12, z1 * .94], c1 = [s * x0 * .6, -.12, z0 * .94]; s > 0 ? G.quad(c1, c0, B2, A, c, [.8, .8, 1, 1]) : G.quad(c0, c1, A, B2, c, [.8, .8, 1, 1]); G.rod(A, B2, .035, W0, 5); G.quad([0, .02, z0 * .94], [s * x0 * .8, .04, z0 * .94], [s * x1 * .8, .04, z1 * .94], [0, .02, z1 * .94], '#d99a5a'); } G.quad([-.30, -.1, -1.2], [.30, -.1, -1.2], [.30, .34, -1.25], [-.30, .34, -1.25], c); for (const z of [-.5, .35]) G.box(0, .16, z, .84, .05, .22, '#b5713a'); if (v % 2) { G.rod([0, .1, .1], [0, 1.9, .1], .03, '#b5713a', 5); G.quad([0, .5, .06], [0, .5, -1.0], [0, 1.85, .06], [0, 1.85, .06], W0); G.quad([0, .5, .16], [0, .45, 1.2], [0, 1.7, .14], [0, 1.7, .14], VIVI[(v + 2) % 7]); G.quad([0, 1.9, .1], [0, 1.82, -.26], [0, 1.74, .1], [0, 1.74, .1], '#ff3f66'); } else { for (let i = 0; i < 12; i++) { const a = i * 2.4; G.ball(Math.sin(a) * .22, .28 + (i % 3) * .05, -.05 + Math.cos(a) * .22, .10, i % 3 ? VIVI[(i + v) % 7] : '#3fae4a', 6); } G.rod([0, .3, 1.1], [0, .95, 1.3], .022, '#3a3a78', 4); } G.lit(1, () => G.lathe(0, .72, 1.32, [[.05, 0], [.10, .06], [.10, .18], [.05, .24]], '#ffd27a', 8)); G.up(); return G.build(); }, L2 = []; for (let i = 0; i < 6; i++) { const o = add(mk(VIVI[(i * 2) % 7], i)); L2.push({ o, x: -132 + i * 27, v: (i % 2 ? 1 : -1) * (.7 + r() * .4), l: ((i * 5) % 3 - 1) * 2.4 }); } W.boats = L2; const lo = -138, hi = 14; W.upd.push((dt, t) => { for (const b of L2) { b.x += b.v * dt; if (b.x > hi) b.v = -Math.abs(b.v); if (b.x < lo) b.v = Math.abs(b.v); const z = zr(b.x) + b.l, a = Math.atan2(zr(b.x + 1) - zr(b.x), 1); b.o.position.set(b.x, -1.12 + Math.sin(t * 1.3 + b.x) * .05, z); b.r = lerp(b.r ?? 0, b.v > 0 ? 0 : PI, Math.min(1, dt * 1.2)); b.o.rotation.set(Math.sin(t * 1.1 + b.x * .3) * .05, -a + b.r, 0); } }); }
-  X.D = null; sky(X, r); await canale(X); await cinema(X); await isola(X); await chianti(X); await slurp(X);
+  X.D = null; sky(X, r); await canale(X); await cinema(X); await isola(X);
 }

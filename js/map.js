@@ -36,10 +36,6 @@ export const BR = [
 // sotto i ponti: quanto è alto l'arco sopra l'acqua
 export const arcoY = (b, z) => { const L = b.z1 - b.z0, t = clamp((z - b.z0) / L), u = (t * (L > 14 ? 2 : 1)) % 1; return Math.min(-.02, -2.6 + 2.6 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2))) + Math.min(bridgeY(b, z), 1) * .55; };
 // pontili della barchetta: [x, sponda (-1 nord, 1 sud)]; la scaletta scende lungo il muro
-// riquadri tenuti liberi da cespugli e fiori: ci nasce qualcosa di costruito
-export const VENEZIA = { x: 41, z: -14.9, hx: 8.2, hz: 10.6 }, SLURP = { x: -87.0, z: -18.0, hx: 6.8, hz: 3.3 }, VUOTI = [VENEZIA, SLURP];
-// qui niente alberi: coprirebbero una facciata a chi arriva dalla strada
-export const SGOMBRI = [{ x: 34, z: -2.2, hx: 2.4, hz: 2.4 }, { x: -84.7, z: -9.1, hx: .7, hz: .7 }, { x: -92.0, z: -20.2, hx: 1.9, hz: 2.0 }];
 export const PONTILI = [[-57, -1], [20, -1], [88, -1], [-40, 1], [-92, 1], [122, 1]].map(([x, s]) => { const f = u => zr(u) + s * wr(u), a = Math.atan2(f(x + 3) - f(x - 3), 6), ry = -a + (s < 0 ? 0 : Math.PI), c = Math.cos(ry), n = Math.sin(ry); return { x, z: f(x), s, ry, w: (lx, lz) => [x + lx * c + lz * n, f(x) - lx * n + lz * c] }; });
 export const suPontile = (x, z, m = 1) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > -1.6 - m && a < 8.4 + m && b > -1.6 - m && b < 3 + m; });
 // la zatterina in fondo al pontile, quella dove si pesca
