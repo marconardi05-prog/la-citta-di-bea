@@ -5,6 +5,8 @@ export const CAT = [
   { id: 'veloce', nome: 'Veloce', sotto: 'Gli avversari ci credono', v: 15.8, ia: [.96, .94, .915, .89, .86], freddo: .75, premi: [20, 14, 10, 7, 5, 4] },
   { id: 'scatenata', nome: 'Scatenata', sotto: 'Qui si derapa sul serio', v: 18.2, ia: [.975, .955, .93, .905, .875], freddo: .55, premi: [32, 22, 15, 10, 7, 5] }];
 const TENUTA = 21; // quanto tengono le gomme: più si va forte, più la curva si allarga (e allora o si frena o si derapa)
+// come si guida col dito: a = quanto il muso si scosta dalla strada, kp = quanto è svelto a mettersi lì, segue = quanta curva fa da solo, av = quanto guarda avanti (secondi)
+export const GUIDA = { a: .46, kp: 5, segue: .92, av: .10, vede: 14 };
 const G = 25, SOGLIE = [.60, 1.35, 2.35], DURATE = [.55, 1.0, 1.6]; export { SOGLIE };
 export const SORPRESE = { turbo: 'Cioccolata bollente', macaron: 'Macaron volante', bolla: 'Bolla di sapone', panna: 'Panna scivolosa' };
 export class Gara {
@@ -40,17 +42,20 @@ export class Gara {
   // ---------------------------------------------------------------- chi guida davvero
   pilota(k, dt, inp, corsa) {
     const P = this.P, c = this.cat, w = this.largo(k), D = abs(k.d), erba = D > w + .25 && k.terra; let x = clamp(inp.x || 0, -1, 1);
-    // un aiuto gentile: se non si tocca lo sterzo segue un po' la strada, e non lascia finire dritte sull'erba
-    if (this.q.aiuto && corsa && !k.der && k.giro <= 0) { const la = 4.5 + k.vf * .42, [tx, , tz] = P.punto(k.s + la, clamp(k.d, -w + 1.7, w - 1.7)), e = -dA(k.h, Math.atan2(tx - k.x, tz - k.z)), A = clamp(e * 2.2, -1, 1), o = sign(x) === sign(k.d) ? clamp((D - w + 2) / 1.6) : 0; x = clamp(lerp(x + A * .82 * (1 - abs(x)), x * .35 + A * .75, o), -1, 1); }
+    // il dito non gira il volante: sceglie da che parte stare. Il kart segue la strada, e più si spinge più taglia verso quel lato;
+    // nelle curve strette allarga un filo, e verso l'erba smette di spingere. Senza aiuto è tutto in mano a chi guida
+    const guida = this.q.aiuto && corsa && !k.der && k.giro <= 0 && k.vf > .5, cu = P.val('k', k.s + k.vf * GUIDA.av); let gi = 0;
     if (k.giro > 0) { k.giro -= dt; x = 0; k.ruota += dt * 13; if (k.giro <= 0) { k.ruota = 0; k.salvo = 1.6; } }
-    k.ster += (x - k.ster) * min(1, dt * (k.der ? 13 : inp.pollice ? 24 : 13)); const sh = sin(k.h), ch = cos(k.h); let vf = k.vx * sh + k.vz * ch, vl = -k.vx * ch + k.vz * sh; const v0 = hypot(vf, vl), tu = k.turbo > 0; if (tu) k.turbo = max(0, k.turbo - dt);
-    let V = c.v * (1 + .006 * min(10, k.stelle)) * (tu ? 1.33 : 1) * (erba && !tu ? .56 : 1); if (!corsa) V = 0; else if (this.q.aiuto && !k.der && !erba) { let km = 0; for (let j = 0; j < 14; j += 3) km = max(km, abs(P.k[P.w(k.i + j)])); V = min(V, sqrt(TENUTA * 1.2 / max(km, .004)) * (tu ? 1.1 : 1)); }
+    const xd = k.giro > 0 ? 0 : clamp(inp.xd ?? x, -1, 1); k.pol = (k.pol || 0) + ((k.der || !guida ? xd : x) - (k.pol || 0)) * min(1, dt * (k.der ? 13 : inp.pollice ? 24 : 13)); const sh = sin(k.h), ch = cos(k.h); let vf = k.vx * sh + k.vz * ch, vl = -k.vx * ch + k.vz * sh; const v0 = hypot(vf, vl), tu = k.turbo > 0; if (tu) k.turbo = max(0, k.turbo - dt);
+    let V = c.v * (1 + .006 * min(10, k.stelle)) * (tu ? 1.33 : 1) * (erba && !tu ? .56 : 1); if (!corsa) V = 0; else if (this.q.aiuto && !k.der && !erba) { let km = 0; for (let j = 0, n = max(14, k.vf * 1.33 * GUIDA.vede / 14); j < n; j += 3) km = max(km, abs(P.k[P.w(k.i + j)])); V = min(V, sqrt(TENUTA * 1.2 / max(km, .004)) * (tu ? 1.1 : 1)); }
     if (k.giro > 0) vf *= Math.exp(-2.6 * dt); else if (inp.freno && corsa) vf = max(-4.5, vf - (vf > 0 ? 24 : 9) * dt); else if (vf > V) vf += (V - vf) * min(1, (erba ? 4.2 : 1.7) * dt); else if (k.terra) { const q = vf / max(V, .1); vf = min(V, vf + (tu ? 34 : 12.5) * (1 - q * q * (tu ? .2 : 1)) * dt); }
     // la derapata: un saltello, poi il kart si mette di traverso finché si tiene premuto
     if (inp.der && !k.pd && k.terra && corsa && k.giro <= 0) { k.vy = 2.3; k.terra = false; k.salta = 1; this.on('saltello', k); } if (inp.der && !k.pd && !k.terra && k.lancio > 0 && k.aria < .34 && !k.trick) { k.trick = 1; this.on('trick', k); } k.pd = inp.der; if (!inp.der) k.salta = 0;
-    if (k.salta && k.terra && !k.der && abs(k.ster) > .22 && vf > 6) { k.der = sign(k.ster); k.car = 0; k.liv = 0; this.on('derapa', k); }
-    if (k.der) { const den = k.ster * k.der; if (k.terra) k.car += dt * (.62 + .50 * max(0, den)); let l = 0; while (l < 3 && k.car > SOGLIE[l]) l++; if (l > k.liv) { k.liv = l; this.on('carica', k, l); } if (!inp.der || vf < 5 || erba || k.giro > 0) { const b = !inp.der && k.liv ? k.liv : 0; k.der = 0; k.salta = 0; k.car = 0; k.liv = 0; if (b) this.turbo(k, DURATE[b - 1], b, 'derapata'); else this.on('finederapa', k); } }
-    const vv = max(0, vf), gira = k.der ? k.der * (1.12 + .92 * k.ster * k.der) : k.ster * min(vv * .56, 2.25, TENUTA / max(vv, 4)) * (vf < -.2 ? -1 : 1), pre = lerp(k.gv || 0, gira * (k.terra ? 1 : .55), min(1, dt * (k.der ? 14 : 24))); k.gv = pre; k.h -= pre * dt;
+    const vd = abs(xd) > .22 ? xd : guida && abs(cu) > .045 ? cu : 0; if (k.salta && k.terra && !k.der && vd && vf > 6) { k.der = sign(vd); k.pol = xd; k.car = 0; k.liv = 0; this.on('derapa', k); }
+    if (k.der) { const den = k.pol * k.der; if (k.terra) k.car += dt * (.62 + .50 * max(0, den)); let l = 0; while (l < 3 && k.car > SOGLIE[l]) l++; if (l > k.liv) { k.liv = l; this.on('carica', k, l); } if (!inp.der || vf < 5 || erba || k.giro > 0) { const b = !inp.der && k.liv ? k.liv : 0; k.der = 0; k.salta = 0; k.car = 0; k.liv = 0; if (b) this.turbo(k, DURATE[b - 1], b, 'derapata'); else this.on('finederapa', k); } }
+    const vv = max(0, vf), gm = min(vv * .56, 2.25, TENUTA / max(vv, 4));
+    if (guida && !k.der) { const fu = sign(k.pol) === sign(k.d) ? clamp((w + .1 - D) / 1.4) : 1, rie = D > w - .4 ? sign(k.d) * min(.34, (D - w + .4) * .24) : 0; gi = clamp(cu * vv * GUIDA.segue - dA(k.h, P.verso(k.s + vv * GUIDA.av) - k.pol * GUIDA.a * fu + rie) * GUIDA.kp, -gm, gm); }
+    const gira = k.der ? k.der * (1.12 + .92 * k.pol * k.der) : guida ? gi : k.pol * gm * (vf < -.2 ? -1 : 1), pre = lerp(k.gv || 0, gira * (k.terra ? 1 : .55), min(1, dt * (k.der ? 14 : 24))); k.gv = pre; k.h -= pre * dt; k.ster += ((k.der || !guida ? k.pol : clamp(gira / max(1.1, gm), -1, 1)) - k.ster) * min(1, dt * 14);
     const g = k.terra ? k.der ? 4.3 : erba ? 5 : 10 : .4, vl1 = vl * Math.exp(-g * dt), q = hypot(vf, vl), q1 = hypot(vf, vl1); if (q1 > .01) vf *= lerp(1, q / q1, k.der ? .93 : .80); vl = vl1; const s2 = sin(k.h), c2 = cos(k.h); k.vx = s2 * vf - c2 * vl; k.vz = c2 * vf + s2 * vl; k.vf = vf; k.v = hypot(vf, vl); k.sci = vl;
     k.x += k.vx * dt; k.z += k.vz * dt; const o = P.dove(k.x, k.z, k.i, this._o ||= {}); k.i = o.i; k.s = o.s; k.d = o.d;
     // le barriere morbide: si scivola via, senza fermarsi mai
