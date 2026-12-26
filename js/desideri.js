@@ -23,6 +23,7 @@ const TUTTI = [
   { k: 'foto', t: 'Guardare tre quadri al museo', d: 'Il Museo dei Ricordi è sotto la piramide.', ic: 'foto', n: 3 },
   { k: 'giostra', t: 'Un giro sulla giostra', d: 'È accanto alla Senna, coi cavalli che volano.', ic: 'giostra', n: 1 },
   { k: 'ruota', t: 'Salire sulla ruota panoramica', d: 'Dall’alto si vede tutto. Anche i pensieri.', ic: 'ruotona', n: 1 },
+  { k: 'kart', t: 'Un giro sui kart', d: 'Al Kartodromo, a due passi dalla Torre.', ic: 'kart', n: 1 },
   { k: 'scivolo', t: 'Lo scivolo di cioccolato', d: 'Oltre il ponte di cialda.', ic: 'scivolo', n: 1 },
 ];
 export function oggi() { const o = S.wish ||= {}; if (o.d !== today()) { const q = rng([...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 11)), prima = (o.l || []).map(w => w.k), P = TUTTI.map((w, i) => i).filter(i => !prima.includes(TUTTI[i].k)), L = []; while (L.length < 3) L.push(P.splice(q() * P.length | 0, 1)[0]); if (o.fin && o.d) { const g = (new Date(today()) - new Date(o.d)) / 864e5; if (g > 1.5) S.streak = 0; } else if (o.d) S.streak = 0; o.d = today(); o.l = L.map(i => ({ k: TUTTI[i].k, v: 0, u: [] })); o.fin = 0; save(); } return o.l.map(w => ({ ...TUTTI.find(t => t.k === w.k), w })); }

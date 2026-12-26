@@ -2,6 +2,7 @@
 import { IC, el } from './ui.js';
 import { S } from './save.js';
 import { P, PONTILI, CIO } from './map.js';
+import { POSTI } from './pista.js';
 import { PLACES } from './acts.js';
 import { SIGNS } from './house.js';
 import { BOTTEGHE } from './negozi.js';
@@ -24,6 +25,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'cafe', n: 'Piazza del Dolce', i: 5, ic: 'tazza', c: '#ff8a5a', p: [P.cafe.x, P.cafe.z, 1], x: 90, z: -34.5, ry: 0, g: 1 },
   { k: 'lux', n: 'Giardino delle Lucciole', i: 6, ic: 'fiore', c: '#3fb86a', p: [P.lux.x, P.lux.z, 1], x: 56, z: 72.5, ry: PI, g: 1 },
   { k: 'caro', n: 'La giostra', d: 'I cavalli volano sopra i tetti', ic: 'giostra', c: '#ff6f9a', p: [P.caro.x, P.caro.z, 5], x: P.caro.x + 1, z: P.caro.z - 9.5, ry: PI, g: 1 },
+  { k: 'kart', n: 'Kartodromo di Bea', d: 'Tredici curve, un ponte e cinque avversari', ic: 'kart', c: '#7a5cf0', p: [POSTI.cancello[0] + 1, POSTI.cancello[1] + 1.5, 3], x: -41.4, z: 60.2, ry: PI, pt: .16, g: 1 },
   { k: 'porto', n: 'Porto delle Lanterne', i: 7, ic: 'cuore', c: '#2f9fd8', p: [-10, 21, 0], x: -5.6, z: 22.4, ry: -.5 },
   { k: 'wheel', n: 'Ruota panoramica', d: 'Un giro in cabina, lassù', ic: 'ruotona', c: '#7a6cf0', p: [P.wheel.x, P.wheel.z, 10], x: P.wheel.x, z: P.wheel.z + 9, ry: 0, g: 1 },
   { k: 'mill', n: 'Il mulino', d: 'Gira anche quando non c’è vento', ic: 'mulino', c: '#e0563f', p: [P.mill.x, P.mill.z, 9], x: P.mill.x - 5, z: P.mill.z + 11, ry: -.42, pt: .08 },

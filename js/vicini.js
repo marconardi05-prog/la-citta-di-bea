@@ -29,7 +29,7 @@ export const TEMI = [
 export const NT = TEMI.length;
 export let CASE = [];
 // numera le case: porta -> numero civico
-export function elenco(W) { const b = W.home?.porta; CASE = W.doors.filter(d => (d.spec || {}).shop == null && d !== b && !d.museo && !(d.spec?.seed === 77)); CASE.forEach((d, j) => { d.j = j; }); return CASE; }
+export function elenco(W) { const b = W.home?.porta; CASE = W.doors.filter(d => (d.spec || {}).shop == null && d !== b && !d.museo && !(d.spec?.seed === 77)); CASE.forEach((d, j) => { d.j = j; }); if (S.pacco && !(CASE[S.pacco.a] && CASE[S.pacco.da])) S.pacco = null; return CASE; }
 export const casa = j => { const t = j % NT, v = (j / NT | 0) % 6, [k, so, N] = TEMI[t]; return { j, t, v, k, so, nome: N[v] }; };
 // ---- dove si trova: il monumento più vicino
 const DOVE = { troc: 'dalle parti del Trocadéro', tower: 'ai piedi della Torre', arc: 'vicino all’Arco', wheel: 'vicino alla ruota', louvre: 'accanto al museo', cafe: 'nella piazza dei caffè', notre: 'sull’isola di Notre-Dame', lux: 'vicino ai giardini', caro: 'vicino alla giostra', home: 'proprio nel tuo quartiere', mont: 'sulla collina', mill: 'sotto il mulino', canale: 'vicino a Canale d’Agordo', cine: 'vicino al cinema' };

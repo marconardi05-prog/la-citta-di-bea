@@ -3,6 +3,7 @@ import * as T from 'three';
 import { clamp, lerp } from './core.js';
 import { H, R, dRiver, suIsola } from './map.js';
 import { sfx, seq } from './audio.js';
+import { S } from './save.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, ss = k => k * k * (3 - 2 * k), V = new T.Vector3();
 // un punto libero vicino a dove si vuole arrivare
 export function libero(g, x, z, ry) {
@@ -20,4 +21,8 @@ export async function viaggia(g, q) {
   t = 0; await frame(dt => { t += dt; const k = clamp(t / 1.25), e = 1 - (1 - k) * (1 - k); p.set(P[0], P[1] + 5 * (1 - e), P[2]); g.glide = k < .92 ? 1 : 0; R0.position.copy(p); R0.rotation.set(0, g.head, 0); g.hero.update(dt, 0, 1 - ss(clamp((k - .8) * 5)), 0); return k >= 1; });
   g.glide = 0; g.air = 0; g.ground = true; g.v.set(0, 0, 0); g.safe.copy(p); sfx.land(); g.fx.burst(p.x, p.y + .1, p.z, 16, ['#ffe27a', '#ffffff', '#ffc3dc'], 2, .16, .7, 1); g.modal = Math.max(0, g.modal - 1); g.busy = 0; if (q.nome) { g.ui.big(q.nome, q.sotto || '', 2200); seq([72, 76, 79], .09, .14); } q.poi?.(); return true;
 }
-export function setup(g) { g.viaggia = q => viaggia(g, q); }
+export function setup(g) {
+  g.viaggia = q => viaggia(g, q);
+  // la città cambia da una versione all'altra: se dove eri rimasta adesso c'è un muro, si riparte lì accanto
+  const p = g.p; if (S.pos && g.W.solids.hit(p.x, p.y + .6, p.z, .3)) { p.set(...libero(g, p.x, p.z, g.yaw)); g.safe.copy(p); g.tgt.copy(p); g.pp.set(p.x + .7, p.y, p.z + .7); g.tele = 1; }
+}
