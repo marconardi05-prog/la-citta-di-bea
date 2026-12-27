@@ -1,13 +1,13 @@
 // Il volo rapido: la tartarughina la solleva, un sipario a cuore, e si atterra nel posto scelto.
 import * as T from 'three';
 import { clamp, lerp } from './core.js';
-import { H, R, dRiver, suIsola } from './map.js';
+import { H, bordo, dRiver, suIsola } from './map.js';
 import { sfx, seq } from './audio.js';
 import { S } from './save.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, ss = k => k * k * (3 - 2 * k), V = new T.Vector3();
 // un punto libero vicino a dove si vuole arrivare
 export function libero(g, x, z, ry) {
-  const C = g.W.solids, va = (X, Z) => { const h = H(X, Z); if (h < -.6 || dRiver(X, Z) < 1 || Math.hypot(X, Z) > R - 2 && !suIsola(X, Z, 1.5)) return null; const t = C.top(X, Z, h + .6, .5, .3).h; return Math.abs(t - h) < .35 && !C.hit(X, t + .6, Z, .42) ? t : null; };
+  const C = g.W.solids, va = (X, Z) => { const h = H(X, Z); if (h < -.6 || dRiver(X, Z) < 1 || bordo(X, Z) < 2 && !suIsola(X, Z, 1.5)) return null; const t = C.top(X, Z, h + .6, .5, .3).h; return Math.abs(t - h) < .35 && !C.hit(X, t + .6, Z, .42) ? t : null; };
   const a0 = ry ?? 0; for (let r = 0; r < 14; r += .7) for (let i = 0; i < (r ? 14 : 1); i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / 14, X = x + sin(a) * r, Z = z + cos(a) * r, y = va(X, Z); if (y != null) return [X, y, Z]; } return [x, Math.max(0, H(x, z)), z];
 }
 // q: { x, z, y?, ry?: da che parte sta la telecamera, nome, sotto, poi() }

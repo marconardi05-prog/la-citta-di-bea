@@ -149,6 +149,21 @@ export const ACC = {
   sciarpa: g => { g.ring(0, .150, .098, .092, .021, '#5b9cff', 22, 8); for (let i = 0; i < 3; i++) g.box(.050, .118 - i * .030, .176 - i * .004, .036, .030, .016, i % 2 ? '#ffffff' : '#5b9cff', { b: .004 }); },
   ali: g => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { g.at(s * (.085 + i * .030), .215 + i * .020, -.055 - i * .006, 0, [.75, 1.6, .28], 0, -s * (.75 + i * .22)); g.ball(0, 0, 0, .042 - i * .005, i % 2 ? '#ffe3ee' : '#ffffff', 9); g.up(); } },
 };
+// la tartarughina scolpita: gli stessi volumi di quella vera, per farne statue e fontane.
+// C: { pelle, pancia, a, b, solco, bordo, cuore, basco, occhi }; g: grana in metri (0 = tutti i dettagli); su: quanto alza la testa
+export function scolpita(G, C, { g = 0, su = 0, basco = true, pinne = [.10, -.30, .15, -.22], extra } = {}) {
+  const K = {}, k = (n, d) => K[n] = lin(C[n] || C[d] || '#ffffff'); k('pelle'); k('pancia', 'pelle'); k('skin', 'pelle'); K.skin = K.pelle; k('a', 'pelle'); k('b', 'a'); k('solco', 'b'); k('bordo', 'a'); k('cuore', 'a'); k('basco', 'a');
+  const pezzo = (n, sx = 1) => {
+    const q = shape(n, K, { ao: .55 }), P = q.attributes.position.array, N = q.attributes.normal.array, A = q.attributes.color.array, I = q.index.array, nv = P.length / 3, v0 = G.n, i0 = G.I.length, c = new T.Color(); let dove = null, n1 = nv;
+    if (g) { const M = new Map(), S = []; dove = new Uint32Array(nv); for (let i = 0; i < nv; i++) { const h = Math.round(P[i * 3] / g) + ',' + Math.round(P[i * 3 + 1] / g) + ',' + Math.round(P[i * 3 + 2] / g); let j = M.get(h); if (j == null) { M.set(h, j = S.length); S.push(new Float64Array(10)); } dove[i] = j; const s = S[j]; for (let e = 0; e < 3; e++) { s[e] += P[i * 3 + e]; s[3 + e] += N[i * 3 + e]; s[6 + e] += A[i * 3 + e]; } s[9]++; } for (const s of S) { const w = 1 / s[9]; G.v(s[0] * w * sx, s[1] * w, s[2] * w, s[3] * sx, s[4], s[5] || 1e-6, c.setRGB(s[6] * w, s[7] * w, s[8] * w)); } n1 = S.length; }
+    else for (let i = 0; i < nv; i++) G.v(P[i * 3] * sx, P[i * 3 + 1], P[i * 3 + 2], N[i * 3] * sx, N[i * 3 + 1], N[i * 3 + 2], c.setRGB(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]));
+    for (let i = 0; i < I.length; i += 3) { let a = I[i], b = I[i + 1], d = I[i + 2]; if (dove) { a = dove[a]; b = dove[b]; d = dove[d]; if (a === b || b === d || a === d) continue; } sx < 0 ? G.I.push(v0 + a, v0 + d, v0 + b) : G.I.push(v0 + a, v0 + b, v0 + d); } G.seg(0, v0, n1, 0, i0); q.dispose();
+  };
+  for (const n of ['tCorpo', 'tGuscio', 'tBordo', 'tCuore']) pezzo(n);
+  G.at(0, .170, .110, 0, 1, -su); G.at(0, -.170, -.110); pezzo('tTesta'); if (basco) pezzo('tBasco'); if (C.occhi) { const e = data.j._.tEye, su3 = (x, y, o = 0) => { const f = Math.sqrt(Math.max(0, 1 - (x / .124) ** 2 - ((y - .228) / .1125) ** 2)); return [x, y, .180 + .113 * f + o]; }; for (const s of [-1, 1]) { G.ball(s * e[0], e[1], e[2] - .002, .0225, C.occhi, 14); if (!g) { G.ball(s * e[0] + .007, e[1] + .010, e[2] + .017, .0066, '#ffffff', 7); G.ball(s * e[0] - .006, e[1] - .008, e[2] + .019, .0032, '#ffffff', 6); G.ball(...su3(s * .080, .186, -.011), .019, C.guance || C.cuore, 9, .72); } } if (!g) { const L = []; for (let i = 0; i <= 8; i++) { const x = (i / 4 - 1) * .026; L.push(su3(x, .184 + 14 * x * x, .001)); } G.pipe(L, .0030, C.occhi, 5); } } if (extra) extra(G); G.up(); G.up();
+  for (const s of [-1, 1]) { G.at(s * .112, .098, .070, s * pinne[0], 1, 0, s * pinne[1]); pezzo('tPinna', s); G.up(); G.at(s * .100, .084, -.140, s * pinne[2], 1, 0, s * pinne[3]); pezzo('tPinnetta', s); G.up(); }
+  return G;
+}
 export class Pet {
   constructor(q = {}) {
     const nl = this.nl = q.fur || 14, X = data.j._, b = this.body = new T.Group(); this.root = new T.Group(); this.root.add(b); Object.assign(this, { t: 0, ph: 0, joy: 0, sad: 0, sleep: 0, blink: 1.5, glow: .5 });

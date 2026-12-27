@@ -3,6 +3,12 @@ import { clamp, lerp, ss } from './core.js';
 import { Pista, PISTE, POSTI } from './pista.js';
 import { Monte } from './monte.js';
 export const R = 150;
+// La riva non è un cerchio. In ogni direzione l'isola arriva fin qui: [gradi, metri] (0 sud, 90 est, 180 nord, 270 ovest).
+// A nord resta il cerchio pieno, perché lì si appoggia Monte Faloria; a est e a nord-ovest la città è più raccolta.
+const RIVA = [[0, 150], [21, 150], [27, 147], [33, 141], [40, 133], [46, 127.5], [53, 122], [60, 118], [68, 115.5], [78, 114.5], [97, 114.5], [106, 115.5], [114, 117], [121, 119], [127, 123], [132, 129], [135, 139], [138, 150], [212, 150], [215.5, 139], [220, 126.5], [225, 122], [233, 123.5], [242, 122.5], [250, 124], [257, 127], [262, 129], [276, 129.5], [280, 140], [283.5, 150], [360, 150]];
+const NR = 1440, RT = (() => { const L = new Float32Array(NR + 1); let i = 0; for (let k = 0; k <= NR; k++) { const a = k / NR * 360; while (a > RIVA[i + 1][0]) i++; const [a0, r0] = RIVA[i], [a1, r1] = RIVA[i + 1]; L[k] = lerp(r0, r1, (a - a0) / (a1 - a0)); } let A = L; for (let g = 0; g < 2; g++) { const B = A.slice(); for (let k = 0; k <= NR; k++) { let s = 0; for (let j = -8; j <= 8; j++) s += A[(k + j + NR) % NR]; B[k] = s / 17; } A = B; } /* un filo di onda dove la costa è bassa, il cerchio esatto dove serve */ return A.map((r, k) => { const w = clamp((149.9 - r) / 14), a = k / NR * Math.PI * 2; return r > 149.85 ? 150 : r + w * (.9 * Math.sin(a * 19 + 1) + .5 * Math.sin(a * 41)); }); })();
+export const riva = (x, z) => { const u = (Math.atan2(x, z) / (Math.PI * 2) + 1) % 1 * NR, i = u | 0; return RT[i] + (RT[i + 1 > NR ? 0 : i + 1] - RT[i]) * (u - i); };
+export const bordo = (x, z) => riva(x, z) - Math.hypot(x, z); // quanto manca alla riva: sotto zero si è già fra le nuvole
 export const zr = x => 8 + 12 * Math.sin((x + 30) * .021) + 4 * Math.sin(x * .05);
 const bell = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 export const wr = x => 8.6 + 10 * bell(x, 48, 24);
@@ -11,22 +17,27 @@ export const isle = (x, z) => ((x - ISLE.x) / ISLE.a) ** 2 + ((z - zr(x)) / ISLE
 export const HILL = { x: 14, z: -98, h: 17, r0: 12, r1: 47 };
 const stairs = { x: HILL.x, hw: 3.4, z0: HILL.z + HILL.r1 + 1, z1: HILL.z + HILL.r0 - .5 };
 export const STAIRS = stairs;
-export const P = { troc: { x: -66, z: -27, r: 14 }, tower: { x: -66, z: 46, r: 22 }, arc: { x: -104, z: -62, r: 16 }, wheel: { x: -34, z: -24, r: 13 }, louvre: { x: 8, z: -17, r: 24 }, cafe: { x: 90, z: -42, r: 13 }, notre: { x: ISLE.x, z: ISLE.z, r: 18 }, lux: { x: 56, z: 86, r: 31 }, caro: { x: -14, z: 50, r: 11.5 }, home: { x: -108, z: 44, r: 10 }, mont: { x: HILL.x, z: HILL.z, r: 14 }, mill: { x: -23, z: -86, r: 7 }, canale: { x: -87, z: -27, r: 6.6 }, cine: { x: 83, z: -16.2, r: 10.6 } };
+export const P = { troc: { x: -66, z: -27, r: 14 }, tower: { x: -66, z: 46, r: 22 }, arc: { x: -84, z: -62, r: 16 }, wheel: { x: -34, z: -24, r: 13 }, louvre: { x: 8, z: -17, r: 24 }, cafe: { x: 90, z: -42, r: 13 }, notre: { x: ISLE.x, z: ISLE.z, r: 18 }, lux: { x: 56, z: 86, r: 31 }, caro: { x: -14, z: 50, r: 11.5 }, piazza: { x: -112, z: 46, r: 21.5 }, home: { x: -134, z: 46, r: 12 }, mont: { x: HILL.x, z: HILL.z, r: 14 }, mill: { x: -23, z: -86, r: 7 }, canale: { x: -87, z: -27, r: 6.6 }, cine: { x: 83, z: -16.2, r: 10.6 }, stagno: { x: -106, z: -37, r: 12 }, frutteto: { x: 87, z: -73, r: 14 } };
+// la piazza delle botteghe: le facciate stanno sul cerchio. Tre strade ci arrivano (nord il ponte, est la Torre, sud le case) e a ovest si apre sul cancello di Bea, in asse con la fontana e con la Torre
+export const PIAZZA = { ...P.piazza, R: 16, fonte: 2.5 };
 // strade: [semi-larghezza, punti, {lati con case, alberi}]
-const quay = (sgn, a, b) => { const p = []; for (let x = a; x <= b + .1; x += 9) p.push([x, zr(x) + sgn * (wr(x) + 4.6)]); return p; };
+const quay = (sgn, a, b) => { const p = [], n = Math.round((b - a) / 8); for (let i = 0; i <= n; i++) { const x = lerp(a, b, i / n); p.push([x, zr(x) + sgn * (wr(x) + 4.6)]); } return p; };
 export const ST = [
-  { w: 2.9, p: quay(-1, -138, 138), s: [0, 1], quai: 1 }, { w: 2.9, p: quay(1, -138, 138), s: [1, 0], quai: 1 },
-  { w: 4.6, p: [[-104, -62], [-34, -24]], s: [1, 1], tree: 1 }, { w: 2.5, p: [[-104, -62], [-78, -92], [-42, -104], [-20, -98]], s: [1, 1] }, { w: 2.5, p: [[-104, -62], [-130, -38], [-134, -8]], s: [1, 1] }, { w: 2.6, p: [[-104, -62], [-98, -30], [-94, -12]], s: [1, 1] },
-  { w: 2.5, p: [[-80, -49], [-60, -76], [-42, -104]], s: [1, 1] }, { w: 2.4, p: [[-60, -76], [-34, -60], [-34, -24]], s: [1, 1] }, { w: 2.6, p: [[-34, -60], [-12, -50], [14, -48], [40, -58], [66, -78]], s: [1, 1] },
-  { w: 2.7, p: [[-34, -24], [-22, -41], [8, -42], [44, -36], [90, -42]], s: [1, 1] }, { w: 2.3, p: [[14, -48], [8, -42]], s: [0, 0] }, { w: 2.4, p: [[90, -42], [118, -50], [132, -30], [130, -6]], s: [1, 1] }, { w: 2.5, p: [[90, -42], [104, -20], [106, -4]], s: [1, 1] }, { w: 2.4, p: [[90, -42], [80, -64], [66, -78], [58, -104]], s: [1, 1] }, { w: 2.3, p: [[66, -78], [98, -82], [118, -50]], s: [1, 1] }, { w: 2.3, p: [[44, -36], [40, -58]], s: [1, 1] }, { w: 2.3, p: [[52, -36], [62, -14], [62, -1]], s: [1, 1] }, { w: 2.2, p: [[74, -60], [100, -62]], s: [1, 1] },
-  { w: 3.4, p: [[-66, 14], [-66, 26]], s: [0, 0] }, { w: 3.2, p: [[-66, 66], [-66, 118]], s: [0, 0], tree: 1, soft: 1 }, { w: 2.5, p: [[-40, 24], [-34, 42], [-14, 50]], s: [1, 1] }, { w: 2.5, p: [[-34, 42], [-40, 72], [-36, 104], [-44, 126]], s: [1, 1], v: 2 }, { w: 2.5, p: [[-14, 50], [6, 44], [26, 52], [42, 60]], s: [1, 1] }, { w: 2.4, p: [[-14, 50], [-14, 76], [-36, 104]], s: [1, 1], v: 1 }, { w: 2.4, p: [[-14, 76], [10, 82], [24, 84]], s: [1, 1], v: 1 }, { w: 2.4, p: [[10, 82], [6, 108], [20, 132]], s: [1, 1], v: 1 }, { w: 2.4, p: [[6, 108], [-14, 126]], s: [1, 1], v: 1 }, { w: 2.4, p: [[26, 52], [32, 44]], s: [0, 0] },
-  { w: 2.5, p: [[104, 18], [100, 42], [84, 58]], s: [1, 1] }, { w: 2.4, p: [[100, 42], [122, 52], [128, 24]], s: [1, 1] }, { w: 2.4, p: [[122, 52], [108, 78], [92, 98]], s: [1, 1] }, { w: 2.3, p: [[108, 78], [126, 66]], s: [1, 1] }, { w: 2.4, p: [[56, 118], [50, 136]], s: [1, 1] },
-  { w: 2.4, p: [[-92, 18], [-98, 36], [-108, 44]], s: [1, 1] }, { w: 2.4, p: [[-108, 44], [-104, 70], [-90, 92], [-66, 118]], s: [1, 1] }, { w: 2.3, p: [[-108, 44], [-128, 34], [-138, 14]], s: [1, 1] }, { w: 2.5, p: [[-34, 42], [-38, 60.5]], s: [0, 0] },
+  { w: 2.9, p: quay(-1, -122, 109), quai: 1, k: -1 }, { w: 2.9, p: quay(1, -121, 109), quai: 1, k: 1 },
+  // ---- il borgo: il ponte, la piazza, il vicolo della Torre, la via delle case
+  { w: 2.6, p: [[-112, 12], [-112, 31]], n: 'ponte' }, { w: 2.5, p: [[-97, 46], [-87, 46]], n: 'vicolo' }, { w: 2.6, p: [[-112, 61], [-110.5, 75], [-103, 90], [-89, 104], [-66, 118]], n: 'case' },
+  // ---- a nord del fiume
+  { w: 4.6, p: [[-84, -62], [-34, -24]], tree: 1, n: 'viale' }, { w: 2.5, p: [[-84, -62], [-66, -82], [-42, -104], [-20, -98]] }, { w: 2.6, p: [[-84, -62], [-96, -44], [-98, -30], [-94, -12]] },
+  { w: 2.4, p: [[-60, -87.5], [-34, -60], [-34, -24]] }, { w: 2.6, p: [[-34, -60], [-12, -50], [14, -48], [40, -58], [66, -78]] },
+  { w: 2.7, p: [[-34, -24], [-22, -41], [8, -42], [44, -36], [90, -42]], n: 'ombrelli' }, { w: 2.3, p: [[14, -48], [8, -42]] },
+  { w: 2.5, p: [[90, -42], [104, -20], [106, -4]] }, { w: 2.4, p: [[90, -42], [80, -64], [66, -78]] }, { w: 2.3, p: [[52, -36], [62, -14], [62, -1]] },
+  // ---- a sud del fiume
+  { w: 3.4, p: [[-66, 14], [-66, 26]] }, { w: 3.2, p: [[-66, 66], [-66, 118]], tree: 1, soft: 1 }, { w: 2.5, p: [[-40, 24], [-34, 42], [-14, 50]] }, { w: 2.5, p: [[-34, 42], [-38, 60.5]] },
+  { w: 2.5, p: [[-14, 50], [6, 44], [26, 52], [42, 60]] }, { w: 2.4, p: [[26, 52], [32, 44]] }, { w: 2.5, p: [[104, 18], [98, 38], [84, 57]] },
 ];
-const V = { on: true }; export function apriPista() { for (let i = ST.length; i--;) if (ST[i].v) ST.splice(i, 1); V.on = false; }
 for (const s of ST) { s.L = [0]; for (let i = 1; i < s.p.length; i++) s.L.push(s.L[i - 1] + Math.hypot(s.p[i][0] - s.p[i - 1][0], s.p[i][1] - s.p[i - 1][1])); s.len = s.L.at(-1); s.bb = [Math.min(...s.p.map(q => q[0])) - 9, Math.max(...s.p.map(q => q[0])) + 9, Math.min(...s.p.map(q => q[1])) - 9, Math.max(...s.p.map(q => q[1])) + 9]; }
 export function along(s, d) { d = clamp(d, 0, s.len); let i = 1; while (i < s.p.length - 1 && s.L[i] < d) i++; const a = s.p[i - 1], b = s.p[i], l = s.L[i] - s.L[i - 1], t = (d - s.L[i - 1]) / l; return { x: lerp(a[0], b[0], t), z: lerp(a[1], b[1], t), dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l }; }
-export function dStreet(x, z, skip) { let m = V.on ? 99 : dKart(x, z); for (const s of ST) { if (s === skip || x < s.bb[0] || x > s.bb[1] || z < s.bb[2] || z > s.bb[3]) continue; for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez)); m = Math.min(m, Math.hypot(x - a[0] - t * ex, z - a[1] - t * ez) - s.w); } } return m; }
+export function dStreet(x, z, skip) { let m = dKart(x, z); for (const s of ST) { if (s === skip || x < s.bb[0] || x > s.bb[1] || z < s.bb[2] || z > s.bb[3]) continue; for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez)); m = Math.min(m, Math.hypot(x - a[0] - t * ex, z - a[1] - t * ez) - s.w); } } return m; }
 export const dRiver = (x, z) => { const o = Math.abs(z - zr(x)) - wr(x); if (o > 0) return o; const e = isle(x, z); if (e < 1) return (1 - Math.sqrt(e)) * ISLE.b; return Math.max(o, -(Math.sqrt(e) - 1) * ISLE.b); }; // <0 acqua
 // ponti: in x, da sponda a sponda (o verso l'isola)
 const eN = x => zr(x) - ISLE.b * Math.sqrt(Math.max(0, 1 - ((x - ISLE.x) / ISLE.a) ** 2)), eS = x => 2 * zr(x) - eN(x);
@@ -36,12 +47,15 @@ export const BR = [
 ];
 // sotto i ponti: quanto è alto l'arco sopra l'acqua
 export const arcoY = (b, z) => { const L = b.z1 - b.z0, t = clamp((z - b.z0) / L), u = (t * (L > 14 ? 2 : 1)) % 1; return Math.min(-.02, -2.6 + 2.6 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2))) + Math.min(bridgeY(b, z), 1) * .55; };
+// le due foci: fin dove arriva una sponda (f dà la sua z) prima di cadere fra le nuvole; s = -1 ovest, 1 est
+export const foce = (f, s, m = 1) => { let x = s * 60; while (bordo(x + s * .2, f(x + s * .2)) > m) x += s * .2; return x; };
+export const FOCI = [-1, 1].map(s => s * Math.max(...[-1, 1].map(k => s * foce(x => zr(x) + k * wr(x), s, .2))));
 // pontili della barchetta: [x, sponda (-1 nord, 1 sud)]; la scaletta scende lungo il muro
 // riquadri tenuti liberi da cespugli e fiori: ci nasce qualcosa di costruito
 export const VENEZIA = { x: 41, z: -14.9, hx: 8.2, hz: 10.6 }, SLURP = { x: -87.0, z: -18.0, hx: 6.8, hz: 3.3 }, VUOTI = [VENEZIA, SLURP];
 // qui niente alberi: coprirebbero una facciata a chi arriva dalla strada
 export const SGOMBRI = [{ x: 34, z: -2.2, hx: 2.4, hz: 2.4 }, { x: -84.7, z: -9.1, hx: .7, hz: .7 }, { x: -92.0, z: -20.2, hx: 1.9, hz: 2.0 }];
-export const PONTILI = [[-57, -1], [20, -1], [88, -1], [-40, 1], [-92, 1], [122, 1]].map(([x, s]) => { const f = u => zr(u) + s * wr(u), a = Math.atan2(f(x + 3) - f(x - 3), 6), ry = -a + (s < 0 ? 0 : Math.PI), c = Math.cos(ry), n = Math.sin(ry); return { x, z: f(x), s, ry, w: (lx, lz) => [x + lx * c + lz * n, f(x) - lx * n + lz * c] }; });
+export const PONTILI = [[-57, -1], [20, -1], [88, -1], [-40, 1], [-92, 1]].map(([x, s]) => { const f = u => zr(u) + s * wr(u), a = Math.atan2(f(x + 3) - f(x - 3), 6), ry = -a + (s < 0 ? 0 : Math.PI), c = Math.cos(ry), n = Math.sin(ry); return { x, z: f(x), s, ry, w: (lx, lz) => [x + lx * c + lz * n, f(x) - lx * n + lz * c] }; });
 export const suPontile = (x, z, m = 1) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > -1.6 - m && a < 8.4 + m && b > -1.6 - m && b < 3 + m; });
 // la zatterina in fondo al pontile, quella dove si pesca
 export const suZattera = (x, z) => PONTILI.some(p => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), n = Math.sin(p.ry), a = dx * c - dz * n, b = dx * n + dz * c; return a > 6.5 && a < 8.7 && b > -.1 && b < 1.9; });
@@ -74,7 +88,7 @@ export const CORTILE = {
   y: HILL.h * (1 - ss(HILL.r0, HILL.r1, Math.hypot(P.mill.x - HILL.x, P.mill.z - HILL.z)))
 };
 export function suolo(x, z) { // altezza del terreno, senza Monte Faloria
-  const r = Math.hypot(x, z); if (r > R) return z > 145 ? HI(x, z) : -40; if (dRiver(x, z) < 0) return -3;
+  if (bordo(x, z) < 0) return z > 145 ? HI(x, z) : -40; if (dRiver(x, z) < 0) return -3;
   const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z);
   const dx = Math.abs(x - CORTILE.x), dz = Math.abs(z - CORTILE.z);
   if (dx < CORTILE.dx + CORTILE.bordo && dz < CORTILE.dz + CORTILE.rampa) {
@@ -89,7 +103,7 @@ export const SCI = new Monte(suolo, R);
 // la seggiovia: sale dritta verso nord, dal Bilbò alla cima
 export const SEGGIO = { x: -31.2, w: 1.35, giu: 2.62, P: [[-92.5, 3.45], [-134.5, 49.5], [-154.5, 56], [-177.6, 65.4], [-184.6, 63.7]] };
 export const dMonte = (x, z) => z < -94 ? SCI.dentro(x, z) : 99; // <0 dentro la montagna
-export function H(x, z) { if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) { const s = Math.hypot(x, z) > R ? -99 : suolo(x, z); if (m >= s) return m; const k = Math.min(1, Math.max(0, -SCI.dentro(x, z) / 1.7)); return s + (m - s) * k * k * (3 - 2 * k); } } return suolo(x, z); } // altezza del terreno
+export function H(x, z) { if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) { const s = bordo(x, z) < 0 ? -99 : suolo(x, z); if (m >= s) return m; const k = Math.min(1, Math.max(0, -SCI.dentro(x, z) / 1.7)); return s + (m - s) * k * k * (3 - 2 * k); } } return suolo(x, z); } // altezza del terreno
 // il prato scavato sotto la neve: non spunta mai attraverso la pista
 export const scavo = (x, z, y) => { const d = dMonte(x, z); if (d >= 0) return y; const m = SCI.h(x, z), q = y - 1.2 * ss(0, -2.6, d); return m > -98 && m < y + .6 && !strada(x, z) ? Math.min(q, lerp(y, Math.min(y, m) - 1.1, ss(0, -1.3, d))) : q; };
 // il muro di pietra che regge l'arrivo della pista: di qua la strada, di là la neve [x, z, quota in cima, quanto è largo il terrazzino]

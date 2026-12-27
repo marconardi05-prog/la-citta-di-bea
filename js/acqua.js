@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { U, LIFE, RESA, clamp, ss, rng } from './core.js';
 import { LUCE } from './motore.js';
-import { R, zr, wr, BR, dRiver } from './map.js';
+import { FOCI, zr, wr, BR, dRiver } from './map.js';
 const PI = Math.PI, TAU = PI * 2;
 export const LIV = -1.25; // il livello del fiume
 
@@ -113,9 +113,9 @@ export class Specchio {
 // ---------------------------------------------------------------- le superfici
 function lastra(P, S, Z, I) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(S, 4)); g.setAttribute('aZ', new T.Float32BufferAttribute(Z, 1)); g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
 export function senna(scene, W, Q) {
-  A.uOnde.value = onde(Q.aniso); A.uRiva.value = riva(); const m = acqua('fiume'), xe = Math.sqrt(R * R - 60), N = 14, n = 14; W.fiume = [];
-  for (let u = 0; u < N; u++) { const P = [], S = [], Z = [], I = []; for (let i = 0; i <= n; i++) { const x = -xe + 2 * xe * (u + i / n) / N; for (let j = 0; j < 2; j++) { const d = (j * 2 - 1) * (wr(x) + .2); P.push(x, LIV, zr(x) + d); S.push(0, 0, 0, 0); Z.push(d); } } for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } const g = lastra(P, S, Z, I), o = new T.Mesh(g, m), b = g.boundingBox; o.matrixAutoUpdate = false; scene.add(o); W.fiume.push({ o, b, c: b.getCenter(new T.Vector3()), r: Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 }); }
-  const fm = cascata(); for (const s of [-1, 1]) { const x = s * xe, w = wr(x) + .2, P = [], S = [], Z = [], I = []; for (let i = 0; i <= 14; i++) for (let j = 0; j <= 10; j++) { const t = i / 14, k = j / 10; P.push(x + s * (3.5 * Math.sqrt(t) + (1 - Math.abs(k * 2 - 1) ** 2) * 1.2 * (t > 0 ? 1 : 0)), LIV - 58 * t * t, zr(x) + (k * 2 - 1) * w * (1 + t * .25)); S.push(k, t, 0, 0); Z.push(0); } for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) { const a = i * 11 + j; I.push(a, a + 1, a + 12, a, a + 12, a + 11); } scene.add(new T.Mesh(lastra(P, S, Z, I), fm)); }
+  A.uOnde.value = onde(Q.aniso); A.uRiva.value = riva(); const m = acqua('fiume'), [xo, xe] = FOCI, N = 14, n = 14; W.fiume = [];
+  for (let u = 0; u < N; u++) { const P = [], S = [], Z = [], I = []; for (let i = 0; i <= n; i++) { const x = xo + (xe - xo) * (u + i / n) / N; for (let j = 0; j < 2; j++) { const d = (j * 2 - 1) * (wr(x) + .2); P.push(x, LIV, zr(x) + d); S.push(0, 0, 0, 0); Z.push(d); } } for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } const g = lastra(P, S, Z, I), o = new T.Mesh(g, m), b = g.boundingBox; o.matrixAutoUpdate = false; scene.add(o); W.fiume.push({ o, b, c: b.getCenter(new T.Vector3()), r: Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 }); }
+  const fm = cascata(); for (const s of [-1, 1]) { const x = s < 0 ? xo : xe, w = wr(x) + .2, P = [], S = [], Z = [], I = []; for (let i = 0; i <= 14; i++) for (let j = 0; j <= 10; j++) { const t = i / 14, k = j / 10; P.push(x + s * (3.5 * Math.sqrt(t) + (1 - Math.abs(k * 2 - 1) ** 2) * 1.2 * (t > 0 ? 1 : 0)), LIV - 58 * t * t, zr(x) + (k * 2 - 1) * w * (1 + t * .25)); S.push(k, t, 0, 0); Z.push(0); } for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) { const a = i * 11 + j; I.push(a, a + 1, a + 12, a, a + 12, a + 11); } scene.add(new T.Mesh(lastra(P, S, Z, I), fm)); }
 }
 // vasche e fontane: tonde [x, y, z, raggio] o rettangolari [x, y, z, larghezza, profondità]
 export function vasche(scene, L, m = acqua('vasca')) {

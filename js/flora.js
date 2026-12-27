@@ -48,12 +48,18 @@ function lampioneG(k, near) { const G = new Geo(), n = near ? 10 : 6, I = ['#1f4
   else { lan(0, 2.72, 0, 1.05); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU, s = Math.sin(a), c = Math.cos(a); G.pipe(near ? [[0, 2.05, 0], [s * .22, 1.98, c * .22], [s * .42, 2.08, c * .42], [s * .52, 2.28, c * .52]] : [[0, 2.05, 0], [s * .52, 2.25, c * .52]], .026, I, near ? 5 : 3); lan(s * .52, 2.34, c * .52, .72); if (near) { G.ball(s * .30, 1.98, c * .30, .045, GOLD, 6); G.ball(s * .52, 2.29, c * .52, .06, GOLD, 6); } } }
   return G; }
 
+// una rampicante lungo una via di punti [x, y, z, raggio]: foglie fitte e rose che si aprono verso fuori
+function rampicanteG(q, P, seme, C) { const r = rng(seme), G = new Geo(1), cards = [], pts = crown(G, cards, r, P.map(p => [...p, .95]), ['#3fae4a', '#a4ea58', '#1c7a40', '#c8f77a'], [300, 130, 46, 16][q], [.25, .38, .58, 1.0][q], [7, 6, 5, 4][q], { acc: .06, pieno: .74 }); const R = pts.filter(p => p[1][1] > -.55), m = Math.min(R.length, [74, 50, 24, 10][q]), g = [1, 1.1, 1.5, 2.3][q];
+  for (let i = 0; i < m; i++) { const [p, n] = R[Math.floor(i * R.length / m)], c = C[i % C.length], h = mixc(c, '#ffffff', .30), b = mixc(c, '#7a1040', .22), e = g * (.80 + r() * .45); G.at(p[0] + n[0] * .03, p[1] + n[1] * .03, p[2] + n[2] * .03, Math.atan2(n[0], n[2]), e, Math.acos(clamp(n[1], -1, 1))); if (q < 2) { G.lathe(0, 0, 0, [[.020, -.02], [.078, .012], [.086, .046], [.060, .040], [.062, .070], [.036, .058], [.034, .086], [.001, .070]], [b, c, h, b, h, b, h, b], q ? 7 : 10); if (!q && i % 2) for (const t of [.6, 3.4]) { const X = Math.sin(t), Z = Math.cos(t); G.quad([X * .06 + Z * .03, .01, Z * .06 - X * .03], [X * .15, .0, Z * .15], [X * .15, .0, Z * .15], [X * .06 - Z * .03, .01, Z * .06 + X * .03], '#5cc14a'); } } else G.ball(0, .03, 0, .080, c, 5, .8); G.up(); }
+  return dress(G, cards); }
+
 // ---------------- ogni pianta è una cosa sola con più versioni: da vicino ogni foglia, da lontano la sagoma con i suoi colori
 const versioni = (...L) => { const G = new Geo(L[0][0].U ? 1 : 0); for (const [M, a, b] of L) G.unisci(M, 1, a, b); return G.build(); };
 const sagoma = (f, fol) => { const G = new Geo(fol); f(G); return G; };
 const FIO = ['#ff3f58', '#ffd43a', '#ff86ba', '#fff4fb', '#a870ff', '#ffc933', '#ff5a30', '#ff6a9c', '#5890ff', '#ff9836'];
 export const treeGeo = (k, v, near) => alberoG(k, v, near ? 0 : 2).build(), topGeo = (k, near) => siepeG(k, near).build();
 export const albero = (k, v) => versioni([alberoG(k, v, 0), 0, 2], [alberoG(k, v, 1), 3, 3], [alberoG(k, v, 2), 4, 4], [alberoG(k, v, 3), 5, 15]);
+export const rampicante = (P, seme, C) => versioni([rampicanteG(0, P, seme, C), 0, 1], [rampicanteG(1, P, seme, C), 2, 2], [rampicanteG(2, P, seme, C), 3, 4], [rampicanteG(3, P, seme, C), 5, 15]);
 export const siepe = k => versioni([siepeG(k, true), 0, 2], [siepeG(k, false), 3, 15]);
 export const cespuglio = k => versioni([cespuglioG(k, true), 0, 2], [cespuglioG(k, false), 3, 5], [sagoma(G => { G.ball(0, .24, 0, .50, '#4fc254', 5, .8); G.ball(.1, .5, .1, .2, ['#ff3f7a', '#ffd21f', '#a858ff', '#ff5a3a', '#4f9cff', '#ffffff'][k], 4); }, 1), 6, 15]);
 export const aiuola = k => versioni([aiuolaG(k, true), 0, 2], [aiuolaG(k, false), 3, 4], [sagoma(G => G.lathe(0, 0, 0, [[.56, 0], [.50, .22], [.01, .34]], ['#3f9a4a', mixc(FIO[k], '#3f9a4a', .25), FIO[k]], 6)), 5, 15]);

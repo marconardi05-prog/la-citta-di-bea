@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Geo, U, clamp, lerp, ss, col, mixc, rng } from './core.js';
 import { LUCE } from './motore.js';
 import { sfx, seq } from './audio.js';
+import { ANTE } from './facciate.js';
 const PI = Math.PI, TAU = PI * 2, V = new T.Vector3(), Q = new T.Vector3(), ORO = '#ffc83d';
 const dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 
@@ -18,6 +19,8 @@ function antaMuseo(s, W, H, c) {
     for (let i = 0; i < 12; i++) { const y = .06 + i * (H - .12) / 11; G.ball(X(.036), y, f * .046, .015, ORO, 6); G.ball(X(W - .036), y, f * .046, .015, i % 2 ? ORO : dk, 6); } }
   for (const y of [.40, H / 2, H - .40]) G.lathe(0, y - .07, 0, [[.030, 0], [.036, .02], [.036, .12], [.030, .14]], ORO, 9); return G.build();
 }
+// le botteghe: la porta che si apre è la stessa che si vede da chiusa (facciate.js)
+const antaBottega = k => (s, W, H, c) => { const G = new Geo(); ANTE[k](G, s, W, H, c); return G.build(); };
 function antaCasa(s, W, H, c) {
   const G = new Geo(), e = -s, m = -s * W / 2, dk = mixc(c, '#1a1040', .25), lt = mixc(c, '#ffffff', .22); G.kind(4, () => G.box(m, .06, 0, W - .008, H - .06, .05, c, { b: .008, skip: '' }));
   for (const f of [1, -1]) { G.box(m, .22, f * .030, .32, .52, .022, lt, { b: .01, skip: '' }); G.box(m, .30, f * .042, .20, .36, .006, dk, { skip: '' }); G.lit(.9, () => { const q = [[m - .13, .96, f * .027], [m + .13, .96, f * .027], [m + .13, 1.62, f * .027], [m - .13, 1.62, f * .027]]; f > 0 ? G.quad(...q, '#ffdf9a') : G.quad(q[1], q[0], q[3], q[2], '#ffdf9a'); }); for (const a of [-1, 1]) G.rod([m + a * .14, .95, f * .03], [m + a * .14, 1.62, f * .03], .016, lt, 5); G.rod([m - .14, .95, f * .03], [m + .14, .95, f * .03], .016, lt, 5); G.rod([m, .96, f * .03], [m, 1.62, f * .03], .010, lt, 4); for (let i = 0; i < 6; i++) { const a = PI * i / 6, b = PI * (i + 1) / 6; G.rod([m + Math.cos(a) * .14, 1.62 + Math.sin(a) * .10, f * .03], [m + Math.cos(b) * .14, 1.62 + Math.sin(b) * .10, f * .03], .018, lt, 5); } G.ball(e * (W - .07), .92, f * .058, .035, ORO, 9); G.lathe(e * (W - .07), .92, f * .03, [[.02, 0], [.02, .001]], ORO, 6); } return G.build();
@@ -61,7 +64,7 @@ export class Porta {
   // o: { x, y, z, ry, w, h, c (colore), stile: 'casa' | 'museo', fondo: 'casa' | 'bottega' | texture, seme, fissa }
   constructor(g, o) {
     Object.assign(this, { g, x: 0, y: 0, z: 0, ry: 0, w: .92, h: 1.80, c: '#e0506a', stile: 'casa', seme: 0, k: 0, v: 0, meta: 0, max: 1.86, piede: .03, lungo: 2.4 }, o); const mu = this.stile === 'museo', R = this.root = new T.Group(), mo = g.W.motore; R.position.set(this.x, this.y, this.z); R.rotation.y = this.ry; g.world.add(R); R.updateMatrixWorld(true);
-    this.ante = [-1, 1].map(s => { const c = new T.Group(); c.position.set(s * this.w / 2, 0, 0); c.userData.s = s; R.add(c); mo.mobile((mu ? antaMuseo : this.stile === 'baita' ? antaBaita : antaCasa)(s, this.w / 2, this.h, this.c), 'both', c); return c; });
+    this.ante = [-1, 1].map(s => { const c = new T.Group(); c.position.set(s * this.w / 2, 0, 0); c.userData.s = s; R.add(c); mo.mobile((mu ? antaMuseo : this.stile === 'baita' ? antaBaita : ANTE[this.stile] ? antaBottega(this.stile) : antaCasa)(s, this.w / 2, this.h, this.c), 'both', c); return c; });
     const L = c => col(c).clone(), t = o.tinte || TINTE[this.seme % TINTE.length], q = new T.PlaneGeometry(this.w + (mu ? 0 : .02), this.h); q.translate(0, this.h / 2, 0); this.u = { uS: { value: new T.Vector3(...(o.stanza || [1.6, 2.6, 3.2])) }, cA: { value: L(t[0]) }, cB: { value: L(t[1]) }, cC: { value: L(t[2]) }, cD: { value: L(t[3]) }, cE: { value: L(t[4]) }, uK: { value: 0 }, uM: { value: mu ? 1 : 0 }, uO: { value: new T.Vector4(0, 9, .34, 0) }, uQ: { value: o.fondo?.isTexture ? o.fondo : fondo(o.fondo || 'casa') } };
     this.stanza = new T.Mesh(q, new T.ShaderMaterial({ uniforms: this.u, vertexShader: VS, fragmentShader: FS, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 })); this.stanza.position.z = o.dietro ?? -.055; /* sempre un filo davanti al muro: sullo stesso piano i due disegni si mescolerebbero */ this.stanza.visible = false; R.add(this.stanza);
     const lu = (tex, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 })); m.visible = false; m.renderOrder = 3; R.add(m); return m; }; this.alo = lu(ALO(), this.w * 2.7, this.h * 1.7); this.alo.position.set(0, this.h * .55, .16); this.rag = lu(RAG(), this.w * 1.9, this.lungo); this.rag.rotation.x = -PI / 2; this.rag.rotation.z = PI; this.rag.position.set(0, this.piede, this.lungo / 2 + .02); this.posa(); this.tic = dt => this.update(dt); g.W.upd.push(this.tic);
