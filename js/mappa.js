@@ -2,6 +2,7 @@
 import { IC, el } from './ui.js';
 import { S } from './save.js';
 import { P, PONTILI, CIO, VENEZIA, SLURP } from './map.js';
+import { sagrato } from './bilbo.js';
 import { POSTI } from './pista.js';
 import { PLACES } from './acts.js';
 import { SIGNS } from './house.js';
@@ -29,7 +30,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'chianti', n: 'Al Chianti', d: 'La sala di Anna Rita, i piatti di Enzo e una gondola', ic: 'posate', c: '#c9264e', p: [VENEZIA.x, VENEZIA.z - 4.5, 7], x: VENEZIA.x + .9, z: VENEZIA.z + 7.3, y: .48, ry: 0, pt: .12, g: 1 },
   { k: 'porto', n: 'Porto delle Lanterne', i: 7, ic: 'cuore', c: '#2f9fd8', p: [-10, 21, 0], x: -5.6, z: 22.4, ry: -.5 },
   { k: 'wheel', n: 'Ruota panoramica', d: 'Un giro in cabina, lassù', ic: 'ruotona', c: '#7a6cf0', p: [P.wheel.x, P.wheel.z, 10], x: P.wheel.x, z: P.wheel.z + 9, ry: 0, g: 1 },
-  { k: 'mill', n: 'Il mulino', d: 'Gira anche quando non c’è vento', ic: 'mulino', c: '#e0563f', p: [P.mill.x, P.mill.z, 9], x: P.mill.x - 5, z: P.mill.z + 11, ry: -.42, pt: .08 },
+  { k: 'mill', n: 'Bilbò', d: 'La discoteca di Bea. Tech house e zampette in pista', ic: 'nota', c: '#b84591', p: [P.mill.x, P.mill.z, 5], ...sagrato, g: 1 },
   { k: 'troc', n: 'Piazza della Stella', d: 'Il cannocchiale e la Torre lì davanti', ic: 'cannocchiale', c: '#4f8ff0', p: [P.troc.x, P.troc.z, 0], x: P.troc.x, z: P.troc.z + 6, ry: PI, g: 1 },
   { k: 'slurp', n: 'Slurp', d: 'Crêpe, cioccolata calda e vin brulé. Fuori c’è un falò', ic: 'crepe', c: '#12b5ab', p: [SLURP.x + 2.5, SLURP.z + 5, 3], x: SLURP.x + .75, z: SLURP.z + 2.3, y: .10, ry: PI, pt: .12, g: 1 },
   { k: 'cima', n: 'Cortina d’Ampezzo', d: 'Il Monte Faloria: tre piste da sci, la seggiovia e una palla di neve gigante', ic: 'scia', c: '#3d9bf0', p: [18, -158, 41], x: -26.5, z: -92.5, ry: PI, pt: .06, g: 1 },

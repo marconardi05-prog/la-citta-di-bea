@@ -67,13 +67,26 @@ export const dKart = (x, z) => griglia(KD, x, z, 99), hKart = (x, z) => griglia(
 // il ponte della pista: altezza della strada lassù, o null
 const PO = []; for (let i = 0; i < KART.N; i++) if (KART.po[i]) PO.push(i); const PB = PO.reduce((b, i) => [Math.min(b[0], KART.x[i]), Math.max(b[1], KART.x[i]), Math.min(b[2], KART.z[i]), Math.max(b[3], KART.z[i])], [1e9, -1e9, 1e9, -1e9]);
 export const ponteKart = (x, z) => { if (x < PB[0] - 6 || x > PB[1] + 6 || z < PB[2] - 1 || z > PB[3] + 1) return null; let m = 1e9, b = 0; for (const i of PO) { const d = (x - KART.x[i]) ** 2 + (z - KART.z[i]) ** 2; if (d < m) { m = d; b = i; } } const d = -(x - KART.x[b]) * KART.tz[b] + (z - KART.z[b]) * KART.tx[b]; return m > 36 || m - d * d > 1 ? null : KART.y[b] - KART.b[b] * clamp(d, -5.7, 5.7); };
+// Il prato subito davanti alla porta del Bilbò. I bordi seguono la griglia del terreno.
+// Usiamo la stessa quota per i passi, i triangoli del prato e i fili d’erba.
+export const CORTILE = {
+  x: P.mill.x - .4375, z: P.mill.z + 1.625, dx: 4.70, dz: 3.76, bordo: 2.95, rampa: 4.65,
+  y: HILL.h * (1 - ss(HILL.r0, HILL.r1, Math.hypot(P.mill.x - HILL.x, P.mill.z - HILL.z)))
+};
 export function suolo(x, z) { // altezza del terreno, senza Monte Faloria
   const r = Math.hypot(x, z); if (r > R) return z > 145 ? HI(x, z) : -40; if (dRiver(x, z) < 0) return -3;
-  const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z); return h;
+  const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z);
+  const dx = Math.abs(x - CORTILE.x), dz = Math.abs(z - CORTILE.z);
+  if (dx < CORTILE.dx + CORTILE.bordo && dz < CORTILE.dz + CORTILE.rampa) {
+    const vx = 1 - ss(0, CORTILE.bordo, dx - CORTILE.dx);
+    const vz = 1 - ss(0, z > CORTILE.z ? CORTILE.rampa : CORTILE.bordo, dz - CORTILE.dz);
+    return lerp(h, CORTILE.y, vx * vz);
+  }
+  return h;
 }
 // ---------------------------------------------------------------- Monte Faloria: la montagna con la pista da sci, dietro la chiesa
 export const SCI = new Monte(suolo, R);
-// la seggiovia: sale dritta verso nord, dal mulino alla cima
+// la seggiovia: sale dritta verso nord, dal Bilbò alla cima
 export const SEGGIO = { x: -31.2, w: 1.35, giu: 2.62, P: [[-92.5, 3.45], [-134.5, 49.5], [-154.5, 56], [-177.6, 65.4], [-184.6, 63.7]] };
 export const dMonte = (x, z) => z < -94 ? SCI.dentro(x, z) : 99; // <0 dentro la montagna
 export function H(x, z) { if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) { const s = Math.hypot(x, z) > R ? -99 : suolo(x, z); if (m >= s) return m; const k = Math.min(1, Math.max(0, -SCI.dentro(x, z) / 1.7)); return s + (m - s) * k * k * (3 - 2 * k); } } return suolo(x, z); } // altezza del terreno
