@@ -58,7 +58,7 @@ A('magie', 'vicini', 'bacchetta', 'Una magia con il Mago Sim', '# magie con il M
 A('timone', 'vicini', 'timone', 'Tieni la rotta con Capitan Tempesta', 'Tieni la rotta # volte con Capitan Tempesta', n('timone'), [1, 5], 2, 'v20');
 // ---------------------------------------------------------------- città: quello che si apre con le stelline, e quello che ci si fa
 for (const [id, o] of Object.entries(VOCI)) if (o.k !== 'magie') A('n:' + id, o.k === 'vicini' ? 'vicini' : 'citta', 'lucchetto', `${o.k === 'vicini' ? 'Fai amicizia con ' : 'Taglia il nastro: '}${o.n}`, '', () => aperto(id) ? 1 : 0, [1], o.p > 200 ? 3 : o.p > 90 ? 2 : o.p > 30 ? 1 : 0);
-A('incanti', 'citta', 'bacchetta', 'La prima magia', '# magie nella bacchetta', () => Object.entries(VOCI).filter(([id, o]) => o.k === 'magie' && aperto(id)).length, [1, 3, 5, 8, 11, 14, 17, 20], 3);
+A('incanti', 'vicini', 'bacchetta', 'La prima magia', 'Impara # magie', () => Object.entries(VOCI).filter(([id, o]) => o.k === 'magie' && aperto(id)).length, [1, 3, 5, 8, 11, 14, 17, 20], 3, 'v19');
 for (const [i, k, t] of [[1, 'louvre', 'Il raggio di luna'], [2, 'notre', 'La melodia delle campane'], [3, 'mont', 'Il volo della collina'], [4, 'arc', 'La stella birichina'], [5, 'cafe', 'Colazione al volo'], [6, 'lux', 'Il labirinto delle lucciole'], [7, 'caro', 'Le lanterne sulla Senna'], [8, 'tower', 'In cima al mondo']]) A('v:' + k, 'citta', 'stella', `Vinci «${t}»`, '', () => S.hearts[i] ? 1 : 0, [1], i === 8 ? 3 : 2, k);
 A('abitanti', 'citta', 'parla', '', 'Conosci # abitanti', () => chiacchiere().length, [3, 6, 9, 12, 15], 2);
 A('parole', 'citta', 'parla', '', 'Fai # chiacchierate', () => chiacchiere().reduce((a, k) => a + S.n[k], 0), [10, 30, 60, 100, 200], 2);

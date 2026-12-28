@@ -14,7 +14,7 @@ export function setup(g) {
   const ui = g.ui, F = g.fiocchi = new Fiocchi(g); g.ups.push(dt => F.update(dt));
   // ---------------------------------------------------------------- la carta di una cosa da aprire
   let carta = null;
-  g.serra = id => { const o = VOCI[id]; if (!o || aperto(id)) return; const L = pronta(id) ? [] : DOPO[id].filter(q => !aperto(q)); g.carta(o, { no: L.length > 1 ? `Prima apri le altre sfide: ne mancano ${L.length}.` : L.length ? 'Prima apri: ' + VOCI[L[0]].n + '.' : '', compra: () => apri(id) }); };
+  g.serra = id => { const o = VOCI[id]; if (!o || aperto(id)) return; const L = pronta(id) ? [] : DOPO[id].filter(q => !aperto(q)); g.carta(o, { no: L.length > 1 ? `Prima apri le altre sfide: ne mancano ${L.length}.` : L.length ? 'Prima apri: ' + VOCI[L[0]].n + '.' : '', verbo: o.k === 'magie' ? 'Compra' : undefined, compra: () => apri(id) }); };
   // no: perché non si può ancora; verbo: che cosa si fa pagando
   g.carta = (o, { no = '', verbo = 'Apri', compra }) => {
     if (carta) return; const id = o.id, ok = !no, ho = S.pts >= o.p, w = el('div', 'velo apv'), c = el('section', 'apca' + (ho && ok ? ' sip' : '')); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', o.n);

@@ -66,7 +66,7 @@ export function setup(g) {
   // un capitolo che finisce: due parole, il regalo negli scatoloni, e si volta pagina
   function chiudi() {
     const o = stato(), C = STORIA[o.c]; preso = 1; aspetta(() => ui.talk(C.chiude, null, () => {
-      o.fin = 0; o.c++; o.m = 0; o.ap = 0; if (C.dono) nelBox(C.dono[0], C.dono[1], 1); g.gain(C.p, g.p.x, g.p.y + 1.1, g.p.z); save(true); sfx.win(); g.hero.joy = 2.4; g.pet.joy = 2.4; if (C.dono) ui.toast('Un regalo negli scatoloni: ' + CAT[C.dono[0]].n, 'dono', 3800);
+      o.fin = 0; o.c++; o.m = 0; o.ap = 0; if (C.dono) nelBox(C.dono[0], C.dono[1], 1); g.gain(C.p, g.p.x, g.p.y + 1.1, g.p.z); save(true); sfx.win(); g.hero.joy = 2.4; g.pet.joy = 2.4; if (C.dono) ui.toast('Un regalo negli scatoloni: ' + CAT[C.dono[0]].n.replace(/^(Il|Lo|La|L’|I|Gli|Le|Un|Una|Uno)(?= |(?<=’))/, q => q.toLowerCase()), 'dono', 3800);
       setTimeout(() => { preso = 0; chi = ''; agg(); }, 2600);
     }));
   }

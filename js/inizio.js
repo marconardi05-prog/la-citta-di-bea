@@ -1,6 +1,7 @@
 // L'inizio. La prima volta: la città dall'alto, la casetta sul prato, e poi una stanza vuota con gli scatoloni da aprire. Ogni mattina: ci si sveglia nel proprio letto.
 import * as T from 'three';
 import { Geo, clamp, lerp, ss, mixc } from './core.js';
+import { alba } from './ora.js';
 import { S, save, today } from './save.js';
 import { sfx, seq } from './audio.js';
 import { el } from './ui.js';
@@ -36,7 +37,7 @@ export function setup(g) {
   const nelMezzo = c => { const [x, z] = inMondo(-.35, -.35); g.p.set(x, PIANO[0], z); g.head = CASA.ry; g.tele = 1; g.tgt.set(x, PIANO[0] + 1, z); };
   // ---------------------------------------------------------------- dietro il sipario: si prepara la casa, così poi non si aspetta
   g.sveglia = async () => {
-    const o = S.gg, mattina = !prima && o?.d && o.d !== today(); if (!prima && !mattina && S.pos && !S.dove) return; const c = casa(), q = c.ingresso; g.posto(c, q[0], q[1], q[2], q[3], q[4]);
+    const o = S.gg, mattina = !prima && o?.d && o.d !== today(); if (mattina) { alba(); g.st.night(g.night()); } if (!prima && !mattina && S.pos && !S.dove) return; const c = casa(), q = c.ingresso; g.posto(c, q[0], q[1], q[2], q[3], q[4]);
     if (prima) { nelMezzo(c); scatole(1); await frame(); const [X, Z] = inMondo(XG + .15, 9.4); g.posto(null, X, .1, Z, PI / 2, -PI / 2); prepara(); await frame(); return; }
     const L = mattina && g.mobilia.L.find(m => m.p < 2 && /letto/.test(m.a?.az || '')); if (L) sveglia = aLetto(c, L); await frame();
   };

@@ -1,9 +1,21 @@
-// Che ore sono, davvero: il cielo della città segue l'orologio di chi gioca, stagione compresa. Chi dorme si sveglia per un po' nell'altra metà del giorno.
+// Il giorno della città dura venti minuti, come su Minecraft: dieci di luce, uno e mezzo di tramonto, sette di notte, uno e mezzo di alba.
+// Il tempo passa solo mentre si gioca. Chi dorme di notte si sveglia all'alba; chi dorme di giorno, quando è quasi buio.
 import { S } from './save.js';
-import { clamp, ss } from './core.js';
-const NOTTE = .92, MEZZORA = 18e5;
-// quanto è buio adesso: 0 giorno pieno, .92 notte
-export function buio(d = new Date()) { const n = (d - new Date(d.getFullYear(), 0, 1)) / 864e5, mezzo = clamp(11.2 - d.getTimezoneOffset() / 60, 11.7, 13.4), luce = 12 + 3.3 * Math.sin((n - 80) / 365 * Math.PI * 2), h = d.getHours() + d.getMinutes() / 60, a = mezzo - luce / 2, t = mezzo + luce / 2; return NOTTE * clamp(1 - ss(a - .6, a + .7, h) + ss(t - .8, t + .8, h)); }
-export const cielo = () => S.set.sky === 'giorno' ? 0 : S.set.sky === 'notte' ? NOTTE : S.ora?.t > Date.now() ? S.ora.n : S.sto?.c > 0 ? buio() : 0; // nel primo capitolo è sempre giorno
-export const dormito = n => { S.ora = { n: n < .4 ? NOTTE : 0, t: Date.now() + MEZZORA }; };
-export function setup(g) { let t = 3; g.ups.push(dt => { if ((t -= dt) > 0) return; const d = g.night() - g.st.n; if (Math.abs(d) < .003 || g.magie?.sera?.() || g.act || g.cine) { t = 2; return; } t = .05; g.st.night(g.st.n + clamp(d, -.006, .006)); }); }
+import { U, clamp, ss } from './core.js';
+const NOTTE = .92, LUCE = 600, TRAMONTO = 90, BUIO = 420, ALBA = 90, SERA = LUCE + TRAMONTO; export const CICLO = SERA + BUIO + ALBA;
+// quanto è buio al secondo s del ciclo: 0 pieno giorno, .92 notte
+export const buio = s => NOTTE * (s < LUCE ? 0 : s < SERA ? ss(0, 1, (s - LUCE) / TRAMONTO) : s < SERA + BUIO ? 1 : 1 - ss(0, 1, (s - SERA - BUIO) / ALBA));
+export const cielo = () => S.set.sky === 'giorno' ? 0 : S.set.sky === 'notte' ? NOTTE : buio(S.ora || 0);
+// il sole tramonta a ovest, dietro la città, e sorge a est, dietro il castelletto
+const lato = () => { U.uAlba.value = (S.ora || 0) > SERA + BUIO / 2 ? 1 : 0; };
+export const alba = () => { S.ora = CICLO - ALBA * .42; lato(); };
+export const dormito = n => { if (n < .4) S.ora = LUCE + TRAMONTO * .78; else alba(); };
+export function setup(g) {
+  let t = 0; g.ups.push(dt => {
+    if (g.act || g.gioco) return; const q = S.sto, s = (S.ora || 0) + dt;
+    // nel primo capitolo il sole aspetta: tramonta quando è ora di andare a dormire
+    S.ora = q?.c > 0 ? s % CICLO : q?.m > 5 ? Math.max(s, LUCE) % CICLO : Math.min(s, LUCE - 1);
+    if ((t -= dt) > 0) return; lato(); const d = g.night() - g.st.n; if (Math.abs(d) < .002 || g.magie?.sera?.() || g.cine) { t = .5; return; }
+    t = Math.abs(d) > .012 ? .05 : .25; g.st.night(g.st.n + clamp(d, -.006, .006));
+  });
+}

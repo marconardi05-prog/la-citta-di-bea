@@ -6,7 +6,7 @@ export const RESA = `#ifdef TONE_MAPPING
   { vec3 cc = clamp( gl_FragColor.rgb, 0.0, 1.0 ); float cl = dot( cc, vec3( .3, .59, .11 ) ), cs = max( cc.r, max( cc.g, cc.b ) ) - min( cc.r, min( cc.g, cc.b ) ); cc = clamp( mix( vec3( cl ), cc, 1.0 + .52 * ( 1.0 - cs ) ), 0.0, 1.0 ); gl_FragColor.rgb = mix( cc, cc * cc * ( 3.0 - 2.0 * cc ), .16 ); }
 #endif`;
 T.ShaderChunk.colorspace_fragment = 'gl_FragColor = linearToOutputTexel( gl_FragColor );\n' + RESA;
-export const U = { uTime: { value: 0 }, uLit: { value: Array.from({ length: N_LIT }, () => new T.Vector3(0, 0, 0)) }, uNight: { value: 0 }, uNoise: { value: null }, uFest: { value: 0 }, uNeve: { value: 0 }, uHero: { value: new T.Vector3() }, uVita: { value: null }, uLampi: { value: null } };
+export const U = { uTime: { value: 0 }, uLit: { value: Array.from({ length: N_LIT }, () => new T.Vector3(0, 0, 0)) }, uNight: { value: 0 }, uAlba: { value: 0 }, uNoise: { value: null }, uFest: { value: 0 }, uNeve: { value: 0 }, uHero: { value: new T.Vector3() }, uVita: { value: null }, uLampi: { value: null } };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const cc = new Map(); export const col = c => { if (c.isColor) return c; let v = cc.get(c); if (!v) cc.set(c, v = new T.Color(c)); return v; };

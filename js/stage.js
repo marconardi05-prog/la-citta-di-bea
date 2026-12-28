@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { U, OCCHIO, lerp, vita } from './core.js';
+import { U, OCCHIO, lerp, ss, vita } from './core.js';
 import { LUCE, FUORI, copiaFuori, dividi, Ombra, conOmbra } from './motore.js';
 // scala: [nitidezza (pixel per punto), peso (quanto semplificare le cose lontane)], dal meglio al più leggero
 export const TIERS = {
@@ -45,7 +45,7 @@ export class Stage {
     const p = [], q = r.root, vis = q.visible, d = this.sun.position; q.visible = true; q.updateMatrixWorld(true); q.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) if (m.isMeshStandardMaterial) conOmbra(m); if (!o.castShadow || !o.visible || r.fuori && o.parent?.visible === false) return; const L = o.geometry.userData.L, e = { g: o.geometry, f: !!o.material.uniforms?.uFo, ...(L ? { a: L[0], n: L[1] } : {}) }; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const M = new T.Matrix4(); o.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(o.matrixWorld) }); } else p.push({ ...e, m: o.matrixWorld.clone() }); }); q.visible = vis;
     const R = r.ombra || 9; this.om ||= new Ombra(this.Q.stanza); this.om.cuoci(this.r, p, d, r.scatola || new T.Box3(new T.Vector3(-R, -.5, -R), new T.Vector3(R, Math.min(14, R * 1.2), R))); this.om.usa();
   }
-  night(n) { U.uNight.value = n; this.n = n; const r = this.ind; if (r && !r.fuori) return; this.hl.color.copy(A('#ffffff')).lerp(A('#a6a2ff'), n * .85); this.hl.groundColor.copy(A('#ffd2a0')).lerp(A('#7d5fb0'), n * .85); this.hl.intensity = lerp(1.95, 1.6, n); this.hc = this.hl.color.clone(); this.hi = this.hl.intensity; this.cal = -1; this.sun.color.copy(A('#ffedc4')).lerp(A('#b9c0ff'), n); this.sun.intensity = lerp(2.95, 1.3, n); this.scene.fog.color.copy(A('#ffd3b8')).lerp(A('#7a62b8'), n); if (this.bloom) this.bloom.strength = lerp(.14, .40, n); this.tinte(); if (r) { for (const k of ['uSole', 'uCielo', 'uTerra', 'uNebC', 'uNeb']) FUORI[k].value.copy(LUCE[k].value); this.luci(r); } }
+  night(n) { U.uNight.value = n; this.n = n; const r = this.ind; if (r && !r.fuori) return; this.hl.color.copy(A('#ffffff')).lerp(A('#a6a2ff'), n * .85); this.hl.groundColor.copy(A('#ffd2a0')).lerp(A('#7d5fb0'), n * .85); this.hl.intensity = lerp(1.95, 1.6, n); this.hc = this.hl.color.clone(); this.hi = this.hl.intensity; this.cal = -1; this.sun.color.copy(A('#ffedc4')).lerp(A('#b9c0ff'), n); this.sun.intensity = lerp(2.95, 1.3, n); this.scene.fog.color.copy(A('#ffd3b8')).lerp(A('#7a62b8'), n); const o = ss(.02, .36, n) * (1 - ss(.50, .88, n)); if (o) { this.sun.color.lerp(A('#ff9a4a'), o * .72); this.hl.color.lerp(A('#ffc4d2'), o * .62); this.hl.groundColor.lerp(A('#ff9a7a'), o * .5); this.scene.fog.color.lerp(A('#ff9c86'), o * .7); this.hc = this.hl.color.clone(); } if (this.bloom) this.bloom.strength = lerp(.14, .40, n); this.tinte(); if (r) { for (const k of ['uSole', 'uCielo', 'uTerra', 'uNebC', 'uNeb']) FUORI[k].value.copy(LUCE[k].value); this.luci(r); } }
   // la sera, vicino a un lampione, anche lei e la tartarughina prendono la luce calda
   calore(k) { k = Math.round(k * 50) / 50; if (this.ind || k === this.cal || !this.hc) return; this.cal = k; this.hl.color.copy(this.hc).lerp(CALDA, k * .60); this.hl.intensity = this.hi * (1 + k * .50); }
   // le stesse luci per i materiali della città

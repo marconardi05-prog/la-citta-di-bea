@@ -10,7 +10,7 @@ export function setup(g) {
   // chi comincia oggi ha già tanto da scoprire: il primo saluto arriva il giorno dopo
   if (!o.d) { o.d = today(); o.n = 1; S.days = 1; save(); }
   function saluto() {
-    const n = o.n, h = new Date().getHours(), f = FESTE[today().slice(5)], ora = h < 5 ? 'Ancora sveglia' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; o.d = today(); o.n++; S.days = o.n; save(true); aperto = 1; seq([67, 72, 76, 79], .11, .12); g.hero.joy = 2; g.pet.joy = 2;
+    const n = o.n, f = FESTE[today().slice(5)], ora = g.night() > .45 ? 'Buonasera' : 'Buongiorno'; o.d = today(); o.n++; S.days = o.n; save(true); aperto = 1; seq([67, 72, 76, 79], .11, .12); g.hero.joy = 2; g.pet.joy = 2;
     g.quaderno({ titolo: `${f ? f[0] : ora}, ${NOI.lei}!`, frase: f ? f[1] : FRASI[n % FRASI.length], poi: () => { aperto = 0; if (f && !g.inside) setTimeout(() => g.magie?.usa?.('fuochi'), 500); } });
   }
   // si guarda ogni secondo: sul telefono il gioco resta in memoria anche di notte, e il giorno cambia senza riaprirlo

@@ -56,7 +56,7 @@ export const VOCI = {
 const VICINI = { 1: 8, 9: 8, 7: 10, 19: 10, 10: 12, 8: 12, 14: 14, 18: 15, 20: 16, 3: 18, 5: 20, 4: 22, 12: 25, 17: 28, 0: 35, 6: 40 };
 for (const j in VICINI) VOCI['v' + j] = v('vicini', VICINI[j], 'Una porta mai aperta', 'porta', '#ff8fb0', 'Porta un dolcetto a chi abita qui: poi la sua porta è sempre aperta per te.');
 for (const id in VOCI) VOCI[id].id = id;
-export const GRUPPI = [['tutto', 'Tutto'], ['citta', 'Città'], ['sfide', 'Sfide'], ['vicini', 'Vicini'], ['magie', 'Magie']];
+export const GRUPPI = [['tutto', 'Tutto'], ['citta', 'Città'], ['sfide', 'Sfide'], ['vicini', 'Vicini']];
 // quello che si può aprire solo dopo un'altra cosa: la torre dopo le altre sfide, i kart speciali dopo la pista
 export const DOPO = { tower: ['louvre', 'caro', 'lux', 'arc', 'notre', 'cafe', 'mont'], arcobaleno: ['kart'], zucchero: ['kart'], auroraK: ['kart'] };
 
@@ -66,7 +66,8 @@ export const pronta = id => (DOPO[id] || []).every(aperto);
 export const prezzo = id => VOCI[id]?.p ?? 0;
 export const quante = () => Object.keys(VOCI).filter(aperto).length;
 // quello che manca, dal meno caro al più caro
-export const mancano = (k = 'tutto') => Object.values(VOCI).filter(o => (k === 'tutto' || o.k === k) && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p);
+// le magie non stanno nell'elenco: le vende Mago Sim, a casa sua
+export const mancano = (k = 'tutto') => Object.values(VOCI).filter(o => (k === 'tutto' ? o.k !== 'magie' : o.k === k) && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p);
 export function segnaAperto(id) { A()[id] = Date.now(); if (S.meta === id) S.meta = ''; save(true); }
 // il traguardo: quello che ha scelto lei, se no la cosa meno cara della città
 export const traguardo = () => { const m = S.meta && VOCI[S.meta]; if (m && !aperto(m.id)) return m; return Object.values(VOCI).filter(o => (o.k === 'citta' || o.k === 'sfide') && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p)[0] || null; };

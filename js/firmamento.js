@@ -51,7 +51,7 @@ export function setup(g) {
     const qmax = () => max(0, 88 - H * cy / kk), qmin = () => H * (.86 - cy) / kk, giraA = A => (az - A + 540 + 3600) % 360 - 180, dove = (A, E) => [W / 2 + giraA(A) * cos(E / G2) * kk, H * cy - (E - qu) * kk], num = t.querySelector('p');
     const scrivi = () => { num.innerHTML = `<b>${conto}</b> ${conto === 1 ? 'stella' : 'stelle'} su 1000`; }; scrivi(); qu = clamp(qu, qmin(), max(qmin(), qmax()));
     function sotto() {
-      giu.replaceChildren(); const n = quale(a); if (premio) giu.append(el('b', 'fipr', `+${premio} ${IC.stella}`)); if (n < TAPPE.length) { const m = TAPPE[n] - a, p = el('p', 'fipo'); p.textContent = `${NOMI[n].trim()}: ${m === 1 ? 'ancora una stella' : `ancora ${m} stelle`}`; giu.append(p); }
+      giu.replaceChildren(); const n = quale(a); if (premio) giu.append(el('b', 'fipr', `+${premio} ${IC.stella}`)); if (n < TAPPE.length) { const m = TAPPE[n] - a, p = el('p', 'fipo'); p.textContent = m === 1 ? 'Ancora una stella' : `Ancora ${m} stelle`; giu.append(p); }
       const L = vicine(3); if (L.length) { const q = el('div', 'fivi'); for (const r of L) { const s = el('span', '', `<i>${IC[r.a.ic] || IC.stella}</i><em></em><b></b>`); s.querySelector('em').textContent = testo(r.a, r.i); s.querySelector('b').textContent = r.q > 1 ? `${min(r.v, r.q)}/${r.q}` : ''; q.append(s); } giu.append(q); } giu.classList.add('on');
     }
     function off() { if (chiuso) return; chiuso = 1; vivo = 0; removeEventListener('resize', misura); w.classList.remove('on'); g.ferma = Math.max(0, g.ferma - 1); g._fir = 0; setTimeout(() => { w.remove(); g.modal = max(0, g.modal - 1); poi?.(); }, 200); }
