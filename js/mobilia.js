@@ -125,7 +125,7 @@ export class Mobilia {
   dentro(casa = this.casa) { this.casa = casa; if (!casa) return; for (const p of [0, 1]) if (casa.piani[p]) for (const s of casa.piani[p].stanze) this.rifai(p, s); this.legami(); sfoltisci(60); }
   // la forma unica di una stanza: una per quello che sta per terra, una per quello che è appeso
   rifai(p, s) {
-    const { casa } = this, q = casa.piani[p], v = q.ch.get(s.id); if (v) for (const o of v) { o.geometry.dispose(); o.removeFromParent(); } const L = this.L.filter(o => o.p === p && this.stanza(o) === s), A = [], B = [], y0 = PIANO[p]; for (const o of L) { const e = { g: forma(o.id, o.v), x: o.x, y: y0 + o.y, z: o.z, ry: o.ry }; if (o.a.muro) { const w = this.parete(o); if (w) { e.w = w.w + PORTE + 1; B.push(e); continue; } } A.push(e); }
+    const { casa } = this, q = casa.piani[p], v = q.ch.get(s.id); if (v) for (const o of v) { o.geometry.dispose(); o.removeFromParent(); } const L = this.L.filter(o => o.p === p && !o.vivo && this.stanza(o) === s), A = [], B = [], y0 = PIANO[p]; for (const o of L) { const e = { g: forma(o.id, o.v), x: o.x, y: y0 + o.y, z: o.z, ry: o.ry }; if (o.a.muro) { const w = this.parete(o); if (w) { e.w = w.w + PORTE + 1; B.push(e); continue; } } A.push(e); }
     const M = []; for (const [l, m] of [[A, casa.mats.both], [B, casa.appesi[p]]]) if (l.length) { const o = conLivelli(casa.mesh(fondi(l, 0, 3), m, q.gr)); if (!p && s.id === 'scala') o.userData.pozzo = 1; if (m !== casa.mats.both) { o.castShadow = false; } M.push(o); } q.ch.set(s.id, M); for (const o of M) o.visible = !casa.piano || p === 1 || !!o.userData.pozzo;
   }
   // quello che ferma, quello che si può fare e le luci: si rifà tutto insieme, costa pochissimo
@@ -146,10 +146,10 @@ export class Mobilia {
   fuori() {
     const { g } = this, W = g.W, mo = W.motore, pod = W.podere; for (const o of this.pz) mo.togli(o); this.pz = []; W.solids.togli(this.Ug || []); this.Ug = []; const v = W.podere.cose ||= { things: [], pitch: .5, id: 'giardino' }; for (const t of v.things) { const i = g.fuori.indexOf(t); if (i >= 0) g.fuori.splice(i, 1); } v.things = []; const Q = new Map();
     for (const o of this.L) {
-      if (o.p !== 2) continue; const a = o.a, k = Math.floor(o.x / 8) + '/' + Math.floor(o.z / 8) + (a.fg ? 'f' : ''); let l = Q.get(k); if (!l) Q.set(k, l = []); l.push({ g: forma(o.id, o.v), x: o.x, y: this.suolo(o), z: o.z, ry: o.ry });
+      if (o.p !== 2) continue; const a = o.a, k = Math.floor(o.x / 8) + '/' + Math.floor(o.z / 8) + (a.fg ? 'f' : ''); let l = Q.get(k); if (!l) Q.set(k, l = []); if (!o.vivo) l.push({ g: forma(o.id, o.v), x: o.x, y: this.suolo(o), z: o.z, ry: o.ry });
       const [X, Z] = inMondo(o.x, o.z); if (strato(a) === 'terra' && !a.passa && a.h) this.Ug.push(W.solids.obox(X, Z, CASA.ry + o.ry, 0, 0, a.s[0] * .92, a.s[1] * .92, -.5, a.h)); this.azione(o, v, 0);
     }
-    for (const u of this.Ug) u.mob = 1; for (const [k, l] of Q) { const o = mo.mobile(fondi(l, k.endsWith('f')), k.endsWith('f') ? 'foglie' : 'both', pod.root); o.updateMatrixWorld(true); this.pz.push(o); } for (const t of v.things) g.fuori.push(t); pod.lampioni?.(this.L.filter(o => o.p === 2 && o.a.luce).map(o => [o.x, o.a.luce[0], o.z, o.a.luce[2], o.a.luce[1]])); mo.pr = 0; mo.P.x = 1e9; sfoltisci(60);
+    for (const u of this.Ug) u.mob = 1; for (const [k, l] of Q) if (l.length) { const o = mo.mobile(fondi(l, k.endsWith('f')), k.endsWith('f') ? 'foglie' : 'both', pod.root); o.updateMatrixWorld(true); this.pz.push(o); } for (const t of v.things) g.fuori.push(t); pod.lampioni?.(this.L.filter(o => o.p === 2 && o.a.luce).map(o => [o.x, o.a.luce[0], o.z, o.a.luce[2], o.a.luce[1]])); mo.pr = 0; mo.P.x = 1e9; sfoltisci(60);
   }
   suolo(o) { return .02 + (o.y || 0); }
   // ================================================================ sciolti: mentre si arreda ogni pezzo è un disegno suo
@@ -162,6 +162,14 @@ export class Mobilia {
   }
   posa(o, su = 0) { if (!o.m) return; o.m.position.set(o.x, (o.p < 2 ? PIANO[o.p] + o.y : this.suolo(o)) + su, o.z); o.m.rotation.y = o.ry; o.m.updateMatrixWorld(true); if (o.a.muro) o.par = this.parete(o); }
   raccogli() { if (!this.gr) return; const p = this.p, { casa } = this; for (const o of this.L) o.m = null; this.gr.removeFromParent(); this.gr = null; this.p = null; if (p < 2) { for (const s of casa.piani[p].stanze) this.rifai(p, s); this.legami(); this.g.st.ombre(casa); } else this.fuori(); sfoltisci(60); }
+  // ================================================================ un pezzo che si muove davvero (l'altalena, l'amaca, il cavallino): esce dalla forma unica finché serve, poi ci rientra. test(x, y, z): la parte che si muove; vuoto = tutto
+  vivo(o, test) {
+    const { g, casa } = this, dentro = o.p < 2, W = g.W, gr = new T.Group(), su = new T.Group(), G = forma(o.id, o.v), lv = Math.min(NL - 1, (W.motore.k0 || 0) + 1) * 2, a = G.userData.L[lv], n = G.userData.L[lv + 1], I = G.index.array, P = G.attributes.position.array, X = [], Y = [], m = dentro ? casa.mats.both : W.motore.M.both; o.vivo = 1; if (dentro) this.rifai(o.p, this.stanza(o)); else this.fuori();
+    for (let i = a; i < a + n; i += 3) { const [p, q, r] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; (!test || test((P[p] + P[q] + P[r]) / 3, (P[p + 1] + P[q + 1] + P[r + 1]) / 3, (P[p + 2] + P[q + 2] + P[r + 2]) / 3) ? X : Y).push(I[i], I[i + 1], I[i + 2]); }
+    const L = [[X, su], [Y, gr]].filter(q => q[0].length).map(([J, dove]) => { const h = new T.BufferGeometry(); for (const k in G.attributes) h.setAttribute(k, G.attributes[k].clone()); h.setIndex(J); h.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 3); const M = new T.Mesh(h, m); M.castShadow = M.receiveShadow = true; dove.add(M); return M; });
+    gr.position.set(o.x, dentro ? PIANO[o.p] + o.y : .02, o.z); gr.rotation.y = o.ry; gr.add(su); (dentro ? casa.piani[o.p].gr : W.podere.root).add(gr);
+    return { gr, su, fine: () => { if (!o.vivo) return; o.vivo = 0; gr.removeFromParent(); for (const M of L) M.geometry.dispose(); if (!this.L.includes(o)) return; if (dentro) { if (casa.piani[o.p]) this.rifai(o.p, this.stanza(o)); } else this.fuori(); } };
+  }
   // ================================================================ dopo che la casa è cresciuta: chi non ci sta più scivola lì accanto, o torna negli scatoloni
   controlla() {
     const via = []; for (const o of [...this.L]) { if (o.a.su && o.y) continue; if (this.va(o, o.x, o.z, o.ry)) continue; const C = this.sopra(o), q = o.a.muro ? this.trovaMuro(o, o.x + sin(o.ry) * .3, o.z + cos(o.ry) * .3, o.p) : (() => { const n = this.vicino(o, o.x, o.z, o.ry, o.p, o.y, 1.2); return n && { x: n[0], z: n[1], ry: o.ry }; })(); if (q) { const dx = q.x - o.x, dz = q.z - o.z; Object.assign(o, q); for (const c of C) { c.x += dx; c.z += dz; } } else { for (const c of [o, ...C]) { this.L.splice(this.L.indexOf(c), 1); nelBox(c.id, c.v); via.push(c); } } }
