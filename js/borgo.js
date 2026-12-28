@@ -41,8 +41,8 @@ export const CASE_B = [
   casa(12, qui(-56.5, -101, 45), { w: 4.6, d: 4.2, fl: 1, style: 'legno', roof: 'frontone', c: '#ff8f8a', rf: '#d8344f' }),
   casa(4, qui(-42, -47, 90), { w: 4.5, d: 4.2, fl: 1, style: 'mattoni', roof: 'mansarda', c: '#f0935a', rf: '#8f4fe0' }),
 ];
-// la casa di Bea: per adesso la casetta rosa, sul terreno che poi si riempirà
-export const CASA_BEA = { x: P.home.x + .2, z: P.home.z, ry: PI / 2, spec: { seed: 77, w: 5.0, d: 4.4, fl: 1, style: 'legno', roof: 'frontone', c: '#ff9fc4', rf: '#8f5fe0', sides: 1, tower: 1, vine: -1, shop: null, cat: true } };
+// il posto dove una volta c'era la casetta di Bea: adesso c'è la Bottega della tartarughina. Le misure restano queste, così il resto della città non si sposta
+export const CASA_BEA = { x: P.guscio.x + .2, z: P.guscio.z, ry: PI / 2, spec: { seed: 77, w: 5.0, d: 4.4, fl: 1, style: 'legno', roof: 'frontone', c: '#ff9fc4', rf: '#8f5fe0', sides: 1, tower: 1, vine: -1, shop: null, cat: true } };
 // i vialetti: da ogni porta alla strada, quello di Bea, il giro del laghetto e il sentiero del frutteto
 const daPorta = (q, l) => { const s = Math.sin(q.ry), c = Math.cos(q.ry), d = q.spec.d / 2; return [[q.x + s * d, q.z + c * d], [q.x + s * (d + l), q.z + c * (d + l)]]; }, anello = (p, r, n = 24) => Array.from({ length: n + 1 }, (_, i) => [p.x + Math.sin(i / n * TAU) * r, p.z + Math.cos(i / n * TAU) * r]);
 export const SENTIERI = [...CASE_B.filter(q => !q.y).map(q => [daPorta(q, 3.4), 1.3]), [[[CASA_BEA.x + 2.2, CASA_BEA.z], [-126, 46]], 1.9], [anello(P.stagno, 9.2), 1.7], [[[P.stagno.x + 6.6, P.stagno.z + 6.4], [-97.4, -29.4]], 1.7], [[[80, -64], [82.5, -68.5], [87, -73], [91, -78]], 1.8]];

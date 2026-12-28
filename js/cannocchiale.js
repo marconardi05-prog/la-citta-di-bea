@@ -1,7 +1,7 @@
 // I cannocchiali panoramici: si guarda lontano, si inquadra, si scopre. Sedici cose da avvistare, ognuna col suo indovinello.
 import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
-import { P } from './map.js';
+import { P, NIDO } from './map.js';
 import { S, save } from './save.js';
 import { sfx, note } from './audio.js';
 import { el, IC } from './ui.js';
@@ -28,7 +28,7 @@ export function setup(g) {
     ['chiesa', 'La chiesa di panna montata', 'Sembra un dolce appena uscito dal frigo, ma dentro ci suonano le campane.', 'Un piccione golosone ha provato ad assaggiarla. Ha detto: «Buona, un po\' dura».', fisso(P.mont.x, 27, P.mont.z), 5],
     ['isola', 'La montagna di cioccolata', 'È una montagna e, se fa caldo, cola.', 'Maestro Cacao la assaggia ogni mattina. Per controllare, dice.', fisso(-61, 10.5, 195), 7],
     ['faro', 'Il faro dell\'isola', 'Fa l\'occhiolino a tutte le barche e non è innamorato di nessuna.', 'È fatto di bastoncini di zucchero: nessuno ha il permesso di leccarlo prima delle otto.', fisso(-38.4, 11, 194), 2.6],
-    ['casa', 'Casa di Bea', 'Un tetto che riconosceresti fra mille.', 'Da lontano sembra piccolissima. Eppure ci sta dentro tutto quello che conta.', fisso(P.home.x - 1.5, 6.6, P.home.z - .8), 2.8],
+    ['casa', 'Casa di Bea', 'Un tetto che riconosceresti fra mille.', 'Da lontano sembra piccolissima. Eppure ci sta dentro tutto quello che conta.', fisso(NIDO.x - 1.5, 6.6, NIDO.z + .8), 2.8],
     ['baita', 'Canale d\'Agordo', 'In tutta la città nevica soltanto lì.', 'Un pezzetto di montagna che un giorno ha preso il treno ed è venuto a stare qui.', fisso(P.canale.x, 5.2, P.canale.z), 3.6],
     ['fungo', 'L\'isoletta col fungo', 'Una casetta col cappello rosso e nessuna terra sotto i piedi.', 'Chi ci abita esce sempre con le scarpe allacciate molto strette.', () => { const i = [W.isles[0], W.isles[4]].sort((a, b) => Math.hypot(a.x - g.cam.position.x, a.z - g.cam.position.z) - Math.hypot(b.x - g.cam.position.x, b.z - g.cam.position.z)); const k = i.find(q => D.dot(V.set(q.x, q.y, q.z).sub(g.cam.position).normalize()) > .9) || i[0]; return O.set(k.x, k.y - .6, k.z); }, 3.2],
     ['altalena', 'L\'altalena nel cielo', 'Lassù ci si dondola senza toccare terra. Per forza.', 'Ci si arriva saltando sul vento, tenendo le scarpe ben strette.', fisso(W.isles[1].x, W.isles[1].y - .3, W.isles[1].z), 3.4],

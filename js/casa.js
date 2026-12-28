@@ -5,16 +5,16 @@ import { libera, lerp, clamp, ss, U } from './core.js';
 import { luce } from './motore.js';
 import { Solids } from './world.js';
 import { CASA, inMondo, inCasa } from './villa.js';
-import { MURO, SCALA, stanze, muri, dentroP, stanzaIn, scatola, STANZE } from './pianta.js';
-import { PIANO, ALTO, BASSO, PORTE, guscio, struttura, scalone, stileDi, fine, penna } from './interno.js';
-import { fase } from './podere.js';
+import { MURO, SCALA, stanze, muri, dentroP, stanzaIn, scatola } from './pianta.js';
+import { PIANO, ALTO, BASSO, PORTE, guscio, struttura, scalone, stileDi } from './interno.js';
+import { fase, USCIO } from './podere.js';
 import { H } from './map.js';
 import { S } from './save.js';
-const PI = Math.PI, NT = 96, AL = (PIANO[1] - PIANO[0]) / SCALA.n, RU = (SCALA.x0 - SCALA.x1) / SCALA.n;
+const NT = PORTE * 2, AL = (PIANO[1] - PIANO[0]) / SCALA.n, RU = (SCALA.x0 - SCALA.x1) / SCALA.n;
 // la luce di dentro: un foglietto visto dall'alto con il sole che entra dalle finestre e le lampade accese, un piano per colore
-const LX = -142.5, LZ = 33.5, LW = 15, LD = 25, NX = 120, NZ = 200;
+const LX = 115, LZ = 30.5, LW = 13, LD = 29, NX = 104, NZ = 232;
 const PARS = 'uniform sampler2D uLume;', DOPO = `{ vec4 q4 = texture2D( uLume, vec2( ( vW.x + ${(-LX).toFixed(1)} ) / ${LW.toFixed(1)}, ( vW.z - ${LZ.toFixed(1)} ) / ${LD.toFixed(1)} ) ); vec2 q2 = vW.y > 2.70 ? q4.ba : q4.rg; float gi = 1.0 - uNight; o += a * ( vec3( 1.0, .92, .74 ) * q2.x * smoothstep( .3, .9, N.y ) * gi * .55 + vec3( 1.0, .64, .32 ) * q2.y * ( .10 * gi + uNight * 1.05 ) ); }`;
-const TESTA = `uniform float uGiu[ ${NT} ]; uniform float uPiano;`, MOSSA = `{ int wi = int( aK.z * 255.0 + .5 ); if ( wi > 0 ) p.y = min( p.y, max( p.y - uGiu[ wi - 1 ], uPiano - ( wi > ${PORTE} ? .05 : 0.0 ) ) ); }`;
+const TESTA = `uniform vec4 uGiu[ ${NT / 4} ]; uniform float uPiano;`, MOSSA = `{ int wi = int( aK.z * 255.0 + .5 ); if ( wi > 0 ) p.y = min( p.y, max( p.y - uGiu[ ( wi - 1 ) >> 2 ][ ( wi - 1 ) & 3 ], uPiano - ( wi > ${PORTE} ? .05 : 0.0 ) ) ); }`;
 let NERO; const nero = () => { if (NERO) return NERO; NERO = new T.DataTexture(new Uint8Array(4), 1, 1); NERO.needsUpdate = true; NERO.keep = 1; return NERO; };
 
 // dentro casa ci sono due pavimenti e una scala; di fuori la telecamera non deve finire nelle case vicine
@@ -28,8 +28,8 @@ class MuriCasa extends Solids {
 }
 export class Casa {
   constructor(g) {
-    const W = g.W, R = new T.Group(); Object.assign(this, { g, nome: '', sotto: '', doll: true, fuori: g.world, dist: 7, pitch: .56, sp: 4.3, salto: 6.0, centro: .36, morbido: true, tieni: true, ritmo: 0, alto: 1, things: [], upd: [], tex: [], piani: [], f: 0, piano: 0, qui: null, root: R, sole: [56, 84, 20], rot: CASA.ry });
-    R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.visible = false; R.updateMatrixWorld(true); this.ingresso = [...inMondo(0, 1.55).toSpliced(1, 0, PIANO[0]), -PI / 2, PI / 2]; this.C = new MuriCasa(this); { const [x, z] = inMondo(0, 0); this.cx = x; this.cz = z; }
+    const W = g.W, R = new T.Group(); Object.assign(this, { g, nome: '', sotto: '', doll: true, fuori: g.world, dist: 7, pitch: .56, sp: 4.3, salto: 6.0, centro: .36, morbido: true, tieni: true, ritmo: 0, alto: 1, things: [], upd: [], tex: [], piani: [], f: 0, piano: 0, qui: null, root: R, sole: [-58, 84, 40], rot: CASA.ry });
+    R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.visible = false; R.updateMatrixWorld(true); { const [x, z] = inMondo(USCIO[0], USCIO[1] - 1.05); this.ingresso = [x, PIANO[0], z, CASA.ry + Math.PI, CASA.ry]; } this.C = new MuriCasa(this); { const [x, z] = inMondo(0, 0); this.cx = x; this.cz = z; }
     // la luce dentro
     this.lume = new T.DataTexture(new Uint8Array(NX * NZ * 4), NX, NZ, T.RGBAFormat); this.lume.magFilter = this.lume.minFilter = T.LinearFilter; this.lume.keep = 1; const veste = m => { Object.assign(m.uniforms, { uLume: { value: this.lume }, uNeve: { value: 0 }, uLampi: { value: nero() } }); return m; }, dopo = DOPO, pars = PARS;
     this.giu = [0, 1].map(() => new Float32Array(NT)); this.muro = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = { value: this.giu[p] }; m.uniforms.uPiano = { value: PIANO[p] }; return m; });
@@ -47,7 +47,7 @@ export class Casa {
     const t0 = performance.now(); this.svuota(); this.f = f; this.su1 = stanze(f, 1); this.things.length = 0;
     for (const p of [0, 1]) { const L = stanze(f, p); if (!L.length) { this.piani[p] = null; continue; } const gr = new T.Group(), M = muri(f, p); gr.visible = p === 0; this.root.add(gr); const q = this.piani[p] = { p, gr, M, stanze: L, g: new Float32Array(M.length), via: new Float32Array(M.length), gusci: new Map(), ch: new Map() }; q.ossa = this.mesh(libera(struttura(f, p)), this.muro[p], gr, false); for (const s of L) if (!s.aria) this.rifai(s); this.urti(q); }
     if (f >= SCALA.f) { this.scala = this.mesh(libera(scalone().build({ k1: 0, tieni: false })), this.mats.solid, this.root, true); this.gradini(); }
-    { const [x, z] = inMondo(0, 2.05); this.cosa({ x, z, vx: x + 1, vz: z, r: .95, icon: 'porta', label: 'Esci', pr: -.3, fn: () => this.g.esci() }); }
+    { const [x, z] = inMondo(USCIO[0], USCIO[1] - .55), [vx, vz] = inMondo(USCIO[0], USCIO[1] + 1); this.cosa({ x, z, vx, vz, r: .95, icon: 'porta', label: 'Esci', pr: -.3, fn: () => this.g.esci() }); }
     this.finestre(); { const b = new T.Box3(); for (const s of stanze(f)) { const q = scatola(s), [x0, z0] = inMondo(q.x0, q.z0), [x1, z1] = inMondo(q.x1, q.z1); b.expandByPoint(new T.Vector3(x0, -.2, z0)).expandByPoint(new T.Vector3(x1, f < SCALA.f ? 3.2 : 6, z1)); } this.scatola = b.expandByVector(new T.Vector3(.5, 0, .5)); }
     this.qui = null; this.ms = Math.round(performance.now() - t0); return this;
   }
@@ -58,7 +58,7 @@ export class Casa {
   linea(a, b, h, y0, y1, più) { const [x, z] = inMondo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), o = this.C.obox(x, z, CASA.ry + Math.atan2(-(b[1] - a[1]), b[0] - a[0]), 0, 0, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, h, y0, y1); return Object.assign(o, più); }
   urti(q) {
     const p = q.p, y0 = p ? PIANO[1] - .2 : -1, y1 = PIANO[p] + ALTO[p], L = (m, u) => [m.m[0] + m.u[0] * u, m.m[1] + m.u[1] * u];
-    for (const m of q.M) { if (m.aria) { if (!m.st[1]) { const k = m.st[0].id === 'balcone' ? [[-1.8, 2.7], [-1.8, 3.84], [1.8, 3.84], [1.8, 2.7]] : [[-3.2, -6.7], [-7.4, -6.7], [-7.4, -2.7]]; for (let i = 0; i < k.length - 1; i++) this.linea(k[i], k[i + 1], .10, y0, PIANO[1] + 1.0, { basso: 1 }); } continue; } let u = -m.L / 2; for (const a of m.ap.filter(a => a.k !== 'fin').sort((a, b) => a.u - b.u)) { if (a.u - a.w / 2 - u > .02) this.linea(L(m, u), L(m, a.u - a.w / 2), MURO / 2, y0, y1, { muro: 1 }); u = a.u + a.w / 2; if (a.k === 'porta') { const c = L(m, a.u); this.linea([c[0] - m.u[0] * .7 + m.n[0] * .34, c[1] - m.u[1] * .7 + m.n[1] * .34], [c[0] + m.u[0] * .7 + m.n[0] * .34, c[1] + m.u[1] * .7 + m.n[1] * .34], .1, y0, y1, { muro: 1 }); } } if (m.L / 2 - u > .02) this.linea(L(m, u), L(m, m.L / 2), MURO / 2, y0, y1, { muro: 1 }); }
+    for (const m of q.M) { if (m.aria) { if (!m.st[1]) this.linea(m.a, m.b, .14, y0, PIANO[1] + 1.0, { basso: 1 }); continue; } let u = -m.L / 2; for (const a of m.ap.filter(a => a.k !== 'fin').sort((a, b) => a.u - b.u)) { if (a.u - a.w / 2 - u > .02) this.linea(L(m, u), L(m, a.u - a.w / 2), MURO / 2, y0, y1, { muro: 1 }); u = a.u + a.w / 2; if (a.k === 'porta') { const c = L(m, a.u); this.linea([c[0] - m.u[0] * .7 + m.n[0] * .34, c[1] - m.u[1] * .7 + m.n[1] * .34], [c[0] + m.u[0] * .7 + m.n[0] * .34, c[1] + m.u[1] * .7 + m.n[1] * .34], .1, y0, y1, { muro: 1 }); } } if (m.L / 2 - u > .02) this.linea(L(m, u), L(m, m.L / 2), MURO / 2, y0, y1, { muro: 1 }); }
     if (p) { const b = SCALA.buco; this.linea([b[0] + .03, b[3]], [b[2], b[3]], .06, y0, PIANO[1] + .95, { basso: 1 }); }
   }
   gradini() { for (let i = 0; i < SCALA.n; i++) { const x = SCALA.x0 - (i + .5) * RU, y = PIANO[0] + (i + 1) * AL; this.linea([x - RU / 2, (SCALA.z0 + SCALA.z1) / 2], [x + RU / 2, (SCALA.z0 + SCALA.z1) / 2], (SCALA.z1 - SCALA.z0) / 2, -1, y, { alzata: 1 }); if (i < SCALA.n - 1) this.linea([x - RU / 2, SCALA.z1 - .055], [x + RU / 2, SCALA.z1 - .055], .04, y - .3, y + .85, { basso: 1 }); } }
@@ -95,5 +95,5 @@ export class Casa {
 export function setup(g) {
   const W = g.W; g.miaCasa = () => (g.casa ||= new Casa(g));
   // la casa passa a un'altra fase: fuori, dentro, giardino e ombre della città
-  g.cambiaFase = f => { const c = g.casa, qui = c && g.inside === c, p = c?.piano || 0; W.podere.metti(f); g.st.citta(W.motore, [...W.ruota, W.caroG, ...(W.ombrosi || [])]); if (c) { c.metti(f); if (qui) { c.vedi(c.piani[p] ? p : 0, 1); c.muovi(0, g.cam); g.st.dentro(c); } } W.motore.pr = 0; return [W.podere.ms, c?.ms]; };
+  g.cambiaFase = f => { const c = g.casa, qui = c && g.inside === c, p = c?.piano || 0; W.podere.metti(f); g.st.acqua?.aggiorna(); g.st.citta(W.motore, [...W.ruota, W.caroG, ...(W.ombrosi || [])]); if (c) { c.metti(f); if (qui) { c.vedi(c.piani[p] ? p : 0, 1); c.muovi(0, g.cam); g.st.dentro(c); } } W.motore.pr = 0; return [W.podere.ms, c?.ms]; };
 }

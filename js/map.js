@@ -7,12 +7,19 @@ export const R = 150;
 // A nord resta il cerchio pieno, perché lì si appoggia Monte Faloria; a est e a nord-ovest la città è più raccolta.
 const RIVA = [[0, 150], [21, 150], [27, 147], [33, 141], [40, 133], [46, 127.5], [53, 122], [60, 118], [68, 115.5], [78, 114.5], [97, 114.5], [106, 115.5], [114, 117], [121, 119], [127, 123], [132, 129], [135, 139], [138, 150], [212, 150], [215.5, 139], [220, 126.5], [225, 122], [233, 123.5], [242, 122.5], [250, 124], [257, 127], [262, 129], [276, 129.5], [280, 140], [283.5, 150], [360, 150]];
 const NR = 1440, RT0 = (() => { const L = new Float32Array(NR + 1); let i = 0; for (let k = 0; k <= NR; k++) { const a = k / NR * 360; while (a > RIVA[i + 1][0]) i++; const [a0, r0] = RIVA[i], [a1, r1] = RIVA[i + 1]; L[k] = lerp(r0, r1, (a - a0) / (a1 - a0)); } let A = L; for (let g = 0; g < 2; g++) { const B = A.slice(); for (let k = 0; k <= NR; k++) { let s = 0; for (let j = -8; j <= 8; j++) s += A[(k + j + NR) % NR]; B[k] = s / 17; } A = B; } /* un filo di onda dove la costa è bassa, il cerchio esatto dove serve */ return A.map((r, k) => { const w = clamp((149.9 - r) / 14), a = k / NR * Math.PI * 2; return r > 149.85 ? 150 : r + w * (.9 * Math.sin(a * 19 + 1) + .5 * Math.sin(a * 41)); }); })();
-// dietro la casa di Bea l'isola si allarga: la riva diventa dritta (x = OVEST) per fare posto alla villa e al suo giardino
-export const OVEST = -150.2, largo = z => ss(20, 30, z) * (1 - ss(63, 74, z));
-const RT = RT0.map((r, k) => { const a = k / NR * 360, w = ss(275, 279.4, a) * (1 - ss(293.4, 299, a)); return w ? lerp(r, OVEST / Math.sin(a * Math.PI / 180), w) : r; });
+// il capo di Bea: una punta di terra oltre il ponte d'oro, protesa fra le nuvole. È un poligono convesso con gli angoli tondi e un filo di onda sul bordo
+const CAPO = [[100, 17.2], [146, 25.5], [153.5, 35], [154.6, 47], [153.5, 59], [146.5, 69.5], [128, 77], [90, 84.5], [80, 50]];
+export const LATI = CAPO.map(([x, z], i) => { const [u, v] = CAPO[(i + 1) % CAPO.length], l = Math.hypot(u - x, v - z), a = -(v - z) / l, b = (u - x) / l; return [a, b, a * x + b * z]; }); // [nx, nz, d]: quanto si è dentro da quel lato = nx x + nz z - d
+export const capo = (x, z) => { if (x < 74 || z < -10 || z > 112) return -60; let s = 0; for (const [a, b, d] of LATI) s += Math.exp((d - a * x - b * z) / 2.2); return -2.2 * Math.log(s) + .42 * Math.sin(x * .37 - z * .29) + .26 * Math.sin(x * .83 + z * .71); };
 const leggi = (T, x, z) => { const u = (Math.atan2(x, z) / (Math.PI * 2) + 1) % 1 * NR, i = u | 0; return T[i] + (T[i + 1 > NR ? 0 : i + 1] - T[i]) * (u - i); };
-export const riva = (x, z) => leggi(RT, x, z), bordo0 = (x, z) => leggi(RT0, x, z) - Math.hypot(x, z); // bordo0: la riva di prima, per chi pianta a caso (così il resto della città resta com'era)
-export const bordo = (x, z) => riva(x, z) - Math.hypot(x, z); // quanto manca alla riva: sotto zero si è già fra le nuvole
+export const bordo0 = (x, z) => leggi(RT0, x, z) - Math.hypot(x, z); // bordo0: la riva di prima, per chi pianta a caso (così il resto della città resta com'era)
+export const bordo = (x, z) => Math.max(bordo0(x, z), capo(x, z)); // quanto manca alla riva: sotto zero si è già fra le nuvole
+const RT = RT0.map((r, k) => { const a = k / NR * Math.PI * 2, u = Math.sin(a), v = Math.cos(a); if (u * 80 + v * 50 < 60) return r; let m = r; for (let q = r; q < 172; q += .5) if (capo(u * q, v * q) > 0) m = q; return m; });
+export const riva = (x, z) => leggi(RT, x, z); // fin dove arriva l'isola in quella direzione
+// riporta un punto dove la riva dista almeno m (m sotto zero: si può stare un po' fuori), scivolando verso l'interno
+export function rientra(p, m) { for (let i = 0; i < 5; i++) { const b = bordo(p.x, p.z) - m; if (b >= -.001) return i; const e = .4, x = bordo(p.x + e, p.z) - bordo(p.x - e, p.z), z = bordo(p.x, p.z + e) - bordo(p.x, p.z - e), l = Math.hypot(x, z) || 1; p.x -= x / l * b; p.z -= z / l * b; } return 5; }
+// il contorno del capo, da sud a nord: [x, z, normale in fuori]
+export const contorno = (passo = 3, m = 0) => { const L = []; for (let i = CAPO.length - 3; i >= 0; i--) { const a = CAPO[i + 1], b = CAPO[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / passo)); for (let k = 0; k < n; k++) { const p = { x: lerp(a[0], b[0], k / n), z: lerp(a[1], b[1], k / n) }; for (let q = 0; q < 6; q++) { const e = .3, c = capo(p.x, p.z) - m, x = capo(p.x + e, p.z) - capo(p.x - e, p.z), z = capo(p.x, p.z + e) - capo(p.x, p.z - e), g = Math.hypot(x, z); p.x -= x / g * c; p.z -= z / g * c; p.n = [-x / g, -z / g]; } if (bordo0(p.x, p.z) < m) L.push([p.x, p.z, ...p.n]); } } return L; };
 export const zr = x => 8 + 12 * Math.sin((x + 30) * .021) + 4 * Math.sin(x * .05);
 const bell = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 export const wr = x => 8.6 + 10 * bell(x, 48, 24);
@@ -21,7 +28,7 @@ export const isle = (x, z) => ((x - ISLE.x) / ISLE.a) ** 2 + ((z - zr(x)) / ISLE
 export const HILL = { x: 14, z: -98, h: 17, r0: 12, r1: 47 };
 const stairs = { x: HILL.x, hw: 3.4, z0: HILL.z + HILL.r1 + 1, z1: HILL.z + HILL.r0 - .5 };
 export const STAIRS = stairs;
-export const P = { troc: { x: -66, z: -27, r: 14 }, tower: { x: -66, z: 46, r: 22 }, arc: { x: -84, z: -62, r: 16 }, wheel: { x: -34, z: -24, r: 13 }, louvre: { x: 8, z: -17, r: 24 }, cafe: { x: 90, z: -42, r: 13 }, notre: { x: ISLE.x, z: ISLE.z, r: 18 }, lux: { x: 56, z: 86, r: 31 }, caro: { x: -14, z: 50, r: 11.5 }, piazza: { x: -112, z: 46, r: 21.5 }, home: { x: -134, z: 46, r: 12 }, mont: { x: HILL.x, z: HILL.z, r: 14 }, mill: { x: -23, z: -86, r: 7 }, canale: { x: -87, z: -27, r: 6.6 }, cine: { x: 83, z: -16.2, r: 10.6 }, stagno: { x: -106, z: -37, r: 12 }, frutteto: { x: 87, z: -73, r: 14 } };
+export const P = { troc: { x: -66, z: -27, r: 14 }, tower: { x: -66, z: 46, r: 22 }, arc: { x: -84, z: -62, r: 16 }, wheel: { x: -34, z: -24, r: 13 }, louvre: { x: 8, z: -17, r: 24 }, cafe: { x: 90, z: -42, r: 13 }, notre: { x: ISLE.x, z: ISLE.z, r: 18 }, lux: { x: 56, z: 86, r: 31 }, caro: { x: -14, z: 50, r: 11.5 }, piazza: { x: -112, z: 46, r: 21.5 }, guscio: { x: -134, z: 46, r: 12 }, mont: { x: HILL.x, z: HILL.z, r: 14 }, mill: { x: -23, z: -86, r: 7 }, canale: { x: -87, z: -27, r: 6.6 }, cine: { x: 83, z: -16.2, r: 10.6 }, stagno: { x: -106, z: -37, r: 12 }, frutteto: { x: 87, z: -73, r: 14 } };
 // la piazza delle botteghe: le facciate stanno sul cerchio. Tre strade ci arrivano (nord il ponte, est la Torre, sud le case) e a ovest si apre sul cancello di Bea, in asse con la fontana e con la Torre
 export const PIAZZA = { ...P.piazza, R: 16, fonte: 2.5 };
 // strade: [semi-larghezza, punti, {lati con case, alberi}]
@@ -107,13 +114,15 @@ export const SCI = new Monte(suolo, R);
 // la seggiovia: sale dritta verso nord, dal Bilbò alla cima
 export const SEGGIO = { x: -31.2, w: 1.35, giu: 2.62, P: [[-92.5, 3.45], [-134.5, 49.5], [-154.5, 56], [-177.6, 65.4], [-184.6, 63.7]] };
 export const dMonte = (x, z) => z < -94 ? SCI.dentro(x, z) : 99; // <0 dentro la montagna
-export function H(x, z) { if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) { const s = bordo(x, z) < 0 ? -99 : suolo(x, z); if (m >= s) return m; const k = Math.min(1, Math.max(0, -SCI.dentro(x, z) / 1.7)); return s + (m - s) * k * k * (3 - 2 * k); } } return suolo(x, z); } // altezza del terreno
+// uno scavo nel terreno (la piscina di Bea): una funzione che dice quanto è basso il terreno in un punto, o null dove non c'è
+export const SCAVO = { fn: null };
+export function H(x, z) { if (SCAVO.fn && x > 116 && z > 24) { const y = SCAVO.fn(x, z); if (y != null) return y; } if (z < -94 && !strada(x, z)) { const m = SCI.h(x, z); if (m > -98) { const s = bordo(x, z) < 0 ? -99 : suolo(x, z); if (m >= s) return m; const k = Math.min(1, Math.max(0, -SCI.dentro(x, z) / 1.7)); return s + (m - s) * k * k * (3 - 2 * k); } } return suolo(x, z); } // altezza del terreno
 // il prato scavato sotto la neve: non spunta mai attraverso la pista
 export const scavo = (x, z, y) => { const d = dMonte(x, z); if (d >= 0) return y; const m = SCI.h(x, z), q = y - 1.2 * ss(0, -2.6, d); return m > -98 && m < y + .6 && !strada(x, z) ? Math.min(q, lerp(y, Math.min(y, m) - 1.1, ss(0, -1.3, d))) : q; };
 // il muro di pietra che regge l'arrivo della pista: di qua la strada, di là la neve [x, z, quota in cima, quanto è largo il terrazzino]
 export const MURO = [[-29.3, -108.6, 0, 2.2, -27.2, -109.4], [-28.7, -106.6, 3.0, 2.2, -26.4, -107.0], [-28.3, -104.5, 4.9, 2.3, -25.9, -104.6], [-28.0, -102.4, 5.0, 2.4, -25.5, -102.6], [-27.8, -100.4, 4.85, 2.6, -25.1, -101.0], [-27.6, -98.4, 4.7, 3.2, -24.4, -99.8], [-27.0, -96.7, 4.62, 3.2, -23.8, -99.3], [-25.6, -95.75, 4.6, 3.2, -23.2, -99.2], [-23.8, -95.5, 4.6, 3.2, -22.5, -99.1], [-22.0, -95.6, 4.66, 2.6, -21.4, -98.9], [-20.9, -96.0, 0, 2.2, -20.1, -98.4]];
 const strada = (x, z) => { if (x < -34 || x > -20.9 || z < -108.6 || z > -93) return false; for (let i = 0; i < 6; i++) { const a = MURO[i], b = MURO[i + 1]; if (z >= a[1] && z <= b[1]) return x < a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } for (let i = 6; i < 10; i++) { const a = MURO[i], b = MURO[i + 1]; if (x >= a[0] && x <= b[0]) return z > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return true; };
 // il podere di Bea: lì ci sono solo la sua casa e il suo giardino (js/podere.js)
-export const PODERE = { x: -137.3, z: 46, hx: 12.7, hz: 15.7 }, inPodere = (x, z) => Math.abs(x - PODERE.x) < PODERE.hx && Math.abs(z - PODERE.z) < PODERE.hz && Math.hypot(x - P.piazza.x, z - P.piazza.z) > 14.45;
+export const NIDO = { x: 120, z: 47, ry: -Math.PI / 2 }, PODERE = { x: 129, z: 51, hx: 26, hz: 33, cancello: 103.6, viale: [[92.2, 46], [104.6, 46]] }, inPodere = (x, z) => x > PODERE.cancello - 1.2 && z > 19 && z < 84 && capo(x, z) > -2 || x > 93.6 && x < 105 && Math.abs(z - 46) < 5.2;
 export const sgombro = (x, z) => inPodere(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
 export const inHill = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1;

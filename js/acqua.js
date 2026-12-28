@@ -38,9 +38,9 @@ const CODA = `
 const VERT = `attribute vec4 aS; attribute float aZ; varying vec3 vW; varying vec4 vS; varying float vZ; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vS = aS; vZ = aZ; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
 // tipo: 'fiume' si specchia, ha la corrente, i petali e le scie delle barchette; 'vasca' è l'acqua ferma delle fontane
-function acqua(tipo) {
-  const F = tipo === 'fiume';
-  return new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, ...LUCE, ...A }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
+export function acqua(tipo) {
+  const F = tipo === 'fiume', P = tipo === 'piscina'; // la piscina è trasparente: si vede il mosaico sul fondo
+  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
     void main() {
       float ed, L = lifeAt( vW.xz, ed ), t = uTime, al = 1.0; vec3 V = cameraPosition - vW; float D = length( V ); V /= D; vec2 p = vW.xz;
       float sh = ${F ? `texture2D( uRiva, vec2( p.x / ${RX.toFixed(1)} + .5, ( p.y - ${RZ0.toFixed(1)} ) / ${RZ.toFixed(1)} ) ).r * 5.0` : 'min( min( vS.x, vS.y ), min( vS.z, vS.w ) )'};
@@ -71,11 +71,12 @@ function acqua(tipo) {
       if ( D < 46.0 ) { vec2 g = ( f + n * .16 ) / 1.05, ce = floor( g ), u = fract( g ) - .5; float hh = h2( ce ); if ( hh > .60 ) { vec2 o = ( vec2( fract( hh * 57.3 ), fract( hh * 91.7 ) ) - .5 ) * .6; float an = hh * 40.0 + t * ( hh - .8 ), cs = cos( an ), sn = sin( an ); vec2 k = mat2( cs, - sn, sn, cs ) * ( u - o ) * 1.05 / ( .070 + .035 * fract( hh * 13.7 ) ); float dp = length( vec2( k.x + .35 * k.y * k.y, k.y * 1.5 ) ), aa = .02 * D + .06; vec3 pc = mix( vec3( 1.0, .42, .62 ), vec3( 1.0, .78, .86 ), fract( hh * 7.1 ) ) * mix( 1.0, .5, uNight ); c = mix( c, c * .72, ( 1.0 - smoothstep( 1.0, 1.7, dp ) ) * .5 * step( D, 20.0 ) ); c = mix( c, pc, ( 1.0 - smoothstep( 1.0 - aa, 1.0 + aa, dp ) ) * smoothstep( 46.0, 34.0, D ) ); } }` : ''}
       // stelline di luce
       { vec2 g = p / ${F ? '1.9' : '1.1'}, ce = floor( g ); float hh = h2( ce + 7.0 ), tw = smoothstep( .86, 1.0, sin( t * ( .7 + hh * 1.3 ) + hh * 60.0 ) ); if ( tw > 0.0 ) { vec2 o = ( vec2( fract( hh * 31.3 ), fract( hh * 77.7 ) ) - .5 ) * .6, k = ( fract( g ) - .5 - o ) * ${F ? '1.9' : '1.1'}, ri = normalize( vec2( V.z, - V.x ) + 1e-4 ); float x = abs( dot( k, ri ) ), y = abs( dot( k, vec2( - ri.y, ri.x ) ) ) * max( V.y, .10 ), sz = ${F ? '.15 + .005 * D' : '.12'}; c += vec3( 1.0, .97, .86 ) * max( 0.0, 1.0 - sqrt( x / sz ) - sqrt( y / sz ) ) * tw * 2.2 * smoothstep( 70.0, 30.0, D ); } }
+      ${P ? 'al = clamp( .34 + .22 * smoothstep( .0, 3.0, sh ) + fr * .60 + sf * .55 + web * .20, .0, .96 );' : ''}
       c = mix( sleepy( c ) * .95, c, L ) + vec3( 1.0, .7, .35 ) * ed * .5;${CODA}
     }` });
 }
 // le cascate ai bordi della città
-function cascata() {
+export function cascata() {
   return new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { ...U, ...LUCE, ...A }, vertexShader: VERT, fragmentShader: `${TESTA}
     void main() { float ed, L = lifeAt( vW.xz, ed ), t = uTime; vec2 u = vS.xy; float n = texture2D( uOnde, vec2( u.x * 1.9, u.y * .50 - t * .16 ) ).a, n2 = texture2D( uOnde, vec2( u.x * 4.3 + .3, u.y * 1.05 - t * .30 ) ).a, w = texture2D( uOnde, vec2( u.x * 2.6, u.y * .8 - t * .23 ) ).b;
       vec3 c = mix( vec3( .05, .58, .92 ), vec3( .30, .88, .96 ), smoothstep( .3, .7, n ) ); float s = smoothstep( .56, .66, n * .55 + n2 * .45 + w * .12 ); s = max( s, smoothstep( .10, .0, u.y + ( n2 - .5 ) * .07 ) ); s = max( s, smoothstep( .35, .95, u.y ) * .7 ); c = mix( c, vec3( 1.0 ), s * .88 ); c = mix( c, c * vec3( .42, .42, .82 ), uNight ); float al = smoothstep( 1.0, .5, u.y ) * smoothstep( .0, .05, u.x ) * smoothstep( 1.0, .95, u.x ) * .96; c = mix( sleepy( c ) * .95, c, L );${CODA}
@@ -93,6 +94,8 @@ export class Specchio {
     this.M = mo.mob.filter(o => !o.isInstancedMesh && o.geometry.userData.L).map(o => ({ o, v: this.vista(o.geometry) })); this.sf = new T.Sphere(); this.fv = new Float64Array(NS).fill(-1); this.fn = new Float32Array(NS); this.ff = new Float32Array(NS); this.giro = 0; this.C = new T.Vector3(0, -99, 0);
   }
   vista(g) { const q = new T.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'aK']) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); q.boundingSphere = g.boundingSphere; const o = new T.Mesh(q, this.m); o.frustumCulled = false; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; o.visible = false; this.s.add(o); return o; }
+  // quando qualcosa in città cambia (la casa di Bea passa a un altro livello) lo specchio lascia andare le forme vecchie e prende le nuove
+  aggiorna() { if (!this.h) return; const vivi = new Set(this.mo.mob); this.M = this.M.filter(({ o, v }) => { if (vivi.has(o)) return true; v.removeFromParent(); return false; }); const ho = new Set(this.M.map(q => q.o)); for (const o of vivi) if (!ho.has(o) && !o.isInstancedMesh && o.geometry.userData.L) this.M.push({ o, v: this.vista(o.geometry) }); }
   // per ogni direzione attorno alla telecamera: da che distanza a che distanza c'è acqua
   acque(i) { if (this.fv[i] === this.giro) return; this.fv[i] = this.giro; const { x, z } = this.C, a = (i + .5) / NS * TAU, s = Math.sin(a), c = Math.cos(a); let n = 1e9, f = -1; for (let d = .5; d < 94; d += 1.5) if (dRiver(x + s * d, z + c * d) < .7 + d * PI / NS) { if (n > d) n = d; f = d; } n -= 1.5; f += 1.5; const H = this.C.y - LIV; if (n > 1.5) n = H > 1.3 ? n * H / (H - 1.2) : 1e9; if (n > f) { n = 1e9; f = -1; } this.fn[i] = n; this.ff[i] = f; } // la riva nasconde l'acqua vicina al bordo
   siVede(cam) { const e = cam.matrixWorld.elements, a = Math.atan2(-e[8], -e[10]), hf = Math.min(PI, Math.atan(Math.tan(cam.fov * PI / 360) * cam.aspect) / Math.max(.3, Math.cos(Math.asin(clamp(-e[9], -1, 1)))) + .06); for (let i = Math.floor((a - hf) / TAU * NS), j = Math.floor((a + hf) / TAU * NS); i <= j; i++) { const k = i & NS - 1; this.acque(k); if (this.ff[k] > 0) return true; } return false; }
@@ -111,7 +114,7 @@ export class Specchio {
 }
 
 // ---------------------------------------------------------------- le superfici
-function lastra(P, S, Z, I) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(S, 4)); g.setAttribute('aZ', new T.Float32BufferAttribute(Z, 1)); g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
+export function lastra(P, S, Z, I) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(S, 4)); g.setAttribute('aZ', new T.Float32BufferAttribute(Z, 1)); g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
 export function senna(scene, W, Q) {
   A.uOnde.value = onde(Q.aniso); A.uRiva.value = riva(); const m = acqua('fiume'), [xo, xe] = FOCI, N = 14, n = 14; W.fiume = [];
   for (let u = 0; u < N; u++) { const P = [], S = [], Z = [], I = []; for (let i = 0; i <= n; i++) { const x = xo + (xe - xo) * (u + i / n) / N; for (let j = 0; j < 2; j++) { const d = (j * 2 - 1) * (wr(x) + .2); P.push(x, LIV, zr(x) + d); S.push(0, 0, 0, 0); Z.push(d); } } for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } const g = lastra(P, S, Z, I), o = new T.Mesh(g, m), b = g.boundingBox; o.matrixAutoUpdate = false; scene.add(o); W.fiume.push({ o, b, c: b.getCenter(new T.Vector3()), r: Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 }); }

@@ -62,7 +62,7 @@ export const TENDE = {
   notte: { n: 'Velluto della notte', k: 'drappo', c: ['#5a58b8', '#ffd76a'], s: 90, f: 5 }
 };
 // come nasce ogni stanza: [carta, pavimento]
-export const NASCE = { casa: ['rosa', 'miele'], camera: ['stelline', 'betulla'], cucina: ['quadretti', 'scacchimenta'], scala: ['righe', 'rombi'], su: ['cielo', 'betulla'], ballatoio: ['righe', 'miele'], torre: ['cuori', 'spina'], serra: ['menta', 'pietra'], su2: ['arcobaleno', 'moquette'], torresu: ['lune', 'moquetteblu'], bagno: ['bolle', 'esagoni'], torre2: ['damascoblu', 'spina'], su3: ['oro', 'scacchinotte'], su4: ['fiorellini', 'parquet'], torresu2: ['damasco', 'marmo'] };
+export const NASCE = { casa: ['rosa', 'miele'], camera: ['stelline', 'betulla'], cucina: ['quadretti', 'scacchimenta'], scala: ['righe', 'rombi'], su: ['cielo', 'betulla'], ballatoio: ['righe', 'miele'], torre: ['bolle', 'esagoni'], torresu: ['colline', 'moquette'], serra: ['menta', 'pietra'], su2: ['arcobaleno', 'moquette'], torre2: ['damascoblu', 'spina'], torresu2: ['lune', 'moquetteblu'], galleria: ['cuori', 'marmo'], torre3: ['oro', 'scacchinotte'] };
 
 // ---------------------------------------------------------------- pareti. x lungo il muro, y su, z verso la stanza. B: i buchi [{x0,x1,y0,y1}]
 const dentroB = (B, x, y, m = 0) => B.some(b => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m);

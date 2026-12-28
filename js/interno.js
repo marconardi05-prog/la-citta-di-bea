@@ -7,7 +7,7 @@ import { CARTE, PAVI, NASCE, TENDE, parete, pavimento } from './carte.js';
 import { piatto } from './interni.js';
 const PI = Math.PI, W0 = '#fffaf0', GOLD = '#ffc83d', O = MURO / 2, CIMA = '#fff1df';
 // quota dei due pavimenti, quanto sono alti i muri da lì in su, quanto ne resta quando si abbassano, e il numero da cui cominciano i pezzi sopra le porte
-export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 48;
+export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80;
 export const stileDi = (s, S) => { const q = S.villa?.st?.[s.id] || {}, n = NASCE[s.id] || ['rosa', 'miele']; return { c: CARTE[q.c] ? q.c : n[0], p: PAVI[q.p] ? q.p : n[1], t: TENDE[q.t] ? q.t : null }; };
 
 // una forma in costruzione che ricorda quali vertici sono di quale muro
@@ -78,7 +78,7 @@ export function struttura(f, p) {
     // le teste: si vedono quando il muro accanto è abbassato
     segna(i, () => { muro(m.a, E[0]); muro(A[0], m.a); muro(E[1], m.b); muro(m.b, A[1]); });
     // la pelle di fuori
-    if (m.fuori) { const [a, b] = fuori.get(m) || E, X = v => (v[0] - m.m[0]) * m.u[0] + (v[1] - m.m[1]) * m.u[1], torre = m.st[0].id.startsWith('torre'), c = torre ? TINTA.torre : p ? TINTA.sopra : TINTA.muro, yb = p ? Y1 : 0, xa = X(a), xb = X(b), B = m.vetro ? [] : m.ap.map(e => [e.u - e.w / 2, e.y, e.u + e.w / 2, e.y + e.h]); G.at(m.m[0] + m.n[0] * O, yb, m.m[1] + m.n[1] * O, Math.atan2(m.n[0], m.n[1]));
+    if (m.fuori) { const [a, b] = fuori.get(m) || E, X = v => (v[0] - m.m[0]) * m.u[0] + (v[1] - m.m[1]) * m.u[1], torre = !!m.st[0].tonda, c = torre ? TINTA.torre : p ? TINTA.sopra : TINTA.muro, yb = p ? Y1 : 0, xa = X(a), xb = X(b), B = m.vetro ? [] : m.ap.map(e => [e.u - e.w / 2, e.y, e.u + e.w / 2, e.y + e.h]); G.at(m.m[0] + m.n[0] * O, yb, m.m[1] + m.n[1] * O, Math.atan2(m.n[0], m.n[1]));
       tr.forEach(([u0, u1, j], k) => segna(j, () => { const s = k ? u0 : xa, e = k === tr.length - 1 ? xb : u1; if (p) { tela(G, s, e, -.20, .04, [], W0, { a0: .8, a1: 1 }); tela(G, s, e, .04, T - yb, B, c, { a0: 1, a1: 1 }); } else { G.kind(2, () => tela(G, s, e, -.30, m.vetro ? .47 : .40, B, TINTA.zocc, { a0: .8, a1: 1 })); if (!m.vetro) G.kind(torre ? 3 : 2, () => tela(G, s, e, .40, T - yb, B, c, { a0: 1, a1: 1 })); } })); G.up(); }
     // le soglie
     for (const d of D) { const [x, z] = P(d.u, m.fuori ? .5 : 0), ry = Math.atan2(m.n[0], m.n[1]); G.at(x, y, z, ry); G.box(0, -.02, 0, d.w + .02, m.fuori ? .024 : .030, m.fuori ? O + .02 : .12, '#e6b98a', { b: .004 }); if (!m.fuori) for (const s of [-1, 1]) G.box(0, .009, s * .045, d.w, .003, .012, GOLD); G.up(); }
