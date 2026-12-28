@@ -5,9 +5,21 @@
 import { MOB } from './mobili.js';
 import { MOB2, QUADRI } from './mobili2.js';
 import { MOB3 } from './mobili3.js';
+import { MOB4 } from './mobili4.js';
 import { PUFMAGGIO, FONTANA, TORRE } from './compra.js';
 export const CATEG = [['tutto', 'Tutto'], ['notte', 'Camera'], ['salotto', 'Salotto'], ['cucina', 'Cucina'], ['bagno', 'Bagno'], ['studio', 'Studio'], ['giochi', 'Giochi'], ['musica', 'Musica'], ['luci', 'Luci'], ['tappeti', 'Tappeti'], ['muro', 'Alle pareti'], ['piccole', 'Cose piccole'], ['verde', 'Piante'], ['giardino', 'Giardino']];
 const A = 17, Q = {
+  // ---- le cose da poco: un po' storte, ma si comincia da qui
+  scatolone: ['Lo scatolone', 3, A, 'salotto', 'Dentro c’era il trasloco. Adesso fa il tavolino.', { t: '' }],
+  sgabellozoppo: ['Lo sgabello zoppo', 6, A, 'cucina', 'Tre gambe. Più o meno.', { t: 's', az: 'siedi' }],
+  lampadina: ['La lampadina appesa', 6, A, 'luci', 'Solo lei, il filo e molta dignità.', { t: '' }],
+  mensolastorta: ['La mensola storta', 7, A, 'muro', 'Scivola tutto da una parte: quindi è sempre in ordine.', { t: '' }],
+  zerbino: ['Lo zerbino', 8, A, 'tappeti', 'Saluta tutti. Ma da una parte sola.', { t: 's' }],
+  poltronatoppe: ['La poltrona con le toppe', 18, A, 'salotto', 'Ogni toppa, una storia. La molla è compresa.', { t: 's', az: 'siedi' }],
+  vasocrepato: ['Il vaso crepato', 4, 1, 'piccole', 'Ha un cerotto. Il fiore dice che va benissimo così.', { t: '' }],
+  cassetta: ['La cassetta della frutta', 5, 6, 'notte', 'A testa in giù è un comodino. Profuma di mele.', { t: '' }],
+  bottiglia: ['La bottiglia con la candela', 5, 6, 'piccole', 'Ha visto tante cene e se le ricorda tutte.', { t: '' }],
+  pilalibri: ['La pila di libri', 8, 4, 'notte', 'Un comodino da leggere, partendo da sopra.', { t: '' }],
   // ---- camera
   lettino: ['Il lettino', 30, A, 'notte', 'Coperta a stelle e un cuscino tutto per te.', { az: 'letto' }],
   letto: ['Il letto grande', 90, A, 'notte', 'Largo abbastanza per te, la tartarughina e tre sogni.', { az: 'letto' }],
@@ -211,7 +223,7 @@ delete Q.candelapic;
 const AI = ['tulipani rossi', 'tulipani gialli', 'tulipani rosa', 'margherite', 'lavanda', 'girasoli', 'papaveri', 'roselline', 'giacinti', 'tulipani arancioni']; AI.forEach((n, i) => { Q['g_aiuola' + i] = ['L’aiuola di ' + n, 12, 1, 'giardino', 'Da mettere dove manca un colore.', { t: '' }]; });
 const NQ = { torre: ['La Torre', 'Rosa, come la vedi tu.'], tarta: ['Ritratto di tartarughina', 'Ha posato per ore. Quattro minuti.'], mare: ['Il mare al tramonto', 'Se lo guardi a lungo, si muove.'], fiori: ['Vaso di fiori', 'Non appassiscono mai.'], notte: ['Notte sulle nuvole', 'Luna, stelle e silenzio.'], mongolfiera: ['La mongolfiera', 'Dentro c’è qualcuno che saluta.'], gelato: ['Il gelato perfetto', 'Tre gusti e una ciliegina.'], casetta: ['La casetta', 'Tutto è cominciato da qui.'] };
 QUADRI.forEach((k, i) => { Q['q_' + k] = ['Quadro: ' + NQ[k][0], [20, 25, 25, 20, 30, 25, 20, 25][i], 4, 'muro', NQ[k][1], { t: 'c8' }]; });
-export const MODELLI = { ...MOB, ...MOB2, ...MOB3, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
+export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
 // ---------------------------------------------------------------- il catalogo vero e proprio
 export const CAT = {};
 for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }

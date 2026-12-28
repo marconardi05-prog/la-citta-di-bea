@@ -9,7 +9,7 @@ import { Porta } from './porte.js';
 import { siediti } from './sedute.js';
 import { giro, unaAlGiorno } from './azioni.js';
 import { anima, tra, dice, scoppio, fumo } from './arredi.js';
-import { compra } from './compra.js';
+import { bottega } from './bottega.js';
 import { MUSEO } from './noi.js';
 import { texFoto, guarda } from './foto.js';
 import { el as dis, rr, lg, line, heart, star, arc } from './disegno.js';
@@ -245,7 +245,7 @@ const CIAO = ['Cosa ti preparo, stella alpina?', 'Fiuu! Entra, entra, che fuori 
   ['Ogni berretto l’ho fatto a mano. Cioè, a zampa.', ['pet', 'Il mio ha il buco per il guscio. Pensa a tutto.']]];
 const BASI = [['Al latte', '#a9683c', 'color marmotta'], ['Fondente', '#5f2f1f', 'scura come il bosco di notte'], ['Bianca', '#ffe6bd', 'bianca come la neve appena caduta']], SOPRA = [['Panna', 'una nuvola in cima'], ['Marshmallow', 'dei cuscinetti morbidi'], ['Cannella', 'un pizzico che profuma di mercatino'], ['Nocciole', 'una cosa che piace agli scoiattoli'], ['Cuoricini', 'un pizzico d’amore croccante']], TAZ = [['#e8404c', 'rossa'], ['#3f8fe0', 'blu'], ['#2f9e6a', 'verde'], ['#ffb52e', 'gialla']];
 const ricetta = () => { const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), i = d * 7 % 5, j = (i + 1 + d * 3 % 4) % 5; return { b: d % 3, s: [i, j] }; };
-const bancoFn = (g, r, a) => a.dici(giro('fisc', CIAO), [{ label: 'Cioccolata calda', fn: () => cioccolata(g, r) }, { label: 'Vedi il negozietto', fn: () => compra(g, 16, 'Canale d’Agordo') }, { label: 'Chiacchiera', fn: () => a.dici(giro('fiscC', CHIAC)) }]);
+const bancoFn = (g, r, a) => a.dici(giro('fisc', CIAO), [{ label: 'Cioccolata calda', fn: () => cioccolata(g, r) }, { label: 'Vedi il negozietto', fn: () => bottega(g, 16, 'Canale d’Agordo') }, { label: 'Chiacchiera', fn: () => a.dici(giro('fiscC', CHIAC)) }]);
 // la tazza disegnata, 300 x 300
 function disegnaTazza(c, q, t) {
   c.clearRect(0, 0, 300, 300); const [f] = TAZ[q.t], b = BASI[q.b][1], scuro = '#' + new T.Color(f).multiplyScalar(.80).getHexString(); dis(c, 146, 268, 118, 20, 'rgba(140,90,80,.16)'); dis(c, 146, 262, 112, 18, '#ffffff'); dis(c, 146, 259, 92, 12, '#f4e8ee'); c.lineWidth = 17; c.strokeStyle = scuro; c.beginPath(); c.ellipse(232, 182, 30, 36, 0, -1.7, 1.7); c.stroke(); c.lineWidth = 9; c.strokeStyle = f; c.beginPath(); c.ellipse(231, 181, 30, 36, 0, -1.7, 1.7); c.stroke();

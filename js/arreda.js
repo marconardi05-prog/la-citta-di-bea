@@ -15,9 +15,11 @@ import { ritratto } from './compra.js';
 import { S, save } from './save.js';
 import { sfx } from './audio.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, R = new T.Raycaster(), V2 = new T.Vector2(), V3 = new T.Vector3(), Q0 = new T.Quaternion();
-// ---------------------------------------------------------------- figurine: il ritratto di un oggetto, tenuto da parte
-const FI = new Map();
-export function figura(g, id, v = 0, px = 150) { const k = id + ':' + v + ':' + px; let c = FI.get(k); if (c) return c; const a = CAT[id]; c = ritratto(g, (G, r) => { if (a.fg) { const Z = new Geo(1); a.fg(Z, v, r); G.innesta(Z, 0, 0, 0); } else a.f(G, v, r); }, { px, ry: a.muro ? -.22 : -.5, su: a.muro ? .05 : a.tap ? .62 : .30 }); FI.set(k, c); if (FI.size > 260) FI.delete(FI.keys().next().value); return c; }
+// ---------------------------------------------------------------- figurine: il ritratto di un oggetto, tenuto da parte finché c'è posto
+const FI = new Map(); let FP = 0;
+export const modello = (id, v = 0) => { const a = CAT[id]; return (G, r) => { if (a.fg) { const Z = new Geo(1); a.fg(Z, v, r); G.innesta(Z, 0, 0, 0); } else a.f(G, v, r); }; };
+export const occhiata = a => a.muro ? { ry: -.22, su: .05 } : a.tap ? { ry: -.5, su: .62 } : { ry: -.5, su: .30 };
+export function figura(g, id, v = 0, px = 150) { const k = id + ':' + v + ':' + px; let c = FI.get(k); if (c) return c; c = ritratto(g, modello(id, v), { px, ...occhiata(CAT[id]) }); FI.set(k, c); FP += px * px; while (FP > 8e6) { const [k0, c0] = FI.entries().next().value; FI.delete(k0); FP -= c0.width * c0.height; } return c; }
 // un campione di carta, di pavimento o di tenda
 export function campione(g, tipo, k, px = 150) {
   const id = tipo + ':' + k + ':' + px; let c = FI.get(id); if (c) return c; if (tipo === 'c') c = ritratto(g, G => parete(G, { x0: -.62, x1: .62, h: 1.24, B: [], st: CARTE[k], bois: .22, ang: [0, 0], T: [{ a: -.62, b: .62, i: 0, w: 0 }], segna: (i, fn) => fn() }), { px, ry: 0, su: 0 });
@@ -25,7 +27,7 @@ export function campione(g, tipo, k, px = 150) {
   else { c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'), t = TENDE[k], [a, b] = t.c, u = px / 100; x.fillStyle = '#d6efff'; x.beginPath(); x.roundRect(20 * u, 16 * u, 60 * u, 68 * u, 5 * u); x.fill(); x.strokeStyle = '#fffaf0'; x.lineWidth = 5 * u; x.stroke(); x.lineWidth = 2.5 * u; x.beginPath(); x.moveTo(50 * u, 16 * u); x.lineTo(50 * u, 84 * u); x.moveTo(20 * u, 50 * u); x.lineTo(80 * u, 50 * u); x.stroke(); const lungo = t.k === 'corta' ? 40 : t.k === 'pizzo' ? 52 : 74; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? b : a; const X = s < 0 ? 12 + i * 8 : 80 - i * 8; x.beginPath(); x.roundRect(X * u, 12 * u, 9 * u, (lungo - i * (t.k === 'drappo' ? 6 : 1)) * u, 4 * u); x.fill(); } x.fillStyle = '#ffc83d'; x.beginPath(); x.roundRect(8 * u, 9 * u, 84 * u, 5 * u, 3 * u); x.fill(); }
   FI.set(id, c); return c;
 }
-const suTela = (src, px = 76) => { const k = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); k.width = k.height = px * d; k.getContext('2d').drawImage(src, 0, 0, k.width, k.height); return k; };
+export const suTela = (src, px = 76) => { const k = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); k.width = k.height = px * d; k.getContext('2d').drawImage(src, 0, 0, k.width, k.height); return k; };
 // ---------------------------------------------------------------- cosa è suo: le carte con cui nascono le stanze sono già sue
 export const sue = k => { const V = villa(), L = new Set(V[k === 'c' ? 'carte' : k === 'p' ? 'pavi' : 'tende']); if (k !== 't') for (const s of stanze(V.lv)) { const n = NASCE[s.id]; if (n) L.add(n[k === 'c' ? 0 : 1]); } return L; };
 export const PREZZI = { porta: 20, pers: 20, muro: 60, tetto: 80 };

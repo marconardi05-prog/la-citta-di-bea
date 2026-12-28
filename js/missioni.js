@@ -36,6 +36,7 @@ export function setup(g) {
     const d = meta(m) || (m.apri || m.fase ? { x: -118.5, z: 46, ry: -Math.PI / 2, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
     await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
   }
+  g.vaiA = v => { const d = dove(v); return d ? g.viaggia({ x: d.x + sin(d.ry) * 1.9, z: d.z + cos(d.ry) * 1.9, ry: d.ry }) : null; };
   // ---------------------------------------------------------------- la missione, in alto
   function agg(salta) {
     const o = stato(), m = corrente(), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = o.c + ':' + o.m + ':' + (o.s || 0);
