@@ -25,7 +25,7 @@ export function recinto(f) {
 export const dentroG = (f, x, z, m = 0) => { if (f === 6) { const [X, Z] = inMondo(x, z); return z < ZG - m && capo(X, Z) > 1.5 + m && !(x < -22 + m && z > 3); } const [sx, dx, b] = CONFINI[f]; return x < dx - m && x > sx + m && z > b + m && z < ZG - m; };
 
 // ---------------------------------------------------------------- piante già pronte, da posare dove serve: [qualità, dal livello di dettaglio, al livello]
-const VERS = { albero: [[0, 0, 2], [1, 3, 3], [2, 4, 4], [3, 5, 15]], siepe: [[true, 0, 2], [false, 3, 15]], cespuglio: [[true, 0, 2], [false, 3, 15]], aiuola: [[true, 0, 2], [false, 3, 15]], siepina: [[0, 0, 1], [1, 2, 4], [2, 5, 15]] };
+const VERS = { albero: [[0, 0, 2], [1, 3, 3], [2, 4, 4], [3, 5, 15]], siepe: [[true, 0, 2], [false, 3, 15]], cespuglio: [[true, 0, 2], [false, 3, 5], [2, 6, 15]], aiuola: [[0, 0, 2], [1, 3, 3], [2, 4, 4], [3, 5, 15]], siepina: [[0, 0, 1], [1, 2, 4], [2, 5, 15]] };
 let SERRA = new Map();
 const semina = (n, a) => { const k = n + a.join(); let v = SERRA.get(k); if (!v) SERRA.set(k, v = VERS[n].map(([q, k0, k1]) => [n === 'siepina' ? PIANTE.siepina(q, a) : PIANTE[n](...a, q), k0, k1])); return v; };
 
