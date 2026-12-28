@@ -70,7 +70,7 @@ function fiume(g) {
       if (t > 2.35 && !(via & 4)) { via |= 4; g.giochi.pesca().then(() => { const n = specie(); if (g.ride !== r) return; g.pet.joy = 1.6; if (n > n0) g.hero.joy = 1.4; g.say('pet', n > n0 ? scelta(['Un pesce nuovo nell’album! L’ho salutato con la zampa.', 'Quello non l’avevo mai visto. E io vivo in acqua. Più o meno.']) : scelta(['Torniamo domani: i pesci mi stavano simpatici.', 'Li abbiamo rimessi tutti in acqua? Bene. Il terzo mi ha fatto l’occhiolino.', 'Restiamo ancora un pochino? L’acqua è così bella.'])); }); }
     };
   }
-  PONTILI.forEach((p, k) => { const a = p.w(7.02, 1.0), v = p.w(7.10, 2.2); g.thing({ x: a[0], z: a[1], vx: v[0], vz: v[1], y: YP, r: .92, icon: 'pesce', label: 'Pesca un po’', fn: () => pesca(k) }); }); g.pontili = { pesca, amo, oggi };
+  PONTILI.forEach((p, k) => { const a = p.w(7.02, 1.0), v = p.w(7.10, 2.2); g.thing({ x: a[0], z: a[1], vx: v[0], vz: v[1], y: YP, r: .92, icon: 'pesce', serra: 'pesca', label: 'Pesca un po’', fn: () => pesca(k) }); }); g.pontili = { pesca, amo, oggi };
 }
 function volo(g) {
   const W = g.W, mo = W.motore, { x, z, ry } = PISTA, L = (u, v) => locale(u, v), pal = mo.mobile(palloni(), 'both', g.world), man = mo.mobile(manica(), 'both', g.world); { const [a, b] = L(1.52, -.55); man.position.set(a, 2.46, b); } (W.ombrosi ||= []).push(pal); let sta = null;
@@ -85,5 +85,5 @@ function volo(g) {
   function atterra(k, n0) {
     let t = 0; g.petGo = { x, y: 3.4, z, ry }; g.pp.set(x, 3.6, z); g.tele = 0; g.head = Math.atan2(x - g.p.x, z - g.p.z); const n = S.gst?.vola || 0, f = dt => { t += dt; g.petGo && (g.petGo.y = lerp(3.4, .34, clamp(t / 1.7) ** .7)); if (t < 1.8) return; g.ups.splice(g.ups.indexOf(f), 1); sta = null; g.petGo = null; sfx.land(); g.fx.burst(x, .5, z, 14, ['#ffd76a', '#ffb3cf', '#ffffff'], 1.8, .2, .7, 4); g.pet.joy = 1.6; g.say('pet', !k?.finito ? 'Ho fatto un giretto. L’aria sa di zucchero.' : n > n0 ? 'Hai visto? Hai visto?! Dillo alla Comandante!' : scelta(['Di sotto sembrate tutti biscotti.', 'Atterraggio morbidissimo. Voto: undici.', 'Ho salutato tre nuvole. Una ha risposto.']), 3400); }; g.ups.push(f);
   }
-  { const [a, b] = L(.1, 1.95); g.thing({ x: a, z: b, vx: x, vz: z, r: 1.15, pr: .2, icon: 'pallone', label: 'Fai volare la tartarughina', when: () => !sta, fn: decolla }); } g.pista = { decolla, com, get sta() { return sta; } };
+  { const [a, b] = L(.1, 1.95); g.thing({ x: a, z: b, vx: x, vz: z, r: 1.15, pr: .2, icon: 'pallone', serra: 'volante', label: 'Fai volare la tartarughina', when: () => !sta, fn: decolla }); } g.pista = { decolla, com, get sta() { return sta; } };
 }

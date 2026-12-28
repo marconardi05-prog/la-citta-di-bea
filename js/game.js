@@ -6,6 +6,7 @@ import { bordo, zr, wr, dRiver, H, P, HILL, ST, along, suIsola, dKart } from './
 import { Porta } from './porte.js';
 import { Hero, Pet, LOOK0 } from './figure.js';
 import { S, save } from './save.js';
+import { VOCI, aperto } from './crescendo.js';
 import { sfx, mood } from './audio.js';
 const PI = Math.PI, TAU = PI * 2, V = new T.Vector3(), dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 export { dAng };
@@ -38,7 +39,10 @@ export class Game {
   press(d) { this.i.jump = d; if (d) this.jb = .14; }
   stick() { const K = this.keys, i = this.i; let x = i.x, y = i.y; const a = k => K[k] ? 1 : 0; x += a('d') + a('arrowright') - a('a') - a('arrowleft'); y += a('w') + a('arrowup') - a('s') - a('arrowdown'); const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; }
   // ---------------------------------------------------------------- cose con cui interagire
-  thing(o) { const q = { r: 1.7, y: 0, ...o }; this.things.push(q); return q; }
+  // serra: che cosa bisogna aver aperto con le stelline per usarla (crescendo.js); sull'isola di cioccolata, tutto
+  thing(o) { const q = { r: 1.7, y: 0, ...o }; if (q.z > 150) q.serra = 'isola'; this.things.push(q); return q; }
+  // al posto di una cosa ancora chiusa c'è il suo lucchetto, col prezzo: uno solo, anche se le cose chiuse sono tante
+  chiave(id) { const K = this.chiavi ||= new Map(); let o = K.get(id); if (!o) K.set(id, o = { chiave: id, icon: 'lucchetto', label: (VOCI[id].k === 'vicini' ? 'Fai amicizia' : VOCI[id].n) + ' · ' + VOCI[id].p, fn: () => this.serra(id) }); return o; }
   drop(q) { for (const L of [this.things, this.fuori]) { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); } if (this.near === q) this.near = null; }
   doAct(n = this.near) { if (this.modal) return; if (this.ride) { this.ride.off(); return; } if (n) { sfx.pop(); n.fn(n); } }
   // correnti d'aria che portano in alto, e funghi su cui rimbalzare
@@ -86,14 +90,14 @@ export class Game {
   // le cose a portata di mano: al massimo tre pulsanti, uno per scritta. Chi c'è già resta finché non ci si allontana davvero,
   // chi arriva aspetta un attimo: passando di corsa i pulsanti non sfarfallano
   findNear() {
-    const L = [], E = new Map(), mani = this.mani ||= [], att = this.att ||= new Map(), p = this.p, t = this.t, dentro = this.inside ? .3 : 0, sh = Math.sin(this.head), ch = Math.cos(this.head), r = this.ride, libera = !this.cine && !this.modal && !r;
+    const L = [], E = new Map(), mani = this.mani ||= [], att = this.att ||= new Map(), p = this.p, t = this.t, dentro = this.inside ? .3 : 0, sh = Math.sin(this.head), ch2 = Math.cos(this.head), r = this.ride, libera = !this.cine && !this.modal && !r;
     const nome = o => (typeof o.label === 'function' ? o.label() : o.label) || '';
-    if (libera) for (const o of this.things) {
-      if (o.off || (this.act && !o.act) || Math.abs(o.y - p.y) > 2.6) continue; const d = (o.box ? daQui(o.box, p) : Math.hypot(o.x - p.x, o.z - p.z)) - o.r; if (d >= dentro + (mani.some(m => m.o === o) ? .5 : 0) || o.when && !o.when()) continue;
-      let v = .15; if (o.vx != null) { const vx = o.vx - p.x, vz = o.vz - p.z, l = Math.hypot(vx, vz); v = l < .12 ? .3 : .3 * (vx * sh + vz * ch) / l; } o.w = d - (o.pr || 0) - v; L.push(o); }
+    const giro = this._gf = (this._gf || 0) + 1; if (libera) for (const q of this.things) {
+      if (q.off || (this.act && !q.act) || Math.abs(q.y - p.y) > 2.6) continue; const ch = q.serra && !aperto(q.serra), o = ch ? this.chiave(q.serra) : q, d = (q.box ? daQui(q.box, p) : Math.hypot(q.x - p.x, q.z - p.z)) - q.r; if (d >= dentro + (mani.some(m => m.o === o) ? .5 : 0) || q.when && !q.when()) continue;
+      let v = .15; if (q.vx != null) { const vx = q.vx - p.x, vz = q.vz - p.z, l = Math.hypot(vx, vz); v = l < .12 ? .3 : .3 * (vx * sh + vz * ch2) / l; } const w = d - (q.pr || 0) - v; if (ch && o.giro === giro) { o.w = Math.min(o.w, w); continue; } o.giro = giro; o.w = w; L.push(o); }
     L.sort((a, b) => a.w - b.w); for (const o of L) { const n = nome(o); if (!E.has(n)) E.set(n, o); }
     for (const m of mani) { if (L.includes(m.o)) { const n = nome(m.o); if (n !== m.n && !mani.some(q => q.n === n)) m.n = n; } const o = E.get(m.n); if (o) { m.o = o; m.t = t; } }
-    for (let i = mani.length; i--;) if (!libera || !E.has(mani[i].n) && (t - mani[i].t > .4 || !this.things.includes(mani[i].o) || mani[i].o.off || mani[i].o.when && !mani[i].o.when())) mani.splice(i, 1);
+    for (let i = mani.length; i--;) if (!libera || !E.has(mani[i].n) && (t - mani[i].t > .4 || (mani[i].o.chiave ? aperto(mani[i].o.chiave) : !this.things.includes(mani[i].o)) || mani[i].o.off || mani[i].o.when && !mani[i].o.when())) mani.splice(i, 1);
     for (const n of att.keys()) if (!E.has(n)) att.delete(n);
     for (const [n, o] of E) { if (mani.some(m => m.n === n)) continue; if (!att.has(n)) att.set(n, t); if (this.spd > .8 && t - att.get(n) < (mani.length ? .22 : .06)) continue; const m = { n, o, t }; if (mani.length < 3) mani.push(m); else { let k = 0; mani.forEach((q, i) => { if ((E.get(q.n) ? q.o.w : 9) > (E.get(mani[k].n) ? mani[k].o.w : 9)) k = i; }); if (!E.get(mani[k].n) || o.w < mani[k].o.w - .25) mani[k] = m; } }
     const V = mani.filter(m => E.has(m.n)), a = V.find(m => m.o === this.near || m.n === this._nn), z = V.reduce((q, m) => !q || m.o.w < q.o.w ? m : q, null), su = a && z && a.o.w < z.o.w + .16 ? a : z || mani[0], b = su?.o || null; this._nn = su?.n;

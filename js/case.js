@@ -14,7 +14,7 @@ export function setup(g) {
     if (d.via) continue; const sp = d.spec || {}; if (sp.seed === 77) { d.via = 1; const po = anta(d, 'casa'); Object.defineProperty(po, 'c', { get: () => TINTA.porta }); casaBea(g, d, fuori(d), po); continue; } const k = sp.shop, s = Math.sin(d.ry), c = Math.cos(d.ry), q = { x: d.x + s * .7, z: d.z + c * .7, y: d.y, r: 1.25, icon: 'porta' };
     if (PRESTO[k]) { d.via = 1; g.thing({ ...q, label: SIGNS[k], fn: () => { sfx.maniglia(); g.ui.talk(PRESTO[k].map(t => ['pet', t])); } }); }
     else if (k != null) { d.via = 1; g.thing({ ...q, label: SIGNS[k], fn: () => g.entra('b' + d.i, async () => { B ||= await import('./negozi.js'); return B.negozio(g, d, k); }, fuori(d), anta(d, 'bottega')) }); }
-    else if (d.j != null) { d.via = 1; const j = d.j; g.thing({ ...q, label: () => S.pacco?.a === j ? 'Consegna il pacchetto' : S.stanze['c' + j] ? 'Da ' + casa(j).nome : 'Bussa', fn: () => g.entra('c' + j, async () => { D ||= await import('./dimore.js'); return D.dimora(g, d, j); }, fuori(d), anta(d, 'casa')) }); }
+    else if (d.j != null) { d.via = 1; const j = d.j; g.thing({ ...q, serra: 'v' + j, label: () => S.pacco?.a === j ? 'Consegna il pacchetto' : S.stanze['c' + j] ? 'Da ' + casa(j).nome : 'Bussa', fn: () => g.entra('c' + j, async () => { D ||= await import('./dimore.js'); return D.dimora(g, d, j); }, fuori(d), anta(d, 'casa')) }); }
   }
   // il pacchetto da portare: un puntino arancione sulla cartina
   (g.segnali ||= []).push(() => { const d = S.pacco && CASE[S.pacco.a]; return d ? [{ x: d.x, z: d.z, c: '#ff8a2a', far: 1, r: 7 }] : []; });

@@ -52,7 +52,7 @@ export class UI {
     for (const o of L) { const k = o.di || o; let b = M.get(k); if (!b) { b = el('button', 'azione', (IC[o.icon] || IC.mano) + '<span></span>'); b.ic = o.icon; b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.classList.contains('on')) this.g.doAct(o.di?.o); }); M.set(k, b); box.append(b); void b.offsetWidth; b.classList.add('on'); } if (b.ic !== o.icon) { b.ic = o.icon; b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', IC[o.icon] || IC.mano); } if (b.lb !== o.label) b.querySelector('span').textContent = b.lb = o.label; b.classList.toggle('su', k === su || L.length < 2); }
   }
   pts(n, plus) { const e = $('#pti'); e.textContent = n; if (plus) { const c = e.parentElement; c.classList.remove('su'); void c.offsetWidth; c.classList.add('su'); } }
-  hearts(n) { $('#cri').textContent = n + '/8'; }
+  hearts() { }
   toast(t, ic = 'stella', ms = 2600) { const b = el('div', 'toast', (IC[ic] || '') + '<span></span>'); b.querySelector('span').textContent = t; const T = $('#toasts'); while (T.children.length > 2) T.firstChild.remove(); T.append(b); setTimeout(() => b.classList.add('via'), ms); setTimeout(() => b.remove(), ms + 400); }
   big(title, sub, ms = 3200) { const b = $('#grande'); b.innerHTML = '<h2></h2><p></p>'; b.querySelector('h2').textContent = title; b.querySelector('p').textContent = sub || ''; b.classList.add('on'); clearTimeout(this.bt); this.bt = setTimeout(() => b.classList.remove('on'), ms); }
   who(k) { return typeof k === 'object' ? k : { face: FACES[k] || FACES.pic, name: k === 'pet' ? (this.g?.S.pet || 'Tartarughina') : NAMES[k] || '' }; }

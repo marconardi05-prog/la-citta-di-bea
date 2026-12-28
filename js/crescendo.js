@@ -1,0 +1,83 @@
+// Il crescendo: le botteghe sono aperte da subito, e si paga quello che c'è dentro. Tutto il resto della città
+// si apre con le stelline, un pezzo alla volta, per sempre.
+// Qui ci sono solo l'elenco e lo stato, niente disegno: lo leggono il gioco, la mappa, il menu e la prova dei prezzi.
+import { S, save } from './save.js';
+// k: il gruppo; p: quanto costa; n: come si chiama; ic: la figura; c: il colore; d: che cosa ci trova
+const v = (k, p, n, ic, c, d) => ({ k, p, n, ic, c, d });
+export const VOCI = {
+  // ------------------------------ i posti della città
+  cannocchiale: v('citta', 22, 'I cannocchiali', 'cannocchiale', '#5f7fd0', 'Guarda lontano e scopri che cosa c’è in giro.'),
+  giostra: v('citta', 25, 'La giostra', 'giostra', '#ff7fb0', 'I cavalli che volano, e gli anelli da prendere al volo.'),
+  pesca: v('citta', 35, 'La pesca', 'pesce', '#3f9fd8', 'Una canna sul pontile. Ogni giorno abbocca qualcosa di diverso.'),
+  volante: v('citta', 50, 'La pista di volo', 'pallone', '#ff8a5a', 'La tartarughina decolla con tre palloncini, e la guidi tu.'),
+  cinema: v('citta', 60, 'Il Cinema', 'film', '#ff4f86', 'Una poltrona in fila due, i popcorn e si spengono le luci.'),
+  museo: v('citta', 75, 'Il Museo', 'foto', '#2f6fd0', 'Quadri da guardare, da ricomporre e da ricordare.'),
+  ruota: v('citta', 85, 'La ruota panoramica', 'ruotona', '#8f6fd8', 'Fino in cima, dove si vede tutta la città.'),
+  barca: v('citta', 110, 'La barchetta', 'barca', '#2f9fff', 'Giri sul fiume, regate, e cinque paperini da ritrovare.'),
+  baita: v('citta', 120, 'La baita', 'neve', '#a8703a', 'La polenta, la stufa accesa e la neve quando la vuoi tu.'),
+  bilbo: v('citta', 150, 'Il Bilbò', 'nota', '#c23af0', 'Luci, musica e una pista da ballo tutta per te.'),
+  slurp: v('citta', 170, 'Slurp', 'tazza', '#e8663a', 'Cioccolata calda, il falò, e un turno dietro il bancone.'),
+  chianti: v('citta', 180, 'Al Chianti', 'gnam', '#c2263f', 'I tavoli da servire, il menu da provare e la gondola.'),
+  kart: v('citta', 210, 'Il Kartodromo', 'kart', '#ff5a4f', 'Due piste, sei gare e il tuo giro migliore da battere.'),
+  monte: v('citta', 260, 'Il Monte Faloria', 'scia', '#6fb6ff', 'La seggiovia, tre piste e un paio di sci.'),
+  isola: v('citta', 300, 'L’isola di cioccolata', 'scivolo', '#7a4326', 'Oltre il ponte di cialda: lo scivolo, la fontana e i dolci da assaggiare.'),
+  // ------------------------------ le sfide dei quartieri
+  louvre: v('sfide', 40, 'Il raggio di luna', 'stella', '#5fa8ff', 'Gira gli specchi e porta il raggio fino alla piramide.'),
+  caro: v('sfide', 55, 'Le lanterne sulla Senna', 'stella', '#ff9a3f', 'Salta di ninfea in ninfea e raccogli le lanterne.'),
+  lux: v('sfide', 70, 'Il labirinto delle lucciole', 'stella', '#5fbf5f', 'Otto lucciole si sono perse fra le siepi.'),
+  arc: v('sfide', 80, 'La stella birichina', 'stella', '#ffb52e', 'Prendila tre volte. Quando si ferma, scatta!'),
+  notre: v('sfide', 95, 'La melodia delle campane', 'stella', '#8f7fe8', 'Ascolta, e poi suonala tu con i fiori.'),
+  cafe: v('sfide', 100, 'Colazione al volo', 'stella', '#ff7fa8', 'A ogni gattino il dolce che ha in testa.'),
+  mont: v('sfide', 140, 'Il volo della collina', 'stella', '#6fc6ff', 'Plana dentro gli anelli, giù dalla collina.'),
+  tower: v('sfide', 220, 'In cima al mondo', 'stella', '#ffc83d', 'Di macaron in macaron, fino alla lanterna più alta.'),
+  // ------------------------------ le magie della bacchetta
+  fuochi: v('magie', 60, 'Fuochi d’artificio', 'stella', '#ff5f8f', 'Accendi il cielo quando vuoi tu, anche di giorno.'),
+  cappotto: v('magie', 70, 'Cappottino di stelle', 'abito', '#3f4fb0', 'Blu come la sera, con le stelline cucite a mano.'),
+  molle: v('magie', 80, 'Scarpette a molla', 'salto', '#ff8a2a', 'Salta, e in aria salta ancora: adesso arrivi sui tetti.'),
+  corona: v('magie', 90, 'Coroncina', 'abito', '#ffc83d', 'Una per te, e una piccola per la tartarughina.'),
+  neve: v('magie', 95, 'Nevicata', 'neve', '#8fd3ff', 'Un soffio, e tutta la città diventa bianca.'),
+  groppa: v('magie', 105, 'In groppa!', 'tarta', '#4fb86a', 'La tartarughina diventa grande e ti porta in giro.'),
+  bolla: v('magie', 115, 'Bolla di sapone', 'goccia', '#9fdcff', 'Ti porta su, sopra i tetti. Poi scoppia, e tu plani.'),
+  fiori: v('magie', 125, 'Passi fioriti', 'fiore', '#ff7fb0', 'Dove cammini, sbocciano i fiori.'),
+  arcobaleno: v('magie', 130, 'Kart Arcobaleno', 'kart', '#ff5a7a', 'Sei colori, dalla coda al muso. Ti aspetta in pista.'),
+  gigante: v('magie', 145, 'Tartarugona', 'tarta', '#3f9f5a', 'Grande come una casa. Salta sul guscio: rimbalza!'),
+  zucchero: v('magie', 165, 'Kart Zucchero filato', 'kart', '#ff9fd0', 'Rosa, lilla e celeste. Non si mangia. Forse.'),
+  ali: v('magie', 185, 'Ali da fatina', 'abito', '#b8a0ff', 'Trasparenti e piene di luce. Quando plani, sbattono.'),
+  mantello: v('magie', 210, 'Mantello della regina', 'abito', '#d8263f', 'Rosso, col bordo d’oro. Corri, e vola dietro di te.'),
+  nuvola: v('magie', 230, 'La tua nuvoletta', 'salto', '#9fb8ff', 'Sali, e vola dove vuoi sopra tutta la città.'),
+  auroraK: v('magie', 240, 'Kart Aurora', 'kart', '#4fd8b0', 'I colori del cielo del Nord, a tutta velocità.'),
+  pioggia: v('magie', 260, 'Pioggia di stelle', 'stella', '#ffd23f', 'Una volta al giorno cadono stelle vere, da prendere al volo.'),
+  aurora: v('magie', 280, 'Aurora boreale', 'stella', '#3fc8a8', 'Scende la notte, e il cielo si mette a ballare.'),
+  balena: v('magie', 320, 'Volo sulla balena', 'balena', '#5f8cff', 'Un giro intorno a tutta la città, seduta sulla sua schiena.'),
+  statua: v('magie', 400, 'La tua statua d’oro', 'stella', '#ffb52e', 'Tu e la tartarughina, in piazza. Per sempre.'),
+  notte: v('magie', 450, 'La notte delle stelle', 'stella', '#6f5fd8', 'Guarda in su. Non si dice altro.'),
+};
+// i sedici vicini: un dolcetto alla porta, e da quel giorno è sempre aperta. I più lontani costano un po' di più
+const VICINI = { 1: 8, 9: 8, 7: 10, 19: 10, 10: 12, 8: 12, 14: 14, 18: 15, 20: 16, 3: 18, 5: 20, 4: 22, 12: 25, 17: 28, 0: 35, 6: 40 };
+for (const j in VICINI) VOCI['v' + j] = v('vicini', VICINI[j], 'Una porta mai aperta', 'porta', '#ff8fb0', 'Porta un dolcetto a chi abita qui: poi la sua porta è sempre aperta per te.');
+for (const id in VOCI) VOCI[id].id = id;
+export const GRUPPI = [['tutto', 'Tutto'], ['citta', 'Città'], ['sfide', 'Sfide'], ['vicini', 'Vicini'], ['magie', 'Magie']];
+// quello che si può aprire solo dopo un'altra cosa: la torre dopo le altre sfide, i kart speciali dopo la pista
+export const DOPO = { tower: ['louvre', 'caro', 'lux', 'arc', 'notre', 'cafe', 'mont'], arcobaleno: ['kart'], zucchero: ['kart'], auroraK: ['kart'] };
+
+const A = () => S.ap ||= {};
+export const aperto = id => !id || !VOCI[id] || !!A()[id];
+export const pronta = id => (DOPO[id] || []).every(aperto);
+export const prezzo = id => VOCI[id]?.p ?? 0;
+export const quante = () => Object.keys(VOCI).filter(aperto).length;
+// quello che manca, dal meno caro al più caro
+export const mancano = (k = 'tutto') => Object.values(VOCI).filter(o => (k === 'tutto' || o.k === k) && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p);
+export function segnaAperto(id) { A()[id] = Date.now(); if (S.meta === id) S.meta = ''; save(true); }
+// il traguardo: quello che ha scelto lei, se no la cosa meno cara della città
+export const traguardo = () => { const m = S.meta && VOCI[S.meta]; if (m && !aperto(m.id)) return m; return Object.values(VOCI).filter(o => (o.k === 'citta' || o.k === 'sfide') && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p)[0] || null; };
+
+// ---------------------------------------------------------------- i guadagni
+// più un posto costa, più fa guadagnare: è il crescendo
+const GIOCHI = { forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'pesca', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
+export const postoDi = gioco => GIOCHI[gioco];
+export const grado = id => 1 + Math.min(2, prezzo(id) / 110);
+const VOLTE = [1, .6, .35, .15];
+// quanto vale una partita: b stelline di base, per il grado del posto, meno se oggi l'ha già rifatta tante volte
+export function vale(b, gioco, volte = 0) { return b <= 0 ? 0 : Math.max(1, Math.round(b * grado(GIOCHI[gioco] ?? gioco) * VOLTE[Math.min(VOLTE.length - 1, volte)])); }
+// PREMI: una partita con zero, una, due, tre stelle · OGGI: ognuna delle tre cose del giorno, e in più se si fanno tutte · ATTIVITA: facile, media, difficile, difficilissima
+export const PREMI = [3, 7, 12, 20], OGGI = [10, 20], ATTIVITA = [5, 10, 25, 60];
