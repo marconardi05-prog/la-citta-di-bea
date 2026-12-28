@@ -3,6 +3,7 @@ import * as T from 'three';
 import { U, LIFE, RESA, clamp, ss, rng } from './core.js';
 import { LUCE } from './motore.js';
 import { FOCI, zr, wr, BR, dRiver } from './map.js';
+import { MARE_VAR, MARE_FN, COSTA } from './oceano.js';
 const PI = Math.PI, TAU = PI * 2;
 export const LIV = -1.25; // il livello del fiume
 
@@ -40,7 +41,7 @@ const VERT = `attribute vec4 aS; attribute float aZ; varying vec3 vW; varying ve
 // tipo: 'fiume' si specchia, ha la corrente, i petali e le scie delle barchette; 'vasca' è l'acqua ferma delle fontane
 export function acqua(tipo) {
   const F = tipo === 'fiume', P = tipo === 'piscina'; // la piscina è trasparente: si vede il mosaico sul fondo
-  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
+  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A, ...(F ? { uCosta: COSTA } : {}) }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? MARE_VAR + MARE_FN : ''} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
     void main() {
       float ed, L = lifeAt( vW.xz, ed ), t = uTime, al = 1.0; vec3 V = cameraPosition - vW; float D = length( V ); V /= D; vec2 p = vW.xz;
       float sh = ${F ? `texture2D( uRiva, vec2( p.x / ${RX.toFixed(1)} + .5, ( p.y - ${RZ0.toFixed(1)} ) / ${RZ.toFixed(1)} ) ).r * 5.0` : 'min( min( vS.x, vS.y ), min( vS.z, vS.w ) )'};
@@ -72,7 +73,8 @@ export function acqua(tipo) {
       // stelline di luce
       { vec2 g = p / ${F ? '1.9' : '1.1'}, ce = floor( g ); float hh = h2( ce + 7.0 ), tw = smoothstep( .86, 1.0, sin( t * ( .7 + hh * 1.3 ) + hh * 60.0 ) ); if ( tw > 0.0 ) { vec2 o = ( vec2( fract( hh * 31.3 ), fract( hh * 77.7 ) ) - .5 ) * .6, k = ( fract( g ) - .5 - o ) * ${F ? '1.9' : '1.1'}, ri = normalize( vec2( V.z, - V.x ) + 1e-4 ); float x = abs( dot( k, ri ) ), y = abs( dot( k, vec2( - ri.y, ri.x ) ) ) * max( V.y, .10 ), sz = ${F ? '.15 + .005 * D' : '.12'}; c += vec3( 1.0, .97, .86 ) * max( 0.0, 1.0 - sqrt( x / sz ) - sqrt( y / sz ) ) * tw * 2.2 * smoothstep( 70.0, 30.0, D ); } }
       ${P ? 'al = clamp( .34 + .22 * smoothstep( .0, 3.0, sh ) + fr * .60 + sf * .55 + web * .20, .0, .96 );' : ''}
-      c = mix( sleepy( c ) * .95, c, L ) + vec3( 1.0, .7, .35 ) * ed * .5;${CODA}
+      c = mix( sleepy( c ) * .95, c, L ) + vec3( 1.0, .7, .35 ) * ed * .5;
+      ${F ? `{ /* le foci: l'acqua del fiume diventa quella del mare */ float km = max( smoothstep( ${(FOCI[0] + 17).toFixed(1)}, ${(FOCI[0] + 1.5).toFixed(1)}, p.x ), smoothstep( ${(FOCI[1] - 17).toFixed(1)}, ${(FOCI[1] - 1.5).toFixed(1)}, p.x ) ); if ( km > .001 ) { float am; vec3 cm = mareC( p, V, D, costaA( p ), vec2( 0.0 ), 0.0, am ); c = mix( c, cm, km ); } }` : ''}${CODA}
     }` });
 }
 // le cascate ai bordi della città
@@ -118,7 +120,6 @@ export function lastra(P, S, Z, I) { const g = new T.BufferGeometry(); g.setAttr
 export function senna(scene, W, Q) {
   A.uOnde.value = onde(Q.aniso); A.uRiva.value = riva(); const m = acqua('fiume'), [xo, xe] = FOCI, N = 14, n = 14; W.fiume = [];
   for (let u = 0; u < N; u++) { const P = [], S = [], Z = [], I = []; for (let i = 0; i <= n; i++) { const x = xo + (xe - xo) * (u + i / n) / N; for (let j = 0; j < 2; j++) { const d = (j * 2 - 1) * (wr(x) + .2); P.push(x, LIV, zr(x) + d); S.push(0, 0, 0, 0); Z.push(d); } } for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } const g = lastra(P, S, Z, I), o = new T.Mesh(g, m), b = g.boundingBox; o.matrixAutoUpdate = false; scene.add(o); W.fiume.push({ o, b, c: b.getCenter(new T.Vector3()), r: Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 }); }
-  const fm = cascata(); for (const s of [-1, 1]) { const x = s < 0 ? xo : xe, w = wr(x) + .2, P = [], S = [], Z = [], I = []; for (let i = 0; i <= 14; i++) for (let j = 0; j <= 10; j++) { const t = i / 14, k = j / 10; P.push(x + s * (3.5 * Math.sqrt(t) + (1 - Math.abs(k * 2 - 1) ** 2) * 1.2 * (t > 0 ? 1 : 0)), LIV - 58 * t * t, zr(x) + (k * 2 - 1) * w * (1 + t * .25)); S.push(k, t, 0, 0); Z.push(0); } for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) { const a = i * 11 + j; I.push(a, a + 1, a + 12, a, a + 12, a + 11); } scene.add(new T.Mesh(lastra(P, S, Z, I), fm)); }
 }
 // vasche e fontane: tonde [x, y, z, raggio] o rettangolari [x, y, z, larghezza, profondità]
 export function vasche(scene, L, m = acqua('vasca')) {
