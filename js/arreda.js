@@ -165,7 +165,7 @@ export class Arreda {
     const li = this.ui?.querySelector('.ar-lista'); if (!li) return; const k = this.scheda, x0 = li.dataset.k === k ? li.scrollLeft : 0; li.dataset.k = k; li.innerHTML = ''; this.coda.length = 0; li.classList.toggle('vernici', k === 'v'); if (k === 'scatole') this.casse(li); else if (k === 'v') this.vernici(li); else this.campioni(li, k); li.scrollLeft = x0;
   }
   casse(li) {
-    const fuori = this.p === 2, L = scatoloni().filter(q => fuori ? !(q.a.muro || q.a.soffitto) && q.a.giard : !q.a.fg).sort((a, b) => !!a.a.giard - !!b.a.giard); if (!L.length) { li.append(el('p', 'ar-vuoto', fuori ? 'Niente per il giardino, per ora. In piazza ci sono alberi, fiori e giochi.' : 'Scatoloni vuoti. In piazza c’è altro da portare a casa.')); return; }
+    const fuori = this.p === 2, L = scatoloni().filter(q => fuori ? !(q.a.muro || q.a.soffitto) && q.a.giard : !q.a.fg).sort((a, b) => !!a.a.giard - !!b.a.giard); if (!L.length) { li.append(el('p', 'ar-vuoto', fuori ? 'Niente per il giardino, per ora. In Via Monte Napoleone ci sono alberi, fiori e giochi.' : 'Scatoloni vuoti. In Via Monte Napoleone c’è altro da portare a casa.')); return; }
     for (const q of L) {
       const c = el('button', 'ar-c' + (fuori ? q.a.muro || q.a.soffitto : q.a.fg) ? 'ar-c' + ((fuori ? q.a.muro || q.a.soffitto : q.a.fg) ? ' no' : '') : 'ar-c'), f = el('div', 'ar-f'); c.append(f, el('span', '', q.a.n)); if (q.n > 1) c.append(el('i', '', '×' + q.n)); c.setAttribute('aria-label', q.a.n); this.coda.push(() => f.append(suTela(figura(this.g, q.id, q.v))));
       // toccare: va a posto da solo. Trascinare verso l'alto: lo si porta dove si vuole. Di lato si scorre

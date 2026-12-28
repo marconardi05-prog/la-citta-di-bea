@@ -124,5 +124,9 @@ export const MURO = [[-29.3, -108.6, 0, 2.2, -27.2, -109.4], [-28.7, -106.6, 3.0
 const strada = (x, z) => { if (x < -34 || x > -20.9 || z < -108.6 || z > -93) return false; for (let i = 0; i < 6; i++) { const a = MURO[i], b = MURO[i + 1]; if (z >= a[1] && z <= b[1]) return x < a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } for (let i = 6; i < 10; i++) { const a = MURO[i], b = MURO[i + 1]; if (x >= a[0] && x <= b[0]) return z > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return true; };
 // il podere di Bea: lì ci sono solo la sua casa e il suo giardino (js/podere.js)
 export const NIDO = { x: 120, z: 47, ry: -Math.PI / 2 }, PODERE = { x: 129, z: 51, hx: 26, hz: 33, cancello: 103.6, viale: [[92.2, 46], [104.6, 46]] }, inPodere = (x, z) => x > PODERE.cancello - 1.2 && z > 19 && z < 84 && capo(x, z) > -2 || x > 93.6 && x < 105 && Math.abs(z - 46) < 5.2;
-export const sgombro = (x, z) => inPodere(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
+// il viale delle botteghe: dai piedi della Torre verso l'isola di cioccolata. f è a quanti metri dal centro stanno le facciate
+export const VIALE = { x: -66, z0: 67.6, z1: 105.2, zm: 86.4, f: 7.4, sud: 112 }, inViale = (x, z) => x > -80.4 && x < -52.6 && z > 58.8 && z < 107.4 && (z > 66.8 || Math.abs(x + 66) < 6.5) && dKart(x, z) > .45;
+// il prato dove adesso abita Mastro Tictac
+export const TICTAC = { x: -91.6, z: 75.0 }, daTictac = (x, z) => x > -95.4 && x < -85.6 && z > 71.2 && z < 78.8;
+export const sgombro = (x, z) => inPodere(x, z) || inViale(x, z) || daTictac(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
 export const inHill = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1;

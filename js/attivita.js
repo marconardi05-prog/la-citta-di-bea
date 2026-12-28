@@ -16,7 +16,7 @@ for (const [id, dove, gioco, chi] of BANCHI) {
   A('s:' + id, 'botteghe', 'stella', `Una stella a «${gioco}»`, `# stelle a «${gioco}»`, () => (S.gst || {})[id] || 0, [1, 2, 3], 2);
   A('p:' + id, 'botteghe', 'parla', `Ascolta la storia di ${chi}`, `La storia di ${chi}: puntata #`, () => (S.punt || {})[id] || 0, [1, 2, 3, 4, 5], 1);
 }
-A('ordini', 'botteghe', 'borsa', '', 'Consegna # ordini in tutta la piazza', () => som(S.ord), [5, 10, 20, 35, 50, 75, 100, 150, 200, 300], 3);
+A('ordini', 'botteghe', 'borsa', '', 'Consegna # ordini nelle botteghe', () => som(S.ord), [5, 10, 20, 35, 50, 75, 100, 150, 200, 300], 3);
 A('banchi', 'botteghe', 'borsa', '', 'Lavora a # banchi diversi', lun(() => S.ord), [3, 6, 10, 16], 2);
 A('buone', 'botteghe', 'gnam', 'Compra una cosa buona', 'Compra # cose buone', n('buone'), [1, 5, 10, 20, 40, 70], 2);
 // ---------------------------------------------------------------- casa
