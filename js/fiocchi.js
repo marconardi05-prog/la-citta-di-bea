@@ -41,7 +41,7 @@ const forma = new Map(); function pezzo(k, k0) { let g = forma.get(k); if (!g) {
 
 // ---------------------------------------------------------------- dove stanno
 // t: 'porta' (nastri in croce sulla porta), 'nastro' (fra due paletti), 'paletto' (uno solo), 'uscio' (solo il fiocco, sulla porta di un vicino)
-function luoghi(g) {
+export function luoghi(g) {
   const W = g.W, L = [], su = (id, t, x, y, z, ry, o = {}) => { if (VOCI[id]) L.push({ id, t, x, y, z, ry, w: .92, h: 1.80, ...o }); }, por = (id, p, dz = 0) => p && su(id, 'porta', p.x + sin(p.ry) * dz, p.y, p.z + cos(p.ry) * dz, p.ry, { w: p.w, h: p.h });
   for (const d of W.doors) if (d.j != null) su('v' + d.j, 'uscio', d.fx, d.y, d.fz, d.ry);
   por('cinema', g.cinePorta, .04); por('museo', g.portone, .04); por('baita', g.baitaPorta); por('slurp', g.slurpPorta); por('chianti', g.chiantiPorta); por('bilbo', g.bilboPorta);
