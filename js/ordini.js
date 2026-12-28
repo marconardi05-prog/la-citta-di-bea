@@ -57,7 +57,7 @@ export const totOrdini = () => Object.values(S.ord || {}).reduce((a, b) => a + b
 // l'ordine da fare adesso in un gioco, o niente se quel gioco non ha clienti
 export function ordine(o) {
   const L = RICH[o.id]; if (!L) return null; const n = consegnati(o.id), k = Object.keys(RICH).indexOf(o.id), max = TETTO[o.id] || (/%$/.test(o.scrivi?.(1) || '') ? 97 : 1e9);
-  return { n, chi: casa(CLIENTI[(n * 5 + k * 3) % CLIENTI.length]).nome, testo: L[n % L.length], meta: Math.min(max, obiettivo(o.ordini || o.stelle, n, o.meno)), premio: Math.min(40, 8 + 2 * n), vel: SVELTI.includes(o.id) ? 1 + Math.min(.42, n * .02) : 1 };
+  return { n, chi: casa(CLIENTI[(n * 5 + k * 3) % CLIENTI.length]).nome, testo: L[n % L.length], meta: o.ordini || o.stelle ? Math.min(max, obiettivo(o.ordini || o.stelle, n, o.meno)) : 0, premio: Math.min(40, 8 + 2 * n), vel: SVELTI.includes(o.id) ? 1 + Math.min(.42, n * .02) : 1 };
 }
 export function consegna(id) { S.ord[id] = consegnati(id) + 1; S.n.ordini = (S.n.ordini || 0) + 1; save(); return S.ord[id]; }
 // la puntata che tocca adesso (una volta sola), o niente

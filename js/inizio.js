@@ -36,7 +36,8 @@ export function setup(g) {
   // in mezzo alla stanza vuota, davanti agli scatoloni
   const nelMezzo = c => { const [x, z] = inMondo(-.35, -.35); g.p.set(x, PIANO[0], z); g.head = CASA.ry; g.tele = 1; g.tgt.set(x, PIANO[0] + 1, z); };
   // ---------------------------------------------------------------- dietro il sipario: si prepara la casa, così poi non si aspetta
-  g.sveglia = async () => {
+  let desta = 0; g.sveglia = () => alzati().finally(() => { desta = 1; });
+  const alzati = async () => {
     const o = S.gg, mattina = !prima && o?.d && o.d !== today(); if (mattina) { alba(); g.st.night(g.night()); } if (!prima && !mattina && S.pos && !S.dove) return; const c = casa(), q = c.ingresso; g.posto(c, q[0], q[1], q[2], q[3], q[4]);
     if (prima) { nelMezzo(c); scatole(1); await frame(); const [X, Z] = inMondo(XG + .15, 9.4); g.posto(null, X, .1, Z, PI / 2, -PI / 2); prepara(); await frame(); return; }
     const L = mattina && g.mobilia.L.find(m => m.p < 2 && /letto/.test(m.a?.az || '')); if (L) sveglia = aLetto(c, L); await frame();
@@ -75,7 +76,7 @@ export function setup(g) {
     let l = 0; await una('sx', dita ? 'Cammina: trascina il pollice qui' : 'Cammina con le frecce, o con W A S D', dt => (l += (g.spd || 0) * dt) > 1.3, 14); let y = g.yaw, p = g.pitch, a = 0; await una('dx', dita ? 'Guarda intorno: trascina qui' : 'Guarda intorno trascinando col mouse', () => { a += abs(g.yaw - y) + abs(g.pitch - p); y = g.yaw; p = g.pitch; return a > .5; }, 9); S.seen.comandi = 1; save(); document.body.classList.remove('impara'); f();
   };
   g.ups.push(dt => {
-    if ((t0 -= dt) > 0) return; t0 = .3; const c = g.casa, qui = c && g.inside === c ? 1 : 0; if ((S.dove || 0) !== qui) { S.dove = qui; save(); }
+    if (!desta || (t0 -= dt) > 0) return; /* prima che Bea si svegli non si tocca: dice ancora dov'era ieri */ t0 = .3; const c = g.casa, qui = c && g.inside === c ? 1 : 0; if ((S.dove || 0) !== qui) { S.dove = qui; save(); }
     if (c && !g.cine) scatole(!villa().m.length && scatoloni().length > 0 && !g.arredo?.on);
     document.querySelector('.ar-apri')?.classList.toggle('chiama', !!qui && S.sto?.ap === 1 && !S.sto.c && !S.sto.m);
   });
