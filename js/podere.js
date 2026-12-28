@@ -44,10 +44,18 @@ export class Podere {
     if (p === this.aperto) return; const { mo } = this; this.aperto = p; for (const o of this.casa) o.visible = p == null; for (const o of this.copre) { const i = mo.occ.indexOf(o); if (p == null && i < 0) mo.occ.push(o); else if (p != null && i >= 0) mo.occ.splice(i, 1); }
     for (const k of [0, 1]) { if (p === k && !this.parti[k]) { const o = this.parti[k] = mo.mobile(casaParte(this.f, mo.k0 || 0, k), 'both', this.root); o.updateMatrixWorld(true); } if (this.parti[k]) this.parti[k].visible = p === k; } mo.P.x = 1e9; mo.pr = 0;
   }
+  // la casa vista da fuori, con i colori scelti da Bea
+  pelle(f) {
+    const { W, mo, root } = this, su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); this.casa.push(o); return o; }, C = casaZone(f, mo.k0 || 0); for (const g of C.zone) su(g); for (const g of C.foglie) this.foglie.push(su(g, 'foglie')); if (C.vetri.length) { const o = W.vetri(C.vetri.map(v => [...v.slice(0, 4), v[4] ?? .8])); root.add(o); this.pezzi.push(o); this.casa.push(o); } if (C.fumo.length) { const o = W.fumi(C.fumo.map(([x, y, z]) => { const [X, Z] = inMondo(x, z); return [X, y, Z]; })); this.pezzi.push(o); this.casa.push(o); }
+  }
+  // colori nuovi: si rifà solo la casa, il giardino resta com'è
+  ridipingi() {
+    const { mo } = this, via = new Set(this.casa), a = this.aperto; vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of this.parti) if (o) mo.togli(o); this.parti = []; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
+  }
   metti(f = fase()) {
     this.libera(); vernicia(); const { W, mo, root } = this, k0 = mo.k0 || 0, t0 = performance.now(), su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); return o; }; this.f = f;
     // ---- la casa
-    const C = casaZone(f, k0); for (const g of C.zone) this.casa.push(su(g)); for (const g of C.foglie) { const o = su(g, 'foglie'); this.casa.push(o); this.foglie.push(o); } if (C.vetri.length) { const o = W.vetri(C.vetri.map(v => [...v.slice(0, 4), v[4] ?? .8])); root.add(o); this.pezzi.push(o); this.casa.push(o); } if (C.fumo.length) { const o = W.fumi(C.fumo.map(([x, y, z]) => { const [X, Z] = inMondo(x, z); return [X, y, Z]; })); this.pezzi.push(o); this.casa.push(o); }
+    this.pelle(f);
     // muri che fermano, tetti su cui si può atterrare, e quello che la casa nasconde dietro di sé (così il telefono non lo disegna)
     const M = MURO / 2 + .06; for (const s of stanze(f)) {
       if (s.aria) continue; const y0 = s.p ? Y1 - .3 : -2, y1 = s.p ? E1 : E0; if (s.tonda) { const [cx, cz, a] = s.tonda, alto = !stanze(f).some(q => q.p > s.p && q.tonda === s.tonda); this.urto({ x: cx, z: cz, r: a + M + .06, y0, y1: y1 + (alto ? 1.2 : 0) }); if (!s.vetro && !(s.p && s.tonda === T3)) this.copri(cx, cz, a * .82, a * .82, y1); continue; }

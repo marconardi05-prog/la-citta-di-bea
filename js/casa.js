@@ -9,6 +9,7 @@ import { MURO, SCALA, stanze, muri, dentroP, stanzaIn, scatola } from './pianta.
 import { PIANO, ALTO, BASSO, PORTE, guscio, struttura, scalone, stileDi } from './interno.js';
 import { fase, USCIO } from './podere.js';
 import { H } from './map.js';
+import { villa } from './mobilia.js';
 import { S } from './save.js';
 const NT = PORTE * 2, AL = (PIANO[1] - PIANO[0]) / SCALA.n, RU = (SCALA.x0 - SCALA.x1) / SCALA.n;
 // la luce di dentro: un foglietto visto dall'alto con il sole che entra dalle finestre e le lampade accese, un piano per colore
@@ -33,6 +34,7 @@ export class Casa {
     // la luce dentro
     this.lume = new T.DataTexture(new Uint8Array(NX * NZ * 4), NX, NZ, T.RGBAFormat); this.lume.magFilter = this.lume.minFilter = T.LinearFilter; this.lume.keep = 1; const veste = m => { Object.assign(m.uniforms, { uLume: { value: this.lume }, uNeve: { value: 0 }, uLampi: { value: nero() } }); return m; }, dopo = DOPO, pars = PARS;
     this.giu = [0, 1].map(() => new Float32Array(NT)); this.muro = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = { value: this.giu[p] }; m.uniforms.uPiano = { value: PIANO[p] }; return m; });
+    this.appesi = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, due: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = this.muro[p].uniforms.uGiu; m.uniforms.uPiano = this.muro[p].uniforms.uPiano; return m; });
     this.mats = { ...W.mats, solid: veste(luce({ sveglio: 1, pars, dopo })), both: veste(luce({ sveglio: 1, due: 1, pars, dopo })) }; this.metti();
   }
   // luci di dentro: di giorno chiare, la sera calde (n: quanto è notte)
@@ -48,8 +50,8 @@ export class Casa {
     for (const p of [0, 1]) { const L = stanze(f, p); if (!L.length) { this.piani[p] = null; continue; } const gr = new T.Group(), M = muri(f, p); gr.visible = p === 0; this.root.add(gr); const q = this.piani[p] = { p, gr, M, stanze: L, g: new Float32Array(M.length), via: new Float32Array(M.length), gusci: new Map(), ch: new Map() }; q.ossa = this.mesh(libera(struttura(f, p)), this.muro[p], gr, false); for (const s of L) if (!s.aria) this.rifai(s); this.urti(q); }
     if (f >= SCALA.f) { this.scala = this.mesh(libera(scalone().build({ k1: 0, tieni: false })), this.mats.solid, this.root, true); this.gradini(); }
     { const [x, z] = inMondo(USCIO[0], USCIO[1] - .55), [vx, vz] = inMondo(USCIO[0], USCIO[1] + 1); this.cosa({ x, z, vx, vz, r: .95, icon: 'porta', label: 'Esci', pr: -.3, fn: () => this.g.esci() }); }
-    this.finestre(); { const b = new T.Box3(); for (const s of stanze(f)) { const q = scatola(s), [x0, z0] = inMondo(q.x0, q.z0), [x1, z1] = inMondo(q.x1, q.z1); b.expandByPoint(new T.Vector3(x0, -.2, z0)).expandByPoint(new T.Vector3(x1, f < SCALA.f ? 3.2 : 6, z1)); } this.scatola = b.expandByVector(new T.Vector3(.5, 0, .5)); }
-    this.qui = null; this.ms = Math.round(performance.now() - t0); return this;
+    { const b = new T.Box3(); for (const s of stanze(f)) { const q = scatola(s), [x0, z0] = inMondo(q.x0, q.z0), [x1, z1] = inMondo(q.x1, q.z1); b.expandByPoint(new T.Vector3(x0, -.2, z0)).expandByPoint(new T.Vector3(x1, f < SCALA.f ? 3.2 : 6, z1)); } this.scatola = b.expandByVector(new T.Vector3(.5, 0, .5)); }
+    this.qui = null; if (this.g.mobilia) this.g.mobilia.dentro(this); else this.finestre(); this.ms = Math.round(performance.now() - t0); return this;
   }
   svuota() { for (const q of this.piani) if (q) { q.gr.traverse(o => o.isMesh && o.geometry.dispose()); q.gr.removeFromParent(); } if (this.scala) { this.scala.geometry.dispose(); this.scala.removeFromParent(); this.scala = null; } this.piani = []; this.C.g.clear(); this.C.dyn.length = 0; }
   // una stanza sola: carta, pavimento, tende
@@ -70,7 +72,7 @@ export class Casa {
     this.lume.needsUpdate = true;
   }
   // ---------------------------------------------------------------- si entra e si esce
-  mostra() { this.piano = 0; this.qui = null; this.vedi(0, 1); }
+  mostra() { if (this.f !== fase()) this.metti(); this.piano = 0; this.qui = null; this.vedi(0, 1); }
   via() { this.g.W.podere?.apri(null); }
   // che piano si vede. Di sopra restano sotto i muri veri di fuori, e dal vano della scala si vede la sala di sotto
   vedi(p, subito) {
@@ -79,15 +81,15 @@ export class Casa {
   sali(p) { this.vedi(p); this.muovi(0, this.g.cam); this.g.st.ombre(this); this.g.emit('piano', p); }
   // ---------------------------------------------------------------- i muri si fanno da parte: quelli che la telecamera ha davanti
   muovi(dt, cam) {
-    const q = this.piani[this.piano], P = this.g.p, [cu, cv] = inCasa(cam.position.x, cam.position.z), cy = cam.position.y, [u, v] = inCasa(P.x, P.z), y = PIANO[this.piano], T1 = y + ALTO[this.piano], L = [[u, v, P.y + .9], [u, v, P.y + .2]], b = this.qui && scatola(this.qui); if (b) for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) L.push([lerp(b.x0 + .7, b.x1 - .7, i), lerp(b.z0 + .7, b.z1 - .7, j), y + .1]);
+    const q = this.piani[this.piano], P = this.g.p, [cu, cv] = inCasa(cam.position.x, cam.position.z), cy = cam.position.y, [u, v] = inCasa(P.x, P.z), y = PIANO[this.piano], T1 = y + ALTO[this.piano], F = this.fuoco, L = F ? [[F[0], F[1], y + .5]] : [[u, v, P.y + .9], [u, v, P.y + .2]], b = this.qui && scatola(this.qui); if (b) for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) L.push([lerp(b.x0 + .7, b.x1 - .7, i), lerp(b.z0 + .7, b.z1 - .7, j), y + .1]);
     q.M.forEach((m, i) => {
       if (m.aria) return; const dc = (cu - m.m[0]) * m.n[0] + (cv - m.m[1]) * m.n[1], era = q.via[i]; let giu = m.fuori && dc > (era ? -.25 : .05); if (!giu) for (const [a, c, h] of L) { const dt2 = (a - m.m[0]) * m.n[0] + (c - m.m[1]) * m.n[1]; if (dc * dt2 >= 0) continue; const t = dc / (dc - dt2), x = cu + (a - cu) * t, z = cv + (c - cv) * t, w = Math.abs((x - m.m[0]) * m.u[0] + (z - m.m[1]) * m.u[1]); if (w < m.L / 2 + (era ? .35 : .10) && cy + (h - cy) * t < T1 + (era ? .5 : .15)) { giu = true; break; } }
       q.via[i] = giu ? 1 : 0; const k = this.pronti ? 1 : dt / .28; q.g[i] = clamp(q.g[i] + clamp(q.via[i] - q.g[i], -k, k)); const e = q.g[i] * q.g[i] * (3 - 2 * q.g[i]); this.giu[this.piano][i] = e * (ALTO[this.piano] - BASSO); this.giu[this.piano][i + PORTE] = e * (ALTO[this.piano] + .1);
     }); this.pronti = 0;
   }
   update(dt, t, cam) {
-    const P = this.g.p; if (this.f >= SCALA.f) { if (!this.piano && P.y > 2.25) this.sali(1); else if (this.piano && P.y < 2.05) this.sali(0); }
-    const [u, v] = inCasa(P.x, P.z), s = stanzaIn(this.f, this.piano, u, v, .02) || this.qui || this.piani[this.piano].stanze[0]; if (s !== this.qui) { const era = this.qui; this.qui = s; const b = scatola(s), [x, z] = inMondo(b.cx, b.cz); this.meta = [x, z, clamp(4.7 + .38 * Math.max(b.w, b.d), 6.0, 7.3)]; if (!era) { [this.cx, this.cz, this.dist] = this.meta; } else this.g.emit('stanzaCasa', s.id); }
+    const P = this.g.p, F = this.fuoco; if (this.f >= SCALA.f && !F) { if (!this.piano && P.y > 2.25) this.sali(1); else if (this.piano && P.y < 2.05) this.sali(0); }
+    const [u, v] = F || inCasa(P.x, P.z), s = stanzaIn(this.f, this.piano, u, v, .02) || this.qui || this.piani[this.piano].stanze[0]; if (s !== this.qui) { const era = this.qui; this.qui = s; const b = scatola(s), [x, z] = inMondo(b.cx, b.cz); this.meta = [x, z, clamp(4.7 + .38 * Math.max(b.w, b.d), 6.0, 7.3)]; if (!era) { [this.cx, this.cz, this.dist] = this.meta; } else this.g.emit('stanzaCasa', s.id); }
     const k = 1 - Math.exp(-dt * 3.2); this.cx += (this.meta[0] - this.cx) * k; this.cz += (this.meta[1] - this.cz) * k; this.dist += (this.meta[2] - this.dist) * k; this.muovi(dt, cam); for (const f of [...this.upd]) f(dt, t, cam);
   }
   butta() { this.svuota(); this.root.removeFromParent(); }
@@ -95,5 +97,5 @@ export class Casa {
 export function setup(g) {
   const W = g.W; g.miaCasa = () => (g.casa ||= new Casa(g));
   // la casa passa a un'altra fase: fuori, dentro, giardino e ombre della città
-  g.cambiaFase = f => { const c = g.casa, qui = c && g.inside === c, p = c?.piano || 0; W.podere.metti(f); g.st.acqua?.aggiorna(); g.st.citta(W.motore, [...W.ruota, W.caroG, ...(W.ombrosi || [])]); if (c) { c.metti(f); if (qui) { c.vedi(c.piani[p] ? p : 0, 1); c.muovi(0, g.cam); g.st.dentro(c); } } W.motore.pr = 0; return [W.podere.ms, c?.ms]; };
+  g.cambiaFase = f => { const c = g.casa, qui = c && g.inside === c, p = c?.piano || 0; villa().lv = f; W.podere.metti(f); const via = g.mobilia.controlla(); g.mobilia.fuori(); g.st.acqua?.aggiorna(); g.st.citta(W.motore, [...W.ruota, W.caroG, ...(W.ombrosi || [])]); if (c) { c.metti(f); if (qui) { c.vedi(c.piani[p] ? p : 0, 1); c.muovi(0, g.cam); g.st.dentro(c); } } W.motore.pr = 0; return { fuori: W.podere.ms, dentro: c?.ms, via }; };
 }
