@@ -108,6 +108,7 @@ export class Ombra {
   }
   // dopo l'ultima volta: resta solo la profondità
   chiudi(r) { const gl = r.getContext(), p = r.properties; gl.deleteFramebuffer(p.get(this.rt).__webglFramebuffer); gl.deleteTexture(p.get(this.rt.texture).__webglTexture); r.resetState(); return this; }
+  butta() { this.rt.depthTexture.dispose(); this.rt.dispose(); }
   usa() { LUCE.uOm.value = this.rt.depthTexture; LUCE.uOmM.value.copy(this.M); LUCE.uOmP.value.copy(this.P); LUCE.uDir.value.copy(this.dir); }
 }
 
@@ -161,7 +162,9 @@ export class Motore {
   }
   // una cosa che si muove (o sta da sola): il dettaglio cambia con la distanza
   mobile(g, m = 'both', p = this.scene) { const o = new T.Mesh(g, m.isMaterial ? m : this.M[m]), L = g.userData.L, s = g.boundingSphere, v = new T.Vector3(); if (L) o.onBeforeRender = (r, sc, cam) => { const e = o.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), dv = Math.max(.1, v.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cam.position) - s.radius * q), k = liv(dv * OCCHIO.m(dv) / q); g.setDrawRange(L[k * 2], L[k * 2 + 1]); }; p.add(o); this.mob.push(o); return o; }
-  occlude(x, z, c, s, hx, hz, t) { this.occ.push({ x, z, c, s, hx: hx + .1, hz: hz + .1, t, r: Math.hypot(hx, hz) + .15 }); }
+  occlude(x, z, c, s, hx, hz, t) { const o = { x, z, c, s, hx: hx + .1, hz: hz + .1, t, r: Math.hypot(hx, hz) + .15 }; this.occ.push(o); return o; }
+  // via una cosa fatta con mobile() (o una che copre la vista)
+  togli(o) { let i = this.mob.indexOf(o); if (i >= 0) this.mob.splice(i, 1); i = this.occ.indexOf(o); if (i >= 0) this.occ.splice(i, 1); if (o.isObject3D) { o.parent?.remove(o); o.geometry.dispose(); } this.P.x = 1e9; }
   // fonde le versioni lontane, quartiere per quartiere
   async finisci(tick = () => {}) {
     await this.porta(); let n = 0; const car = this.car, per = new Map(), una = (g, m) => { const o = new T.Mesh(g, m); o.matrixAutoUpdate = false; o.frustumCulled = false; o.visible = false; this.scene.add(o); return o; };
@@ -173,7 +176,7 @@ export class Motore {
       for (const v of c.vic) butta(v.g); c.pz = null; c.s = c.b.getBoundingSphere(new T.Sphere()); if (++n % 6 === 0) await tick(n / this.celle.size); }
     this.tess = null; for (const t of this.tipi) butta(t.g); await car?.manda(); svuotaMagazzino(); this.L = [...this.celle.values()]; this.P.x = 1e9; }
   // le ombre di tutta la città, una volta sola
-  ombre(r, sole, altri = []) { this.om ||= new Ombra(this.Q.ombra || 4096); const p = []; for (const t of this.tipi) { const L = t.g.userData.L; if (L[9]) p.push({ g: t.g, f: t.m === 'foglie', a: L[8], n: L[9], q: t.M }); } for (const c of this.L) for (const v of c.vic) if (v.L[9]) p.push({ g: v.g, a: v.L[8], n: v.L[9] }); for (const o of altri) { o.updateWorldMatrix(true, true); o.traverse(q => { if (!q.isMesh || !q.geometry.userData.L) return; const L = q.geometry.userData.L, e = { g: q.geometry, a: L[6], n: L[7] }; if (q.isInstancedMesh) for (let i = 0; i < q.count; i++) { const M = new T.Matrix4(); q.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(q.matrixWorld) }); } else p.push({ ...e, m: q.matrixWorld.clone() }); }); } const b = new T.Box3(new T.Vector3(-150, -3, -150), new T.Vector3(150, 30, 150)); b.cerchi = [[0, 0, 150], [-66, 186, 39]]; b.punti = this.puntiOmbra; this.om.cuoci(r, p, sole, b).chiudi(r); this.om.usa(); }
+  ombre(r, sole, altri = []) { if (this.om) { this.om.butta(); this.om = null; } this.om = new Ombra(this.Q.ombra || 4096); const p = []; for (const t of this.tipi) { const L = t.g.userData.L; if (L[9]) p.push({ g: t.g, f: t.m === 'foglie', a: L[8], n: L[9], q: t.M }); } for (const c of this.L) for (const v of c.vic) if (v.L[9]) p.push({ g: v.g, a: v.L[8], n: v.L[9] }); for (const o of altri) { o.updateWorldMatrix(true, true); o.traverse(q => { if (!q.isMesh || !q.geometry.userData.L) return; const L = q.geometry.userData.L, e = { g: q.geometry, a: L[6], n: L[7] }; if (q.isInstancedMesh) for (let i = 0; i < q.count; i++) { const M = new T.Matrix4(); q.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(q.matrixWorld) }); } else p.push({ ...e, m: q.matrixWorld.clone() }); }); } const b = new T.Box3(new T.Vector3(-150, -3, -150), new T.Vector3(150, 30, 150)); b.cerchi = [[0, 0, 150], [-66, 186, 39]]; b.punti = this.puntiOmbra; this.om.cuoci(r, p, sole, b).chiudi(r); this.om.usa(); }
   // manda sulla scheda grafica gli stampi già pronti e ne butta la copia: resta solo quel che serve per vederli da lontano
   async porta() { if (!this.car) return; await this.tele(); if (this.tess === null) return; for (; this.np < this.tipi.length; this.np++) { const g = this.tipi[this.np].g; if (this.car.fatte.has(g)) continue; lontano(g, 1); await this.car.metti(g, 1); } await this.car.manda(); }
   // un disegno che finora si poteva ritoccare: adesso è a posto

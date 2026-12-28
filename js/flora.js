@@ -53,6 +53,11 @@ function rampicanteG(q, P, seme, C) { const r = rng(seme), G = new Geo(1), cards
   for (let i = 0; i < m; i++) { const [p, n] = R[Math.floor(i * R.length / m)], c = C[i % C.length], h = mixc(c, '#ffffff', .30), b = mixc(c, '#7a1040', .22), e = g * (.80 + r() * .45); G.at(p[0] + n[0] * .03, p[1] + n[1] * .03, p[2] + n[2] * .03, Math.atan2(n[0], n[2]), e, Math.acos(clamp(n[1], -1, 1))); if (q < 2) { G.lathe(0, 0, 0, [[.020, -.02], [.078, .012], [.086, .046], [.060, .040], [.062, .070], [.036, .058], [.034, .086], [.001, .070]], [b, c, h, b, h, b, h, b], q ? 7 : 10); if (!q && i % 2) for (const t of [.6, 3.4]) { const X = Math.sin(t), Z = Math.cos(t); G.quad([X * .06 + Z * .03, .01, Z * .06 - X * .03], [X * .15, .0, Z * .15], [X * .15, .0, Z * .15], [X * .06 - Z * .03, .01, Z * .06 + X * .03], '#5cc14a'); } } else G.ball(0, .03, 0, .080, c, 5, .8); G.up(); }
   return dress(G, cards); }
 
+// un metro e mezzo di siepe bassa con le roselline: q 0 da vicino, 1 a qualche passo, 2 da lontano
+function siepinaG(q, C) { const r = rng(61), G = new Geo(1), cards = []; if (q > 1) { G.box(0, .02, 0, 1.52, .62, .50, '#3fae4a', { b: .10 }); return G; } const L = Array.from({ length: 5 }, (_, i) => [-.60 + i * .30, .36 + (i % 2) * .03, (i % 2 ? .02 : -.02), .30, 1.02]), P = crown(G, cards, r, L, ['#3fae4a', '#a4ea58', '#1c7a40', '#c8f77a'], q ? 46 : 110, q ? .30 : .22, q ? 5 : 7, { acc: .06, pieno: .92 }), R = P.filter(p => p[1][1] > -.35), m = q ? 9 : 16; for (let i = 0; i < m; i++) { const [p, n] = R[Math.floor(i * R.length / m)], c = C[i % C.length]; G.ball(p[0] + n[0] * .03, p[1] + n[1] * .03, p[2] + n[2] * .03, q ? .062 : .050, c, 6, .8); if (!q) G.ball(p[0] + n[0] * .055, p[1] + n[1] * .055, p[2] + n[2] * .055, .028, mixc(c, '#ffffff', .4), 5, .8); } return dress(G, cards); }
+// le forme ancora aperte, per chi le vuole fondere in una cosa sola (il giardino di Bea)
+export const PIANTE = { albero: alberoG, siepe: siepeG, cespuglio: cespuglioG, aiuola: aiuolaG, rampicante: rampicanteG, siepina: siepinaG };
+
 // ---------------- ogni pianta è una cosa sola con più versioni: da vicino ogni foglia, da lontano la sagoma con i suoi colori
 const versioni = (...L) => { const G = new Geo(L[0][0].U ? 1 : 0); for (const [M, a, b] of L) G.unisci(M, 1, a, b); return G.build(); };
 const sagoma = (f, fol) => { const G = new Geo(fol); f(G); return G; };
