@@ -39,6 +39,11 @@ export const FACES = {
   pap: '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="24" fill="#fff0b8"/><circle cx="21" cy="33" r="5" fill="#26203c"/><circle cx="43" cy="33" r="5" fill="#26203c"/><circle cx="23" cy="31" r="1.700" fill="#fff"/><circle cx="45" cy="31" r="1.700" fill="#fff"/><ellipse cx="32" cy="44" rx="10" ry="5" fill="#ff9f5a"/><path d="M23 44q9 3 18 0" stroke="#d97a3a" stroke-width="1.800" fill="none"/></svg>',
 };
 export const NAMES = { pic: 'Monsieur Piccione', gat: 'Gattino', pap: 'Paperella', mar: 'Marmotta', cuore: 'Cuore di luce' };
+// il pulsante d'azione risponde appena lo si tocca: quando il dito si alza, il «clic» che il telefono manda dopo cadrebbe su quello che nel frattempo si è aperto lì sotto. Quel clic, e solo quello, non conta
+function soloQui() {
+  let t = 0; const no = e => { if (!e.isTrusted) return; e.stopPropagation(); e.preventDefault(); via(); }, su = () => { t = setTimeout(via, 400); }, E = [['click', no], ['pointerup', su], ['pointercancel', su]], via = () => { clearTimeout(t); for (const [k, f] of E) removeEventListener(k, f, true); removeEventListener('pointerdown', via, true); };
+  for (const [k, f] of E) addEventListener(k, f, true); setTimeout(() => addEventListener('pointerdown', via, true));
+}
 export class UI {
   constructor() {
     this.stick = { show: (x, y) => { const s = $('#stick'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.classList.add('on'); this.stick.move(0, 0); $('#guida')?.classList.remove('on'); }, move: (x, y) => { $('#stick i').style.transform = `translate(${x}px,${y}px)`; }, hide: () => $('#stick').classList.remove('on') };
@@ -49,7 +54,7 @@ export class UI {
   // L: le cose a portata di mano, nell'ordine in cui sono comparse; ognuna tiene il suo pulsante e chi arriva dopo si mette sopra
   scelte(L, su) {
     const box = $('#azioni'), M = this.pul ||= new Map(); document.body.classList.toggle('scelte', L.length > 0); for (const [k, b] of M) if (!L.some(o => o.di === k || o === k)) { M.delete(k); b.classList.remove('on'); setTimeout(() => b.remove(), 160); }
-    for (const o of L) { const k = o.di || o; let b = M.get(k); if (!b) { b = el('button', 'azione', (IC[o.icon] || IC.mano) + '<span></span>'); b.ic = o.icon; b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.classList.contains('on')) this.g.doAct(o.di?.o); }); M.set(k, b); box.append(b); void b.offsetWidth; b.classList.add('on'); } if (b.ic !== o.icon) { b.ic = o.icon; b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', IC[o.icon] || IC.mano); } if (b.lb !== o.label) b.querySelector('span').textContent = b.lb = o.label; b.classList.toggle('su', k === su || L.length < 2); }
+    for (const o of L) { const k = o.di || o; let b = M.get(k); if (!b) { b = el('button', 'azione', (IC[o.icon] || IC.mano) + '<span></span>'); b.ic = o.icon; b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.classList.contains('on')) { soloQui(); this.g.doAct(o.di?.o); } }); M.set(k, b); box.append(b); void b.offsetWidth; b.classList.add('on'); } if (b.ic !== o.icon) { b.ic = o.icon; b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', IC[o.icon] || IC.mano); } if (b.lb !== o.label) b.querySelector('span').textContent = b.lb = o.label; b.classList.toggle('su', k === su || L.length < 2); }
   }
   pts(n, plus) { const e = $('#pti'); e.textContent = n; if (plus) { const c = e.parentElement; c.classList.remove('su'); void c.offsetWidth; c.classList.add('su'); } }
   hearts() { }

@@ -16,7 +16,7 @@ export function setup(g) {
   M.usa = k => { if (M.on[k]) { M.on[k](); return true; } if (g.inside) { ui.toast('Questa magia si fa all’aperto', 'stella'); return false; } if (!fuori()) { ui.toast('Prima finiamo quello che stiamo facendo', 'stella'); return false; } M.fai[k]?.(); return true; };
 
   // la sera scende per le magie che la vogliono, e il cielo torna com'era quando nessuna la chiede più
-  const SE = new Map(); let seV = null; const sera = (k, v) => { v == null ? SE.delete(k) : SE.set(k, v); if (seV == null && SE.size) seV = g.st.n; };
+  const SE = new Map(); let seV = null; M.sera = () => seV != null; const sera = (k, v) => { v == null ? SE.delete(k) : SE.set(k, v); if (seV == null && SE.size) seV = g.st.n; };
   ogni.push(dt => { if (seV == null) return; const v = max(g.night(), ...SE.values()), d = v - seV; seV += clamp(d, -dt * .34, dt * .34); g.st.night(seV); if (!SE.size && abs(d) < .004) { g.st.night(v); seV = null; } });
 
   // ---------------------------------------------------------------- fuochi d'artificio

@@ -32,7 +32,7 @@ export function bottega(g, k, titolo) {
     const mob = !a.t || CAT[a.id] === a, q = el('button', 'apvo vz'), f = el('div', 'apfo mag'), b = el('b'), s = el('span'); b.textContent = a.n; q.append(f, b, s); coda.metti(f, () => mob ? suTela(figura(g, a.id, colore(a), 220), 110) : figurina(g, a)); if (mob && occasione(k) === a.id) q.append(el('i', 'vzoc', 'Solo oggi'));
     q.agg = () => {
       const ho = !mob && a.t !== 'cibo' && mio(a.id), p = prezzoDi(a), n = mob ? possiede(a.id) : a.t === 'cibo' ? S.food[a.k] || 0 : 0; q.classList.toggle('sip', !ho && S.pts >= p && (!mob || ci(a))); q.classList.toggle('me', mob && voglia === a.id); q.classList.toggle('suo', ho);
-      s.innerHTML = ho ? { storia: 'Leggi', disco: 'È tuo' }[a.t] || (addosso(a) ? 'Lo indossi' : 'Indossa') : mob && p < a.p ? `${IC.stella}<s>${a.p}</s>${p}` : IC.stella + p; let e = q.querySelector('.vzn'); if (n && !e) q.append(e = el('em', 'vzn')); if (e) e.textContent = n ? '×' + n : ''; if (e) e.hidden = !n; let l = q.querySelector('.vzl'); if (mob && !ci(a) && !l) { q.append(l = el('em', 'vzl', IC.casa + '<b></b>')); l.querySelector('b').textContent = a.liv; } if (l) l.hidden = ci(a);
+      s.innerHTML = ho ? { storia: 'Leggi', disco: 'È tuo' }[a.t] || (addosso(a) ? 'Lo indossi' : 'Indossa') : mob && p < a.p ? `${IC.stella}<s>${a.p}</s>${p}` : IC.stella + p; let e = q.querySelector('.vzn'); if (n && !e) q.append(e = el('em', 'vzn')); if (e) e.textContent = n ? '×' + n : ''; if (e) e.hidden = !n; let l = q.querySelector('.vzl'); if (mob && !ci(a) && !l) { q.append(l = el('em', 'vzl')); l.textContent = 'Casa livello ' + a.liv; } if (l) l.hidden = ci(a);
     };
     q.onclick = () => {
       if (mob) return scheda(g, a.id, colore(a), { fatto: conta, via: () => P.off() });
@@ -61,7 +61,7 @@ export function scheda(g, id, v = 0, { fatto, via } = {}) {
   const a = CAT[id]; if (!a || aperta) return; const C = carta2(g), ui = g.ui, qui = g.inside?.banco != null && diChi(g.inside.banco) === diChi(a.k), off0 = C.off; aperta = C; C.off = poi => { aperta = null; off0(poi); }; C.c.querySelector(':scope>.tondo').onclick = () => C.off();
   function scrivi() {
     const p = prezzoDi(a), ho = S.pts >= p, k = `art:${id}:${v}`, mia = S.meta?.startsWith(`art:${id}:`); C.c.classList.toggle('sip', ho && qui && ci(a)); C.scrivi(a.n, a.d); colori();
-    if (!ci(a)) { C.t.append(el('p', 'apno', `Ci vuole più spazio: la casa al livello ${a.liv}.`)); if (!mia) C.t.append(voglio(k)); return; }
+    if (!ci(a)) { C.t.append(el('p', 'apno', `Ci vuole la casa al livello ${a.liv}.`)); if (!mia) C.t.append(voglio(k)); return; }
     if (!ho) C.barra(p); C.t.append(ho ? qui ? el('button', 'bt apbt', `Compra per ${p} ${IC.stella}`, () => compra(p)) : el('button', 'bt apbt', 'Portami in bottega', () => C.off(() => g.vaiA?.('b' + diChi(a.k)))) : mia ? el('button', 'bt apbt lieve', `Ti mancano ${p - S.pts} ${IC.stella}`, () => C.no()) : voglio(k));
   }
   const voglio = k => el('button', 'bt apbt lieve', 'Voglio questo!', () => { S.meta = k; save(); sfx.ok(); fatto?.(); C.off(() => { g.aggVoglia?.(1); const m = prezzoDi(a) - S.pts; ui.toast(m > 0 ? `Ti mancano ${m} stelline` : 'Segnato! Lo trovi in alto', 'stella', 2600); }); });
@@ -72,7 +72,7 @@ export function scheda(g, id, v = 0, { fatto, via } = {}) {
   }
   function compra(p) {
     if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
-    C.c.classList.remove('sip'); C.c.classList.add('presa'); C.f.append(el('i', 'vzbo', IC.scatola)); C.scrivi('È tuo!', a.giard ? 'Ti aspetta negli scatoloni. Il suo posto è in giardino.' : 'Ti aspetta negli scatoloni, a casa.');
+    C.c.classList.remove('sip'); C.c.classList.add('presa'); C.f.append(el('i', 'vzbo', IC.scatola)); C.scrivi('È tuo!', a.giard ? 'Ti aspetta negli scatoloni: va in giardino.' : 'Ti aspetta negli scatoloni, a casa.');
     C.t.append(el('button', 'bt apbt', 'Mettilo al suo posto', () => { C.off(() => { via?.(); aCasa(g, id, v); }); }), el('button', 'aplt', 'Resto qui', () => { sfx.pop(); C.off(); }));
   }
   C.gira(id, v); scrivi();
