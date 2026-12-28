@@ -1,5 +1,6 @@
 // Le magie, i vestiti fatati e i kart speciali: li vende Mago Sim, a casa sua. Arrivano in un pacco, e poi si ritrovano nel menu.
 // Sulla schermata principale non c'è niente: sono una piccola aggiunta per chi va a trovarlo.
+import { sgombra } from './viaggio.js';
 import { S, save } from './save.js';
 import { el, IC } from './ui.js';
 import { mat } from './core.js';
@@ -65,7 +66,7 @@ export function setup(g) {
   g.figuraMagia = (id, grande) => { const d = DONI.find(d => d.id === id); if (!d) return null; if (grande) return figura(d); const b = el('span', 'lfig', icona(d)); piccola(d, b); return b; };
   const parola = d => d.t === 'magia' ? 'Provala' : d.t === 'veste' ? 'Indossa' : d.t === 'kart' ? 'Portami in pista' : d.t === 'posto' ? 'Portami a vederla' : '';
   // le magie si fanno all'aperto: se è in casa, prima si esce
-  async function magia(d) { if (g.inside) { await g.esci(); for (let i = 0; i < 50 && !g.libera(); i++) await new Promise(r => setTimeout(r, 120)); } M.usa(d.k); }
+  async function magia(d) { if (g.inside) { await g.esci(); for (let i = 0; i < 50 && !g.libera(); i++) await new Promise(r => setTimeout(r, 120)); g.yaw = sgombra(g, g.p.x, g.p.z, g.yaw + Math.PI); g.tele = 1; } M.usa(d.k); }
   function prova(d) { if (d.t === 'magia') setTimeout(() => magia(d), 90); else if (d.t === 'veste') { if (!addosso(capo(d))) indossa(g, capo(d)); sfx.velluto?.(); g.fx.burst(g.p.x, g.p.y + .7, g.p.z, 24, ['#ffe27a', '#ffffff', '#ffb3cf'], 1.8, .13, .9, .6); } else if (d.t === 'kart') { (S.kart ||= {}).col = d.k; save(); setTimeout(() => g.mappa?.({ su: 'kart' }), 90); } else if (d.t === 'posto') setTimeout(() => g.viaggia?.({ x: STATUA.x + Math.sin(STATUA.ry) * 2.4, z: STATUA.z + Math.cos(STATUA.ry) * 2.4, y: 0, ry: STATUA.ry + .62, pt: .12, nome: d.n, sotto: 'In piazza, davanti alla torre', poi: () => preso('fuochi') && g.magie.usa('fuochi') }), 90); }
 
   // ---------------------------------------------------------------- appena comprata arriva in un pacco, che trema e si apre

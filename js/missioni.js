@@ -40,7 +40,7 @@ export function setup(g) {
   g.vaiA = v => { const d = dove(v); return d ? g.viaggia({ x: d.x + sin(d.ry) * 1.9, z: d.z + cos(d.ry) * 1.9, ry: d.ry }) : null; };
   // ---------------------------------------------------------------- la missione, in alto
   function agg(salta) {
-    const o = stato(), m = corrente(), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = o.c + ':' + o.m + ':' + (o.s || 0);
+    const o = stato(), m = corrente(), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine || o.fin) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = o.c + ':' + o.m + ':' + (o.s || 0);
     if (chi !== id) { chi = id; b.querySelector('i').innerHTML = IC[m.ic] || IC.stella; b.querySelector('b').textContent = m.t; if (salta) { b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta'); } }
     b.querySelector('.barra').style.display = n > 1 ? '' : 'none'; b.querySelector('.barra i').style.width = q / n * 100 + '%'; const e = b.querySelector('em'); e.textContent = p ? su ? 'Si può!' : `${q}/${n}` : n > 1 ? `${q}/${n}` : ''; e.style.display = e.textContent ? '' : 'none';
     const N = min(99, nuove().length), u = b.querySelector('u'); u.hidden = !N; u.textContent = N; const acceso = p > 0 && su || m.va === 'quaderno'; if (acceso !== pr) { if (acceso && pr === false && p) { sfx.ok(); [76, 81, 88].forEach((n, i) => setTimeout(() => note(n, .10, .3), 260 + i * 90)); fr = 16; } pr = acceso; b.classList.toggle('pronto', acceso); }
@@ -58,7 +58,7 @@ export function setup(g) {
   function compiuta(m) {
     const o = stato(), C = STORIA[o.c]; preso = 2; o.tot++; o.n = 0; o.u = []; if (C) { o.m++; if (o.m >= C.M.length) o.fin = 1; } else o.s = (o.s || 0) + 1; g.gain(m.p, g.p.x, g.p.y + 1.1, g.p.z); save(true); g.emit('missione', m.id);
     b.classList.remove('pronto'); pr = null; b.classList.add('fatta'); b.querySelector('i').innerHTML = IC.ok; b.querySelector('b').textContent = m.t; b.querySelector('.barra').style.display = 'none'; const e = b.querySelector('em'); e.style.display = ''; e.innerHTML = `+${m.p} ${IC.stella}`; sfx.ok(); seq([72, 76, 79, 84], .08, .15); g.hero.joy = 1.8; g.pet.joy = 1.8;
-    const poi = () => { b.classList.remove('fatta'); if (o.fin) { chiudi(); return; } preso = 0; chi = ''; agg(1); fr = 16; annuncia(corrente()); }; setTimeout(() => m.poi ? aspetta(() => ui.talk(m.poi, null, poi)) : poi(), m.poi ? 1100 : 1900);
+    const poi = () => { if (o.fin) { chiudi(); return; } preso = 0; chi = ''; agg(1); fr = 16; annuncia(corrente()); }; setTimeout(() => m.poi ? aspetta(() => ui.talk(m.poi, null, poi)) : poi(), m.poi ? 1100 : 1900);
   }
   const annuncia = m => { if (quanto(m)[0] < quanto(m)[1]) setTimeout(() => { if (corrente() === m && g.libera()) g.say('pet', m.d, 4200); }, 700); };
   // un capitolo che comincia: due parole della tartarughina, il titolo, e la prima cosa da fare

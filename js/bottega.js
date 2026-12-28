@@ -11,7 +11,8 @@ import { el, IC } from './ui.js';
 import { sfx, seq } from './audio.js';
 const $ = q => document.querySelector(q), semi = s => [...s].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0;
 // ---------------------------------------------------------------- la merce
-const PER = {}, mobili = k => PER[k] ||= Object.values(CAT).filter(a => a.k === k && a.p > 0).sort((a, b) => a.p - b.p);
+const ATTESA = { suona: 1, flipper: 1 }; // in vendita quando si potranno suonare davvero
+const PER = {}, mobili = k => PER[k] ||= Object.values(CAT).filter(a => a.k === k && a.p > 0 && !ATTESA[a.az]).sort((a, b) => a.p - b.p);
 const CAPI = /^(basco|cappotto|spilla|pom|lana|tarta|scia)$/, ci = a => (a.liv || 1) <= villa().lv;
 // ogni giorno, in ogni banco, una cosa costa un quarto di meno
 let OC = {}, od = ''; export const occasione = k => { const d = today() + villa().lv; if (od !== d) { od = d; OC = {}; } if (OC[k] === undefined) { const L = mobili(k).filter(a => a.p >= 20 && ci(a)); OC[k] = L.length < 4 ? null : L[semi(today() + '/' + k) % L.length].id; } return OC[k]; };
