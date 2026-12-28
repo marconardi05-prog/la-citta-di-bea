@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { U, OCCHIO, lerp, vita } from './core.js';
-import { LUCE, Ombra, conOmbra } from './motore.js';
+import { LUCE, FUORI, copiaFuori, dividi, Ombra, conOmbra } from './motore.js';
 // scala: [nitidezza (pixel per punto), peso (quanto semplificare le cose lontane)], dal meglio al più leggero
 export const TIERS = {
   alta: { specchio: 512, name: 'alta', stanze: 160e6, aniso: 8, trees: 400, bush: 340, petals: 420, flies: 240, clouds: 80, grass: 5200, hi: true, bloom: true, fur: 14, ombra: 4096, stanza: 2048, scala: [[2, 1], [1.7, 1], [1.4, 1.1], [1.2, 1.3], [1, 1.6]], da: 0 },
@@ -33,14 +33,19 @@ export class Stage {
     for (const [x, y, z, a] of giro) { c.position.set(x, y, z); c.rotation.set(-.12, a, 0, 'YXZ'); B.set(x - Math.sin(a) * 5, y - .8, z - Math.cos(a) * 5, 1); this.draw(); su(.7 + .3 * ++i / giro.length); await new Promise(r => setTimeout(r, 0)); }
     c.position.copy(p); c.quaternion.copy(q); B.copy(b); c.updateMatrixWorld(); this.mo.pr = 0;
   }
-  // luci calde da interno, ombre della stanza
+  // luci calde da interno, ombre della stanza. Una stanza con .fuori (la casa di Bea) sta nella città vera: la città si tiene luci, ombre e nebbia sue
   dentro(r) {
-    this.ind = r; this.scegli(r ? r.ritmo || 1 : 0); const s = this.scene; s.background = r?.sfondo || null; if (!r) { s.fog.near = 130; s.fog.far = 560; this.sun.position.copy(SOLE); this.mo?.om?.usa(); this.night(this.n); return; }
-    s.fog.near = 900; s.fog.far = 2000; const l = r.luci || {}, d = this.sun.position.fromArray(r.sole || [-20, 84, 56]); this.hl.color.set(l.cielo || '#fffaf2'); this.hl.groundColor.set(l.terra || '#ffd9b8'); this.hl.intensity = l.hi ?? 2.0; this.sun.color.set(l.sole || '#fff0d2'); this.sun.intensity = l.si ?? 1.9; if (this.bloom) this.bloom.strength = l.bloom ?? .14;
-    const p = [], q = r.root, vis = q.visible; q.visible = true; q.updateMatrixWorld(true); q.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) if (m.isMeshStandardMaterial) conOmbra(m); if (!o.castShadow || !o.visible) return; const L = o.geometry.userData.L, e = { g: o.geometry, f: !!o.material.uniforms?.uFo, ...(L ? { a: L[0], n: L[1] } : {}) }; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const M = new T.Matrix4(); o.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(o.matrixWorld) }); } else p.push({ ...e, m: o.matrixWorld.clone() }); }); q.visible = vis;
-    const R = r.ombra || 9; this.om ||= new Ombra(this.Q.stanza); this.om.cuoci(this.r, p, d, new T.Box3(new T.Vector3(-R, -.5, -R), new T.Vector3(R, Math.min(14, R * 1.2), R))); this.om.usa(); this.tinte();
+    const era = this.ind, s = this.scene; this.scegli(r ? r.ritmo ?? 1 : 0); s.background = r?.sfondo || null; if (era?.fuori) dividi(era.fuori, this.mo, 0);
+    if (!r || r.fuori) { this.ind = null; s.fog.near = 130; s.fog.far = 560; this.sun.position.copy(SOLE); this.mo?.om?.usa(); this.night(this.n); if (!r) return; copiaFuori(); dividi(r.fuori, this.mo, 1); } else { s.fog.near = 900; s.fog.far = 2000; }
+    this.ind = r; this.luci(r); this.ombre(r);
   }
-  night(n) { U.uNight.value = n; this.n = n; if (this.ind) return; this.hl.color.copy(A('#ffffff')).lerp(A('#a6a2ff'), n * .85); this.hl.groundColor.copy(A('#ffd2a0')).lerp(A('#7d5fb0'), n * .85); this.hl.intensity = lerp(1.95, 1.6, n); this.hc = this.hl.color.clone(); this.hi = this.hl.intensity; this.cal = -1; this.sun.color.copy(A('#ffedc4')).lerp(A('#b9c0ff'), n); this.sun.intensity = lerp(2.95, 1.3, n); this.scene.fog.color.copy(A('#ffd3b8')).lerp(A('#7a62b8'), n); if (this.bloom) this.bloom.strength = lerp(.14, .40, n); this.tinte(); }
+  luci(r) { const l = (typeof r.luci === 'function' ? r.luci(this.n) : r.luci) || {}; this.sun.position.fromArray(r.sole || [-20, 84, 56]); this.hl.color.set(l.cielo || '#fffaf2'); this.hl.groundColor.set(l.terra || '#ffd9b8'); this.hl.intensity = l.hi ?? 2.0; this.sun.color.set(l.sole || '#fff0d2'); this.sun.intensity = l.si ?? 1.9; if (this.bloom) this.bloom.strength = l.bloom ?? .14; this.tinte(); }
+  // le ombre dei mobili, disegnate una volta: si rifanno quando qualcosa si sposta
+  ombre(r) {
+    const p = [], q = r.root, vis = q.visible, d = this.sun.position; q.visible = true; q.updateMatrixWorld(true); q.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) if (m.isMeshStandardMaterial) conOmbra(m); if (!o.castShadow || !o.visible || r.fuori && o.parent?.visible === false) return; const L = o.geometry.userData.L, e = { g: o.geometry, f: !!o.material.uniforms?.uFo, ...(L ? { a: L[0], n: L[1] } : {}) }; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const M = new T.Matrix4(); o.getMatrixAt(i, M); p.push({ ...e, m: M.premultiply(o.matrixWorld) }); } else p.push({ ...e, m: o.matrixWorld.clone() }); }); q.visible = vis;
+    const R = r.ombra || 9; this.om ||= new Ombra(this.Q.stanza); this.om.cuoci(this.r, p, d, r.scatola || new T.Box3(new T.Vector3(-R, -.5, -R), new T.Vector3(R, Math.min(14, R * 1.2), R))); this.om.usa();
+  }
+  night(n) { U.uNight.value = n; this.n = n; const r = this.ind; if (r && !r.fuori) return; this.hl.color.copy(A('#ffffff')).lerp(A('#a6a2ff'), n * .85); this.hl.groundColor.copy(A('#ffd2a0')).lerp(A('#7d5fb0'), n * .85); this.hl.intensity = lerp(1.95, 1.6, n); this.hc = this.hl.color.clone(); this.hi = this.hl.intensity; this.cal = -1; this.sun.color.copy(A('#ffedc4')).lerp(A('#b9c0ff'), n); this.sun.intensity = lerp(2.95, 1.3, n); this.scene.fog.color.copy(A('#ffd3b8')).lerp(A('#7a62b8'), n); if (this.bloom) this.bloom.strength = lerp(.14, .40, n); this.tinte(); if (r) { for (const k of ['uSole', 'uCielo', 'uTerra', 'uNebC', 'uNeb']) FUORI[k].value.copy(LUCE[k].value); this.luci(r); } }
   // la sera, vicino a un lampione, anche lei e la tartarughina prendono la luce calda
   calore(k) { k = Math.round(k * 50) / 50; if (this.ind || k === this.cal || !this.hc) return; this.cal = k; this.hl.color.copy(this.hc).lerp(CALDA, k * .60); this.hl.intensity = this.hi * (1 + k * .50); }
   // le stesse luci per i materiali della città
@@ -55,5 +60,5 @@ export class Stage {
   px2() { return this.r.domElement.height / 2 / Math.tan(this.cam.fov * Math.PI / 360); }
   // dentro una stanza si sta a due passi da tutto: il dettaglio si calcola lì, fine, senza badare a quanto la città stava risparmiando
   vicino() { OCCHIO.k = OCCHIO.n = 1.2 * Math.tan(this.cam.fov * Math.PI / 360) / Math.max(900, this.r.domElement.height); }
-  draw() { vita(); if (!this.ind && this.mo) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } else this.vicino(); if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
+  draw() { vita(); if (this.mo && (!this.ind || this.ind.fuori)) { this.mo.run(this.cam, this.r.domElement.height); this.acqua?.specchia(this.r, this.cam); } else this.vicino(); if (this.fx) this.fx.render(); else this.r.render(this.scene, this.cam); }
 }

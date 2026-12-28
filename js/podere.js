@@ -2,7 +2,7 @@
 // muri, prato, vialetto, ostacoli, luci della sera, fumo, vetri. Tutto quello che si vede e si tocca intorno a casa passa da qui.
 import * as T from 'three';
 import { Geo, lampade, fotoLampi, mixc, col, U } from './core.js';
-import { CASA, TINTA, PORTA, inMondo, casaZone } from './villa.js';
+import { CASA, TINTA, PORTA, inMondo, casaZone, casaParte } from './villa.js';
 import { giardino, arco, PISCINA, cuorePolare } from './giardino.js';
 import { giri, stanze, aperture, MURO, H0, H1, Y1, TORRE, TORRE2 } from './pianta.js';
 import { vasche } from './acqua.js';
@@ -28,15 +28,20 @@ export class Prato {
 }
 export class Podere {
   constructor(W, mo, scene) {
-    Object.assign(this, { W, mo, scene, f: 0, pezzi: [], urti: [], copre: [], posti: {}, foglie: [] }); const R = this.root = new T.Group(); R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.name = 'podere'; scene.add(R); R.updateMatrixWorld(true); (W.ombrosi ||= []).push(R);
+    Object.assign(this, { W, mo, scene, f: 0, pezzi: [], urti: [], copre: [], posti: {}, foglie: [], casa: [], parti: [], aperto: null }); const R = this.root = new T.Group(); R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.name = 'podere'; scene.add(R); R.updateMatrixWorld(true); (W.ombrosi ||= []).push(R);
   }
-  libera() { const { W, mo } = this; for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; }
+  libera() { const { W, mo } = this; for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; this.casa = []; this.aperto = null; for (const o of this.parti || []) if (o) mo.togli(o); this.parti = []; }
   // un ostacolo in coordinate della casa
-  urto(o) { const [X, Z] = inMondo(o.x, o.z), C = this.W.solids; const u = o.r != null ? C.cyl(X, Z, o.r, o.y0, o.y1) : C.obox(X, Z, CASA.ry + (o.ry || 0), 0, 0, o.hx, o.hz, o.y0, o.y1); this.urti.push(u); return u; }
+  urto(o) { const [X, Z] = inMondo(o.x, o.z), C = this.W.solids; const u = o.r != null ? C.cyl(X, Z, o.r, o.y0, o.y1) : C.obox(X, Z, CASA.ry + (o.ry || 0), 0, 0, o.hx, o.hz, o.y0, o.y1); u.pod = 1; this.urti.push(u); return u; }
+  // la casa aperta come una casa di bambola: null chiusa, 0 si vede il piano terra, 1 il piano di sopra (e sotto restano i muri veri)
+  apri(p) {
+    if (p === this.aperto) return; const { mo } = this; this.aperto = p; for (const o of this.casa) o.visible = p == null; for (const o of this.copre) { const i = mo.occ.indexOf(o); if (p == null && i < 0) mo.occ.push(o); else if (p != null && i >= 0) mo.occ.splice(i, 1); }
+    for (const k of [0, 1]) { if (p === k && !this.parti[k]) { const o = this.parti[k] = mo.mobile(casaParte(this.f, mo.k0 || 0, k), 'both', this.root); o.updateMatrixWorld(true); } if (this.parti[k]) this.parti[k].visible = p === k; } mo.P.x = 1e9; mo.pr = 0;
+  }
   metti(f = fase()) {
     this.libera(); const { W, mo, root } = this, k0 = mo.k0 || 0, t0 = performance.now(), su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); return o; }; this.f = f;
     // ---- la casa
-    const C = casaZone(f, k0); for (const g of C.zone) su(g); if (C.vetri.length) { const o = W.vetri(C.vetri.map(v => [...v.slice(0, 4), v[4] ?? .8])); root.add(o); this.pezzi.push(o); } if (C.fumo.length) { const o = W.fumi(C.fumo.map(([x, y, z]) => { const [X, Z] = inMondo(x, z); return [X, y, Z]; })); this.pezzi.push(o); }
+    const C = casaZone(f, k0); for (const g of C.zone) this.casa.push(su(g)); if (C.vetri.length) { const o = W.vetri(C.vetri.map(v => [...v.slice(0, 4), v[4] ?? .8])); root.add(o); this.pezzi.push(o); this.casa.push(o); } if (C.fumo.length) { const o = W.fumi(C.fumo.map(([x, y, z]) => { const [X, Z] = inMondo(x, z); return [X, y, Z]; })); this.pezzi.push(o); this.casa.push(o); }
     // muri che fermano, tetti su cui si può atterrare, e quello che la casa nasconde dietro di sé (così il telefono non lo disegna)
     const M = MURO / 2 + .06; for (const s of stanze(f)) { if (s.aria) continue; const y0 = s.p ? Y1 - .3 : -2, y1 = s.p ? E1 : E0; if (s.parti[0].length === 8) { const [cx, cz] = s.id === 'torre' || s.id === 'torresu' ? TORRE : TORRE2; this.urto({ x: cx, z: cz, r: 2.0 + M + .08, y0, y1: y1 + (s.p || f < 5 ? 1.2 : 0) }); if (!s.vetro) this.copri(cx, cz, 1.65, 1.65, y1); continue; } for (const P of s.parti) { const xs = P.map(p => p[0]), zs = P.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs), t = P.length === 4 && P[0][0] !== -6.5; this.urto({ x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) / 2 + (t ? M : -.05), hz: (d - c) / 2 + M, y0, y1 }); if (t && !s.vetro) this.copri((a + b) / 2, (c + d) / 2, (b - a) / 2 - .2, (d - c) / 2 - .2, y1); if (t && !s.vetro && !stanze(f).some(q => q.p > s.p && q.parti.some(Q => Q.length === 4 && Q[0][0] === P[0][0] && Q[0][1] === P[0][1]))) this.urto({ x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) * .22, hz: (d - c) * .30, y0: y1, y1: y1 + 1.5 }); } }
     // il portico: un gradino, le colonne, e dal secondo piano in su il balcone

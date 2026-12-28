@@ -74,4 +74,11 @@ export function giri(f, p, o = MURO / 2, solo) {
   for (const m0 of M) { if (usati.has(m0)) continue; const g = [m0]; usati.add(m0); for (let k = 0; k < 99; k++) { const u = g.at(-1), n = M.find(m => !usati.has(m) && vicino(m.a, u.b)); if (!n) break; g.push(n); usati.add(n); } G.push(g); }
   return G.map(g => { const chiuso = vicino(g.at(-1).b, g[0].a), n = g.length, V = g.map((m, i) => { const q = i || chiuso ? g[(i + n - 1) % n] : null; if (!q) return [m.a[0] + m.n[0] * o, m.a[1] + m.n[1] * o]; const c = 1 + q.n[0] * m.n[0] + q.n[1] * m.n[1]; return c < .1 ? [m.a[0] + m.n[0] * o, m.a[1] + m.n[1] * o] : [m.a[0] + (q.n[0] + m.n[0]) / c * o, m.a[1] + (q.n[1] + m.n[1]) / c * o]; }); return { chiuso, lati: g.map((m, i) => ({ m, a: V[i], b: i + 1 < n ? V[i + 1] : chiuso ? V[0] : [m.b[0] + m.n[0] * o, m.b[1] + m.n[1] * o] })) }; });
 }
+// il giro interno di una stanza: ogni muro visto da dentro. a → b come si cammina col muro a destra, già spostati di o verso l'interno; n guarda la stanza; ang: a ognuno dei due capi c'è un angolo che rientra
+export function anello(f, p, s, o = MURO / 2) {
+  const L = muri(f, p).filter(m => !m.aria && (m.st[0] === s || m.st[1] === s)).map(m => m.st[0] === s ? { m, lato: 0, a: m.a, b: m.b, n: [-m.n[0], -m.n[1]] } : { m, lato: 1, a: m.b, b: m.a, n: m.n }), vic = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .01, g = [L[0]], usati = new Set(g);
+  for (;;) { const n = L.find(q => !usati.has(q) && vic(q.a, g.at(-1).b)); if (!n) break; g.push(n); usati.add(n); }
+  const N = g.length, V = g.map((q, i) => { const r = g[(i + N - 1) % N], c = 1 + r.n[0] * q.n[0] + r.n[1] * q.n[1], d1 = [r.b[0] - r.a[0], r.b[1] - r.a[1]], d2 = [q.b[0] - q.a[0], q.b[1] - q.a[1]], x = (d1[0] * d2[1] - d1[1] * d2[0]) / Math.hypot(...d1) / Math.hypot(...d2); return { p: [q.a[0] + (r.n[0] + q.n[0]) / c * o, q.a[1] + (r.n[1] + q.n[1]) / c * o], x }; });
+  return g.map((q, i) => ({ ...q, a: V[i].p, b: V[(i + 1) % N].p, ang: [V[i].x < -.05, V[(i + 1) % N].x < -.05] }));
+}
 export const area = f => stanze(f).reduce((s, q) => s + q.parti.reduce((t, P) => t + Math.abs(P.reduce((u, a, i) => { const b = P[(i + 1) % P.length]; return u + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2, 0), 0);
