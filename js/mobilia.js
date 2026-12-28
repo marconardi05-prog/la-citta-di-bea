@@ -8,7 +8,7 @@ import { MURO, SCALA, stanze, muri, dentroP, stanzaIn, scatola } from './pianta.
 import { PIANO, ALTO, PORTE, facce } from './interno.js';
 import { CAT, DOTE } from './catalogo.js';
 import { AZIONI } from './interni.js';
-import { LARGO, XG, ZG, dentroG } from './giardino.js';
+import { LARGO, XG, ZG, dentroG, curvaV } from './giardino.js';
 import { VASCHE, dentroV } from './vasca.js';
 import { S, save } from './save.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, r3 = n => Math.round(n * 1000) / 1000;
@@ -104,10 +104,16 @@ export class Mobilia {
   }
   // il posto che gli sta bene: le sedie intorno al tavolo, quello che ha una schiena contro il muro, il resto in mezzo. c: dove si sta guardando
   ideale(o, c, vis) {
-    const p = o.p, f = this.f, [hx, hz] = o.a.s; if (p === 2 || o.a.tap || o.a.soffitto) return this.trova(o, c.x, c.z, p, p === 2 ? 9 : 5); const s = stanzaIn(f, p, c.x, c.z, -.3) || stanze(f, p)[0], b = scatola(s), qui = this.L.filter(q => q.p === p && this.stanza(q) === s);
+    const p = o.p, f = this.f, [hx, hz] = o.a.s; if (p === 2) return this.idealeG(o, c); if (o.a.tap || o.a.soffitto) return this.trova(o, c.x, c.z, p, 5); const s = stanzaIn(f, p, c.x, c.z, -.3) || stanze(f, p)[0], b = scatola(s), qui = this.L.filter(q => q.p === p && this.stanza(q) === s);
     if (SEDIE.has(o.id)) { let B = null; for (const t of qui) { const T1 = TAVOLI[t.id]; if (!T1) continue; const [u, v] = t.a.s, k = cos(t.ry), n = sin(t.ry), L = T1 > 1 ? [[0, 1]] : u > .55 ? [[-.5, 1], [.5, 1], [-.5, -1], [.5, -1], [1, 0], [-1, 0]] : [[-1, 0], [1, 0], [0, 1], [0, -1]]; for (const [a, e] of L) { const lx = Math.abs(a) === 1 ? a * (u + hz - .13) : a * u, lz = e * (v + hz - .13), x = t.x + lx * k + lz * n, z = t.z - lx * n + lz * k, tx = e ? t.x + lx * k : t.x, tz = e ? t.z - lx * n : t.z, ry = Math.atan2(tx - x, tz - z); if (!this.va(o, x, z, ry, p, 0)) continue; const m = Math.min(9, ...qui.filter(q => SEDIE.has(q.id)).map(q => Math.hypot(q.x - x, q.z - z))) + (vis && !vis(null, p, x, z) ? -.1 : 0); if (!B || m > B.m + .01) B = { m, x, z, ry }; } } if (B) return { x: B.x, z: B.z, ry: B.ry }; }
     if (!MEZZO.has(o.id)) { let B = null; const alto = (o.a.alt || o.a.h || 0) > .95; for (const q of pareti(f, p, s)) { if (q.vetro) continue; const a = q.x0 + hx + .035, e = q.x1 - hx - .035; if (e < a) continue; const n = Math.max(1, Math.ceil((e - a) / .12)), vede = vis ? vis(q, p) : 0; for (let i = 0; i <= n; i++) { const u = a + (e - a) * i / n, d = hz + .035, x = q.o[0] + q.n[1] * u + q.n[0] * d, z = q.o[1] - q.n[0] * u + q.n[1] * d; if (!this.va(o, x, z, q.ry, p, 0)) continue; let v = vede * 1.2 + (i === 0 || i === n ? 1 : 0) - Math.hypot(x - c.x, z - c.z) * .05; for (const w of q.B) { const m = Math.min(u + hx, w.x1) - Math.max(u - hx, w.x0); if (w.k === 'fin' || w.y0 > .3) { if (m > .02) v -= alto ? 4 : .4; } else if (m > -.35) v -= 1.2; } for (const w of qui) if (Math.abs(sin(w.ry - q.ry)) < .1 && !w.a.muro) { const D = Math.hypot(w.x - x, w.z - z) - w.a.s[0] - hx; if (D < .16) v += .5; } if (!B || v > B.v) B = { v, x, z, ry: q.ry }; } } if (B) return { x: B.x, z: B.z, ry: B.ry }; }
     return this.trova(o, b.cx, b.cz, p, 5);
+  }
+  // in giardino ogni cosa vuole il suo respiro: lontano dalle altre, dalle aiuole e dal viale
+  idealeG(o, c) {
+    const ampia = q => /ciliegio|melo/.test(q.id) ? 1.35 : q.id === 'g_ombrellone' ? 1.05 : Math.max(q.a.s[0], q.a.s[1]), R = ampia(o), qui = this.L.filter(q => q.p === 2 && q !== o).map(q => [q.x, q.z, ampia(q)]).concat(this.g.W.podere.posti.verde || []), f = this.f, viale = LARGO[f] / 2 + .25, muri = this.fissiG().filter(w => !w.basso);
+    for (const m of [.7, .3, .05]) for (let r = .8; r < 15; r += .45) for (let i = 0, n = Math.ceil(r * 5); i < n; i++) { const a = i / n * TAU + r * 2.4, x = c.x + sin(a) * r, z = c.z + cos(a) * r; if (z > 2.6 && Math.abs(x - (f > 1 ? XG : curvaV(z))) < viale + R + m * .5 || !dentroG(f, x, z, R + m * .5)) continue; if (qui.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + R + m) || muri.some(w => tocca(rett(x, z, R + m * .4, R + m * .4), w))) continue; if (this.va(o, x, z, o.ry, 2, 0)) return { x, z, ry: o.ry }; }
+    return this.trova(o, c.x, c.z, 2, 12);
   }
   // una parete libera per una cosa da appendere, a partire da quelle che si vedono (vis)
   trovaMuro(o, x, z, p, vis) { const s = stanzaIn(this.f, p, x, z, -.2) || stanze(this.f, p)[0], Q = pareti(this.f, p, s).filter(q => !q.vetro).sort((a, b) => (vis ? vis(b, p) - vis(a, p) : 0) || b.L - a.L), y0 = o.y || 1.5; for (const q of Q) for (const y of [y0, 1.35, 1.7, 1.05, 1.95]) for (let k = 0; k < 40; k++) { const u = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .16, X = q.o[0] + q.n[1] * u + q.n[0] * .008, Z = q.o[1] - q.n[0] * u + q.n[1] * .008; if (u < q.x0 || u > q.x1) continue; if (this.vaMuro(o, X, Z, q.ry, p, y)) return { x: X, z: Z, ry: q.ry, y }; } return null; }

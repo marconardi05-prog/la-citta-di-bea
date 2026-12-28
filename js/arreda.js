@@ -41,7 +41,7 @@ export class Arreda {
     const [x, z] = inCasa(g.p.x, g.p.z), s = p < 2 && g.casa.qui, b = s && scatola(s); this.c = { x: b ? b.cx : x, z: b ? b.cz : z, yaw: g.yaw, pitch: p < 2 ? .98 : .86, dist: 9 }; this.a = { ...this.c }; this.giu = 0; this.e0 = g.cam.position.clone(); this.q0 = g.cam.quaternion.clone(); this.te = 0; this.passi = []; this.sel = null; this.mano = null; this.P = new Map(); this.coda = []; this.scheda = scheda;
     g.mobilia.sciogli(p); this.ring(); this.pagina(); this.c.dist = this.giusta(s); g.shot = dt => this.tic(dt); if (p < 2) { g.casa.fuoco = [this.c.x, this.c.z]; g.st.ombre(g.casa); } this.aiuto();
   }
-  aiuto() { if (S.seen.arreda) return; S.seen.arreda = 1; save(); const L = ['Tocca uno scatolone: quello che c’è dentro va al suo posto.', 'Poi trascinalo con il dito dove ti piace di più.', 'Con due dita giri e avvicini la stanza.']; let i = 0; const dai = () => { if (!this.on || i >= L.length) return; this.dice(L[i++], 4600); setTimeout(dai, 5000); }; setTimeout(dai, 900); }
+  aiuto() { if (S.seen.arreda) return; S.seen.arreda = 1; save(); const L = ['Tocca uno scatolone: quello che c’è dentro va al suo posto.', 'Poi trascinalo con il dito dove ti piace di più.', villa().lv > 1 && this.p < 2 ? 'Tocca un’altra stanza per arredare anche quella.' : 'Con due dita giri e avvicini la stanza.']; let i = 0; const dai = () => { if (!this.on || i >= L.length) return; this.dice(L[i++], 4600); setTimeout(dai, 5000); }; setTimeout(dai, 900); }
   chiudi() {
     if (!this.on) return; const g = this.g, M = g.mobilia; this.molla(); this.scegli(null); this.prova(); this.on = 0; g.shot = null; g.cam.clearViewOffset(); document.body.classList.remove('arredo'); this.ui.remove(); this.ui = null; this.an?.removeFromParent(); M.raccogli(); M.scrivi(true); if (g.casa) g.casa.fuoco = null; if (this.p === 2) this.ombre(); g.nascosta = 0; g.hero.root.visible = g.pet.root.visible = true; this.posto(); g.modal = Math.max(0, g.modal - 1); g.hero.joy = 1.4; g.emit('arredato', M.L.length); sfx.ok();
   }
@@ -54,6 +54,8 @@ export class Arreda {
     // u: di lato; il secondo: in alto sullo schermo; il terzo: verso chi guarda
     for (let d = 5; d < 16.6; d += .25) { let su = -9, giu = 9, lato = 0; for (const [u, a, z] of V) { const m = d - z; su = Math.max(su, a / m); giu = Math.min(giu, a / m); lato = Math.max(lato, Math.abs(u) / m); } if (lato < th * .94 && su - giu < 2 * tv * k * .97 || d > 16.4) { this.alza = (su + giu) / 2 / tv * H / 2; return d; } } return 16.5;
   }
+  // un tocco su un'altra stanza: ci si va
+  vai(x, y) { if (this.p > 1) return; const q = this.piano(this.raggio(x, y), PIANO[this.p]), s = q && stanzaIn(villa().lv, this.p, q[0], q[1], .1); if (!s || s === this.g.casa.qui) return; const b = scatola(s), c = this.c; c.x = b.cx; c.z = b.cz; c.dist = this.giusta(s); sfx.velluto(); }
   // un tocco: la stanza fa un quarto di giro, e resta dritta davanti a chi guarda
   quarto() { const c = this.c, q = PI / 2; c.yaw = CASA.ry + (Math.round((c.yaw - CASA.ry) / q) + 1) * q; if (this.p < 2) { const s = this.g.casa.qui, b = s && scatola(s); if (b) { c.x = b.cx; c.z = b.cz; c.dist = this.giusta(s); } } sfx.whoosh(); }
   // ================================================================ a ogni fotogramma
@@ -90,7 +92,7 @@ export class Arreda {
       if (P.size === 1) { if (this.pre) { if (q.m && !this.mano) this.afferra(this.pre.o, this.pre); if (this.mano) this.trascina(x, y); } else if (q.b === 2) { this.c.yaw -= dx * .006; this.c.pitch += dy * .005; this.tieni(); } else if (q.m) { const r0 = this.piano(this.raggio(x - dx, y - dy), this.p < 2 ? PIANO[this.p] : 0), r1 = this.piano(this.raggio(x, y), this.p < 2 ? PIANO[this.p] : 0); if (r0 && r1) { this.c.x += r0[0] - r1[0]; this.c.z += r0[1] - r1[1]; this.tieni(); this.a.x += (this.c.x - this.a.x) * .5; this.a.z += (this.c.z - this.a.z) * .5; } } }
       else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.max(30, Math.hypot(a.x - b.x, a.y - b.y)), an = Math.atan2(a.y - b.y, a.x - b.x), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; if (this.piz) { const z = this.piz; this.c.dist *= z.d / d; this.c.yaw += dAng(z.an, an); this.sposta(-(cx - z.cx) * this.c.dist * .0016, (cy - z.cy) * this.c.dist * .0016); } this.piz = { d, an, cx, cy }; this.pre = null; } return;
     }
-    P.delete(e.pointerId); this.piz = null; if (this.mano) this.molla(); else if (!q.m && !P.size) { if (this.pre) this.scegli(this.pre.o === this.sel ? null : this.pre.o); else this.scegli(null); } this.pre = null;
+    P.delete(e.pointerId); this.piz = null; if (this.mano) this.molla(); else if (!q.m && !P.size) { if (this.pre) this.scegli(this.pre.o === this.sel ? null : this.pre.o); else if (this.sel) this.scegli(null); else this.vai(x, y); } this.pre = null;
   }
   // ================================================================ prendere, trascinare, posare
   foto() { const M = this.g.mobilia; M.scrivi(); this.passi.push(JSON.stringify([villa().m, villa().box])); if (this.passi.length > 30) this.passi.shift(); this.ui?.querySelector('.ar-indietro')?.classList.remove('spento'); }
@@ -161,7 +163,7 @@ export class Arreda {
     const li = this.ui?.querySelector('.ar-lista'); if (!li) return; const k = this.scheda, x0 = li.dataset.k === k ? li.scrollLeft : 0; li.dataset.k = k; li.innerHTML = ''; this.coda.length = 0; li.classList.toggle('vernici', k === 'v'); if (k === 'scatole') this.casse(li); else if (k === 'v') this.vernici(li); else this.campioni(li, k); li.scrollLeft = x0;
   }
   casse(li) {
-    const fuori = this.p === 2, L = scatoloni().sort((a, b) => (fuori ? !!b.a.giard - !!a.a.giard : !!a.a.giard - !!b.a.giard)); if (!L.length) { li.append(el('p', 'ar-vuoto', 'Gli scatoloni sono vuoti: hai sistemato tutto. In piazza ci sono altre cose belle da portare a casa.')); return; }
+    const fuori = this.p === 2, L = scatoloni().filter(q => fuori ? !(q.a.muro || q.a.soffitto) && q.a.giard : !q.a.fg).sort((a, b) => !!a.a.giard - !!b.a.giard); if (!L.length) { li.append(el('p', 'ar-vuoto', fuori ? 'Qui per ora non c’è altro da sistemare. In piazza trovi alberi, fiori, panchine e giochi per il giardino.' : 'Gli scatoloni sono vuoti: hai sistemato tutto. In piazza ci sono altre cose belle da portare a casa.')); return; }
     for (const q of L) {
       const c = el('button', 'ar-c' + (fuori ? q.a.muro || q.a.soffitto : q.a.fg) ? 'ar-c' + ((fuori ? q.a.muro || q.a.soffitto : q.a.fg) ? ' no' : '') : 'ar-c'), f = el('div', 'ar-f'); c.append(f, el('span', '', q.a.n)); if (q.n > 1) c.append(el('i', '', '×' + q.n)); c.setAttribute('aria-label', q.a.n); this.coda.push(() => f.append(suTela(figura(this.g, q.id, q.v))));
       // toccare: va a posto da solo. Trascinare verso l'alto: lo si porta dove si vuole. Di lato si scorre

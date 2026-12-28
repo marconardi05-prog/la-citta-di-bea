@@ -69,9 +69,11 @@ export class Podere {
     // ---- il terreno: niente erba sotto la casa, sul viale e nella corte
     const te = W.prato; te.nuovo(); for (const G of giri(f, 0, -.05)) if (G.chiuso) te.dipingi('#00f', G.lati.map(l => l.a)); te.tondo('#00f', xp, 2.8, f < 4 ? 1.35 : 2.25); const w = LARGO[f] / 2; if (f > 1) te.riga('#0f0', XG - w, 3.6, XG + w, ZG + 1); else for (let z = 4; z < ZG + .8; z += .5) te.tondo('#00f', curvaV(z), z, .30); te.riga('#0f0', XG - Math.max(w, 1.2), ZG - .2, XG + Math.max(w, 1.2), ZG + 1.4); if (C2) te.tondo('#0f0', C2.x, C2.z, C2.r - .05); if (f === 6) te.tondo('#0f0', T3[0], T3[1], T3[2] + .3); const V = VASCHE[f]; if (V) { const giro = d => Array.from({ length: 96 }, (_, i) => bordo(V, i / 96, d)); te.dipingi('#0f0', giro(-V.b - (f < 5 ? .9 : f < 6 ? 1.3 : 1.8))); te.dipingi('#ff0', giro(-V.b * .5)); for (const [x, z] of g.posti.sassi || []) te.tondo('#00f', x, z, .42); } te.invia(mo.Q.r);
     // ---- le luci della sera: la porta, il viale, le finestre
-    const foto = fotoLampi(92, 16, 156, 86); lampade([[USCIO[0], 1.5, 3.7, 3.6, .85], ...g.luci, ...aperture(f, 0).filter(a => a.k === 'fin' && a.z > 1.5 && a.w > .7).map(a => [a.x, .6, a.z + 1.0, 3.0, .45])].map(([x, y, z, R, k]) => { const [X, Z] = inMondo(x, z); return [X, y, Z, R, k]; })); this.spegni = () => { foto(); this.spegni = null; };
+    this.fisse = [[USCIO[0], 1.5, 3.7, 3.6, .85], ...g.luci, ...aperture(f, 0).filter(a => a.k === 'fin' && a.z > 1.5 && a.w > .7).map(a => [a.x, .6, a.z + 1.0, 3.0, .45])]; this.lampioni([]);
     this.posta(); this.ms = Math.round(performance.now() - t0); mo.pr = 0; return this;
   }
+  // le luci fisse della casa, più quelle che Bea ha messo in giardino: [x, y, z, raggio, forza] in coordinate della casa
+  lampioni(L) { this.spegni?.(); const foto = fotoLampi(92, 16, 156, 86); lampade([...this.fisse, ...L].map(([x, y, z, R, k]) => { const [X, Z] = inMondo(x, z); return [X, y, Z, R, k]; })); this.spegni = () => { foto(); this.spegni = null; }; }
   // l'acqua della piscina e lo scavo nel terreno: chi ci cammina dentro si ritrova a nuotare (js/piscina.js)
   piscina(f) {
     const V = this.vasca = VASCHE[f] || null; if (!V) { SCAVO.fn = null; return; } SCAVO.fn = (X, Z) => { const [x, z] = inCasa(X, Z); if (Math.abs(x - V.x) > 3.4 * V.s || Math.abs(z - V.z) > 3.2 * V.s) return null; const d = dentroV(V, x, z); return d > 0 ? fondoV(V, x, z) : d > -V.b ? .07 : null; };
