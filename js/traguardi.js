@@ -6,22 +6,25 @@ import { VOCI, GRUPPI, DOPO, aperto, pronta, mancano, segnaAperto } from './cres
 import { Fiocchi } from './fiocchi.js';
 import { CAT } from './catalogo.js';
 import { prezzoDi } from './bottega.js';
+import { figura as pezzo } from './arreda.js';
 const $ = q => document.querySelector(q), IN = new Set();
 // la foto di un posto: vera, presa dal gioco; se non c'è, la sua figura
-function figura(o, g, grande) { const f = el('div', 'apfo'); f.style.setProperty('--c', o.c); f.innerHTML = `<i>${IC[o.ic] || IC.stella}</i>`; if (o.k === 'magie') { const q = g.figuraMagia?.(o.id, grande); if (q) { f.classList.add('mag'); f.replaceChildren(q); } return f; } if (o.k === 'vicini') return f; const m = new Image(); m.alt = ''; m.decoding = 'async'; m.onload = () => f.append(m); m.src = `apri/${o.id}.webp`; return f; }
+function figura(o, g, grande) { const f = el('div', 'apfo'); f.style.setProperty('--c', o.c); f.innerHTML = `<i>${IC[o.ic] || IC.stella}</i>`; if (o.k === 'magie') { const q = g.figuraMagia?.(o.id, grande); if (q) { f.classList.add('mag'); f.replaceChildren(q); } return f; } if (o.k === 'vicini') return f; if (o.art) { const k = pezzo(g, o.art, o.v, grande ? 420 : 200); if (k) { f.classList.add('mag'); f.replaceChildren(k); } return f; } const m = new Image(); m.alt = ''; m.decoding = 'async'; m.onload = () => f.append(m); m.src = `apri/${o.foto || o.id}.webp`; return f; }
 export function setup(g) {
   const ui = g.ui, F = g.fiocchi = new Fiocchi(g); g.ups.push(dt => F.update(dt));
   // ---------------------------------------------------------------- la carta di una cosa da aprire
   let carta = null;
-  g.serra = id => {
-    const o = VOCI[id]; if (!o || aperto(id) || carta) return; const ok = pronta(id), ho = S.pts >= o.p, w = el('div', 'velo apv'), c = el('section', 'apca' + (ho && ok ? ' sip' : '')); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', o.n);
+  g.serra = id => { const o = VOCI[id]; if (!o || aperto(id)) return; const L = pronta(id) ? [] : DOPO[id].filter(q => !aperto(q)); g.carta(o, { no: L.length > 1 ? `Prima apri le altre sfide: ne mancano ${L.length}.` : L.length ? 'Prima apri: ' + VOCI[L[0]].n + '.' : '', compra: () => apri(id) }); };
+  // no: perché non si può ancora; verbo: che cosa si fa pagando
+  g.carta = (o, { no = '', verbo = 'Apri', compra }) => {
+    if (carta) return; const id = o.id, ok = !no, ho = S.pts >= o.p, w = el('div', 'velo apv'), c = el('section', 'apca' + (ho && ok ? ' sip' : '')); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', o.n);
     const x = el('button', 'tondo', IC.chiudi, () => off()), t = el('div', 'aptx', '<h2></h2><p></p>'); x.setAttribute('aria-label', 'Chiudi'); t.querySelector('h2').textContent = o.n; t.querySelector('p').textContent = o.d;
     const off = poi => { if (!w.isConnected) return; w.classList.remove('on'); carta = null; setTimeout(() => { w.remove(); g.modal = Math.max(0, g.modal - 1); poi?.(); }, 170); };
-    if (!ok) { const L = DOPO[id].filter(q => !aperto(q)); t.append(el('p', 'apno', L.length > 1 ? `Prima apri le altre sfide: ne mancano ${L.length}.` : 'Prima apri: ' + VOCI[L[0]].n + '.')); t.append(el('button', 'bt', 'Va bene', () => { sfx.pop(); off(); })); }
+    if (!ok) { t.append(el('p', 'apno', no)); t.append(el('button', 'bt', 'Va bene', () => { sfx.pop(); off(); })); }
     else {
       if (!ho) { const b = el('div', 'apba', `<div class="barra"><i></i></div><b>${S.pts}/${o.p}</b>`); b.querySelector('i').style.width = S.pts / o.p * 100 + '%'; t.append(b); }
       // se non bastano, può farne il suo prossimo traguardo: lo ritrova sempre in alto, con quanto manca
-      const mio = S.meta === id, bt = el('button', 'bt apbt', ho ? `Apri per ${o.p} ${IC.stella}` : mio ? `Ti mancano ${o.p - S.pts} ${IC.stella}` : 'Voglio questo!', () => { if (ho) return off(() => apri(id)); if (mio) { sfx.no(); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; } S.meta = id; save(); sfx.ok(); off(() => { agg(1); ui.toast(`Ti mancano ${o.p - S.pts} stelline`, 'stella', 2600); }); }); if (!ho) bt.classList.add('lieve'); t.append(bt);
+      const mio = S.meta === id, bt = el('button', 'bt apbt', ho ? `${verbo} per ${o.p} ${IC.stella}` : mio ? `Ti mancano ${o.p - S.pts} ${IC.stella}` : 'Voglio questo!', () => { if (ho) return off(compra); if (mio) { sfx.no(); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; } S.meta = id; save(); sfx.ok(); off(() => { agg(1); ui.toast(`Ti mancano ${o.p - S.pts} stelline`, 'stella', 2600); }); }); if (!ho) bt.classList.add('lieve'); t.append(bt);
     }
     c.append(figura(o, g, 1), t, x); w.append(c); w.addEventListener('pointerdown', e => { if (e.target === w) off(); }); $('#pannelli').append(w); g.modal++; carta = off; requestAnimationFrame(() => w.classList.add('on')); sfx.pop();
   };

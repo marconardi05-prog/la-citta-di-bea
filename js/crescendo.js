@@ -81,3 +81,11 @@ const VOLTE = [1, .6, .35, .15];
 export function vale(b, gioco, volte = 0) { return b <= 0 ? 0 : Math.max(1, Math.round(b * grado(GIOCHI[gioco] ?? gioco) * VOLTE[Math.min(VOLTE.length - 1, volte)])); }
 // PREMI: una partita con zero, una, due, tre stelle · OGGI: ognuna delle tre cose del giorno, e in più se si fanno tutte · ATTIVITA: facile, media, difficile, difficilissima
 export const PREMI = [3, 7, 12, 20], OGGI = [10, 20], ATTIVITA = [5, 10, 25, 60];
+// ---------------------------------------------------------------- la casa: cinque progetti già pronti, uno dopo l'altro. Li costruisce Mastro Martello (cantiere.js)
+// n nome, p stelline, d che cosa arriva, doni: quello che compare in giardino, già al suo posto e da spostare quando si vuole [id, colore, x, z, ry]
+export const CASE = [null, null,
+  { n: 'Una camera tutta tua', p: 140, d: 'Una stanza in più, solo per dormire. E il giardino si allarga: arrivano l’orto e l’altalena.', doni: [['g_altalena', 0, -8.4, 8.8, .55], ['g_cassone', 0, 4.4, 9.4, 0], ['g_cassone', 1, 4.4, 7.7, 0]] },
+  { n: 'La cucina grande', p: 320, d: 'Una cucina vera, con la finestra sui fiori. Fuori, un melo e il tavolino per la merenda.', doni: [['g_melo', 0, 9.2, 9.6, 0], ['g_tavolino', 0, 8.4, 5.8, .4]] },
+  { n: 'Il piano di sopra', p: 600, d: 'La scala, il balcone sopra la porta e la fontana davanti. Dietro casa, una piscina a forma di cuore.', doni: [['g_sdraio', 1, -4.6, -13.6, 1.35], ['g_ombrellone', 1, -5.8, -12.0, 0], ['g_sdraio', 3, -4.6, -11.2, 1.75]] },
+  { n: 'La torre e la serra', p: 950, d: 'Una torre rotonda, la serra tutta di vetro, e una piscina più grande con la ciambella.', doni: [['g_gazebo', 0, 11.4, 11.0, -.6], ['g_amaca', 0, -11.8, 7.4, .5]] },
+  { n: 'La villa', p: 1500, d: 'Tre torri, la galleria e la terrazza sul cielo. La piscina ha lo scivolo e il trampolino.', doni: [['g_statua', 0, 9.4, 9.0, -.5], ['g_pozzo', 0, -12.2, 9.8, .5]] }];

@@ -30,8 +30,8 @@ export function setup(g) {
     const a = (g.abitanti || []).find(a => a.id === v); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
   }
   // dove manda la missione adesso: se c'è un nastro da pagare e non bastano le stelline, non manda da nessuna parte
-  const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? g.progetto && S.pts >= g.progetto(m.fase).p ? dove('martello') || dove('casa') : null : dove(m.va);
-  const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase).p || 0 : 0;
+  const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(m.va);
+  const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase)?.p || 0 : 0;
   async function portami(m) {
     const d = meta(m) || (m.apri || m.fase ? { x: -118.5, z: 46, ry: -Math.PI / 2, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
     await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
