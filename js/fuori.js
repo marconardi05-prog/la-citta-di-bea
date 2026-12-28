@@ -1,6 +1,6 @@
 // Le cose da giardino: Bea le compra, le mette dove vuole e le sposta quando le va. Ognuna è costruita intorno al suo centro e guarda il cancello (+z).
 import { rng, lerp, clamp, mixc, Geo } from './core.js';
-import { TINTA, colonna, cono } from './edile.js';
+import { TINTA, colonna, cono, balaustra } from './edile.js';
 import { sagoma, telo, curva, cuoreSu } from './tetti.js';
 import { vaso } from './facciate.js';
 import { scolpita } from './figure.js';
