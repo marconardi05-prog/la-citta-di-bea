@@ -32,7 +32,7 @@ export class Gara {
     if (!corsa) return; this.tocca(dt); if (this.q.sorprese && !this.q.prova) this.sorprese(dt); for (const k of this.K) this.avanza(k, dt); this.classifica();
   }
   avanza(k, dt) {
-    const L = this.P.L; let a = k.s - k.p0; if (a > L / 2) a -= L; if (a < -L / 2) a += L; const g0 = floor(k.prog / L); k.prog += a; const g1 = floor(k.prog / L); if (k.prog > 0 && !k.fine) k.tg += dt; if (g1 > g0 && g1 >= k.giri) { if (k.giri < g1) { if (g1 > 0) { k.tempi.push(k.tg); const rec = !k.best || k.tg < k.best; if (rec) k.best = k.tg; this.on('giro', k, { t: k.tg, rec, n: g1 }); } k.tg = 0; k.giri = g1; } if (g1 >= this.q.giri && !this.q.prova && !k.fine) { k.fine = this.t; this.on('arrivo', k, k.pos); } }
+    const L = this.P.L; let a = k.s - k.p0; if (a > L / 2) a -= L; if (a < -L / 2) a += L; const g0 = floor(k.prog / L); k.prog += a; const g1 = floor(k.prog / L); if (k.prog > 0 && !k.fine) k.tg += dt; if (g1 > g0 && g1 >= k.giri) { if (k.giri < g1) { if (g1 > 0 && !k.fine) { k.tempi.push(k.tg); const rec = !k.best || k.tg < k.best; if (rec) k.best = k.tg; this.on('giro', k, { t: k.tg, rec, n: g1 }); } k.tg = 0; k.giri = g1; } if (g1 >= this.q.giri && !this.q.prova && !k.fine) { k.fine = this.t; this.on('arrivo', k, k.pos); } }
     // il settore: tre per giro
     const f = k.prog > 0 ? floor((k.prog % L) / L * 3) : 0; if (f !== k.set) { if (k.io && k.prog > 0 && f > 0) this.on('settore', k, { n: f, t: k.tg }); k.set = f; }
     for (const q of ['salvo', 'bolla', 'urto']) if (k[q] > 0) k[q] = max(0, k[q] - dt);

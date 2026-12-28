@@ -1,6 +1,6 @@
 // Quello che si vede della gara: i sei kart, le ruote che girano, scintille, fiammate, segni delle gomme, pacchi, stelline, bolle, fantasma.
 import * as T from 'three';
-import { U, Geo, clamp, lerp, col, mixc } from './core.js';
+import { U, Geo, clamp, lerp, col, mixc, liv, OCCHIO } from './core.js';
 import { KART as P } from './map.js';
 import { vesti, telaio, ruotaGeo, rivale, RUOTE, SEDILE, VERNICI, RIVALI } from './kartmodello.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, abs, min, max, hypot, exp } = Math, W0 = '#fffaf2', GOLD = '#ffc83d';
@@ -14,7 +14,7 @@ export class Vista {
     const W = g.W, mo = W.motore, r = this.root = new T.Group(); this.g = g; g.world.add(r); this.mo = mo; this.colori = new Map(); this.fx = g.fx; this.t = 0;
     // i rivali stanno parcheggiati nel paddock finché non si corre: sono gli stessi che poi vanno in griglia
     this.v = [null, ...RIVALI.map(o => this.nuovo(mo.mobile(rivale(o), 'both', g.world)))]; this.v[0] = this.nuovo(new T.Mesh()); this.mio = null;
-    const rg = ruotaGeo(); this.ru = [new T.InstancedMesh(rg, W.mats.both, 4), new T.InstancedMesh(solo2(rg, 1), W.mats.both, 20)]; { const L = rg.userData.L; if (L) rg.setDrawRange(L[0], L[1]); } for (const m of this.ru) { m.frustumCulled = false; g.world.add(m); }
+    const rg = ruotaGeo(); this.ru = [new T.InstancedMesh(rg, W.mats.both, 4), new T.InstancedMesh(solo2(rg, 1), W.mats.both, 20)]; { const L = rg.userData.L; if (L) rg.setDrawRange(L[0], L[1]); } for (const m of this.ru) { m.frustumCulled = false; g.world.add(m); } { const L = rg.userData.L, V = new T.Vector3(); if (L) this.ru.forEach((m, i) => { m.onBeforeRender = (r, s, cam) => { let d = 1e9; for (const v of this.v) if (v.m.visible && v.m.parent) d = Math.min(d, V.setFromMatrixPosition(v.m.matrixWorld).distanceTo(cam.position)); d = Math.max(.1, d - 1.6); const k = Math.max(i, liv(d * OCCHIO.m(d))); m.geometry.setDrawRange(L[k * 2], L[k * 2 + 1]); }; }); } /* le ruote dei kart parcheggiati lontano sono semplici */
     // ombra morbida sotto ogni kart
     { const k = document.createElement('canvas'); k.width = k.height = 64; const c = k.getContext('2d'), q = c.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, 'rgba(40,22,70,.62)'); q.addColorStop(.55, 'rgba(40,22,70,.46)'); q.addColorStop(1, 'rgba(40,22,70,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); const p = new T.PlaneGeometry(1, 1); p.rotateX(-PI / 2); this.om = new T.InstancedMesh(p, new T.MeshBasicMaterial({ map: new T.CanvasTexture(k), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 6); this.om.frustumCulled = false; this.om.renderOrder = 1; g.world.add(this.om); }
     this.cose(); this.segni(); r.visible = false;

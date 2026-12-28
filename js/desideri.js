@@ -4,7 +4,7 @@ import { S, save, today } from './save.js';
 import { sfx, seq } from './audio.js';
 import { IC, el } from './ui.js';
 const TUTTI = [
-  { k: 'libro', t: 'Leggere un libro insieme', d: 'Le librerie sono in molte case e alla Librairie.', ic: 'libro', n: 1 },
+  { k: 'libro', t: 'Leggere un libro insieme', d: 'Le librerie sono in molte case e alla Libreria, in piazza.', ic: 'libro', n: 1 },
   { k: 'merenda', t: 'Due merende con la tartarughina', d: 'Tocca la sua faccina in alto a destra.', ic: 'gnam', n: 2 },
   { k: 'innaffia', t: 'Innaffiare tre piante', d: 'Nelle case ce n’è quasi sempre una.', ic: 'goccia', n: 3 },
   { k: 'siede', t: 'Sedersi a guardare il mondo', d: 'Una panchina qualsiasi. Restaci un attimo.', ic: 'panca', n: 1 },

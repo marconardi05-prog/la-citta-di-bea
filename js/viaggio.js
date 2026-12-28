@@ -1,9 +1,9 @@
 // Il volo rapido: la tartarughina la solleva, un sipario a cuore, e si atterra nel posto scelto.
 import * as T from 'three';
 import { clamp, lerp } from './core.js';
-import { H, bordo, dRiver, suIsola } from './map.js';
+import { H, bordo, dRiver, suIsola, PIAZZA } from './map.js';
 import { sfx, seq } from './audio.js';
-import { S } from './save.js';
+import { S, save } from './save.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, ss = k => k * k * (3 - 2 * k), V = new T.Vector3();
 // un punto libero vicino a dove si vuole arrivare
 export function libero(g, x, z, ry) {
@@ -24,5 +24,7 @@ export async function viaggia(g, q) {
 export function setup(g) {
   g.viaggia = q => viaggia(g, q);
   // la città cambia da una versione all'altra: se dove eri rimasta adesso c'è un muro, si riparte lì accanto
+  // la prima volta nella città nuova si parte dalla piazza delle botteghe, col cancello di casa alle spalle e la fontana davanti
+  if (S.citta !== 2 || !S.pos) { S.citta = 2; S.pos = null; g.p.set(PIAZZA.x - 9.4, 0, PIAZZA.z); g.yaw = -Math.PI / 2; g.head = Math.PI / 2; g.safe.copy(g.p); g.tgt.copy(g.p); g.pp.set(g.p.x + .4, .7, g.p.z + .9); g.tele = 1; save(); }
   const p = g.p; if (S.pos && g.W.solids.hit(p.x, p.y + .6, p.z, .3)) { p.set(...libero(g, p.x, p.z, g.yaw)); g.safe.copy(p); g.tgt.copy(p); g.pp.set(p.x + .7, p.y, p.z + .7); g.tele = 1; }
 }

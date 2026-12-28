@@ -1,5 +1,5 @@
 // Quasi tutte le porte della città si aprono: botteghe, case degli abitanti, casa di Bea.
-import { SIGNS } from './house.js';
+import { SIGNS, PRESTO } from './house.js';
 import { S } from './save.js';
 import { Geo, mixc, col } from './core.js';
 import { GOLD, W0, FL, LEAF, sin, cos, PI } from './arredi.js';
@@ -12,7 +12,8 @@ export function setup(g) {
   const anta = (d, fondo) => ({ x: d.fx, y: d.y, z: d.fz, ry: d.ry, c: d.c, seme: d.i, fondo, stile: d.stile || 'casa' });
   for (const d of W.doors) {
     if (d.via) continue; const sp = d.spec || {}; if (sp.seed === 77) { d.via = 1; casaBea(g, d, fuori(d), anta(d, 'casa')); continue; } const k = sp.shop, s = Math.sin(d.ry), c = Math.cos(d.ry), q = { x: d.x + s * .7, z: d.z + c * .7, y: d.y, r: 1.25, icon: 'porta' };
-    if (k != null) { d.via = 1; g.thing({ ...q, label: SIGNS[k], fn: () => g.entra('b' + d.i, async () => { B ||= await import('./negozi.js'); return B.negozio(g, d, k); }, fuori(d), anta(d, 'bottega')) }); }
+    if (PRESTO[k]) { d.via = 1; g.thing({ ...q, label: SIGNS[k], fn: () => { sfx.maniglia(); g.ui.talk(PRESTO[k].map(t => ['pet', t])); } }); }
+    else if (k != null) { d.via = 1; g.thing({ ...q, label: SIGNS[k], fn: () => g.entra('b' + d.i, async () => { B ||= await import('./negozi.js'); return B.negozio(g, d, k); }, fuori(d), anta(d, 'bottega')) }); }
     else if (d.j != null) { d.via = 1; const j = d.j; g.thing({ ...q, label: () => S.pacco?.a === j ? 'Consegna il pacchetto' : S.stanze['c' + j] ? 'Da ' + casa(j).nome : 'Bussa', fn: () => g.entra('c' + j, async () => { D ||= await import('./dimore.js'); return D.dimora(g, d, j); }, fuori(d), anta(d, 'casa')) }); }
   }
   // il pacchetto da portare: un puntino arancione sulla cartina
