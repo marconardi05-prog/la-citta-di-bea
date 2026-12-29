@@ -7,6 +7,7 @@ import { TINTA, W0, GOLD, LEAF, balaustra, PI, TAU, sin, cos } from './edile.js'
 import { cuoreSu, curva } from './tetti.js';
 import { lantern } from './house.js';
 import { capo, contorno } from './map.js';
+import { CASAMOLO } from './molocasa.js';
 import { VASCHE, vasca, dentroV, SCIVOLO, TRAMPOLINO, CONCHIGLIA } from './vasca.js';
 const ROSE = ['#ff3f7a', '#ff7fb0', '#fff0f5', '#ffc2d8'];
 // il cancello è in asse con la porta e con la fontana
@@ -16,6 +17,8 @@ export const CONFINI = [null, [-9, 7.6, -8, 1.6], [-12.4, 8.2, -9.4, 2.2], [-13.
 // la corte rotonda davanti alla porta: centro e raggio
 export const CORTE = f => f < 4 ? null : { x: XG, z: 9.5, r: f < 6 ? 3.5 : 5.1 };
 const orlo = (m = 1.5) => contorno(2.4, m).map(([X, Z]) => inCasa(X, Z)); // il bordo del capo, da destra a sinistra girando dietro casa
+// davanti al molo di Bea si passa: la spezzata si interrompe per un paio di metri
+function colVarco(P) { const lato = p => inMondo(...p)[0] - CASAMOLO.x, sul = p => inMondo(...p)[1] < 26, out = [[]]; for (let i = 0; i < P.length; i++) { const b = P[i], a = P[i - 1]; if (a && sul(a) && sul(b)) { const da = lato(a), db = lato(b), m = 1.2, su = v => { const k = (v - da) / (db - da); return k > 0 && k < 1 ? [lerp(a[0], b[0], k), lerp(a[1], b[1], k)] : null; }, s = da > db ? 1 : -1, p1 = su(m * s), p2 = su(-m * s); if (p1) out.at(-1).push(p1); if (p2) out.push([p2]); } if (!(sul(b) && Math.abs(lato(b)) < 1.2)) out.at(-1).push(b); } return out.filter(L => L.length > 1); }
 // il recinto: due tratti davanti, dal cancello agli angoli, e uno che gira tutto intorno
 export function recinto(f) {
   const g = VARCO[f]; if (f === 6) { const O = orlo().filter(([x, z]) => z < ZG - 1.2 && !(x < -20 && z > 3)), b = O[0], X = b[0] + (ZG - b[1]) * .12; return { sinistra: [[XG - g, ZG], [-12, ZG], [-22, ZG]], destra: [[XG + g, ZG], [10, ZG], [20, ZG], [X, ZG]], intorno: [[X, ZG], ...O, [-23.6, 5], [-22, 9], [-22, ZG]] }; }
@@ -86,9 +89,9 @@ export function giardino(f, { k0 = 0 } = {}) {
   const giro = P => { lungo(P, 1.95, (x, z, ry, l, k) => { const e = [x - cos(ry) * l / 2, z + sin(ry) * l / 2]; if (f < 4) { posa(x, z, ry, G => steccato(G, l)); posa(...e, ry, G => paletto(G, k % 2 ? '#c9a2ff' : '#ff7fa8')); if (f === 3 && k % 3 === 1) pianta('cespuglio', [0], x, z, .60); } else if (f < 6) { pianta('siepina', ROSE, x, z, l / 1.5, ry); if (k % (f === 4 ? 4 : 3) === 0) posa(...e, ry, (G, D) => f === 4 ? paletto(G, '#ff7fa8', 1.0) : pilastro(G, D, 1.25, .40, k % 2 === 0)); if (f === 5 && k % 6 === 0) luci.push([e[0], 1.3, e[1], 3.0, .7]); } muretto(x, z, ry, l / 2 + .05, f < 4 ? .06 : .24, f < 4 ? .72 : .86); }); };
   if (f < 6) { for (const P of [R.sinistra, R.destra]) lungo(P, 2.1, (x, z, ry, l, k) => { const e = [x + cos(ry) * l / 2, z - sin(ry) * l / 2]; if (f < 4) { posa(x, z, ry + (P === R.sinistra ? PI : 0), G => cuori(G, l)); posa(...e, 0, G => paletto(G, k % 2 ? '#c9a2ff' : '#ff7fa8')); } else { pianta('siepina', ROSE, x, z, l / 1.5, ry); if (k % 2 === 1) posa(...e, 0, (G, D) => pilastro(G, D, 1.25, .40, f === 5)); } muretto(x, z, ry, l / 2 + .05, f < 4 ? .06 : .24, f < 4 ? .72 : .86); }); giro(R.intorno); }
   else { const r2 = rng(6), bal = (L, o) => { for (let i = 0; i < L.length - 1; i++) { const A = L[i], B = L[i + 1], c = q((A[0] + B[0]) / 2, (A[1] + B[1]) / 2), l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < .1) continue; balaustra(c.G, c.D, c.F, [A, B], 0, { h: .82, palle: i % 2 ? 2 : 1, r: r2, ultimo: i === L.length - 2 && o.fiori ? 1 : 0, ...o }); muretto((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.atan2(-(B[1] - A[1]), B[0] - A[0]), l / 2 + .1, .14, .95); } }, spezza = (L, m) => { const o = [L[0]]; for (let i = 1; i < L.length; i++) { const A = L[i - 1], B = L[i], n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / m)); for (let k = 1; k <= n; k++) o.push([lerp(A[0], B[0], k / n), lerp(A[1], B[1], k / n)]); } return o; };
-    for (const L of [R.sinistra, R.destra]) bal(spezza(L, 3.2), { passo: .24, fiori: ['#ff5f8f', '#ffb3cf', '#ffffff'] }); bal(R.intorno, { passo: .34 }); }
+    for (const L of [R.sinistra, R.destra]) bal(spezza(L, 3.2), { passo: .24, fiori: ['#ff5f8f', '#ffb3cf', '#ffffff'] }); for (const L of colVarco(R.intorno)) bal(L, { passo: .34 }); }
   // ---- e finché il giardino non arriva fin là, una staccionata lungo tutto il bordo: di sotto ci sono solo nuvole
-  if (f < 6) { const O = orlo(1.3).filter(([x, z]) => z < 23.5 && !(x < -20 && z > 3.5)); for (let i = 0; i < O.length - 1; i++) { const A = O[i], B = O[i + 1], x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, l = Math.hypot(B[0] - A[0], B[1] - A[1]), ry = Math.atan2(-(B[1] - A[1]), B[0] - A[0]); posa(x, z, ry, (G, D) => staccionata(G, D, l, i)); muretto(x, z, ry, l / 2 + .05, .07, .82); if (i % 5 === 2) pianta('cespuglio', [i % 2 ? 0 : 4], x, z, .66); } }
+  if (f < 6) { for (const O of colVarco(orlo(1.3).filter(([x, z]) => z < 23.5 && !(x < -20 && z > 3.5)))) for (let i = 0; i < O.length - 1; i++) { const A = O[i], B = O[i + 1], x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, l = Math.hypot(B[0] - A[0], B[1] - A[1]), ry = Math.atan2(-(B[1] - A[1]), B[0] - A[0]); posa(x, z, ry, (G, D) => staccionata(G, D, l, i)); muretto(x, z, ry, l / 2 + .05, .07, .82); if (i % 5 === 2) pianta('cespuglio', [i % 2 ? 0 : 4], x, z, .66); } }
   // ---- davanti: cancello, viale, corte, cassetta delle lettere
   cancello(q, f, pianta, luci, tondo); viale(q, f); posti.posta = [XG + VARCO[f] + 1.55, ZG + .85];
   if (C) { posa(C.x, C.z, 0, (G, D) => fontana(G, D)); tondo(C.x, C.z, 1.46, .52); posti.fontana = [C.x, C.z]; }

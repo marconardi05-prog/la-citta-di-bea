@@ -101,7 +101,9 @@ export const CORTILE = {
 // la spiaggia tutto intorno alla città: d è quanto si è usciti dal prato. RIVA0 è dove arriva l'acqua
 export const RIVA0 = 5.6; const LIDO = [[-1.6, .02], [.8, .02], [2, -.24], [3.2, -.56], [4.4, -.91], [RIVA0, -1.25], [7, -1.62], [9, -2.25], [12, -3.3], [15, -4.4]];
 export const profilo = d => { if (d >= 15) return -4.4; let i = 0; while (i < LIDO.length - 2 && d > LIDO[i + 1][0]) i++; const [a, h] = LIDO[i], [b, k] = LIDO[i + 1]; return h + (k - h) * Math.max(0, (d - a) / (b - a)); };
-export const lido = (d, x, z) => d > 15 ? -40 : dRiver(x, z) < .2 ? -4 : profilo(d);
+// dove il fiume entra in mare il fondo scende piano, senza scalino; prima della foce c'è la sponda di pietra
+export const sfocia = (x, z, h, m = .2) => { const f = dRiver(x, z); return x > FOCI[0] - .5 && x < FOCI[1] + .5 ? f < m ? -4 : h : f > 1.4 ? h : Math.min(h, lerp(-4.2, h, ss(-4.2, 1.4, f))); };
+export const lido = (d, x, z) => d > 15 ? -40 : sfocia(x, z, profilo(d));
 export function suolo(x, z) { // altezza del terreno, senza Monte Faloria
   const b0 = bordo(x, z); if (b0 < 0) return z > 145 && suIsola(x, z) ? HI(x, z) : lido(-b0, x, z); if (dRiver(x, z) < 0) return -3;
   const d = Math.hypot(x - HILL.x, z - HILL.z); let h = 0; if (d < HILL.r1) { h = HILL.h * (1 - ss(HILL.r0, HILL.r1, d)); if (z > HILL.z && Math.abs(x - stairs.x) < 6) { const u = clamp((stairs.z0 - z) / (stairs.z0 - stairs.z1)), k = 1 - ss(stairs.hw, 6, Math.abs(x - stairs.x)); h = lerp(h, HILL.h * u, k); } } else h = hKart(x, z);
