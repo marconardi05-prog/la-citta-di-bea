@@ -60,6 +60,9 @@ A('timone', 'vicini', 'timone', 'Tieni la rotta con Capitan Tempesta', 'Tieni la
 for (const [id, o] of Object.entries(VOCI)) if (o.k !== 'magie') A('n:' + id, o.k === 'vicini' ? 'vicini' : 'citta', 'lucchetto', `${o.k === 'vicini' ? 'Fai amicizia con ' : 'Taglia il nastro: '}${o.n}`, '', () => aperto(id) ? 1 : 0, [1], o.p > 200 ? 3 : o.p > 90 ? 2 : o.p > 30 ? 1 : 0);
 A('incanti', 'vicini', 'bacchetta', 'La prima magia', 'Impara # magie', () => Object.entries(VOCI).filter(([id, o]) => o.k === 'magie' && aperto(id)).length, [1, 3, 5, 8, 11, 14, 17, 20], 3, 'v19');
 for (const [i, k, t] of [[1, 'louvre', 'Il raggio di luna'], [2, 'notre', 'La melodia delle campane'], [3, 'mont', 'Il volo della collina'], [4, 'arc', 'La stella birichina'], [5, 'cafe', 'Colazione al volo'], [6, 'lux', 'Il labirinto delle lucciole'], [7, 'caro', 'Le lanterne sulla Senna'], [8, 'tower', 'In cima al mondo']]) A('v:' + k, 'citta', 'stella', `Vinci «${t}»`, '', () => S.hearts[i] ? 1 : 0, [1], i === 8 ? 3 : 2, k);
+A('venduti', 'citta', 'stella', 'Vendi la prima cosa alla tua bancarella', 'Vendi # cose alla tua bancarella', n('venduti'), [1, 5, 15, 30, 60, 100, 160, 250], 1, 'piazza');
+A('incassi', 'citta', 'stella', '', 'Incassa # stelline da Matteo', n('incassi'), [50, 200, 500, 1000, 2500, 5000], 2, 'piazza');
+A('chieste', 'citta', 'parla', 'Porta a Matteo quello che cercano', 'Accontenta # richieste al mercato', n('richieste'), [1, 3, 7, 15, 30, 60], 2, 'piazza');
 A('abitanti', 'citta', 'parla', '', 'Conosci # abitanti', () => chiacchiere().length, [3, 6, 9, 12, 15], 2);
 A('parole', 'citta', 'parla', '', 'Fai # chiacchierate', () => chiacchiere().reduce((a, k) => a + S.n[k], 0), [10, 30, 60, 100, 200], 2);
 A('funghi', 'citta', 'salto', 'Salta su un fungo', 'Salta # volte sui funghi', n('boing'), [1, 10, 30, 60, 100, 200], 2);
