@@ -16,6 +16,7 @@ import { stato, siVende, nomeDi, prezzo, vendi, richiesta, chiede, cercaTesto, p
 import { Passanti, aspetto } from './passanti.js';
 import { fumetto } from './fumetti.js';
 import { io } from './voltobea.js';
+import { bottega } from './bottega.js';
 const { sin, cos, PI, atan2, max, random } = Math;
 // dove sta chi vende, dietro al suo banco: di lato, indietro, alto quanto la pedana
 const DOVE = { bea: [0, -.70, .36], vischio: [.10, -.30, .34], tempesta: [.05, -.62, .46], lana: [0, -.72, .32], cometa: [0, -.30, .30], bullone: [-.36, -.72, .34] };
@@ -25,6 +26,8 @@ export function setup(g) {
   const M = g.mercato = new Mercato(g);
   for (const b of BANCHI) { const [a, d, y] = DOVE[b.k], [x, z] = nel(b, a, d); M.chi[b.k] = new Abitante(g, { ...(b.k === 'bea' ? MATTEO : { ...aspetto(b.j), id: 'banco' + b.j }), x, y, z, ry: b.ry, muto: 1 }); }
   M.gente = new Passanti(g, M); M.rifai();
+  // gli altri banchi: un tasto solo, e si apre tutto quello che vendono
+  for (const [k, icon] of [['vischio', 'fiore'], ['tempesta', 'pesce']]) { const q = banco(k), [x, z] = nel(q, 0, 1.6); g.thing({ x, y: 0, z, r: 2.1, icon, label: 'Cosa vendi?', fn: () => { g.head = atan2(q.x - g.p.x, q.z - g.p.z); M.chi[k].salto = 1; bottega(g, k, q.t, k === 'vischio' && 'Si posano sui piatti, quando li decori: così valgono di più.'); } }); }
   const b = M.b, [x, z] = nel(b, 0, 1.55); M.cosa = g.thing({ x, y: 0, z, r: 2.1, icon: 'zaino', label: () => stato().inc ? `Incassa ${stato().inc}` : 'Porta a Matteo', fn: () => stato().inc ? M.incassa() : M.apri() }); g.ups.push((dt, t) => M.passo(dt, t));
 }
 class Mercato {

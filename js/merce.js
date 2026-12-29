@@ -5,9 +5,10 @@ import { posti } from './zainetto.js';
 export const cesto = () => S.merce ||= [];
 // le cose uguali stanno in una casella sola: i pesci per specie, i braccialetti insieme; ogni piatto è un pezzo unico
 export const pila = m => m.t === 'pesce' ? 'p' + m.i : m.t === 'conch' ? 'c' : null;
-export const occupate = () => { const P = new Set(); let n = 0; for (const m of cesto()) { const k = pila(m); if (k) P.add(k); else n++; } for (const L of [S.disp, S.food]) for (const k in L || {}) if (L[k] > 0) n++; return n + P.size; };
+export const occupate = () => { const P = new Set(); let n = 0; for (const m of cesto()) { const k = pila(m); if (k) P.add(k); else n++; } for (const L of [S.disp, S.food, S.esche]) for (const k in L || {}) if (L[k] > 0) n++; return n + P.size; };
 // c'è posto per questa cosa? Sì se ne ha già una uguale, o se resta una casella vuota
 export const cista = m => { const k = m && pila(m); return !!k && cesto().some(q => pila(q) === k) || occupate() < posti(); };
+export const cistaEsca = k => S.esche?.[k] > 0 || occupate() < posti();
 export const cistaCibo = (k, disp) => (disp ? S.disp?.[k] : S.food?.[k]) > 0 || occupate() < posti();
 // mette una cosa nello zainetto. Torna false se non c'è più posto
 export function metti(m) { if (!cista(m)) return false; cesto().push(m); save(); return true; }

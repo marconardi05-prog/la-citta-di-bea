@@ -1,6 +1,7 @@
 // La dispensa di Bea: gli ingredienti che si comprano nelle botteghe, come si vedono interi, come si vedono a fette, e le decorazioni che se ne ricavano.
 // Tutto poggia a y = 0 e sta in un quadrato di una ventina di centimetri.
 import { mixc } from './core.js';
+import { MONTAGNA, DECORI } from './montagna.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, W0 = '#fffaf2', VE = '#4faf3f', VC = '#86d66a';
 // una fogliolina piegata a metà: da a (il gambo) a b (la punta), larga w
 export const foglia = (G, a, b, w, c, su) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, nx = -dz / q * w, nz = dx / q * w, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (su ?? l * .22), (a[2] + b[2]) / 2], c2 = mixc(c, '#ffffff', .16); for (const [s, k] of [[1, c], [-1, c2]]) { const e = [m[0] + nx * s, m[1] + w * .25, m[2] + nz * s]; s > 0 ? (G.quad(a, m, b, e, k), G.quad(a, e, b, m, k)) : (G.quad(a, e, b, m, k), G.quad(a, m, b, e, k)); } };
@@ -9,6 +10,7 @@ const vaso = (G, c, tappo) => { G.lathe(0, 0, 0, [[.001, 0], [.058, 0], [.068, .
 const pomo = (G, x, y, z, r) => { G.ball(x, y + r * .92, z, r, '#f0432f', 14, .92); G.ball(x + r * .35, y + r * 1.5, z + r * .45, r * .16, '#ff9a86', 6); G.at(x, y + r * 1.78, z, x * 9); for (let k = 0; k < 5; k++) { const q = k / 5 * TAU; G.rod([0, .002, 0], [sin(q) * r * .55, -.004, cos(q) * r * .55], r * .07, VE, 4); } G.rod([0, 0, 0], [.004, r * .3, 0], r * .07, VE, 4); G.up(); };
 export const uovo = (G, x, y, z, ry = 0, s = 1) => { G.at(x, y, z, ry, s); G.lathe(0, 0, 0, [[.001, 0], [.020, .004], [.031, .022], [.032, .036], [.024, .062], [.012, .075], [.001, .078]], '#ffe4cc', 16); G.up(); };
 export const ING = {
+  ...MONTAGNA,
   uova: { n: 'Uova', d: 'Appena covate. Con permesso.', p: 2, b: 6, versa: ['uovo', '#ffc83d'], f: G => { G.lathe(0, 0, 0, [[.001, 0], [.075, 0], [.098, .038], [.090, .038], [.070, .012], [.001, .012]], '#e0a860', 18); for (const [x, z, a] of [[-.036, .014, .3], [.036, .018, 1.2], [0, -.036, 2]]) uovo(G, x, .020, z, a, .98); } },
   latte: { n: 'Latte', d: 'Di Stella, la mucca della malga.', p: 2, b: 6, versa: ['liquido', '#ffffff'], f: G => { G.lathe(0, 0, 0, [[.001, 0], [.052, 0], [.056, .010], [.056, .115], [.028, .158], [.026, .182], [.031, .186], [.001, .186]], ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#eaf6ff', '#eaf6ff', '#eaf6ff', '#eaf6ff'], 18); G.lathe(0, .182, 0, [[.033, 0], [.033, .018], [.001, .020]], '#4fb8f5', 14); G.shape('cuore', { rosa: '#4fb8f5' }, 0, .070, .057, .062); } },
   burro: { n: 'Burro', d: 'Morbido al punto giusto.', p: 2, b: 6, versa: ['pezzo', '#ffe27a'], f: G => { G.box(0, 0, 0, .19, .014, .12, '#ffffff', { b: .006 }); G.box(-.010, .014, 0, .13, .056, .070, '#ffe27a', { b: .010 }); G.box(.074, .014, 0, .016, .052, .066, '#ffeb9c', { b: .005 }); } },
@@ -44,10 +46,11 @@ export function fetta(G, A, k) {
 const sag = (P, h, c) => G => { const n = P.length; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; G.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0] * .92, h, b[1] * .92], [a[0] * .92, h, a[1] * .92], c); G.quad([0, h, 0], [a[0] * .92, h, a[1] * .92], [b[0] * .92, h, b[1] * .92], [0, h, 0], mixc(c, '#ffffff', .18)); } };
 const cuoreP = s => Array.from({ length: 16 }, (_, i) => { const t = i / 16 * TAU; return [16 * sin(t) ** 3 / 17 * s, -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t) + 2) / 17 * s]; }), stellaP = s => Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? .48 : 1; return [sin(a) * r * s, cos(a) * r * s]; });
 export const DEC = {
+  ...DECORI,
   basilico: { n: 'Basilico', con: 'al basilico', f: G => { for (const [a, l] of [[0, 1], [2.3, .85], [4.2, .8]]) foglia(G, [0, .003, 0], [sin(a) * .030 * l, .009, cos(a) * .030 * l], .012, a ? '#3f9f3a' : VE); } },
   olive: { n: 'Olive', con: 'con le olive', f: G => { G.ring(0, .006, 0, .0085, .0055, '#4a3a5a', 12, 6); } },
-  funghi: { n: 'Funghi', con: 'ai funghi', f: G => { G.at(0, .004, 0); sag([[-.022, .004], [-.018, -.012], [0, -.020], [.018, -.012], [.022, .004], [.008, .006], [.008, .024], [-.008, .024], [-.008, .006]].reverse(), .007, '#e8c9a0')(G); G.up(); } },
-  mirtilli: { n: 'Mirtilli', con: 'ai mirtilli', f: G => { for (const [x, z, r] of [[-.009, .004, .010], [.010, .006, .009], [.001, -.010, .0095]]) { G.ball(x, r * .9, z, r, '#5566d0', 9); G.ball(x, r * 1.75, z, r * .34, '#3a4596', 6, .5); } } },
+  funghi: { n: 'Porcini', con: 'ai porcini', da: 'funghi', f: G => { G.at(0, .004, 0); sag([[-.022, .004], [-.018, -.012], [0, -.020], [.018, -.012], [.022, .004], [.008, .006], [.008, .024], [-.008, .024], [-.008, .006]].reverse(), .007, '#e8c9a0')(G); G.up(); } },
+  mirtilli: { n: 'Mirtilli', con: 'ai mirtilli', da: 'mirtilli', f: G => { for (const [x, z, r] of [[-.009, .004, .010], [.010, .006, .009], [.001, -.010, .0095]]) { G.ball(x, r * .9, z, r, '#5566d0', 9); G.ball(x, r * 1.75, z, r * .34, '#3a4596', 6, .5); } } },
   cuori: { n: 'Cuoricini', con: 'di cuori', f: sag(cuoreP(.016).reverse(), .007, '#ff4f7a') },
   stelle: { n: 'Stelline', con: 'di stelle', f: sag(stellaP(.018), .007, '#ffd23f') },
   zuccherini: { n: 'Zuccherini', con: 'con gli zuccherini', da: 'zuccherini', f: G => { const C = ['#ff6f91', '#ffd257', '#5fd0c0', '#a98bff', '#7fc8ff']; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .0065 * Math.sqrt(i) * 1.4; G.at(sin(a) * r, .003, cos(a) * r, a * 3); G.rod([-.0048, 0, 0], [.0048, 0, 0], .0024, C[i % 5], 5); G.up(); } } },

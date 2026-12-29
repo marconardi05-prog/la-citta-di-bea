@@ -1,4 +1,5 @@
 // Le bancarelle della piazza: sei banchi, ognuno fatto come chi lo tiene. Davanti (+z) guardano la fontana; chi vende sta dietro, su una pedana.
+import { MONTAGNA, castagna } from './montagna.js';
 import { lerp, clamp, mixc, rng } from './core.js';
 import { PIAZZA } from './map.js';
 import { pol } from './piazza.js';
@@ -56,6 +57,7 @@ function bea(G) {
   vaso(G, G, G, -1.62, 0, .34, .72, '#ff8fb4', 0, 3); vaso(G, G, G, 1.62, 0, .34, .72, '#8fd8c8', 1, 6);
 }
 // ---------------------------------------------------------------- 2. Nonno Vischio: la casetta di legno del mercatino, con la neve sul tetto
+const rnd01 = i => { const v = sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 function vischio(G) {
   const L1 = '#c47a44', L2 = '#d68e54', RO = '#e8404c';
   G.kind(4, () => { for (let i = 0; i < 5; i++) G.box(0, .02 + i * .125, .40, 2.44, .118, .07, i % 2 ? L1 : L2, { b: .012 }); for (const s of [-1, 1]) for (let i = 0; i < 16; i++) G.box(s * 1.20, .02 + i * .125, -.24, .07, .118, 1.26, i % 2 ? L2 : L1, { b: .012 }); for (let i = 0; i < 16; i++) G.box(0, .02 + i * .125, -.86, 2.44, .118, .06, i % 2 ? L1 : L2, { b: .012 }); for (const s of [-1, 1]) G.box(s * 1.17, 0, .40, .12, 2.04, .12, '#9a5a30', { b: .015 }); G.box(0, .645, .42, 2.62, .055, .52, '#f0c08a', { b: .018 }); });
@@ -66,12 +68,11 @@ function vischio(G) {
   G.kind(4, () => { for (const s of [-1, 1]) for (const z of [.80, -1.0]) { const a = [0, cy + H - .03, z], b = [s * gr, cy - .03, z]; G.rod(a, b, .040, '#fff0dc', 7); } sagoma(G, [0, 2.14, .44], X1, Y1, [[-1.42, -.10], [1.42, -.10], [0, H - .16]], '#e0a068'); sagoma(G, [0, 2.14, -.89], [-1, 0, 0], Y1, [[-1.42, -.10], [1.42, -.10], [0, H - .16]], '#d6935c'); G.box(0, 2.0, .42, 2.5, .07, .10, '#9a5a30', { b: .012 }); });
   G.fino(1, () => { for (let i = 0; i < 17; i++) { const x = (i / 16 - .5) * 3.0, l = .06 + .08 * abs(sin(i * 2.3)); G.lathe(x, cy + H * (1 - abs(x) / gr) - .07 - l, .80, [[.001, 0], [.014, l]], '#dff4ff', 6); } });
   // mensole con i barattoli, mazzi di erbe appesi
-  G.kind(4, () => { for (const y of [1.10, 1.46]) G.box(0, y, -.74, 2.2, .035, .20, '#f0c08a', { b: .008 }); }); for (let i = 0; i < 11; i++) { const C = [['#ffb42e', '#fff0c4'], ['#e8405c', RO], ['#ffb42e', '#fff0c4'], ['#b06ad0', W0], ['#8fcf5a', '#ffd95a']][i % 5]; barattolo(G, (i - 5) * .195, i % 2 ? 1.135 : 1.495, -.72, C[0], C[1], 1.05); }
+  G.kind(4, () => { for (const y of [1.10, 1.46]) G.box(0, y, -.74, 2.2, .035, .20, '#f0c08a', { b: .008 }); }); for (let i = 0; i < 11; i++) { const C = [['#c8681e', '#fff0c4'], ['#4c5cc8', RO], ['#c8681e', '#fff0c4'], ['#a07ae8', W0], ['#4c5cc8', '#ffd95a']][i % 5]; barattolo(G, (i - 5) * .195, i % 2 ? 1.135 : 1.495, -.72, C[0], C[1], 1.05); }
   for (let i = 0; i < 6; i++) { const x = -.95 + i * .38, lav = i % 2; G.rod([x, 1.98, .34], [x, 1.86, .34], .008, '#c98a4a', 4); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = .012 * Math.sqrt(k); G.rod([x + sin(a) * r * .5, 1.87, .34 + cos(a) * r * .5], [x + sin(a) * r * 2.6, 1.70, .34 + cos(a) * r * 2.6], .006, '#5fa04a', 4); G.bolla(x + sin(a) * r * 2.6, 1.675, .34 + cos(a) * r * 2.6, .021, lav ? '#a07ae8' : ['#6fcf4a', '#ffffff'][k % 2], 6, 1.7); } }
   // sul banco e davanti: cassette, il miele col mestolo
-  cassetta(G, G, G, -.86, .70, .42, 0, .56, .38, 0, { seme: 2, inc: .22 }); cassetta(G, G, G, -.24, .70, .42, 0, .56, .38, 2, { seme: 5, inc: .22 }); barattolo(G, .30, .70, .40, '#ffb42e', '#fff0c4', 1.5); barattolo(G, .52, .70, .50, '#ffb42e', '#fff0c4', 1.1);
-  { const x = .92; G.lathe(x, .70, .42, [[.001, 0], [.20, 0], [.21, .015], [.001, .02]], W0, 24); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .055 * Math.sqrt(i) * .62; G.at(x + sin(a) * r, .722 + (i < 4 ? .045 : 0), .42 + cos(a) * r, a); G.kind(8, () => G.box(0, 0, 0, .075, .042, .058, i % 3 ? '#7a4326' : '#fff0dc', { b: .010 })); G.up(); } }
-  cassetta(G, G, G, -.62, .26, .74, 0, .64, .42, 9, { seme: 3, gambe: 1 }); cassetta(G, G, G, .62, .26, .74, 0, .64, .42, 8, { seme: 1, gambe: 1 });
+  const M = (k, x, y, z, s, a = 0) => { G.at(x, y, z, a, s); MONTAGNA[k].f(G); G.up(); }; M('castagne', -.98, .70, .42, 2.0, .3); M('mirtilli', -.58, .70, .44, 2.0); for (const [x, z, a] of [[-.22, .38, .2], [-.04, .48, -.3], [.12, .36, .4]]) M('acero', x, .70, z, 1.35, a); M('lavanda', .50, .70, .42, 1.35); M('stellalpina', .96, .70, .42, 2.0);
+  for (const [s, k, n] of [[-1, 'funghi', 3], [1, 'castagne', 0]]) { const x = s * .62; G.kind(4, () => { for (const q of [-1, 1]) { G.box(x, .24, .74 + q * .21, .66, .13, .028, '#d89a5c', { b: .008 }); G.box(x + q * .32, .24, .74, .028, .13, .42, '#c98a4e', { b: .008 }); for (const w of [-1, 1]) G.box(x + q * .29, 0, .74 + w * .18, .04, .26, .04, '#a8683a', { b: .008 }); } G.box(x, .245, .74, .62, .03, .40, '#b9743f'); }); if (n) for (let i = 0; i < 6; i++) M(k, x + (i % 3 - 1) * .20, .27, .65 + (i / 3 | 0) * .18, 1.25, i * 1.3); else for (let i = 0; i < 34; i++) castagna(G, x + (rnd01(i) - .5) * .54, .275 + (i % 3) * .022, .74 + (rnd01(i + 50) - .5) * .32, i * 2.4, 1.15); }
   targa(G, 2.06, .47, 1.62, .30, RO, W0, .028); lucette(G, filo([-1.58, cy - .04, .84], [0, cy + H - .06, .84], -.02, 9), ['#ff5f5f', '#ffe08a', '#7fdc8a', '#7fc8ff']); lucette(G, filo([0, cy + H - .06, .84], [1.58, cy - .04, .84], -.02, 9), ['#7fc8ff', '#7fdc8a', '#ffe08a', '#ff5f5f']);
 }
 // ---------------------------------------------------------------- 3. Capitan Tempesta: mezza barca per banco, la vela per tetto

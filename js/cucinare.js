@@ -1,5 +1,6 @@
 // La cucina di casa: il ricettario, poi un gesto dopo l'altro sul piano di lavoro, e il piatto finito così come lo ha fatto lei.
 // Le ricette stanno in ricette.js, i gesti in gesti.js, il piano di lavoro in banco.js.
+import { DEC } from './dispensa.js';
 import { clamp, lerp, ss } from './core.js';
 import { S, save } from './save.js';
 import { sfx, seq } from './audio.js';
@@ -49,7 +50,7 @@ export function parti(g, r, q, gr, id) {
   const poi = () => { if (K !== X) return; if (k < R.passi.length) X.gesto(R.passi[k++]); else fine(); }; X.fine = poi; setTimeout(() => poi(null), 420);
   // ---- il piatto finito: intero, davanti a lei, con il fumo e le stelle
   function fine() {
-    finito = 1; const vo = voto(D, siDecora(id)), qu = vo.q, male = peggio(D); for (const i of R.ing) usa(i); for (const u of new Set((D.dec || []).map(e => ({ zuccherini: 'zuccherini', fragola: 'fragola', panna: 'panna', miele: 'miele', limone: 'limoni', erbette: 'erbette', pomodoro: 'pomodori', formaggio: 'formaggio', cioccolato: 'cioccolato' })[e[0]]).filter(Boolean))) usa(u);
+    finito = 1; const vo = voto(D, siDecora(id)), qu = vo.q, male = peggio(D); for (const i of R.ing) usa(i); for (const u of new Set((D.dec || []).map(e => DEC[e[0]].da).filter(Boolean))) usa(u);
     if (X.pesce) { const C = cesto(), j = C.indexOf(X.pesce); D.vp = X.pesce.v; if (j >= 0) C.splice(j, 1); } const n = nome(D), v = vale(D, qu), C0 = S.ric ||= {}, nuova = qu > 1 && !(C0[id] > 1), O = { t: 'piatto', ...D, n, q: qu, a: vo.a, g: vo.g, v }; delete O.vp; delete O.sa; if (qu) S.ric[id] = max(S.ric[id] || 0, qu); S.n.cucinati = (S.n.cucinati || 0) + 1; save(); g.emit('cucina', id);
     X.gesto(() => {
       const o = X.mk(G => piatto(G, D)), fumo = sbuffi(g, X.st, [[-.04, .16, 0, .5], [.05, .15, .02, .6], [0, .17, -.04, .5]], 4), caldo = !/^(macedonia|panino|frullato|luna|torta|tortona|castello|galassia|crostata)$/.test(id); fumo.visible = caldo; X.mira(.10, .80); X.ma.x = X.por ? 0 : .24; X.dici(''); if (qu > 1) { X.gioia(2.4); seq(nuova ? [67, 71, 74, 79, 83, 86] : [67, 72, 76, 79], .09, .18); X.scint(0, .22, 0, qu > 2 ? 26 : 12, ['#ffd76a', '#ffffff', '#ffb3cf', '#a8e6ff']); } else { X.triste(qu ? 1.6 : 4); seq(qu ? [67, 65, 64] : [60, 57, 53], .14, .14); } let mangia = 0, morsi = 0; if (nuova) g.gain(3, g.p.x, g.p.y + 1.2, g.p.z);

@@ -9,6 +9,7 @@ import { fotina, intera } from './banco.js';
 import { ware } from './house.js';
 import { PESCI } from './giochi4.js';
 import { casa, CASE } from './vicini.js';
+import { ESCHE } from './esche.js';
 const suTela = (o, px) => { if (o.width === px) return o; const k = document.createElement('canvas'); k.width = k.height = px; k.getContext('2d').drawImage(o, 0, 0, px, px); return k; };
 // i fiori non si mangiano (tranne che per le tartarughe)
 export const FIORI = new Set(['margherita', 'tulipano']), VERDURE = new Set(['carote', 'insalata', 'pomodori', 'erbette', 'limoni']);
@@ -24,9 +25,10 @@ export function voci() {
   for (const v of L) if (v.gen === 'pesce') { /* si prende sempre il più piccolo: il più bello resta per ultimo */ v.L.sort((a, b) => a.cm - b.cm); v.m = v.L[0]; v.d = v.q > 1 ? `Ne hai ${v.q}. Il più grande è ${cm(v.L[v.q - 1])}.` : `Lungo ${cm(v.m)}.`; } else if (v.gen === 'scarpa') v.d = `Sotto la suola c’è scritto «${casa(suola(v.m)).nome}».`; else if (v.gen === 'bottiglia') v.d = 'Dentro c’è un foglietto arrotolato.'; else if (v.gen === 'conch') v.d = 'Fatto con quattro conchiglie delle Maldive.'; else v.d = null;
   for (const k in S.food || {}) if (S.food[k] > 0 && CIBI[k]) { const a = CIBI[k]; L.push({ k: 'f:' + k, gen: FIORI.has(k) ? 'fiori' : 'merenda', id: k, n: a.n, d: a.d, q: S.food[k], g: a.g, p: a.p, cu: Object.values(RICETTE).some(r => r.ing.includes(k)), togli() { S.food[k] = Math.max(0, S.food[k] - 1); save(); }, foto: (g, px) => suTela(figurina(g, { id: 'cibo:' + k, t: 'cibo', k, ...a }), px), f: a.f || (G => ware(G, a.w[0], 0, 0, 0, a.w[1], 1)) }); }
   for (const k in S.disp || {}) if (S.disp[k] > 0 && ING[k]) L.push({ k: 'i:' + k, gen: 'ing', id: k, n: ING[k].n, d: ING[k].d, q: S.disp[k], g: 1, p: ING[k].p, cu: true, togli() { S.disp[k] = Math.max(0, S.disp[k] - 1); save(); }, key: 'ing:' + k + 'z', f: G => intera(G, k) });
+  for (const k in S.esche || {}) if (S.esche[k] > 0 && ESCHE[k]) L.push({ k: 'e:' + k, gen: 'esca', id: k, n: ESCHE[k].n, d: ESCHE[k].d, q: S.esche[k], g: 1, p: 1, togli() { S.esche[k] = Math.max(0, S.esche[k] - 1); save(); }, key: 'esca:' + k + 'z', f: ESCHE[k].f });
   for (const a of STORIE) if (mio(a.id)) L.push({ k: a.id, gen: 'storia', a, n: a.n, d: a.d, q: 1, fuori: 1, foto: (g, px) => suTela(figurina(g, a), px) });
   for (const a of DISCHI) if (mio(a.id)) L.push({ k: a.id, gen: 'disco', a, n: a.n, d: a.d, q: 1, fuori: 1, foto: (g, px) => suTela(figurina(g, a), px) });
-  const O = { piatto: 0, pesce: 1, scarpa: 2, bottiglia: 2, conch: 3, merenda: 4, fiori: 5, ing: 6, storia: 7, disco: 8 }; return L.map((v, i) => [O[v.gen], i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]);
+  const O = { piatto: 0, pesce: 1, scarpa: 2, bottiglia: 2, conch: 3, merenda: 4, fiori: 5, ing: 6, esca: 6, storia: 7, disco: 8 }; return L.map((v, i) => [O[v.gen], i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]);
 }
 export const foto = (g, v, px = 132) => v.foto ? v.foto(g, px) : fotina(g, v.key + px, v.f, px);
 
