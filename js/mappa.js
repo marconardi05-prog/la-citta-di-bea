@@ -43,7 +43,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'slurp', n: 'Slurp', d: 'Crêpe, cioccolata calda e vin brulé. Fuori c’è un falò', ic: 'crepe', c: '#12b5ab', p: [SLURP.x + 2.5, SLURP.z + 5, 3], x: SLURP.x + .75, z: SLURP.z + 2.3, y: .10, ry: PI, pt: .12, g: 1 },
   { k: 'cima', n: 'Cortina d’Ampezzo', d: 'Il Monte Faloria: tre piste da sci, la seggiovia e una palla di neve gigante', ic: 'scia', c: '#3d9bf0', p: [18, -158, 41], x: -26.5, z: -92.5, ry: PI, pt: .06, g: 1 },
   { k: 'canale', n: 'Canale d’Agordo', d: 'La baita con la neve sul tetto', ic: 'monte', c: '#5aa9d6', p: [P.canale.x - 2.5, P.canale.z - 4.5, 4], x: k.front[0], z: k.front[1], ry: k.ry, g: 1 },
-  { k: 'barca', n: 'Il pontile della barchetta', d: 'Al timone sulla Senna, o fischia alla balena', ic: 'barca', c: '#2f8fe8', p: [PONTILI[0].x, PONTILI[0].z, 0], x: PONTILI[0].x, z: PONTILI[0].z - 2.2, ry: PI + PONTILI[0].ry, g: 1 },
+  { k: 'barca', n: 'Il pontile della barchetta', d: 'Al timone, fra i ponti e le ninfee', ic: 'barca', c: '#2f8fe8', p: [PONTILI[0].x, PONTILI[0].z, 0], x: PONTILI[0].x, z: PONTILI[0].z - 2.2, ry: PI + PONTILI[0].ry, g: 1 },
   { k: 'maldive', n: 'Il pontile dell’idrovolante', d: 'Da qui si vola alle Maldive Ampezzane', ic: 'aereo', c: '#1fb8d0', p: [MOLO.x - 8, MOLO.z, 0], x: MOLO.x + 1.4, z: MOLO.z, ry: -PI / 2 },
   { k: 'papera', n: 'Il pontile di Mamma Papera', d: 'I suoi cinque piccoli sono scappati', ic: 'papera', c: '#f2b52e', p: [PONTILI[3].x, PONTILI[3].z, 0], x: PONTILI[3].x, z: PONTILI[3].z + 2.2, ry: PONTILI[3].ry },
   { k: 'isola', n: 'L’isola di cioccolata', d: 'Il ponte di cialda, lo scivolo e le fontane', ic: 'gnam', c: '#a8582e', p: [CIO.x, CIO.z, 8], x: CIO.x, z: 164, ry: PI, isola: 1, g: 1 },

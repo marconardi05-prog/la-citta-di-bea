@@ -134,5 +134,7 @@ export const NIDO = { x: 120, z: 47, ry: -Math.PI / 2 }, PODERE = { x: 129, z: 5
 export const VIALE = { x: -66, z0: 67.6, z1: 105.2, zm: 86.4, f: 7.4, sud: 112 }, inViale = (x, z) => x > -80.4 && x < -52.6 && z > 58.8 && z < 107.4 && (z > 66.8 || Math.abs(x + 66) < 6.5) && dKart(x, z) > .45;
 // il prato dove adesso abita Mastro Tictac
 export const TICTAC = { x: -91.6, z: 75.0 }, daTictac = (x, z) => x > -95.4 && x < -85.6 && z > 71.2 && z < 78.8;
-export const sgombro = (x, z) => inPodere(x, z) || inViale(x, z) || daTictac(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
+// la tana di Capitan Baffetto, sulla spiaggia a sud del giardino: x corre lungo la riva, z va verso il mare
+export const TANA = { x: 61.406, z: 134.892, ry: .427 }, inTana = (x, z, m = 1) => { const dx = x - TANA.x, dz = z - TANA.z, c = Math.cos(TANA.ry), s = Math.sin(TANA.ry), a = dx * c - dz * s, b = dx * s + dz * c + 2.6; return (a / 7.4) ** 2 + (b / 4.8) ** 2 < m; };
+export const sgombro = (x, z) => inTana(x, z) || inPodere(x, z) || inViale(x, z) || daTictac(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
 export const inHill = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1;

@@ -4,7 +4,7 @@ import { CASE_B } from './borgo.js';
 import { INGOMBRI } from './retricase.js';
 import * as T from 'three';
 import { lerp, clamp, mixc, rng } from './core.js';
-import { VIALE, P, inViale, daTictac, dKart } from './map.js';
+import { VIALE, TANA, P, inViale, daTictac, dKart } from './map.js';
 import { telo, sagoma, bollo, cuoreSu, stellaSu } from './tetti.js';
 import { BOTTEGHE_B, NUOVI } from './borgo.js';
 import { rampicante, albero } from './flora.js';
@@ -25,6 +25,8 @@ export function lastrico(k, S3) {
   for (const e of [-1, 1]) { const a = X0 + e * 12.3, b = X0 + e * 13.7; r(V, Math.min(a, b), VIALE.z0 - .6, Math.max(a, b), VIALE.z1 + .8); for (const [z, w] of VUOTI_V) r(C, Math.min(X0 + e * F0, b), z - w / 2 - .1, Math.max(X0 + e * F0, b), z + w / 2 + .1); }
   r(C, X0 - 2.9, 58.6, X0 + 2.9, 118); linea([[-66, 114], [-66, 118], [-72, 114.4]], 5.2, C);
   for (let z = 71.2; z < 105; z += 3.80) r(V, X0 - 2.9, z, X0 + 2.9, z + .42); for (const [p, w] of NUOVI) linea(p, w, B);
+  // la tana del capitano: terra sotto la sabbia, e il sentiero che ci arriva dal giardino
+  { const c = Math.cos(TANA.ry), n = Math.sin(TANA.ry), q = (a, b) => [TANA.x + a * c + b * n, TANA.z - a * n + b * c]; g.fillStyle = B; g.beginPath(); g.ellipse(X(q(0, -2.6)[0]), X(q(0, -2.6)[1]), 6.7 * s, 4.1 * s, -TANA.ry, 0, Math.PI * 2); g.fill(); linea([q(3.4, -21.5), q(1.2, -18), q(-.6, -14), q(.2, -10), q(.9, -5)], 1.5, B); }
 }
 
 // ---------------------------------------------------------------- mosaici: una rosa al centro per ogni coppia di botteghe, e un nastro che porta a ogni porta

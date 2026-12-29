@@ -80,7 +80,7 @@ A('nuota', 'citta', 'goccia', 'Fai il bagno nel mare', 'Fai # bagni nel mare', n
 A('tuffi', 'citta', 'goccia', 'Tuffati dal trampolino', 'Fai # tuffi dal trampolino', n('tuffi'), [1, 3, 10, 25, 50], 2, 'maldive');
 A('conchiglie', 'citta', 'stella', 'Raccogli una conchiglia', 'Raccogli # conchiglie', n('conchiglie'), [1, 5, 12, 30, 60], 2, 'maldive');
 A('papere', 'citta', 'papera', 'Riporta a casa un anatroccolo', 'Riporta a casa # anatroccoli', lun(() => S.papere?.t), FINO(5), 2, 'barca');
-A('balena', 'citta', 'balena', 'Fischia alla balena', 'Fischia # volte alla balena', n('balena'), [1, 5], 2, 'barca');
+A('smarriti', 'citta', 'pala', 'Ritrova una cosa persa da Capitan Baffetto', 'Ritrova # cose perse da Capitan Baffetto', () => S.tes?.rit?.length || 0, [1, 3, 5, 7, 10], 4, 'lux');
 A('ciocc', 'citta', 'tazza', 'Una cioccolata in baita', '# cioccolate in baita', n('ciocc'), [1, 5, 15], 2, 'baita');
 A('enrosa', 'citta', 'cuore', 'Guarda le montagne diventare rosa', 'Guarda # volte le montagne diventare rosa', n('enrosa'), [1, 5], 2, 'baita');
 A('pupazzo', 'citta', 'neve', 'Fai un pupazzo di neve', 'Fai # pupazzi di neve', n('pupazzo'), [1, 5], 1, 'baita');
