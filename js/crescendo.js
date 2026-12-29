@@ -9,7 +9,6 @@ export const VOCI = {
   // ------------------------------ i posti della città
   cannocchiale: v('citta', 22, 'I cannocchiali', 'cannocchiale', '#5f7fd0', 'Guarda lontano e scopri che cosa c’è in giro.'),
   giostra: v('citta', 25, 'La giostra', 'giostra', '#ff7fb0', 'I cavalli che volano, e gli anelli da prendere al volo.'),
-  pesca: v('citta', 35, 'La pesca', 'pesce', '#3f9fd8', 'Una canna sul pontile. Ogni giorno abbocca qualcosa di diverso.'),
   volante: v('citta', 50, 'La pista di volo', 'pallone', '#ff8a5a', 'La tartarughina decolla con tre palloncini, e la guidi tu.'),
   cinema: v('citta', 60, 'Il Cinema', 'film', '#ff4f86', 'Una poltrona in fila due, i popcorn e si spengono le luci.'),
   museo: v('citta', 75, 'Il Museo', 'foto', '#2f6fd0', 'Quadri da guardare, da ricomporre e da ricordare.'),
@@ -76,7 +75,7 @@ export const traguardo = () => { const m = S.meta && VOCI[S.meta]; if (m && !ape
 
 // ---------------------------------------------------------------- i guadagni
 // più un posto costa, più fa guadagnare: è il crescendo
-const GIOCHI = { forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'pesca', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
+const GIOCHI = { forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'maldive', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
 export const postoDi = gioco => GIOCHI[gioco];
 export const grado = id => 1 + Math.min(2, prezzo(id) / 110);
 const VOLTE = [1, .6, .35, .15];

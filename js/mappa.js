@@ -1,6 +1,7 @@
 // La mappa della città: si trascina, si ingrandisce con due dita, si tocca un posto e la tartarughina ti ci porta in volo.
 import { IC, el } from './ui.js';
 import { S } from './save.js';
+import { MOLO } from './idrovolo.js';
 import { P, PONTILI, CIO, VENEZIA, SLURP, riva } from './map.js';
 import { sagrato } from './bilbo.js';
 import { POSTI } from './pista.js';
@@ -15,7 +16,7 @@ const PI = Math.PI, B = 1000, sin = Math.sin, cos = Math.cos, clamp = (v, a, b) 
 export const UV = (x, z, y = 0) => [(.5 + x * .0026698 - .055) / .9, (.42847 + z * .0021323 - y * .0016705 - .045) / .9];
 const cuore = i => S.hearts[i] ? 'Sfida vinta' : 'Sfida: ' + PLACES[i].game;
 // cosa si apre in ogni posto della mappa, e se è ancora chiuso
-const CHIAVI = { museo: 'museo', cine: 'cinema', caro: 'giostra', wheel: 'ruota', mill: 'bilbo', cima: 'monte', canale: 'baita', barca: 'barca', troc: 'cannocchiale', kart: 'kart', chianti: 'chianti', slurp: 'slurp', isola: 'isola' }, chiusa = id => id && VOCI[id] && !aperto(id) ? VOCI[id] : null, chiuso1 = o => chiusa(o.i ? PLACES[o.i].k : o.k ? CHIAVI[o.k] : o.v);
+const CHIAVI = { museo: 'museo', cine: 'cinema', caro: 'giostra', wheel: 'ruota', mill: 'bilbo', cima: 'monte', canale: 'baita', barca: 'barca', troc: 'cannocchiale', kart: 'kart', chianti: 'chianti', slurp: 'slurp', isola: 'isola', maldive: 'maldive' }, chiusa = id => id && VOCI[id] && !aperto(id) ? VOCI[id] : null, chiuso1 = o => chiusa(o.i ? PLACES[o.i].k : o.k ? CHIAVI[o.k] : o.v);
 // i posti della città: dove si atterra, e da che parte si guarda
 export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doors.find(d => d.spec?.seed === 77), k = g.W.canale, da = (d, n = 2.2) => ({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry }); return [
   { k: 'casa', n: 'Casa di Bea', d: 'La tua casa e il giardino', ic: 'casa', c: '#ff7fb0', p: [h.x - 2.4, h.z, 3], ...da(h), g: 1 },
@@ -43,6 +44,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'cima', n: 'Cortina d’Ampezzo', d: 'Il Monte Faloria: tre piste da sci, la seggiovia e una palla di neve gigante', ic: 'scia', c: '#3d9bf0', p: [18, -158, 41], x: -26.5, z: -92.5, ry: PI, pt: .06, g: 1 },
   { k: 'canale', n: 'Canale d’Agordo', d: 'La baita con la neve sul tetto', ic: 'monte', c: '#5aa9d6', p: [P.canale.x - 2.5, P.canale.z - 4.5, 4], x: k.front[0], z: k.front[1], ry: k.ry, g: 1 },
   { k: 'barca', n: 'Il pontile della barchetta', d: 'Al timone sulla Senna, o fischia alla balena', ic: 'barca', c: '#2f8fe8', p: [PONTILI[0].x, PONTILI[0].z, 0], x: PONTILI[0].x, z: PONTILI[0].z - 2.2, ry: PI + PONTILI[0].ry, g: 1 },
+  { k: 'maldive', n: 'Il pontile dell’idrovolante', d: 'Da qui si vola alle Maldive Ampezzane', ic: 'aereo', c: '#1fb8d0', p: [MOLO.x - 8, MOLO.z, 0], x: MOLO.x + 1.4, z: MOLO.z, ry: -PI / 2 },
   { k: 'papera', n: 'Il pontile di Mamma Papera', d: 'I suoi cinque piccoli sono scappati', ic: 'papera', c: '#f2b52e', p: [PONTILI[3].x, PONTILI[3].z, 0], x: PONTILI[3].x, z: PONTILI[3].z + 2.2, ry: PONTILI[3].ry },
   { k: 'isola', n: 'L’isola di cioccolata', d: 'Il ponte di cialda, lo scivolo e le fontane', ic: 'gnam', c: '#a8582e', p: [CIO.x, CIO.z, 8], x: CIO.x, z: 164, ry: PI, isola: 1, g: 1 },
 ]; };

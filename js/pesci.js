@@ -35,4 +35,5 @@ const FORME = [
 const pronti = new Map();
 export const pesce3 = i => { let g = pronti.get(i); if (!g) { const G = new Geo(); FORME[i](G); g = G.build(); g.userData.tieni = 1; pronti.set(i, g); } return g; };
 // chi nuota si piega: la coda va di qua e di là
-export const nuotata = (vel = 9, amp = .13) => luce({ due: 1, mossa: `float fz = clamp( .42 - p.z, 0.0, 1.1 ); p.x += sin( uTime * ${vel.toFixed(1)} + wm[ 3 ].x * 2.3 + wm[ 3 ].z * 1.7 - p.z * 4.6 ) * ${amp.toFixed(3)} * fz * fz;` });
+// si disegnano sopra il velo dell'acqua, con un filo d'azzurro: così sotto la superficie restano colorati
+export const nuotata = (vel = 9, amp = .13) => Object.assign(luce({ due: 1, dopo: 'o = mix( o, vec3( .20, .66, .80 ), .26 * step( vW.y, 0.0 ) );', mossa: `float fz = clamp( .42 - p.z, 0.0, 1.1 ); p.x += sin( uTime * ${vel.toFixed(1)} + wm[ 3 ].x * 2.3 + wm[ 3 ].z * 1.7 - p.z * 4.6 ) * ${amp.toFixed(3)} * fz * fz;` }), { transparent: true });

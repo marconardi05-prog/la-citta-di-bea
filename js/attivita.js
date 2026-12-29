@@ -72,8 +72,13 @@ A('ciak', 'citta', 'ciak', 'Ciak, si gira!', '# ciak davanti al cinema', n('ciak
 A('quadri', 'citta', 'foto', 'Guarda da vicino un quadro', 'Guarda da vicino # quadri', quadri, [1, 5, 10, 20, 30, 40], 2, 'museo');
 for (const [k, t] of [['puzzle', 'il puzzle'], ['memory', 'il memory'], ['mosaico', 'il mosaico'], ['bolle', 'le bolle'], ['stelle', 'le costellazioni']]) A('m:' + k, 'citta', 'puzzle', `Una stella con ${t}`, `# stelle con ${t}`, () => Math.max(0, ...Object.entries(S.gst || {}).filter(([q]) => q === k || q.startsWith(k + ':')).map(q => q[1])), [1, 2, 3], 2, 'museo');
 A('costella', 'citta', 'stella', 'Disegna una costellazione', 'Disegna # costellazioni', lun(() => S.cost), [1, 3, 6, 9, 12], 3, 'museo');
-A('pesci', 'citta', 'pesce', 'Pesca un pesce', '# pesci diversi', lun(() => S.fish), [1, 3, 5, 7, 9, 11, 12], 3, 'pesca');
-A('pesca', 'citta', 'pesce', 'Una stella a pesca', '# stelle a pesca', () => (S.gst || {}).pesca || 0, [1, 2, 3], 2, 'pesca');
+A('pesci', 'citta', 'pesce', 'Pesca un pesce', '# pesci diversi', lun(() => S.fish), [1, 3, 5, 7, 9, 11, 12, 13, 14], 3, 'maldive');
+A('pescati', 'citta', 'pesce', 'Tira su un pesce', 'Tira su # pesci', n('pescati'), [1, 5, 10, 20, 35, 50, 75, 100], 2, 'maldive');
+A('amo', 'citta', 'pesce', 'Porta a Zio Amo il pesce che cerca', 'Porta a Zio Amo # pesci che cerca', n('zio'), [1, 3, 7, 15, 30], 3, 'maldive');
+A('voli', 'citta', 'aereo', 'Vola alle Maldive Ampezzane', 'Vola # volte alle Maldive Ampezzane', n('voli'), [1, 3, 7, 15, 30], 2, 'maldive');
+A('nuota', 'citta', 'goccia', 'Fai il bagno nel mare', 'Fai # bagni nel mare', n('nuota'), [1, 3, 7, 15, 30], 2, 'maldive');
+A('tuffi', 'citta', 'goccia', 'Tuffati dal trampolino', 'Fai # tuffi dal trampolino', n('tuffi'), [1, 3, 10, 25, 50], 2, 'maldive');
+A('conchiglie', 'citta', 'stella', 'Raccogli una conchiglia', 'Raccogli # conchiglie', n('conchiglie'), [1, 5, 12, 30, 60], 2, 'maldive');
 A('papere', 'citta', 'papera', 'Riporta a casa un anatroccolo', 'Riporta a casa # anatroccoli', lun(() => S.papere?.t), FINO(5), 2, 'barca');
 A('balena', 'citta', 'balena', 'Fischia alla balena', 'Fischia # volte alla balena', n('balena'), [1, 5], 2, 'barca');
 A('ciocc', 'citta', 'tazza', 'Una cioccolata in baita', '# cioccolate in baita', n('ciocc'), [1, 5, 15], 2, 'baita');

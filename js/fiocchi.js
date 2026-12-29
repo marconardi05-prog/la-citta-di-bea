@@ -51,7 +51,7 @@ export function luoghi(g) {
   su('maldive', 'nastro', -145.9, -.35, 38, PI / 2, { w: 1.9 });
   su('isola', 'nastro', PONTE.x, 0, PONTE.z0 - .45, PI, { w: PONTE.w * 2 - .3, alto: 4 });
   for (const p of PONTILI) { const [x, z] = p.w(-1.05, -1.15); su('barca', 'paletto', x, terra(x, z), z, p.ry + PI); }
-  for (const o of g.fuori) { if (o.serra === 'pesca' && o.vx != null) { const a = Math.atan2(o.vx - o.x, o.vz - o.z); su('pesca', 'paletto', o.vx + cos(a) * .55 - sin(a) * .25, o.y, o.vz - sin(a) * .55 - cos(a) * .25, a + PI); } if (o.serra === 'cannocchiale') su('cannocchiale', 'paletto', o.x + .75, terra(o.x + .75, o.z + .2, o.y), o.z + .2, o.cry ?? 0); }
+  for (const o of g.fuori) { if (o.serra === 'cannocchiale') su('cannocchiale', 'paletto', o.x + .75, terra(o.x + .75, o.z + .2, o.y), o.z + .2, o.cry ?? 0); }
   for (const q of g.sfide || []) su(q.id, 'paletto', q.x, q.y, q.z, q.ry);
   return L;
 }

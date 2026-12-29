@@ -29,7 +29,8 @@ export function setup(g) {
     if (v === 'casa' || v === 'dentro') { if (In === 'casa' || g.inside && g.inside === g.casa) return null; const h = g.casaBea(); return { x: h.x, y: 1.9, z: h.z, ry: h.ry, casa: 1 }; }
     let m; if (m = /^b(\d)$/.exec(v)) { const d = g.W.doors.find(d => d.spec?.shop != null && d.spec.neg === +m[1]); return !d || In === 'b' + d.i ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }
     if (m = /^v(\d+)$/.exec(v)) { const d = g.W.doors.find(d => d.j === +m[1]); return !d || In === 'c' + d.j ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }
-    const a = (g.abitanti || []).find(a => a.id === v); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
+    if (v === 'amo' || v === 'pesca') { if (In !== 'maldive') v = 'maldive'; else if (v === 'pesca') return { x: .1, y: 2.4, z: 18.4, ry: 0 }; }
+    const a = (g.abitanti || []).find(a => a.id === v && (!a.mondo || a.mondo === g.inside?.root)); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
   }
   // dove manda la missione adesso: se c'è un nastro da pagare e non bastano le stelline, non manda da nessuna parte
   const inMano = m => m.ev === 'pacco' && S.pacco; // il pacchetto ce l'ha già lei: si va da chi lo aspetta
