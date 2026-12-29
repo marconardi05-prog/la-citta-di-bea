@@ -32,6 +32,7 @@ const FORME = [
   G => { G.at(0, 0, 0, 0, .9); G.lathe(0, -.12, -.24, [[.13, 0], [.15, .10], [.13, .26], [.12, .34]], '#c98a5a', 14); G.ball(0, -.07, .06, .15, '#c98a5a', 14, .72); G.ball(0, -.08, .26, .14, '#d89a68', 14, .66); G.box(0, -.18, .02, .30, .05, .84, '#fff3e0', { b: .02 }); for (let i = 0; i < 3; i++) G.rod([-.07, .05 - i * .03, -.06 + i * .09], [.07, .05 - i * .03, -.06 + i * .09], .013, '#ffffff', 5); G.up(); },
   G => { G.at(0, 0, 0, 0, 1, PI / 2); G.lathe(0, -.44, 0, [[.02, 0], [.15, .02], [.17, .08], [.17, .52], [.08, .66], [.065, .80], [.085, .82], [.085, .86]], '#9fe6cc', 16); G.lathe(0, .40, 0, [[.055, 0], [.06, .12], [.01, .13]], '#c98a5a', 10); G.lathe(0, -.30, 0, [[.10, 0], [.10, .34]], '#fff6dc', 10); G.up(); },
 ];
+export const forma3 = (G, i) => FORME[i](G);
 const pronti = new Map();
 export const pesce3 = i => { let g = pronti.get(i); if (!g) { const G = new Geo(); FORME[i](G); g = G.build(); g.userData.tieni = 1; pronti.set(i, g); } return g; };
 // chi nuota si piega: la coda va di qua e di là
