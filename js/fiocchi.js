@@ -48,6 +48,7 @@ export function luoghi(g) {
   const terra = (x, z, y = 1) => W.solids.top(x, z, y + .6, 1.2).h;
   su('giostra', 'nastro', -14, terra(-14, 55.2), 55.2, 0, { w: 2.3 }); su('giostra', 'nastro', -14, terra(-14, 44.8), 44.8, PI, { w: 2.3 });
   su('ruota', 'nastro', -34, .40, -20.75, 0, { w: 2.0 }); su('volante', 'nastro', -30.72, 0, -16.47, -.95, { w: 1.9 }); su('kart', 'nastro', -43.6, 0, 64.0, .35, { w: 2.3 }); su('monte', 'nastro', -28.35, terra(-28.35, -92.4), -92.4, PI / 2, { w: 2.4 });
+  su('maldive', 'nastro', -145.9, -.35, 38, PI / 2, { w: 1.9 });
   su('isola', 'nastro', PONTE.x, 0, PONTE.z0 - .45, PI, { w: PONTE.w * 2 - .3, alto: 4 });
   for (const p of PONTILI) { const [x, z] = p.w(-1.05, -1.15); su('barca', 'paletto', x, terra(x, z), z, p.ry + PI); }
   for (const o of g.fuori) { if (o.serra === 'pesca' && o.vx != null) { const a = Math.atan2(o.vx - o.x, o.vz - o.z); su('pesca', 'paletto', o.vx + cos(a) * .55 - sin(a) * .25, o.y, o.vz - sin(a) * .55 - cos(a) * .25, a + PI); } if (o.serra === 'cannocchiale') su('cannocchiale', 'paletto', o.x + .75, terra(o.x + .75, o.z + .2, o.y), o.z + .2, o.cry ?? 0); }

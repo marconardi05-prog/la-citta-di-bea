@@ -4,7 +4,7 @@ import * as T from 'three';
 import { lampade, U, LIFE, Geo, rng, clamp, lerp, ss, col, mixc, mat, propGeo, inst, molla } from './core.js';
 import { Motore, luce, LUCE, OMBRA, OMBRAVIVA, VIVA } from './motore.js';
 import { senna, vasche } from './acqua.js';
-import { mare, LARGO, COSTA } from './oceano.js';
+import { mare, LARGO, COSTA } from './acquamare.js';
 import { riviera } from './costa.js';
 import { pontili } from './barca.js';
 import { CORTILE, suolo, scavo, dMonte, sgombro, VUOTI, SGOMBRI, R, zr, wr, ISLE, isle, HILL, STAIRS, P, ST, along, dStreet, dRiver, BR, PONTE, CIO, bridgeY, H, inHill, suPontile, KART, dKart, ponteKart, riva, bordo, bordo0, capo, contorno, LATI, foce, PIAZZA } from './map.js';

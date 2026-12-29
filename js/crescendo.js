@@ -15,6 +15,7 @@ export const VOCI = {
   museo: v('citta', 75, 'Il Museo', 'foto', '#2f6fd0', 'Quadri da guardare, da ricomporre e da ricordare.'),
   ruota: v('citta', 85, 'La ruota panoramica', 'ruotona', '#8f6fd8', 'Fino in cima, dove si vede tutta la città.'),
   barca: v('citta', 110, 'La barchetta', 'barca', '#2f9fff', 'Giri sul fiume, regate, e cinque paperini da ritrovare.'),
+  maldive: v('citta', 115, 'L’idrovolante', 'aereo', '#1fb8d0', 'Vola alle Maldive Ampezzane: sabbia bianca, bagno e pesca.'),
   baita: v('citta', 120, 'La baita', 'neve', '#a8703a', 'La polenta, la stufa accesa e la neve quando la vuoi tu.'),
   bilbo: v('citta', 150, 'Il Bilbò', 'nota', '#c23af0', 'Luci, musica e una pista da ballo tutta per te.'),
   slurp: v('citta', 170, 'Slurp', 'tazza', '#e8663a', 'Cioccolata calda, il falò, e un turno dietro il bancone.'),

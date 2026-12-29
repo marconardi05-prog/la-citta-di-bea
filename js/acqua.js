@@ -3,7 +3,7 @@ import * as T from 'three';
 import { U, LIFE, RESA, clamp, ss, rng } from './core.js';
 import { LUCE } from './motore.js';
 import { FOCI, zr, wr, BR, dRiver } from './map.js';
-import { MARE_VAR, MARE_FN, COSTA } from './oceano.js';
+import { MARE_VAR, MARE_FN, COSTA } from './acquamare.js';
 const PI = Math.PI, TAU = PI * 2;
 export const LIV = -1.25; // il livello del fiume
 

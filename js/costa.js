@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { Geo, U, rng, clamp, lerp, ss, mixc } from './core.js';
 import { bordo, riva, contorno, dRiver, dMonte, profilo, FOCI, zr, wr, PONTE, CIO } from './map.js';
-import { MARE, onda, lungoCosta } from './oceano.js';
+import { MARE, onda, lungoCosta } from './acquamare.js';
 import * as Q from './spiaggia.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, W0 = '#fffaf2', ORO = '#ffc83d';
 // il giro della città: punti sul bordo del prato, con la direzione verso il mare
