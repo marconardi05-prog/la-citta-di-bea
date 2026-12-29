@@ -12,6 +12,8 @@ const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, W0 = '#fffaf0'
 export const care = () => { const c = S.care ||= {}; c.fame ??= .8; c.gioia ??= .8; c.energia ??= 1; c.pulita ??= .9; c.amore ??= 0; return c; };
 const passa = (c, ore, via) => { c.fame = clamp(c.fame - ore * (via ? .045 : .35)); c.gioia = clamp(c.gioia - ore * (via ? .03 : .22)); c.energia = clamp(c.energia + ore * (via ? .12 : -.30)); c.pulita = clamp(c.pulita - ore * (via ? .02 : .20)); };
 export const LIVELLI = [0, 8, 20, 36, 56, 80, 110, 150, 200, 260], NOMIL = ['Ci annusiamo', 'Compagne di merenda', 'Buone amiche', 'Amiche del cuore', 'Inseparabili', 'Anime di guscio', 'Una squadra', 'Due cuori, un basco', 'Per sempre', 'Leggenda della Senna'];
+// quello che le fa bene mangiare, anche fuori dal suo schermo: gr da 1 a 4, quanto è buono
+export function nutri(g, gr, che) { const c = care(), l = livello(), b = (k, n) => { c[k] = clamp(c[k] + n); }; b('fame', .12 + gr * .055); b('gioia', gr * .025); c.amore += .4 + gr * .35; c.t = Date.now(); S.n.merende = (S.n.merende || 0) + 1; if (livello() > l) { const n = livello(); g.gain(10 + n * 5, g.p.x, g.p.y + 1, g.p.z); setTimeout(() => g.ui.big(NOMIL[n], `${10 + n * 5} stelline`, 2600), 300); } save(); g.emit('merenda', che); }
 export const livello = () => { const a = care().amore; let l = 0; while (l < 9 && a >= LIVELLI[l + 1]) l++; return l; };
 export const TRUCCHI = [['saluto', 'Saluta', 0], ['giro', 'Giravolta', 1], ['capriola', 'Capriola', 2], ['salto', 'Molla', 3], ['guscio', 'Trottola', 4], ['cuore', 'Cuorone', 5], ['volo', 'Razzo', 7]];
 const NOMI4 = [['fame', 'Pancia', 'gnam', '#ff9a4a'], ['gioia', 'Gioia', 'cuore', '#ff6f91'], ['energia', 'Energia', 'letto', '#7f8cf0'], ['pulita', 'Pulizia', 'goccia', '#4fb8f0']];
@@ -68,7 +70,7 @@ export function apri(g, o = {}) {
   // ---- merenda
   function merende() {
     modo = 'merenda'; giu.className = 'curagiu vassoio'; giu.innerHTML = ''; giu.append(indietro()); const L = el('div', 'cibi'); giu.append(L); const ks = Object.keys(CIBI).filter(k => S.food[k] > 0).sort((a, b) => CIBI[b].g - CIBI[a].g); const una = (k, a, n) => { const b = el('button', 'cibo', '<span></span><small></small>'), f = b.querySelector('span'); b.setAttribute('aria-label', a.n); b.querySelector('small').textContent = n; b.onclick = () => { if (mangia) return; dai(k, a, b); }; L.append(b); setTimeout(() => { if (f.isConnected) f.append(figurina(g, { id: 'cibo:' + k, t: 'cibo', k, ...a })); }, 20); return b; };
-    una('trifoglio', TRIFOGLIO, 'fresco'); for (const k of ks) una(k, CIBI[k], '×' + S.food[k]); if (!ks.length) parla('Il cestino è vuoto, ma il trifoglio non finisce mai. Nelle botteghe c’è il resto.'); else if (c.fame < .4) parla(giro('famec', ['Finalmente! Cioè: che gentile.', 'Tutto quello che c’è, per favore.', 'Io apro la bocca, tu fai il resto.']));
+    una('trifoglio', TRIFOGLIO, 'fresco'); for (const k of ks) una(k, CIBI[k], '×' + S.food[k]); if (!ks.length) parla('Nello zainetto non c’è niente per me. Per fortuna il trifoglio non finisce mai.'); else if (c.fame < .4) parla(giro('famec', ['Finalmente! Cioè: che gentile.', 'Tutto quello che c’è, per favore.', 'Io apro la bocca, tu fai il resto.']));
   }
   let mangia = null; function dai(k, a, b) {
     if (c.fame > .985) { parla(giro('piena', ['Sono piena come un macaron. Dopo. Tra un pochino.', 'Se mangio ancora, rotolo. E poi mi devi riportare a casa.', 'Lo tengo da parte? Nel guscio c’è posto.'])); q.sad = 0; scuoti = .8; sfx.no(); return; }

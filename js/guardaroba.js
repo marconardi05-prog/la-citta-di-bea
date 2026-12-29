@@ -4,11 +4,12 @@ import { clamp, lerp } from './core.js';
 import { SIGNS } from './house.js';
 import { BASCHI, BERRETTI, LANA, CAPPOTTI, SPILLE, PROFUMI, PERTARTA, MERCE, figurina, indossa, addosso, mio, DALCHIANTI, DASLURP, MAGICI } from './compra.js';
 import { angolo } from './cura.js';
+import { ZAINI } from './zainetto.js';
 import { VOCI } from './crescendo.js';
 import { IC, el } from './ui.js';
 import { sfx, seq } from './audio.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, ss = k => k * k * (3 - 2 * k), V = new T.Vector3();
-const REP = [['Baschi', 'stella', BASCHI], ['Cappotti', 'abito', CAPPOTTI], ['Lana', 'gomitolo', [...BERRETTI, ...LANA]], ['Spille', 'fiore', SPILLE], ['Tarta', 'tarta', PERTARTA], ['Scie', 'onde', PROFUMI], ['Magie', 'stella', MAGICI]];
+const REP = [['Baschi', 'stella', BASCHI], ['Cappotti', 'abito', CAPPOTTI], ['Lana', 'gomitolo', [...BERRETTI, ...LANA]], ['Spille', 'fiore', SPILLE], ['Zaini', 'zaino', ZAINI], ['Tarta', 'tarta', PERTARTA], ['Scie', 'onde', PROFUMI], ['Magie', 'stella', MAGICI]];
 const SIM = { 'cappotto:stelle': 'cappotto', 'testa:corona': 'corona', 'dorso:ali': 'ali', 'dorso:mantello': 'mantello' }, costa = a => a.p || VOCI[SIM[a.id]]?.p;
 const dove = a => { if (SIM[a.id]) return 'Mago Sim'; if (DALCHIANTI(a)) return 'Al Chianti'; if (DASLURP(a)) return 'Slurp'; const k = MERCE.findIndex(L => L.some(x => x.id === a.id)); return k === 16 ? 'Canale d’Agordo' : k >= 0 ? SIGNS[k] : 'in bottega'; };
 export function guardaroba(g, o = {}) {

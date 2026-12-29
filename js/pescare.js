@@ -8,7 +8,7 @@ import { PESCI } from './giochi4.js';
 import { S, save } from './save.js';
 import { sfx, note, seq } from './audio.js';
 import { IC, el } from './ui.js';
-import { metti, valePesce, cesto, PIENO } from './merce.js';
+import { metti, valePesce, cista } from './merce.js';
 import { pesce } from './richieste.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, hypot, random } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, exp = (k, dt) => 1 - Math.exp(-k * dt);
 const PESO = [.9, 9, 5, 2.2, .5], SPR = ['#ffffff', '#dff7ff', '#b9ecff'], NUOVO = [2, 4, 8, 14, 30];
@@ -42,8 +42,8 @@ export function pescare(g, o) {
   // ---------------------------------------------------------------- preso!
   function mostra() {
     const q = chi, p = PESCI[q.i], v = S.fish[q.i], nuovo = v == null, rec = !nuovo && q.cm > v; if (nuovo || rec) S.fish[q.i] = q.cm; S.n.pescati = presi() + 1; save(); const ric = pesce() === q.i; let n = nuovo ? NUOVO[p.r] : 0; if (n) g.gain(n, g.p.x, g.p.y + 1.2, g.p.z); else g.guadagna('pesca', rec ? 3 : 1, g.p.x, g.p.y + 1.2, g.p.z, 14); g.emit('pesca', q.i); seq(nuovo ? [67, 71, 74, 79, 83] : [67, 72, 76], .09, .16); H.joy = 1.2; g.pet.joy = 1.6; g.fx.burst(g.p.x, g.p.y + 1.1, g.p.z, nuovo ? 34 : 16, ['#ffd76a', '#ffffff', '#ffb3cf', '#bff0e0'], 2.6, .22, 1, 3);
-    const K = document.createElement('canvas'), k = K.getContext('2d'); K.width = 260; K.height = 170; k.translate(130, 88); k.scale(78, 78); p.d(k); carta = el('div', 'pesk'); const tag = nuovo ? '<em>Nuovo</em>' : rec ? '<em class="r">Record</em>' : '', cose = p.r === 0 || q.i === 13; const pieno = cesto().length >= PIENO; carta.append(K, el('b', '', p.n), el('span', '', `${q.cm} cm${tag}`)); const riga = el('div', 'pesr'), chiudi = () => { carta?.remove(); carta = null; };
-    const tieni = el('button', 'bt', 'Tieni', () => { metti({ t: 'pesce', i: q.i, cm: q.cm, n: p.n, q: q.k > .66 ? 3 : q.k > .3 ? 2 : 1, v: valePesce(p.r, q.k) }); chiudi(); if (CE && q.m) { q.m.getWorldPosition(V); CE.salta(q.i, q.s, V, both); nasce(q); meta(q); chi = null; } else sfx.pop(); vai('riposa'); }), libera = el('button', 'bt lieve', cose ? 'Lascia' : 'Libera', () => { chiudi(); S.n.liberi = (S.n.liberi || 0) + 1; save(); g.emit('libero', q.i); vai('libera'); });
+    const K = document.createElement('canvas'), k = K.getContext('2d'); K.width = 260; K.height = 170; k.translate(130, 88); k.scale(78, 78); p.d(k); carta = el('div', 'pesk'); const tag = nuovo ? '<em>Nuovo</em>' : rec ? '<em class="r">Record</em>' : '', cose = p.r === 0 || q.i === 13; const pieno = !cista({ t: 'pesce', i: q.i }); carta.append(K, el('b', '', p.n), el('span', '', `${q.cm} cm${tag}`)); const riga = el('div', 'pesr'), chiudi = () => { carta?.remove(); carta = null; };
+    const tieni = el('button', 'bt', 'Tieni', () => { S.cesta = 1; metti({ t: 'pesce', i: q.i, cm: q.cm, n: p.n, q: q.k > .66 ? 3 : q.k > .3 ? 2 : 1, v: valePesce(p.r, q.k) }); chiudi(); if (CE && q.m) { q.m.getWorldPosition(V); CE.salta(q.i, q.s, V, both); nasce(q); meta(q); chi = null; } else sfx.pop(); vai('riposa'); }), libera = el('button', 'bt lieve', cose ? 'Lascia' : 'Libera', () => { chiudi(); S.n.liberi = (S.n.liberi || 0) + 1; save(); g.emit('libero', q.i); vai('libera'); });
     if (ric) { chiudi(); carta = el('div', 'pesk'); carta.append(K, el('b', '', p.n), el('span', '', `${q.cm} cm${tag}`)); riga.append(el('button', 'bt', 'Per Zio Amo', () => { chiudi(); vai('riposa'); o.consegna?.(q); }), libera); } else if (pieno) { carta.append(el('small', '', 'Il cesto è pieno: portalo a Matteo.')); riga.append(libera); } else riga.append(tieni, libera); carta.append(riga); D.append(carta); requestAnimationFrame(() => carta?.classList.add('on'));
   }
   // ---------------------------------------------------------------- un passo

@@ -2,7 +2,7 @@
 // Lo porta al braccio; se nuota lo lascia a riva, se si siede lo posa accanto, in casa lo mette vicino ai fornelli, e in viaggio sta nel bagagliaio.
 import * as T from 'three';
 import { Geo, clamp, lerp, col } from './core.js';
-import { S } from './save.js';
+import { S, save } from './save.js';
 import { cesto } from './merce.js';
 import { forma3, pesce3 } from './pesci.js';
 import { conchiglia } from './spiaggia.js';
@@ -43,10 +43,12 @@ function dentro(L) {
 let FORMA = null;
 export class Cestino {
   constructor(g) { this.g = g; this.o = new T.Group(); this.o.name = 'cestino'; this.o.rotation.order = 'YXZ'; this.v = new T.Vector3(); this.da = new T.Vector3(); this.st = 'niente'; this.firma = ''; this.c = null; this.b = null; this.asc = new T.Vector3(); this.pend = [0, 0, 0, 0]; this.secco = null; this.t = 0; this.mo = 0; this.og = 1; }
-  pieno() { return cesto().length > 0; }
+  pieno() { return this.roba().length > 0; }
+  // dall'isola a casa i pesci e i braccialetti viaggiano nel cesto; quando lei esce di nuovo stanno già nello zainetto
+  roba() { return S.cesta ? cesto().filter(m => m.t !== 'piatto') : []; }
   // il disegno si rifà solo quando cambia quello che c'è dentro
   riempi() {
-    const mo = this.g.W.motore, L = cesto(), f = L.length + (L.length ? JSON.stringify(L.slice(-8).map(m => [m.t, m.i ?? m.r, m.cm || m.q])) : ''); if (!this.b) { FORMA ||= vimini().build({ tieni: 1 }); this.b = mo.mobile(FORMA, 'both', this.o); this.b.castShadow = true; }
+    const mo = this.g.W.motore, L = this.roba(), f = L.length + (L.length ? JSON.stringify(L.slice(-8).map(m => [m.t, m.i ?? m.r, m.cm || m.q])) : ''); if (!this.b) { FORMA ||= vimini().build({ tieni: 1 }); this.b = mo.mobile(FORMA, 'both', this.o); this.b.castShadow = true; }
     if (f === this.firma) return; this.firma = f; if (this.c) mo.togli(this.c); this.c = null; if (L.length) { this.c = mo.mobile(dentro(L).build(), 'both', this.o); this.c.castShadow = true; } mo.pr = 0;
   }
   padre(p) { if (this.o.parent !== p) p.add(this.o); }
@@ -74,17 +76,17 @@ export class Cestino {
   // un pesce che salta dentro
   salta(i, s, da, m) { const g = this.g, q = this.pesce = { o: new T.Mesh(pesce3(i), m), t: 0, da: da.clone(), s }; q.o.rotation.order = 'YXZ'; q.o.frustumCulled = false; this.mondo().add(q.o); this.aspetta = 1; }
   upd(dt, t) {
-    const g = this.g, H1 = g.hero, L = cesto().length, o = this.o; if (this.pesce) { const q = this.pesce; q.t += dt; const k = clamp(q.t / .55), a = this.qui(this.v); q.o.position.set(lerp(q.da.x, a.x, k), lerp(q.da.y, a.y + .10, k) + sin(k * PI) * .45, lerp(q.da.z, a.z, k)); q.o.rotation.set(lerp(-.8, 1.5, k), q.t * 5, 0); q.o.scale.setScalar(lerp(q.s, .20, k)); if (k >= 1) { q.o.removeFromParent(); this.pesce = null; this.aspetta = 0; this.mo = 1; sfx.pop(); g.fx.burst(a.x, a.y + .15, a.z, 7, ['#ffffff', '#c9f4ff'], .9, .10, .5, 3); } }
+    const g = this.g, H1 = g.hero, L = this.roba().length, o = this.o; if (this.pesce) { const q = this.pesce; q.t += dt; const k = clamp(q.t / .55), a = this.qui(this.v); q.o.position.set(lerp(q.da.x, a.x, k), lerp(q.da.y, a.y + .10, k) + sin(k * PI) * .45, lerp(q.da.z, a.z, k)); q.o.rotation.set(lerp(-.8, 1.5, k), q.t * 5, 0); q.o.scale.setScalar(lerp(q.s, .20, k)); if (k >= 1) { q.o.removeFromParent(); this.pesce = null; this.aspetta = 0; this.mo = 1; sfx.pop(); g.fx.burst(a.x, a.y + .15, a.z, 7, ['#ffffff', '#c9f4ff'], .9, .10, .5, 3); } }
     this.mo = max(0, this.mo - dt * 2.6); if (!this.aspetta && (L || this.st !== 'niente')) this.riempi();
     if (this.st === 'volo') { const V = this.volo; V.t += dt; const k = clamp(V.t / V.dur), e = k * k * (3 - 2 * k), [x, y, z, ry = 0, s = 1.16] = V.dove(); H1.cesta = 0; this.posa(lerp(this.da.x, x, e), lerp(this.da.y, y, e) + sin(k * PI) * V.alto, lerp(this.da.z, z, e), ry, lerp(V.s0, s, e)); if (k >= 1) { this.st = V.n; this.volo = null; this.dov = [x, y, z, ry, s]; this.poi?.(); this.poi = null; if (V.n !== 'braccio') sfx.land?.(); } return; }
     if (g.nuota) { /* a riva resta dov'era l'ultimo passo all'asciutto */ } else if (g.ground && !g.ride && !g.cine) { this.secco ||= []; const a = this.accanto(); this.secco = a; }
     // che cosa deve fare adesso
     const cu = this.st === 'casa'; if (this.st === 'aereo' || this.st === 'pesca') { if (this.st === 'pesca') { const [x, y, z, ry] = this.dov; this.posa(x, y, z, ry, 1.16 * (1 + .10 * sin(this.mo * PI))); if (!g.cine) this.st = L ? 'riva' : 'niente'; } return; }
     if (!L) { if (this.st !== 'niente') { this.st = 'niente'; o.visible = false; } H1.cesta = 0; return; }
-    const In = g.inside, cambio = this.dentro !== In; this.dentro = In; if (cambio) { this.st = 'braccio'; }
+    const In = g.inside, cambio = this.dentro !== In; this.dentro = In; if (cambio) { if (cu) { S.cesta = 0; save(); this.st = 'niente'; o.visible = false; H1.cesta = 0; return; } this.st = 'braccio'; }
     this.t -= dt; if (In && In === g.mobilia?.casa && !g.cine && !g.act && (this.st === 'braccio' || cu) && this.t < 0) { this.t = .4; const f = this.fornelli(); if (this.st === 'braccio' && f && f.d < 1.7) { this.va(() => [f.x, f.y, f.z, f.ry], 'casa', .45, .22); return; } if (cu) { if (!f) this.st = 'braccio'; else if (hypot(f.x - this.dov[0], f.z - this.dov[2]) > .05) { this.dov = [f.x, f.y, f.z, f.ry, 1.16]; } } }
     if (cu) { this.posa(...this.dov); H1.cesta = 0; return; }
-    const giu = g.nuota || g.act; if (giu && this.st === 'braccio') { const a = g.nuota ? this.secco || this.accanto() : this.accanto(g.act ? -.62 : -.36, .30); this.va(() => [...a, g.head], 'riva', .4, .2); return; }
+    const giu = g.nuota || g.act || g.zainoSi?.() === false; if (giu && this.st === 'braccio') { const a = g.nuota ? this.secco || this.accanto() : this.accanto(g.act ? -.62 : -.36, .30); this.va(() => [...a, g.head], 'riva', .4, .2); return; }
     if (this.st === 'riva') { H1.cesta = 0; if (giu || g.cine) { this.posa(...this.dov); return; } const a = this.qui(this.v); if (hypot(a.x - g.p.x, a.z - g.p.z) > 3.2) { /* se è rimasto lontano, lo riporta la tartarughina */ this.posa(g.pp.x, g.pp.y - .2, g.pp.z); } this.va(() => { const h = g.head, p = g.p; return [p.x - cos(h) * .20 + sin(h) * .08, p.y + .16, p.z + sin(h) * .20 + cos(h) * .08, h, 1]; }, 'braccio', .42, .25); return; }
     // al braccio: segue Bea e dondola
     this.st = 'braccio'; const vede = !g.ride && !(H1.siede > .2) && !(H1.nuota > .1) && !H1.regge && !H1.vassoi; H1.cesta = vede ? 1 : 0; if (o.parent !== H1.body) { H1.body.add(o); o.scale.setScalar(1); } o.visible = vede; const w = H1.cs || 0, P = this.pend, sp = g.spd || 0, ph = H1.ph || 0, go = clamp(sp / 3), bx = sin(ph) * .16 * go + clamp(-sp * .035, -.22, 0), bz = cos(ph) * .07 * go; P[2] += ((bx - P[0]) * 120 - P[2] * 10) * min(dt, .033); P[3] += ((bz - P[1]) * 120 - P[3] * 10) * min(dt, .033); P[0] += P[2] * min(dt, .033); P[1] += P[3] * min(dt, .033);
