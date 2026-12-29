@@ -4,7 +4,7 @@ import { clamp } from './core.js';
 import { AZIONI } from './interni.js';
 import { siediti } from './sedute.js';
 import { NOI } from './noi.js';
-import { buoni, cucina } from './cucinare.js';
+import { cucina } from './cucinare.js';
 import { S, save, today } from './save.js';
 import { sfx, seq, note } from './audio.js';
 
@@ -45,7 +45,7 @@ export function setup(g) {
     libreria: { icon: 'libro', label: 'Prendi un libro', r: .95, fn: (g, r, q) => { sfx.petal(); const [t, x] = giro('libri', LIBRI); S.n.libri = (S.n.libri || 0) + 1; g.emit('libro'); g.ui.talk([[{ ...LIBRO, name: t }, x]]); } },
     camino: { icon: 'fuoco', label: 'Scaldati', r: 1.05, fn: (g, r, q) => { sfx.scoppietta(12); gioia(g, 1.8); for (let i = 0; i < 16; i++) g.fx.add(q.x + (Math.random() - .5) * .5, .45, q.z + Math.cos(q.ry) * .2, (Math.random() - .5) * .3, .9 + Math.random() * .8, 0, ['#ffb84a', '#ff7a3a', '#ffe27a'][i % 3], .09, 1.3, -.1); pet(g, giro('fuoco', ['Le castagne sono quasi pronte. O forse era una nocciola.', 'Che bel calduccio. Il mio guscio fa le fusa.', 'Raccontami una storia. Una con il lieto fine e molti biscotti.', 'Il fuoco dice «crac». Io gli credo.'])); } },
     stube: { icon: 'fuoco', label: 'Scaldati le mani', r: 1.1, fn: (g, r, q) => { sfx.scoppietta(8); gioia(g, 1.6); pet(g, giro('stube', ['La stube è come un abbraccio di ceramica.', 'Dopo la neve, qui dentro si sta come dentro una cioccolata.', 'Posso dormire là sopra? I gatti lo fanno.'])); bur(g, q, 1.3, 10, ['#ffb84a', '#ffe27a', '#ffffff']); } },
-    cucina: { icon: 'gnam', label: 'Cucina', r: 1.0, fn: (g, r, q) => { if (buoni().length) return cucina(g, r, q); sfx.scoppietta(5); const L = [['fragola', 'fragole con lo zucchero'], ['croissant', 'un croissant che sembra una luna'], ['macaron', 'un macaron storto ma buonissimo']], f = L[Math.random() * 3 | 0]; bur(g, q, 1.1, 14); if (unaAlGiorno('cuc' + (r.id || ''))) { S.food[f[0]] = (S.food[f[0]] || 0) + 1; save(); g.hero.joy = 1.6; g.ui.toast('Hai preparato ' + f[1], 'gnam'); } else pet(g, giro('cucina', ['Il cesto è vuoto. I pesci si pescano alle Maldive Ampezzane.', 'Senza pesci cucino io. Cioè: niente.', 'Un pesce fresco, e questa padella diventa felice.'])); } },
+    cucina: { icon: 'gnam', label: 'Cucina', r: 1.0, fn: (g, r, q) => { if (g.mobilia?.casa === r) return cucina(g, r, q); sfx.scoppietta(5); const L = [['fragola', 'fragole con lo zucchero'], ['croissant', 'un croissant che sembra una luna'], ['macaron', 'un macaron storto ma buonissimo']], f = L[Math.random() * 3 | 0]; bur(g, q, 1.1, 14); if (unaAlGiorno('cuc' + (r.id || ''))) { S.food[f[0]] = (S.food[f[0]] || 0) + 1; save(); g.hero.joy = 1.6; g.ui.toast('Hai preparato ' + f[1], 'gnam'); } else pet(g, giro('cucina', ['Per oggi qui abbiamo cucinato. Lasciamo qualcosa anche a loro.', 'La cucina bella, quella dove ci si sporca, è a casa nostra.'])); } },
     frigo: { icon: 'gnam', label: 'Apri il frigo', r: .85, fn: (g, r) => { sfx.maniglia(); const x = giro('frigo', FRIGO); if (unaAlGiorno('fri' + (r.id || ''))) { S.food.fragola = (S.food.fragola || 0) + 1; save(); g.ui.toast('Una fragola per la tartarughina', 'fragola'); } g.ui.talk([['pet', x]]); } },
     specchio: { icon: 'cuore', label: 'Guardati allo specchio', r: .9, fn: (g, r, q) => { g.hero.joy = 2; bur(g, q, 1.1, 14, cuo); sfx.star(); g.ui.talk([['pet', giro('specchio', SPECCHIO)]]); } },
     armadio: { icon: 'abito', label: 'Apri l’armadio', r: 1.0, fn: () => { sfx.cigola(1); g.ui.talk([['pet', giro('armadio', ARMADIO)]]); } },
