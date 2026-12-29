@@ -18,6 +18,7 @@ import { decorate } from './decor.js';
 import { ruota } from './giostre.js';
 import { albero, siepe, cespuglio, lampione } from './flora.js';
 import { costruisci as piazza } from './piazza.js';
+import { mercato } from './bancarelle.js';
 import { costruisci as parchi } from './parchi.js';
 import { Podere, Prato, portaDiBea } from './podere.js';
 const PI = Math.PI, TAU = PI * 2, S3 = 310;
@@ -80,7 +81,7 @@ export async function buildWorld(scena, Q, base = '', tick = () => {}) {
     for (const q of [...BOTTEGHE_B, ...CASE_B]) q.casa = place({ px: q.x, pz: q.z, ry: q.ry, w: q.spec.w, d: q.spec.d, prima: q.prima }, q.y || 0, q.spec); const h = CASA_BEA; H1.push(rect(h.x, h.z, h.ry, h.spec.w, h.spec.d)); W.doors.push(portaDiBea(W.doors.length, h.spec)); /* la casa di Bea cresce: sta in podere.js */ }
   await tick('Accendo i forni delle boulangerie', .45);
   // ------------------------------------------------ la piazza: fontana, mosaico, alberi, festoni, chioschi
-  piazza(W, mo, Geo, { C, H1, rect }); viale(W, mo, Geo); await tick('Riempio la fontana della tartarughina', .48); parchi(W, mo, Geo, { C }); await tick('Chiamo le paperelle al laghetto', .49);
+  piazza(W, mo, Geo, { C, H1, rect }); mercato(W, mo, Geo, { C }); viale(W, mo, Geo); await tick('Riempio la fontana della tartarughina', .48); parchi(W, mo, Geo, { C }); await tick('Chiamo le paperelle al laghetto', .49);
   // ------------------------------------------------ monumenti
   for (const k in M) { const G = new Geo(); M[k](G, C, W); mo.fisso(G); if (O[k]) { const g = new Geo(); O[k](g, C, W); mo.fisso(g); } await tick('Innalzo i monumenti', .5); } for (const k in O) if (!M[k]) { const g = new Geo(); O[k](g, C, W); mo.fisso(g); } { const g = new Geo(); ponti(g); mo.fisso(g); }
   { W.waterMat = vasche(scene, W.pool);
