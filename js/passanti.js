@@ -8,6 +8,7 @@ import { PIAZZA } from './map.js';
 import { U } from './core.js';
 import { GENTE, stato, voglia, mancia, vendi, diceSi, diceNo, richiesta, chiede, accontenta, adesso, passa } from './banchetto.js';
 import { fumetto } from './fumetti.js';
+import { CIAO } from './chiacchiere.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, hypot, atan2, min, max, abs, random } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, V = new T.Vector3();
 // l'aspetto di un vicino, lo stesso che ha dentro casa sua
 export const aspetto = j => { const A = casa(j), [k, cap, manti] = TUTTE[A.k].chi, mt = manti[A.v % manti.length], c = TUTTE[A.k].pal[A.v % TUTTE[A.k].pal.length][8]; return { nome: A.nome, k, cap, seme: [1, 3, 5, 7, 2, 4][A.v], s: k === 'papera' ? 1.85 : 1.62, opt: { hat: false, coat: mt, scarf: true, scarfC: c, hatC: c }, extra: TUTTE[A.k].extra }; };
@@ -24,7 +25,7 @@ const mazzo = {}, prossimo = k => { const M = mazzo[k]?.length ? mazzo[k] : mazz
 
 export class Passanti {
   constructor(g, M) {
-    this.g = g; this.M = M; this.tutti = Object.keys(GENTE).map(Number).map((j, i) => { const a = new Abitante(g, { ...aspetto(j), id: 'pass' + j, x: PIAZZA.x, y: 0, z: PIAZZA.z, muto: 1 }); g.W.ombrosi.splice(g.W.ombrosi.indexOf(a.o), 1); a.o.visible = false; a.j = j; a.v = .82 + (i * 7 % 5) * .07; a.passi = dt => this.muovi(a, dt); return a; });
+    this.g = g; this.M = M; this.tutti = Object.keys(GENTE).map(Number).map((j, i) => { const a = new Abitante(g, { ...aspetto(j), id: 'pass' + j, x: PIAZZA.x, y: 0, z: PIAZZA.z, muto: 1 }); g.W.ombrosi.splice(g.W.ombrosi.indexOf(a.o), 1); a.o.visible = false; a.j = j; a.v = .82 + (i * 7 % 5) * .07; a.saluti = CIAO[j]; a.passi = dt => a.giro ? a.giro.muovi(a, dt) : this.muovi(a, dt); return a; });
     this.fuori = []; this.t = 0; this.visita = 6; g.ups.push(dt => this.passo(dt));
   }
   // quanti ce ne sono in giro: di giorno di più, la sera pochi
@@ -58,6 +59,6 @@ export class Passanti {
   passo(dt) {
     this.t += dt; if (!this.vicina()) { for (const a of this.fuori) a.o.visible = false; this.fuori.length = 0; if (this.t > 5) { this.t = 0; if (passa()) this.M.rifai(); } return; } adesso();
     for (let i = this.fuori.length - 1; i >= 0; i--) { const a = this.fuori[i]; if (a.st === 'fuori' && !this.visto(a.x, a.z)) { a.o.visible = false; this.fuori.splice(i, 1); } }
-    const primo = !this.fuori.length; if (this.fuori.length < this.quanti() && (primo || (this.visita -= dt) < 0)) { this.visita = 5 + random() * 6; const L = this.tutti.filter(a => !this.fuori.includes(a)), r = richiesta(), su = r && stato().L.some(chiede) && L.find(a => a.j === r.j); if (primo) for (let n = 0; n < 3; n++) this.entra(L.splice(random() * L.length | 0, 1)[0], 1); else this.entra(su || L[random() * L.length | 0]); }
+    const primo = !this.fuori.length; if (this.fuori.length < this.quanti() && (primo || (this.visita -= dt) < 0)) { this.visita = 5 + random() * 6; const L = this.tutti.filter(a => !this.fuori.includes(a) && !a.giro); if (!L.length) return; const r = richiesta(), su = r && stato().L.some(chiede) && L.find(a => a.j === r.j); if (primo) for (let n = 0; n < 3; n++) this.entra(L.splice(random() * L.length | 0, 1)[0], 1); else this.entra(su || L[random() * L.length | 0]); }
   }
 }

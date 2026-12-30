@@ -60,6 +60,8 @@ const FS = `varying vec3 vP; varying vec3 vC; uniform vec3 uS, cA, cB, cC, cD, c
 let alone, raggio; const sfuma = f => { const k = document.createElement('canvas'); k.width = k.height = 128; f(k.getContext('2d')); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; return t; };
 const ALO = () => alone ||= sfuma(c => { const g = c.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(255,226,150,.85)'); g.addColorStop(.35, 'rgba(255,206,130,.38)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }), RAG = () => raggio ||= sfuma(c => { for (let y = 0; y < 128; y++) { const a = (y / 127) ** 1.5, g = c.createLinearGradient(0, 0, 128, 0); for (const [p, k] of [[0, 0], [.22, .55], [.5, 1], [.78, .55], [1, 0]]) g.addColorStop(p, `rgba(255,214,130,${(k * a * .85).toFixed(3)})`); c.fillStyle = g; c.fillRect(0, y, 128, 1); } });
 
+// la porta di una casa o di una bottega, com'è disegnata nella città
+export const anta = (d, dietro) => ({ x: d.fx, y: d.y, z: d.fz, ry: d.ry, c: d.c, seme: d.i, fondo: dietro, stile: d.stile || 'casa', ...(d.w ? { w: d.w, h: d.h } : {}) });
 const COPIE = new Map();
 export class Porta {
   // o: { x, y, z, ry, w, h, c (colore), stile: 'casa' | 'museo', fondo: 'casa' | 'bottega' | texture, seme, fissa }

@@ -40,7 +40,9 @@ export const viso = (k, c, cap) => {
   if (k === 'orso' && z) s = s.replace(/(<circle c[^>]*cy="15" r="8" fill=")[^"]*/g, '$1' + z).split('#ffb0a8').join('#6a5a7a').replace('<ellipse cx="20.5"', `<g fill="${z}"><ellipse cx="19.500" cy="33.500" rx="8" ry="9.500" transform="rotate(24 19.500 33.500)"/><ellipse cx="44.500" cy="33.500" rx="8" ry="9.500" transform="rotate(-24 44.500 33.500)"/></g><ellipse cx="20.5"`);
   if (a && k !== 'piccione' && k !== 'papera' && chiaro(a)) s = s.split(`fill="${a}"`).join(`fill="${a}" stroke="#dfcabd" stroke-width="1.600"`);
   if (k === 'piccione' && cap) s = s.replace(/<ellipse cx="28" cy="14"[^>]*>/, '').replace(/<path d="M27 8l-1-4"[^>]*>/, ''); return cap && SOPRA[cap] ? s.replace('</svg>', SOPRA[cap] + '</svg>') : s; };
-let SEGNO;
+let SEGNO, OMBRA;
+// l'ombra morbida sotto ai piedi: un disco sfumato, uguale per tutti
+const ombra = () => OMBRA ||= (() => { const k = document.createElement('canvas'); k.width = k.height = 64; const c = k.getContext('2d'), s = c.createRadialGradient(32, 32, 2, 32, 32, 31); s.addColorStop(0, 'rgba(40,16,26,.60)'); s.addColorStop(.45, 'rgba(40,16,26,.36)'); s.addColorStop(1, 'rgba(40,16,26,0)'); c.fillStyle = s; c.fillRect(0, 0, 64, 64); const g = new T.PlaneGeometry(.62, .54); g.rotateX(-PI / 2); return [g, new T.MeshBasicMaterial({ map: new T.CanvasTexture(k), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })]; })();
 // chi ha qualcosa da proporre si presenta prima col suo pulsante, poi saluta
 const o_ = a => !a.fn || a.subito || S.n['ab:' + a.id];
 export class Abitante {
@@ -49,6 +51,7 @@ export class Abitante {
     Object.assign(this, { s: 1.3, r: 2.0, ry: 0, y: 0, seme: 0, opt: {}, frasi: [], w: Math.random() * 9, salto: 0, d: 99 }, o); this.g = g; const mo = g.W.motore, R = this.o = new T.Group(); this.ry0 = this.ry; R.position.set(this.x, this.y, this.z); R.scale.setScalar(this.s); R.rotation.y = this.ry; (o.mondo || g.world).add(R); if (!o.mondo) (g.W.ombrosi ||= []).push(R);
     const m = this.m = mo.mobile(animal(this.k, this.seme, { ...(this.cap ? { hat: false } : {}), ...this.opt }), 'both', R); if (this.cap) { const G = new Geo(); CAPPELLO[this.cap](G, this.capC); const h = TESTA[this.k], c = mo.mobile(G.build(), 'both', m); c.position.set(h[0], h[1], h[2]); c.scale.setScalar(h[3]); c.rotation.set(-.06, 0, -.10); } if (o.extra) { const G = new Geo(); o.extra(G); mo.mobile(G.build(), 'both', m); }
     if (o.novita) { SEGNO ||= (() => { const G = new Geo(); G.lit(1, () => G.shape('stella', { oro: '#ffc83d' }, 0, 0, 0, .34)); return G.build(); })(); this.segno = mo.mobile(SEGNO, 'both', R); this.segno.position.y = { gatto: .92, papera: .70, piccione: .86, marmotta: .90, orso: 1.0, volpe: .98, coniglio: 1.06 }[this.k]; }
+    { const [q, w] = ombra(); this.om = new T.Mesh(q, w); this.om.position.y = .012; this.om.renderOrder = 1; R.add(this.om); }
     this.chi = { face: viso(this.k, manto(this.k, this.seme, { ...(this.cap ? { hat: false } : {}), ...this.opt }), this.cap), name: this.nome }; this.subito = o.subito; this.saluti = o.saluti || (o.fn ? null : o.frasi); this.cosa = o.muto || !o.fn ? null : g.thing({ x: this.x, y: this.y, z: this.z, r: this.r, icon: o.icon || 'parla', label: o.label || 'Parla ' + con('con', this.nome), when: o.when, fn: () => this.parla() });
     const L = g.abitanti ||= []; L.push(this); if (L.length === 1) g.ups.push((dt, t) => { for (const a of g.abitanti) a.passo(dt, t); });
   }
