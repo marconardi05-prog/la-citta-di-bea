@@ -28,7 +28,7 @@ const DETTI = [[6, ['Ci sono io! Tu dimmi solo dove andare.', 'Seconda volta? Al
 export function volo(g, vinto, perso) {
   const mo = g.W.motore, { ui, fx } = g, L = lunga(), P = new T.Vector3(), D = new T.Vector3(), Q = new T.Vector3(), E = new T.Vector3(), O = new T.Vector3(), Z = new T.Vector3(), M4 = new T.Matrix4();
   const mat = {}, luce = c => mat[c] ||= new T.MeshStandardMaterial({ vertexColors: true, color: c, roughness: .32, emissive: c, emissiveIntensity: .42 });
-  let R = [], cu = null, sc = null, s = 0, v = 0, x = 0, y = 0, vx = 0, vy = 0, k = 0, presi = 0, fila = 0, basso = 0, detto = 0, t0 = 0, mosso = 0, rollio = 0, fine = 0, apre = 0, vivo = 0, n0 = S.n.volo || 0, bat = 0;
+  let R = [], cu = null, sc = null, s = 0, v = 0, x = 0, y = 0, vx = 0, vy = 0, k = 0, presi = 0, fila = 0, basso = 0, detto = 0, t0 = 0, mosso = 0, rollio = 0, fine = 0, apre = 0, n0 = S.n.volo || 0, bat = 0;
   const NS = 26, metti = (m, a, b) => { punto(a.s, P, D); sposta(P, D, a.x, a.y); m.position.copy(P); m.rotation.set(-Math.asin(clamp(D.y, -.9, .9)) * .6, Math.atan2(D.x, D.z), 0, 'YXZ'); };
   const giro = { muto: 1, ovunque: 1, d: 1, largo: 0, pet: { x: 0, y: 0, z: 0, ry: 0 }, off() {},
     occhio(e) { const i = ss(0, 26, s), f = 1 - ss(L - 16, L, s), q = lerp(3.3, 4.7, i) - (1 - f) * .9; punto(s - q, E, Z); sposta(E, Z, x * .5, y * .45 + lerp(1.0, 1.55, i)); e.copy(E); },
@@ -38,9 +38,9 @@ export function volo(g, vinto, perso) {
       // tre note, un saltello e via; alla fine si rallenta e si atterra accanto al cuore
       if (t0 < 1.15) { const c = Math.floor(t0 / .36) + 1; if (c > bat && c < 4) { bat = c; note([67, 71, 74][c - 1], .24, .5); } } else if (bat < 9) { bat = 9; sfx.jump(); sfx.whoosh(); g.hero.joy = 1.1; }
       const meta = t0 < 1.15 ? 0 : s > L - 24 ? lerp(2.4, 10.4, clamp((L - s) / 24)) : 10.4 + Math.min(fila, 12) * .17; v += (meta - v) * (1 - Math.exp(-dt * (s > L - 24 ? 3.4 : 1.9))); const s1 = Math.min(L, s + v * dt);
-      // il dito sposta Bea; l'anello più vicino la chiama un poco a sé, se il dito non dice il contrario
-      const a = F[k]; let tx = ix[0] * 5.4, ty = ix[1] * 3.9; if (ix[0] || ix[1]) { mosso = 1; vivo = .5; } else vivo -= dt;
-      if (a) { const d = a.s - s, ex = a.x - x, ey = a.y - y, l = Math.hypot(ex, ey); if (vivo > 0 && d < 9 && l < 2.8) { const f = 1.9 * (1 - d / 11); if (ix[0] * ex >= -.15) tx += ex * f; if (ix[1] * ey >= -.15) ty += ey * f; } } else { tx = -x * 1.6; ty = -y * 1.6; }
+      // il dito sposta Bea, e basta: la guida tutta lei
+      const a = F[k]; let tx = ix[0] * 5.4, ty = ix[1] * 3.9; if (ix[0] || ix[1]) mosso = 1;
+      if (!a) { tx = -x * 1.6; ty = -y * 1.6; }
       vx += (tx - vx) * (1 - Math.exp(-dt * 8)); vy += (ty - vy) * (1 - Math.exp(-dt * 8)); const am = ss(1, 14, s); x = clamp(x + vx * am * dt, -LARGO, LARGO); y = clamp(y + vy * am * dt, -GIU, SU);
       // le note
       while (basso < BASSI.length && BASSI[basso].s <= s1) { BASSI[basso++].c.forEach((n, i) => setTimeout(() => note(n, i ? .055 : .11, 1.7), i * 70)); }

@@ -139,14 +139,14 @@ export async function maldive(g, re, TR) { /* re: ogni tanto si prende fiato, co
   const vai = async () => { if (via || g.busy) return; via = 1; A.o.updateMatrixWorld(true); await carica(g, A, lato(), ZAT.y); setTimeout(() => { pas.giu = 0; }, 420); attracco(0); await g.vola(R.volo, { sale: [g.p, g.head], freccia: { p: [CITTA.x, 34, CITTA.z], nome: 'La città' } }); };
   cosa({ x: AEREO[0] + .4, z: ZAT.z1 - .8, y: ZAT.y, vx: AEREO[0], vz: AEREO[1], r: 2.1, pr: 1.1, icon: 'aereo', label: 'Guida l’idrovolante', when: () => !via, fn: vai });
   // il cielo dell'isola: sopra le palme ci si alza da soli, e l'ultimo tratto lo fa l'aereo
-  const CIELO = { alto: (x, z) => Math.hypot(x, z) < 27 ? 10 : 0, libera: (x, z) => { const r = Math.hypot(x - AEREO[0], z - AEREO[1]) < 7 ? .45 : 1.3; return alt(x, z) < -.45 && !C.hit(x, r + .05, z, r); }, limite: [CITTA.x, CITTA.z, 0, 0, 290], lv: 0 }, QUI = { ax: AEREO[0], az: AEREO[1], mete: [PI / 2, -PI / 2], dritto: 9, scendi: 'Atterra' };
+  const CIELO = { alto: (x, z) => Math.hypot(x, z) < 27 ? 10 : 0, libera: (x, z) => { const r = Math.hypot(x - AEREO[0], z - AEREO[1]) < 7 ? .45 : 1.3; return alt(x, z) < -.45 && !C.hit(x, r + .05, z, r); }, limite: [CITTA.x, CITTA.z, 0, 0, 290], lv: 0 }, QUI = { ax: AEREO[0], az: AEREO[1], mete: [PI / 2, -PI / 2], dritto: 9 };
   let arrivo = 0; async function ammara(r) {
     AEREO[2] = r.meta; attracco(1); pas.giu = 1; const y = fianco([1, 0], [0, 1], -.06); await sosta(g, A, AEREO, piatto, y); await scarica(g, A, lato(), ZAT.y, molo(), y - PI); via = 0;
     /* adesso è arrivata davvero */ if (arrivo) { arrivo = 0; S.n.voli = (S.n.voli || 0) + 1; S.stanze.maldive = (S.stanze.maldive || 0) + 1; save(); g.emit('volo'); g.emit('stanza', 'maldive'); } if (!S.seen.maldive) { S.seen.maldive = 1; save(); g.say('pet', 'L’ultima che entra in acqua è un granchio!', 3600); }
   }
   R.volo = { A, cielo: CIELO, onde: piatto, moli: [QUI], suono: rumore, largo: (x, z) => largo(Math.hypot(x - CITTA.x, z - CITTA.z), Math.hypot(x, z)), ammara, vicina: (x, z) => Math.hypot(x, z) < 130, saluta() { if (arrivo) g.ui.big(R.nome, R.sotto, 2400); }, oltre: { prova: (x, z) => Math.hypot(x, z) > ESCE, passa: () => { A.libera(); return TR.torna(); } } };
   // arriva in volo: l'aereo di qui è già in aria, e il molo l'aspetta vuoto
-  R.prima = () => { ora(); g.frena = 1; via = 1; arrivo = 1; attracco(0); pas.subito(0); if (!S.n.voli) setTimeout(() => { if (g.inside === R && g.ride?.aereo) g.say('pet', 'Eccole! Quando vuoi scendere, tocca «Atterra».', 4200); }, 1500); };
+  R.prima = () => { ora(); g.frena = 1; via = 1; arrivo = 1; attracco(0); pas.subito(0); if (!S.n.voli) setTimeout(() => { if (g.inside === R && g.ride?.aereo) g.say('pet', 'Eccole! Levetta giù e scendi sull’acqua dove vuoi. Il molo è là, dove dice la freccia.', 5200); }, 1500); };
   R.via = () => { g.frena = 1; R.dond = R.gall = 0; TR.lascia(); if (!g.ride?.aereo) { via = 0; TR.riporta(); } };
   // vista dal mare della città: si vede solo l'isola, col suo cielo e il suo mare spenti
   R.daFuori = on => { for (const o of [volta, M.o, A.o, ...R.branchi.map(b => b.im)]) o.visible = !on; for (const o of LAGGIU.o) o.visible = !on && LAGGIU.pronta; };

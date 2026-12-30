@@ -93,8 +93,8 @@ export function setup(g) {
   const lato = b => cos(b.ry) * -b.out[0] - sin(b.ry) * -b.out[1] > 0 ? 1 : -1;
   const gira = b => { b.giu = fianco(b.esce || [-sin(b.ry), -cos(b.ry)], b.out, b.esce ? .24 : .52) - PI; return b; };
   const BASI = {
-    citta: gira(base({ scendi: 'Atterra in piazza', ax: ZX - M.lz, az: M.z, mete: [0, PI], dritto: 9, qui: { x: ZX - 1.15, y: MARE + .41, z: M.z }, assi: ASSI, c: '#ff5f8a' }, PI / 2)),
-    casa: gira(base({ esce: [-1, 0], scendi: 'Atterra a casa', ax: K.px, az: K.pz, mete: [PI / 2], dritto: 1.8, qui: K.qui, assi: K.assi, c: '#ff8fb4' }, 0)) };
+    citta: gira(base({ ax: ZX - M.lz, az: M.z, mete: [0, PI], dritto: 9, qui: { x: ZX - 1.15, y: MARE + .41, z: M.z }, assi: ASSI, c: '#ff5f8a' }, PI / 2)),
+    casa: gira(base({ esce: [-1, 0], ax: K.px, az: K.pz, mete: [PI / 2], dritto: 1.8, qui: K.qui, assi: K.assi, c: '#ff8fb4' }, 0)) };
   // quando l'aereo non è lì, al suo posto c'è solo acqua
   const attracco = b => { for (const q of Object.values(BASI)) for (const o of q.corpo) o.y1 = q === b ? o.su : -4; }; attracco(null); const ponte = b => { for (const q of Object.values(BASI)) q.pas.giu = q === b ? 1 : 0; };
   let via = 0, B = BASI.citta, qui = null; const dist = b => Math.hypot(g.p.x - b.ax, g.p.z - b.az);
@@ -103,7 +103,7 @@ export function setup(g) {
   // le Maldive stanno in fondo al mare, a sud: ci si arriva volando, e il volo è uno solo
   const TR = g.traversata = new Traversata(g, () => ({ x: BASI.casa.qui.x, y: BASI.casa.qui.y, z: BASI.casa.qui.z, head: BASI.casa.giu, yaw: BASI.casa.giu + PI })), ISO = { p: [ISOLA.x, 12, ISOLA.z], nome: 'Maldive Ampezzane' }, CASA = { p: [BASI.casa.ax, 5, BASI.casa.az], nome: 'Casa' }; (g.segnali ||= []).push(() => via && !g.inside ? [{ x: ISOLA.x, z: ISOLA.z, c: '#ffc83d', far: 1, r: 8 }] : []);
   g.ups.push(dt => { TR.vivi(dt); if (via || g.st.scene.fog.near !== 130) TR.aria(); });
-  const lontana = (x, z) => Math.hypot(ISOLA.x - x, ISOLA.z - z), QUI = { A, onde, moli: [BASI.citta, BASI.casa, { ax: ISOLA.x, az: ISOLA.z, scendi: 'Atterra alle Maldive', oltre: 1 }], centro: [0, 20], suono: rumore, largo: (x, z) => largo(Math.hypot(x, z - 20), lontana(x, z)), get cielo() { return this.ci ||= cielo(g, moli, [{ x: ISOLA.x, z: ISOLA.z, r: 40 }]); }, ammara,
+  const lontana = (x, z) => Math.hypot(ISOLA.x - x, ISOLA.z - z), QUI = { A, onde, moli: [BASI.citta, BASI.casa], centro: [0, 20], suono: rumore, largo: (x, z) => largo(Math.hypot(x, z - 20), lontana(x, z)), get cielo() { return this.ci ||= cielo(g, moli, [{ x: ISOLA.x, z: ISOLA.z, r: 40 }]); }, ammara,
     oltre: { prova(x, z) { const d = lontana(x, z); if (d < 480 && !TR.male) TR.prepara(); if (TR.R) return d < ENTRA; if (d < 110 && !QUI.det) { QUI.det = 1; g.say('pet', TR.male ? 'Oggi le Maldive dormono. Torniamo più tardi!' : 'Le Maldive si stanno svegliando. Un giro e ci siamo!', 4200); } return 0; }, passa: () => ({ ...TR.entra(), freccia: { p: [0, 7, 0], nome: 'Maldive Ampezzane', r: 132 } }) } };
   async function ammara(r) {
     const b = B = r.molo;

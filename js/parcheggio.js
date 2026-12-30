@@ -19,9 +19,9 @@ export function strada(x, z, hd, v, b, libera) {
   const lato = (x, z, h) => hypot(x - b.ax, z - b.az) < 12 || [-2.2, 2.2].every(k => libera(x + cos(h) * k, z - sin(h) * k)); let M = null, voto = 1e9;
   if (hypot(x - b.ax, z - b.az) < 1.2) for (const h of b.mete) if (abs(dAng(hd, h)) < .25) return { P: [[x, z], [b.ax, b.az]], hd, meta: h, ost: 0, L: hypot(x - b.ax, z - b.az) };
   const fr = max(0, (v * v - 20) / 7); // chi arriva veloce prima frena, dritto
-  for (const h of b.mete) for (const R of [8, 6.5, 5]) for (const s1 of [1, -1]) for (const s2 of [1, -1]) {
+  for (const h of b.mete) for (const R of [8, 6.5, 5, 4]) for (const s1 of [1, -1]) for (const s2 of [1, -1]) {
     const q = traccia(x + sin(hd) * fr, z + cos(hd) * fr, hd, b.ax - sin(h) * b.dritto, b.az - cos(h) * b.dritto, h, R, s1, s2); if (!q) continue; const P = [], n = ceil(fr / PASSO), m = ceil(b.dritto / PASSO); for (let i = 0; i < n; i++) P.push([x + sin(hd) * fr * i / n, z + cos(hd) * fr * i / n]); P.push(...q.P); for (let i = m; i >= 0; i--) P.push([b.ax - sin(h) * b.dritto * i / m, b.az - cos(h) * b.dritto * i / m]);
-    let ost = 0; for (let i = 4; i < P.length - 3; i += 4) { const [px, pz] = P[i], k = atan2(P[i + 1][0] - px, P[i + 1][1] - pz); if (!libera(px, pz) || !lato(px, pz, k)) ost++; } const w = q.L + 5 * q.giri + (8 - R) * 3 + ost * 60; if (w < voto) { voto = w; M = { P, hd, meta: h, ost, L: q.L + fr + b.dritto }; }
+    let ost = 0; for (let i = 4; i < P.length - 3; i += 4) { const [px, pz] = P[i], k = atan2(P[i + 1][0] - px, P[i + 1][1] - pz); if (hypot(px - b.ax, pz - b.az) > 3.2 && (!libera(px, pz) || !lato(px, pz, k))) ost++; } /* il molo dove si ferma non è un ostacolo */ const w = q.L + 5 * q.giri + (8 - R) * 3 + ost * 60; if (w < voto) { voto = w; M = { P, hd, meta: h, ost, L: q.L + fr + b.dritto }; }
   }
   return M;
 }
