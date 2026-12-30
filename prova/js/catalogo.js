@@ -167,7 +167,7 @@ const A = 17, Q = {
   vasetto: ['Il vasetto di fiori', 8, 1, 'piccole', 'Otto fiori che vanno d’accordo.', { t: 's' }],
   rosa: ['La rosa', 10, 1, 'piccole', 'Una sola, ma quella giusta.', { t: 's' }],
   librini: ['La pila di libri', 8, 4, 'piccole', 'Il terzo è il più bello.', { t: 's' }],
-  tortina: ['La torta', 10, 15, 'piccole', 'Non si mangia. Quasi mai.', { t: 's' }],
+  tortina: ['La torta di porcellana', 10, 15, 'piccole', 'Non si mangia. Quasi mai.', { t: 's' }],
   fruttiera: ['La fruttiera', 10, 6, 'piccole', 'Mela, arancia, banana e buone intenzioni.', { t: '' }],
   biscotti: ['Il barattolo dei biscotti', 10, 0, 'piccole', 'Ne mancano due. Chissà chi è stato.', { t: 's' }],
   cactus: ['Il cactus', 12, 1, 'piccole', 'Affettuoso, a modo suo.', { t: 's' }],

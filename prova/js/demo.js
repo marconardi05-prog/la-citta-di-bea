@@ -3,7 +3,8 @@ import { S, save, wipe, today } from './save.js';
 import { VOCI } from './crescendo.js';
 import { CAT, DOTE } from './catalogo.js';
 import { nascita, villa } from './mobilia.js';
-import { ING } from './dispensa.js';
+import { trasloca } from './ricette.js';
+import { MONTAGNA } from './montagna.js';
 import { ESCHE } from './esche.js';
 import { DISCHI, SPARTITI } from './compra.js';
 import { GUIDA } from './storia.js';
@@ -11,18 +12,20 @@ import { el, IC } from './ui.js';
 import { sfx } from './audio.js';
 import { rinnova } from './sfide.js';
 const TANTE = 99999, ds = document.documentElement.dataset;
-const scorte = () => { S.disp ||= {}; S.esche ||= {}; S.food ||= {}; for (const k in ING) S.disp[k] = Math.max(S.disp[k] || 0, 20); for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
+const scorte = () => { trasloca(); S.disp ||= {}; S.esche ||= {}; S.food ||= {}; for (const [k, n] of [['frittata', 2], ['pizza', 1], ['torta', 1]]) S.disp[k] = Math.max(S.disp[k] || 0, n); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 1; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
 const suo = L => { for (const id of L) if (!S.own.includes(id)) S.own.push(id); };
+// la cucina più bella, già montata nella stanza della cucina: così si provano tutti i piatti
+const fornelli = () => { const V = S.villa; if (V?.lv !== 6 || !(V.box?.['spaziale:0'] > 0) || V.m.some(o => Math.abs(o[2] - 5.2) < 2.2 && Math.abs(o[3] + 1.9) < 1.4 && !o[5])) return; V.m.push(['spaziale', 0, 5.2, -1.95, 0, 0]); V.box['spaziale:0']--; };
 // il diario già pieno: la villa con gli scatoloni di tutti i mobili, tutti i posti aperti, tre macchine, zaino grande e dispensa
 export function riempi() {
   S.demo = 1; S.pts = S.tot = TANTE; S.sto = { g: GUIDA.length, n: 0, u: [], tot: GUIDA.length, ap: 1, f: {}, k: '' }; S.gg = { d: today(), n: 1 }; S.days = 1; S.ora = 230; S.seen.comandi = 1; S.citta = 2;
   S.ap = {}; for (const k in VOCI) S.ap[k] = 1;
   const V = S.villa = { ...nascita(), lv: 6, box: {} }; V.m = [['lettino', 0, -2.405, -1.475, 0, 0], ['cucinetta', 0, 2.285, -2.105, 0, 0], ['tondo', 0, 0, .65, 0, 0], ['sedia', 0, -.51, .65, 1.571, 0], ['sedia', 0, .51, .65, -1.571, 0], ['tinozza', 2, 2.365, 2.005, -1.571, 0], ['lampada', 2, -2.765, 2.265, 1.571, 0]]; const gia = new Set(DOTE.map(d => d[0])); for (const id in CAT) if (!gia.has(id)) V.box[id + ':0'] = 1;
-  suo(['zaino:stelle', 'canna:mare', ...DISCHI.slice(0, 6).map(d => d.id), ...SPARTITI.slice(0, 6).map(d => d.id)]); scorte();
+  suo(['zaino:stelle', 'canna:mare', ...DISCHI.slice(0, 6).map(d => d.id), ...SPARTITI.slice(0, 6).map(d => d.id)]); scorte(); fornelli();
   S.auto = { own: { cinquecento: { v: 0, n: 1 }, vespa: { v: 0, n: 2 }, fuoristrada: { v: 0, n: 3 } }, on: 'cinquecento', p: null, bag: null, cl: 'sua', tr: [] };
 }
 // all'apertura: la prima volta riempie il diario, poi rabbocca soltanto
-export function apri() { if (S.demo === 'bea') return; if (!S.demo) riempi(); else for (const k in VOCI) S.ap[k] ||= 1; save(true); }
+export function apri() { if (S.demo === 'bea') return; if (!S.demo) riempi(); else { for (const k in VOCI) S.ap[k] ||= 1; if (!S.scat) scorte(); fornelli(); } save(true); }
 export function setup(g) {
   g.on2(k => { if (k === 'spesa' && S.demo === 1 && S.pts < TANTE / 2) { S.pts = TANTE; g.ui.pts(S.pts); } });
   const riapri = () => { save(true); setTimeout(() => location.reload(), 600); };
@@ -32,7 +35,7 @@ export function setup(g) {
     riga('La casa di Bea', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), villa().lv, (n, q, d) => { if (g.ride || g.act) return g.ui.toast('Prima finiamo qui', 'cuore'); if (n === villa().lv) return; scelto(q, d); villa().lv = n; if (g.inside) S.dove = 0; riapri(); g.ui.toast('Cambio la casa e riapro il gioco', 'casa'); }, 'Scegli la grandezza. Per vedere il cantiere, parti da una piccola e parla con Mastro Martello.');
     riga('Che ora è', [[230, 'Giorno'], [640, 'Tramonto'], [860, 'Notte'], [1130, 'Alba']], -1, (o, q, d) => { scelto(q, d); S.set.sky = ''; S.ora = o; g.lights?.(); save(); });
     riga('Le sfide sulla mappa', [[1, 'Dammene due nuove']], -1, () => { const F = S.sf; if (F) { F.o = []; F.r = {}; } rinnova(); g.emit('segnali'); save(); g.ui.toast('Due sfide nuove sulla mappa', 'stella'); });
-    riga('Zainetto', [[1, 'Riempi ingredienti ed esche']], -1, () => { scorte(); save(); g.ui.toast('Ingredienti ed esche pieni', 'zaino'); });
+    riga('Zainetto', [[1, 'Riempi piatti ed esche']], -1, () => { scorte(); save(); g.ui.toast('Tre piatti da cucinare e tutte le esche', 'zaino'); });
     riga('Il gioco', [[1, 'Tutto aperto'], ['bea', 'Dall’inizio, come Bea']], S.demo, v => { wipe(); if (v === 'bea') S.demo = 'bea'; else riempi(); riapri(); }, 'Ricomincia la prova. Il gioco di Bea non cambia.');
     b.append(el('p', 'nota', 'Versione di prova' + (ds.demo ? ' del ' + ds.demo : '')));
   };
