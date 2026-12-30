@@ -74,7 +74,7 @@ export class Vista {
   tutti(si) { this.v.forEach(v => { if (v.m) v.m.visible = si; }); }
   // ---------------------------------------------------------------- Bea al volante e la tartarughina sull'alettone
   equipaggio(dt, gioia = 0) {
-    const g = this.g, h = g.hero, v = this.v[0], k = v.k; h.siede = 1; h.mani = -1.16; h.update(dt, 0, 0, clamp(-(k.ster || 0) * 2.4, -3, 3)); h.root.position.set(SEDILE[0], SEDILE[1] - .15 + .012 * sin(this.t * 13) * clamp(k.vf / 10), SEDILE[2]).applyMatrix4(v.M); h.root.quaternion.copy(v.q).multiply(Q.setFromEuler(E.set(clamp(k.turbo > 0 ? -.07 : 0, -.1, .1), 0, -(k.ster || 0) * .10 - (k.der || 0) * .05))); h.root.scale.setScalar(v.sc);
+    const g = this.g, h = g.hero, v = this.v[0], k = v.k; h.siede = 1; h.mani = -1.16; h.update(dt, 0, 0, clamp(-(k.ster || 0) * 2.4, -3, 3)); h.root.position.set(SEDILE[0], SEDILE[1] - .015 + .012 * sin(this.t * 13) * clamp(k.vf / 10), SEDILE[2]).applyMatrix4(v.M); h.root.quaternion.copy(v.q).multiply(Q.setFromEuler(E.set(clamp(k.turbo > 0 ? -.07 : 0, -.1, .1), 0, -(k.ster || 0) * .10 - (k.der || 0) * .05))); h.root.scale.setScalar(v.sc);
   }
   bordo(q) { const g = this.g, v = this.v[0], k = v.k; if (!k) return; q.root.position.set(.24, .80 + .02 * abs(sin(this.t * 9)) * clamp(k.vf / 8) + (k.terra ? 0 : .05), -.80).applyMatrix4(v.M); q.root.quaternion.copy(v.q).multiply(Q.setFromEuler(E.set(0, 0, -(k.ster || 0) * .16))); q.root.scale.setScalar(.8 * v.sc); g.pp.copy(q.root.position); }
   // ---------------------------------------------------------------- il fantasma del giro migliore

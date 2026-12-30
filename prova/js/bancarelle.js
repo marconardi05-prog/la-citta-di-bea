@@ -160,6 +160,6 @@ export function mercato(W, mo, Geo, { C, scene, Q, Q3 } = {}) {
   for (const b of BANCHI) {
     const G = new Geo(); FORME[b.k](G); mo.copie([{ x: b.x, y: 0, z: b.z, ry: b.ry, mio: 1 }], G.build({ k0: mo.k0 || 0, tieni: false, prestito: true }));
     const [y, d, w, h, c, o] = SCRITTE[b.k], [x, z] = nel(b, 0, d); (W.scritteBanchi ||= []).push({ t: b.t, x, y, z, ry: b.ry, w, h, px: 168, c, o });
-    if (C) { C.obox(b.x, b.z, b.ry, 0, .02, b.k === 'tempesta' ? 1.42 : 1.34, .56, -1, .70); C.obox(b.x, b.z, b.ry, 0, -.80, 1.2, .30, -1, 1.6); }
+    if (C) { C.obox(b.x, b.z, b.ry, 0, .02, b.k === 'tempesta' ? 1.42 : 1.34, .56, -1, .70); C.obox(b.x, b.z, b.ry, 0, -.80, 1.2, .30, -1, 1.6); /* il tendone: la telecamera non ci entra */ C.obox(b.x, b.z, b.ry, 0, .02, 1.72, 1.06, 1.05, 2.75); }
   }
 }
