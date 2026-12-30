@@ -20,7 +20,7 @@ export function setup(g) {
   const ui = g.ui, W = g.W, C = W.solids, B = g.auto = { car: null, id: null, x: 0, z: 0, y: 0, h: 0, v: 0, l: 0, w: 0, st: 0, pit: 0, rol: 0, mol: 0, vm: 0, bx: 0, bz: 0, ac: 0, pil: null, ferro: [] };
   // ---------------------------------------------------------------- metterla in città e toglierla
   const solido = on => { if (B.ferro.length) { C.togli(B.ferro); B.ferro = []; } if (!on || !B.car) return; const { lungo: [a, b], largo, alto } = B.car.A; B.ferro = [C.obox(B.x, B.z, B.h, 0, (a + b) / 2, largo * .92, (b - a) / 2 * .97, B.y - .3, B.y + alto * .8)]; };
-  B.metti = (id, v, num, x, z, h) => { if (!B.car || B.id !== id || B.car.v !== v || B.num !== num) { B.car?.togli(); B.car = new Vettura(g, id, v, num); B.id = id; B.num = num; } Object.assign(B, { x, z, h, v: 0, l: 0, w: 0, st: 0, pil: null }); B.y = C.top(x, z, 3, 1, .1).h; B.posa(0); solido(true); cose(); g.W.motore.P.x = 1e9; return B.car; };
+  B.metti = (id, v, num, x, z, h) => { if (!B.car || B.id !== id || B.car.v !== v || B.num !== num) { B.car?.togli(); B.car = new Vettura(g, id, v, num); B.id = id; B.num = num; } Object.assign(B, { x, z, h, v: 0, l: 0, w: 0, st: 0, pil: null }); solido(false); B.y = C.top(x, z, 1.2, 1, .1).h; B.posa(0); solido(true); cose(); g.W.motore.P.x = 1e9; return B.car; };
   B.togli = () => { solido(false); B.car?.togli(); B.car = null; B.id = null; cose(); };
   // ---------------------------------------------------------------- dove si va a sbattere
   function urto(x, z, r, y, alto) {
