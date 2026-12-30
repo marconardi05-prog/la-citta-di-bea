@@ -4,10 +4,10 @@ import { Geo, clamp, lerp, ss } from './core.js';
 import { MARE, ISOLA } from './acquamare.js';
 import { S, save } from './save.js';
 import { sfx, seq } from './audio.js';
-import { luce } from './motore.js';
+import { luce, LUCE } from './motore.js';
 import { IC } from './ui.js';
 import { strada, traccia, Percorso } from './parcheggio.js';
-const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, abs, hypot, atan2 } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, V = new T.Vector3();
+const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, abs, hypot, atan2 } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, V = new T.Vector3(), SU = new T.Vector3(0, 1, 0), GIRO = new T.Quaternion();
 const VOLO = 19, STACCA = 12.5, TETTO = 60;
 
 // ---------------------------------------------------------------- quanto stare alti: una carta della città, letta una volta sola
@@ -71,7 +71,7 @@ export function pilota(g, E, o) {
     // fra la città e l'isola si passa volando: l'aereo resta dov'è sullo schermo, con la stessa velocità, e intorno il mare è lo stesso
     function passa() {
       passo = 0; if (chiusa) return; vela(0); A.scia.spegni(); const q = E.oltre.passa(), { giri, vuole } = A, V3 = [g.tgt, g.p, g.pp, g.cam.position]; E = q.E; A = E.A; ({ alto, libera, scogli = [], limite, lv: LV } = E.cielo); onde = E.onde; moli = E.moli; FR = q.freccia; tp = t;
-      [x, z] = q.dove(x, z); y += q.su; hd += q.giro; for (const p of V3) { [p.x, p.z] = q.dove(p.x, p.z); p.y += q.su; } g.yaw += q.giro; g.head += q.giro; g.pet.root.rotation.y += q.giro; A.giri = giri; A.vuole = vuole; A.liv = null; molo = null; st.fuori = 1; scelta.m = moli[0]; vela(1); posa(0); A.monta(0, 1, V, 0, ss(5, 20, v), 0); if (auto) auto = rientro(moli[0]);
+      [x, z] = q.dove(x, z); y += q.su; hd += q.giro; for (const p of V3) { [p.x, p.z] = q.dove(p.x, p.z); p.y += q.su; } { /* lo sguardo gira insieme al resto */ const c = g.cam; c.quaternion.premultiply(GIRO.setFromAxisAngle(SU, q.giro)); c.updateMatrixWorld(true); LUCE.uBea.value.set(g.p.x, LUCE.uBea.value.y + q.su, g.p.z, LUCE.uBea.value.w); } g.yaw += q.giro; g.head += q.giro; g.pet.root.rotation.y += q.giro; A.giri = giri; A.vuole = vuole; A.liv = null; molo = null; st.fuori = 1; scelta.m = moli[0]; vela(1); posa(0); A.monta(0, 1, V, 0, ss(5, 20, v), 0); if (auto) auto = rientro(moli[0]);
     }
     // la prima volta: due parole quando serve, e basta
     function parla() {
