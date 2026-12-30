@@ -21,7 +21,7 @@ export const bella = m => attira(m) > .7;
 export const mancia = (m, j) => attira(m) > .7 && genere(m) === GENTE[j][0] ? max(1, round(prezzo(m) * .2)) : 0;
 
 // ---------------------------------------------------------------- vendere
-export function vendi(m, piu = 0) { const B = stato(), i = B.L.indexOf(m); if (i < 0) return 0; B.L.splice(i, 1); const p = prezzo(m) + piu; B.inc += p; S.n.venduti = (S.n.venduti || 0) + 1; save(); return p; }
+export function vendi(m, piu = 0) { const B = stato(), i = B.L.indexOf(m); if (i < 0) return 0; B.L.splice(i, 1); const p = prezzo(m) + piu; B.inc += p; (B.vd ||= []).push(nomeDi(m)); S.n.venduti = (S.n.venduti || 0) + 1; save(); return p; }
 // mentre Bea è lontana (o il gioco è chiuso) il tempo passa lo stesso: le cose belle vanno via in pochi minuti, le altre con calma
 export function passa(ora = Date.now() / 1000) { const B = stato(); if (!B.g || ora < B.g) { B.g = ora; return 0; } const dt = ora - B.g; if (dt < 5) return 0; B.g = ora; let n = 0; for (const m of [...B.L]) if (random() < 1 - Math.exp(-dt / 60 / (24 - 18 * attira(m)))) { vendi(m); n++; } return n; }
 export const adesso = () => { stato().g = Date.now() / 1000; };

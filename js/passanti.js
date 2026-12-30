@@ -57,7 +57,7 @@ export class Passanti {
     this.decide(a);
   }
   passo(dt) {
-    this.t += dt; if (!this.vicina()) { for (const a of this.fuori) a.o.visible = false; this.fuori.length = 0; if (this.t > 5) { this.t = 0; if (passa()) this.M.rifai(); } return; } adesso();
+    this.t += dt; if (!this.vicina()) { for (const a of this.fuori) a.o.visible = false; this.fuori.length = 0; if (this.t > 5) { this.t = 0; const n = passa(); if (n) { this.M.rifai(); for (let i = 0; i < n; i++) this.M.g.emit('vende', 0); } } return; } adesso();
     for (let i = this.fuori.length - 1; i >= 0; i--) { const a = this.fuori[i]; if (a.st === 'fuori' && !this.visto(a.x, a.z)) { a.o.visible = false; this.fuori.splice(i, 1); } }
     const primo = !this.fuori.length; if (this.fuori.length < this.quanti() && (primo || (this.visita -= dt) < 0)) { this.visita = 5 + random() * 6; const L = this.tutti.filter(a => !this.fuori.includes(a) && !a.giro); if (!L.length) return; const r = richiesta(), su = r && stato().L.some(chiede) && L.find(a => a.j === r.j); if (primo) for (let n = 0; n < 3; n++) this.entra(L.splice(random() * L.length | 0, 1)[0], 1); else this.entra(su || L[random() * L.length | 0]); }
   }
