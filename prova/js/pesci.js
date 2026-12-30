@@ -1,0 +1,40 @@
+// I pesci in tre dimensioni: gli stessi dell'album, con il muso verso +z, lunghi 1 (poi si scalano ai loro centimetri).
+import { Geo, clamp, lerp, col } from './core.js';
+import { luce } from './motore.js';
+const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, W0 = '#fffaf2', NERO = '#2b2440';
+// il corpo: h e w sono mezza altezza e mezza larghezza lungo il pesce (u da 0, il muso, a 1, la coda)
+function corpo(G, L, H, W, tinta, o = {}) {
+  const N = 14, M = 14, I = [], f = o.f || (u => Math.sin(PI * clamp(u * .94 + .03) ** .72) ** .8), c = col('#fff').clone();
+  for (let i = 0; i <= N; i++) { const u = i / N, r = Math.max(.015, f(u)), z = L * (.5 - u * .82); for (let j = 0; j <= M; j++) { const a = j / M * TAU, x = sin(a) * W * r, y = cos(a) * H * r + (o.gobba || 0) * sin(PI * u); c.copy(tinta(u, cos(a), a)); I.push(G.v(x, y, z, sin(a) / W, cos(a) / H, (u - .4) * -2.2, c)); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j; G.I.push(I[a], I[a + 1], I[a + M + 1], I[a + 1], I[a + M + 2], I[a + M + 1]); }
+}
+const pinna = (G, P, c) => { for (let i = 1; i < P.length - 1; i++) { const k = col(c), [a, b, d] = [P[0], P[i], P[i + 1]], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(...n) || 1; n = n.map(v => v / l); for (const s of [1, -1]) { const q = [a, b, d].map(p => G.v(p[0], p[1], p[2], n[0] * s, n[1] * s, n[2] * s, k)); s > 0 ? G.I.push(q[0], q[1], q[2]) : G.I.push(q[0], q[2], q[1]); } } };
+const occhi = (G, x, y, z, r = .045) => { for (const s of [-1, 1]) { G.ball(s * x, y, z, r, W0, 9); G.ball(s * (x + r * .42), y, z + r * .22, r * .72, NERO, 8); G.ball(s * (x + r * .95), y + r * .30, z + r * .5, r * .24, '#ffffff', 5); } };
+const coda = (G, z, h, c, l = .22) => { pinna(G, [[0, 0, z + .03], [0, h, z - l], [0, h * .42, z - l * .78], [0, 0, z - l * .62], [0, -h * .42, z - l * .78], [0, -h, z - l]], c); };
+const lati = (G, x, y, z, c, l = .16) => { for (const s of [-1, 1]) pinna(G, [[s * x, y, z], [s * (x + l * .85), y - l * .55, z - l * .7], [s * (x + l * .45), y - l * .75, z - l * 1.1], [s * x * .9, y - .03, z - l * .7]], c); };
+const dorso = (G, y, z, h, l, c) => pinna(G, [[0, y, z], [0, y + h, z - l * .35], [0, y + h * .72, z - l * .75], [0, y * .72, z - l]], c);
+const due = (a, b, o = {}) => { const A = col(a).clone(), B = col(b).clone(), C = col(o.c || a).clone(), k = A.clone(); return (u, v) => { k.copy(A).lerp(B, clamp(.5 + v * .62 + (u - .5) * .3)); if (o.pancia && v < -.35) k.lerp(col(o.pancia), clamp((-v - .35) * 1.6)); if (o.fasce && sin(u * o.fasce * PI + v * (o.st || 0)) > (o.q ?? .35)) k.copy(C); if (o.riga && Math.abs(v - .1) < o.riga) k.copy(C); return k; }; };
+const tondo = (G, c1, c2, o, L = 1, H = .26, W = .13) => { corpo(G, L, H, W, due(c1, c2, o), o); coda(G, -L * .30, o.cod ?? H * .92, o.pin || c2); dorso(G, H * .80, .14, o.dor ?? H * .7, .42, o.pin || c2); lati(G, W * .82, -.03, .12, o.pin || c2); occhi(G, W * .60, H * .22, L * .34, o.oc || .042); };
+// nell'ordine dell'album (giochi4.js)
+const FORME = [
+  G => tondo(G, '#f6c678', '#c9762c', { pancia: '#fff0d2', c: '#ffe7bd', fasce: 9, st: 1.2, q: .55 }, 1, .185, .12),
+  G => tondo(G, '#ffb0cc', '#e85f90', { pancia: '#fff0f4', c: '#ffd9e6', fasce: 13, q: .72 }, 1, .29, .15),
+  G => tondo(G, '#b4f4da', '#2fae8c', { pancia: '#f2fff8', c: '#e8fff4', riga: .12 }, 1, .22, .12),
+  G => tondo(G, '#ffee7a', '#ffb312', { pancia: '#fffbe0', c: '#ffffff', fasce: 5, q: .8, pin: '#ff9a1f' }, 1, .33, .12),
+  G => { corpo(G, 1.15, .13, .10, due('#b4c2f0', '#5468ac', { pancia: '#eef2ff', c: '#8fa0d8', fasce: 11, q: .6 })); coda(G, -.36, .17, '#4a5c9e'); dorso(G, .09, -.12, .13, .22, '#4a5c9e'); lati(G, .08, -.03, .18, '#4a5c9e', .12); occhi(G, .066, .045, .40, .032); for (const s of [-1, 1]) pinna(G, [[0, -.10, .22], [s * .10, -.06, .25], [s * .10, -.15, .22]], '#e8304c'); G.ball(0, -.105, .225, .026, '#b81838', 8); },
+  G => { tondo(G, '#ffcf9c', '#c97a3a', { pancia: '#fff0dc', c: '#e09a5c', fasce: 8, q: .6 }, 1, .22, .19); for (const s of [-1, 1]) { pinna(G, [[s * .04, .16, .30], [s * .09, .31, .27], [s * .13, .13, .25]], '#c97a3a'); for (const a of [-.05, .02]) G.rod([s * .07, -.05 + a, .42], [s * .24, -.08 + a * 2.6, .40], .006, '#8a5a3a', 4); } },
+  G => { corpo(G, 1, .055, .30, due('#fff0c4', '#e8a94a', { c: '#d08a34', fasce: 12, st: 5, q: .78 })); pinna(G, [[0, 0, -.28], [.17, .01, -.50], [0, 0, -.44], [-.17, .01, -.50]], '#d08a34'); for (const s of [-1, 1]) { G.ball(s * .07, .055, .27, .034, W0, 8); G.ball(s * .07, .078, .28, .022, NERO, 7); } },
+  G => { corpo(G, .92, .34, .32, due('#ffd8f2', '#b070d6', { pancia: '#fff4fc', c: '#8f54bc', fasce: 7, q: .82 }), { f: u => Math.sin(PI * clamp(u * .96 + .02)) ** .55 }); for (let i = 0; i < 30; i++) { const a = i * 2.4, v = 1 - (i + .5) / 30 * 1.7, r = Math.sqrt(Math.max(0, 1 - v * v)), n = [cos(a) * r, v, sin(a) * r]; if (n[2] > .72) continue; const p = [n[0] * .30, n[1] * .33, n[2] * .36 + .06]; G.rod(p, [p[0] + n[0] * .10, p[1] + n[1] * .10, p[2] + n[2] * .10], .012, '#fff0fa', 4); } coda(G, -.26, .15, '#8f54bc', .18); lati(G, .28, 0, .12, '#8f54bc', .14); occhi(G, .20, .08, .32, .062); },
+  G => { corpo(G, 1.5, .072, .055, due('#ff9ab2', '#e84f78', { pancia: '#ffe4ec', c: '#fff0f4', riga: .16 }), { f: u => Math.min(1, u * 9 + .25) * (1 - .75 * u) }); pinna(G, [[0, .05, .4], [0, .13, .1], [0, .11, -.3], [0, .02, -.52]], '#ffc2d2'); occhi(G, .036, .024, .66, .022); },
+  G => { tondo(G, '#5a6cd8', '#232a6e', { pancia: '#8fa0ff' }, 1, .27, .14); for (const [y, z, s] of [[.08, .1, .05], [-.06, -.05, .04], [.10, -.12, .035], [-.09, .16, .03]]) for (const e of [-1, 1]) G.ball(e * .135, y, z, s * .62, '#ffe07a', 5); },
+  G => { corpo(G, 1, .27, .25, due('#8fd0ff', '#3f86d0', { pancia: '#ffffff' }), { f: u => Math.sin(PI * clamp(u * .9 + .08)) ** .6 * (1 - .35 * u) }); pinna(G, [[0, .02, -.28], [.22, .08, -.50], [0, .05, -.42], [-.22, .08, -.50]], '#3f86d0'); lati(G, .22, -.06, .10, '#3f86d0', .18); occhi(G, .185, .02, .28, .040); for (const s of [-1, 1]) G.pipe([[0, .27, .10], [s * .05, .36, .10], [s * .11, .34, .10]], .012, '#c9f0ff', 5); },
+  G => { corpo(G, .9, .30, .15, due('#ff9fb0', '#e8304c', { pancia: '#ffd9e0' }), { f: u => u < .5 ? Math.sin(PI * clamp(u * 1.1 + .08)) ** .6 : (1 - u) * 1.7 + .05 }); for (const s of [-1, 1]) G.ball(0, .22, .10 + s * .14, .15, '#ff5f7a', 12); coda(G, -.24, .20, '#ff8fa4'); lati(G, .12, -.02, .1, '#ff8fa4'); occhi(G, .085, .06, .29, .044); G.shape?.('stella', { oro: '#ffe07a' }, 0, .36, .06, .16); },
+  G => { G.at(0, 0, 0, 0, .9); G.lathe(0, -.12, -.24, [[.13, 0], [.15, .10], [.13, .26], [.12, .34]], '#c98a5a', 14); G.ball(0, -.07, .06, .15, '#c98a5a', 14, .72); G.ball(0, -.08, .26, .14, '#d89a68', 14, .66); G.box(0, -.18, .02, .30, .05, .84, '#fff3e0', { b: .02 }); for (let i = 0; i < 3; i++) G.rod([-.07, .05 - i * .03, -.06 + i * .09], [.07, .05 - i * .03, -.06 + i * .09], .013, '#ffffff', 5); G.up(); },
+  G => { G.at(0, 0, 0, 0, 1, PI / 2); G.lathe(0, -.44, 0, [[.02, 0], [.15, .02], [.17, .08], [.17, .52], [.08, .66], [.065, .80], [.085, .82], [.085, .86]], '#9fe6cc', 16); G.lathe(0, .40, 0, [[.055, 0], [.06, .12], [.01, .13]], '#c98a5a', 10); G.lathe(0, -.30, 0, [[.10, 0], [.10, .34]], '#fff6dc', 10); G.up(); },
+];
+export const forma3 = (G, i) => FORME[i](G);
+const pronti = new Map();
+export const pesce3 = i => { let g = pronti.get(i); if (!g) { const G = new Geo(); FORME[i](G); g = G.build(); g.userData.tieni = 1; pronti.set(i, g); } return g; };
+// chi nuota si piega: la coda va di qua e di là
+// si disegnano sopra il velo dell'acqua, con un filo d'azzurro: così sotto la superficie restano colorati
+export const nuotata = (vel = 9, amp = .13) => Object.assign(luce({ due: 1, dopo: 'o = mix( o, vec3( .20, .66, .80 ), .26 * step( vW.y, 0.0 ) );', mossa: `float fz = clamp( .42 - p.z, 0.0, 1.1 ); p.x += sin( uTime * ${vel.toFixed(1)} + wm[ 3 ].x * 2.3 + wm[ 3 ].z * 1.7 - p.z * 4.6 ) * ${amp.toFixed(3)} * fz * fz;` }), { transparent: true });

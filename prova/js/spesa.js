@@ -1,0 +1,26 @@
+// Che cosa si porta a casa chi esce da una bottega: una cosa sola in mano, riconoscibile da lontano. E la lanterna per la sera.
+import { Geo } from './core.js';
+const { sin, cos, PI } = Math, X = .178, Z = .085;
+const manico = (G, x, y, z, w, h, c) => G.pipe([[x - w, y, z], [x - w * .55, y + h, z], [x + w * .55, y + h, z], [x + w, y, z]], .006, c, 5);
+const FORME = [
+  // Panificio: il sacchetto di carta con le baguette che spuntano
+  G => { G.box(X, .04, Z, .13, .15, .10, '#e9c79a', { b: .008 }); G.box(X, .085, Z + .052, .07, .05, .004, '#fff6e4'); for (const [a, h, d] of [[-.030, .20, -.18], [.012, .235, .06], [.040, .18, .26]]) { G.at(X + a, .12, Z, 0, 1, 0, -d); G.lathe(0, 0, 0, [[.020, 0], [.026, h * .3], [.026, h * .8], [.010, h]], '#dd9038', 9); for (let i = 0; i < 3; i++) G.rod([-.016, .10 + i * .035, .020], [.016, .115 + i * .035, .020], .005, '#ffe2ae', 4); G.up(); } },
+  // Alimentari: la cesta col formaggio e le verdure
+  G => { G.lathe(X, .03, Z, [[.055, 0], [.088, .03], [.098, .085], [.090, .092], [.080, .05]], '#c58a4e', 14); for (let i = 0; i < 2; i++) G.ring(X, .06 + i * .028, Z, .092 + i * .004, .006, '#a56c35', 16, 5); manico(G, X, .115, Z, .092, .13, '#a56c35'); G.at(X - .02, .10, Z + .01, .5); G.box(0, 0, 0, .09, .05, .07, '#ffd04a', { b: .006 }); G.up(); for (let i = 0; i < 4; i++) G.bolla(X + .045 + (i % 2) * .018, .125 + (i >> 1) * .02, Z - .03 + (i % 3) * .022, .026, ['#e8404c', '#3f9e48', '#ff8a3a', '#58b85c'][i], 7); },
+  // Pasticceria: la scatola rosa col fiocco
+  G => { G.box(X, .05, Z, .15, .085, .15, '#ffb3cf', { b: .008 }); G.box(X, .130, Z, .158, .022, .158, '#fff4f8', { b: .006 }); G.box(X, .049, Z, .018, .106, .160, '#e8506e'); G.box(X, .049, Z, .160, .106, .018, '#e8506e'); for (const s of [-1, 1]) { G.at(X + s * .024, .168, Z, 0, [1.3, .8, .55], 0, s * .4); G.bolla(0, 0, 0, .022, '#e8506e', 8); G.up(); } G.bolla(X, .166, Z, .012, '#ffd0dc', 6); },
+  // Caffè e Gelati: il cono a due gusti
+  G => { G.at(X - .02, .16, Z + .05, 0, 1, .12, -.10); G.lathe(0, 0, 0, [[.004, 0], [.040, .11], [.044, .115], [.001, .112]], '#e0a45a', 10); G.bolla(0, .145, 0, .046, '#ff9ec0', 11); G.bolla(.004, .205, 0, .038, '#fffaf0', 10); G.bolla(.008, .247, 0, .012, '#e8304c', 6); G.up(); },
+  // Fioraio: il mazzo incartato
+  G => { G.at(X - .015, .07, Z + .035, 0, 1, .20, -.18); G.lathe(0, 0, 0, [[.016, 0], [.030, .05], [.072, .16], [.080, .175], [.066, .165]], '#fff0f4', 12); G.ring(0, .062, 0, .036, .008, '#e8506e', 12, 5); const C = ['#ff5f8a', '#ffc83d', '#ffffff', '#a678f0', '#ff8f5a']; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? .025 + (i % 3) * .020 : 0; G.bolla(sin(a) * r, .195 + (i % 3) * .013, cos(a) * r, .025, C[i % 5], 7); } for (let i = 0; i < 5; i++) { const a = i * 1.26; G.bolla(sin(a) * .066, .178, cos(a) * .066, .016, '#4fae55', 5); } G.up(); },
+  // Arredamenti: il tappeto arrotolato sotto il braccio
+  G => { G.at(X, .20, Z - .04, 0, 1, PI / 2 - .10); G.lathe(0, -.23, 0, [[.001, 0], [.052, .002], [.056, .02], [.056, .44], [.052, .458], [.001, .46]], ['#c43a5c', '#c43a5c', '#d94a6c', '#d94a6c', '#c43a5c', '#c43a5c'], 14); for (const y of [-.10, .10]) G.ring(0, y, 0, .057, .007, '#ffd88a', 14, 5); for (const r of [.018, .036]) G.ring(0, .231, 0, r, .004, '#ffd88a', 12, 4); G.up(); },
+  // Musica: il disco nella sua copertina
+  G => { G.at(X, .05, Z, -.35, 1, -.08); G.at(.030, .115, -.004, 0, 1, PI / 2); G.lathe(0, -.002, 0, [[.001, 0], [.088, 0], [.088, .004], [.001, .004]], '#2b2440', 22); G.up(); G.box(0, 0, 0, .19, .19, .014, '#6a4fd8', { b: .003 }); G.box(0, .015, .0075, .16, .16, .002, '#ffd45e'); G.box(0, .035, .0088, .10, .10, .002, '#ff5f83'); G.up(); },
+  // Boutique: la cappelliera
+  G => { G.lathe(X, .04, Z, [[.080, 0], [.084, .01], [.084, .105]], '#8f7bea', 18); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI; G.box(X + sin(a) * .0835, .048, Z + cos(a) * .0835, .014, .09, .014, '#fff2fa'); } G.lathe(X, .142, Z, [[.089, 0], [.090, .024], [.080, .032], [.001, .034]], '#fff2fa', 18); G.ring(X, .148, Z, .090, .006, '#ff6f9c', 18, 5); manico(G, X, .168, Z, .060, .075, '#ff6f9c'); },
+  // Libreria: tre libri legati con lo spago
+  G => { const C = ['#3f7fd8', '#e8506e', '#3fae7a']; for (let i = 0; i < 3; i++) { G.at(X, .05 + i * .040, Z, (i - 1) * .12); G.box(0, 0, 0, .125, .036, .165, C[i], { b: .004 }); G.box(.006, .005, 0, .120, .026, .158, '#fff6e4'); G.up(); } G.box(X, .049, Z, .128, .124, .008, '#c9965a'); G.box(X, .049, Z, .008, .124, .170, '#c9965a'); manico(G, X, .172, Z, .035, .05, '#c9965a'); },
+];
+export const SPESE = []; export const spesa = k => SPESE[k] ||= (() => { const G = new Geo(); FORME[k](G); return G.build(); })();
+let L = null; export const lanterna = () => L ||= (() => { const G = new Geo(), x = -.172, z = .115; G.rod([x, .21, z - .05], [x, .215, z + .02], .007, '#6a4a34', 6); G.ring(x, .195, z, .018, .004, '#c98a1e', 10, 4, true); G.lathe(x, .155, z, [[.040, 0], [.030, .014], [.006, .026]], '#c98a1e', 8); G.lathe(x, .066, z, [[.034, 0], [.038, .010], [.030, .014]], '#c98a1e', 8); G.lit(1, () => G.lathe(x, .080, z, [[.026, 0], [.032, .036], [.026, .076]], '#ffe39a', 8)); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .78; G.rod([x + sin(a) * .033, .078, z + cos(a) * .033], [x + sin(a) * .033, .158, z + cos(a) * .033], .004, '#c98a1e', 4); } return G.build(); })();

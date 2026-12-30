@@ -1,0 +1,105 @@
+// Le vetrine: tutto quello che vende un banco, in un pannello solo, dal meno caro al più caro. Si tocca una cosa, si sceglie il colore, si compra.
+// I mobili finiscono negli scatoloni di casa; se le stelline non bastano, quella cosa può diventare la sua voglia.
+import { MERCE, mio, figurina, indossa, addosso, leggi, Giostrina } from './compra.js';
+import { CAT, CATEG, varianti, mischia } from './catalogo.js';
+import { pallini } from './tinte.js';
+import { figura, suTela, modello, occhiata } from './arreda.js';
+import { villa, nelBox, possiede } from './mobilia.js';
+import { diChi, SIGNS } from './house.js';
+import { S, save, today } from './save.js';
+import { RICETTE, sa, impara, riponi, quanti } from './ricette.js';
+import { ING } from './dispensa.js';
+import { cistaCibo, cistaEsca } from './merce.js';
+import { ESCHE, PESCHERIA, prendi } from './esche.js';
+import { fotina, intera } from './banco.js';
+import { ritrattoR } from './cucinare.js';
+import { el, IC } from './ui.js';
+import { sfx, seq } from './audio.js';
+import { SIPROVA, tastierina, assaggio, pagina } from './prova.js';
+import { inciso } from './dischi.js';
+const $ = q => document.querySelector(q), semi = s => [...s].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0;
+// ---------------------------------------------------------------- la merce
+const PER = {}, mobili = k => PER[k] ||= Object.values(CAT).filter(a => a.k === k && a.p > 0).sort((a, b) => a.p - b.p);
+const DOVE = { disco: 'Lo ascolti a casa, con un giradischi', spartito: 'Lo trovi tra le canzoni dei tuoi strumenti' };
+const CAPI = /^(zaino|basco|cappotto|spilla|pom|lana|tarta|scia)$/, ci = a => (a.liv || 1) <= villa().lv;
+// ogni giorno, in ogni banco, una cosa costa un quarto di meno
+let OC = {}, od = ''; export const occasione = k => { const d = today() + villa().lv; if (od !== d) { od = d; OC = {}; } if (OC[k] === undefined) { const L = mobili(k).filter(a => a.p >= 20 && ci(a)); OC[k] = L.length < 4 ? null : L[semi(today() + '/' + k) % L.length].id; } return OC[k]; };
+export const prezzoDi = a => a.id && occasione(a.k) === a.id ? Math.round(a.p * .75) : a.p;
+// le linguette: prima tutto insieme, poi per genere. Con poche cose non servono
+const cucinaDi = k => [...Object.entries(ING).filter(([, a]) => a.b === k).map(([i, a]) => ({ id: 'ing:' + i, t: 'ing', k: i, n: a.n, d: a.d, p: a.p })), ...Object.values(RICETTE).filter(R => R.p && R.b === k).map(R => ({ id: 'ric:' + R.id, t: 'ric', k: R.id, n: R.n, d: R.d, p: R.p }))];
+function generi(k) {
+  const M = mobili(k), T = [...cucinaDi(k), ...(k === 'tempesta' ? PESCHERIA : MERCE[k] || [])], L = [], dai = (id, n, q) => q.length && L.push([id, n, q]), R = CATEG.slice(1).map(([c, n]) => [c, n, M.filter(a => a.r === c)]), G = R.filter(q => q[2].length > 4), P = R.filter(q => q[2].length < 5).flatMap(q => q[2]);
+  dai('disp', 'Ingredienti', T.filter(a => a.t === 'ing')); dai('esche', 'Esche', T.filter(a => a.t === 'esca')); dai('canne', 'Canne', T.filter(a => a.t === 'canna')); dai('ric', 'Ricette', T.filter(a => a.t === 'ric')); dai('gnam', 'Merende', T.filter(a => a.t === 'cibo')); dai('capi', 'Da indossare', T.filter(a => CAPI.test(a.t) && a.t !== 'zaino')); dai('zaini', 'Zainetti', T.filter(a => a.t === 'zaino')); dai('storie', 'Storie', T.filter(a => a.t === 'storia')); if (k === 13) { const s = G.findIndex(q => q[0] === 'musica'); if (s >= 0) dai('musica', 'Strumenti', G.splice(s, 1)[0][2]); } dai('dischi', 'Dischi', T.filter(a => a.t === 'disco')); dai('fogli', 'Spartiti', T.filter(a => a.t === 'spartito')); for (const q of G) dai(...q); dai('casa', G.length ? 'Altro' : 'Per casa', P);
+  const tutto = L.flatMap(q => q[2]); return tutto.length > 9 && L.length > 1 ? [['tutto', 'Tutto', tutto], ...L] : [['tutto', '', tutto]];
+}
+// una figura per volta, e solo di quello che si vede
+class Coda { constructor(radice) { this.L = []; this.o = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { this.o.unobserve(e.target); this.L.push(e.target); this.va(); } }, { root: radice, rootMargin: '160px' }); } metti(f, fai) { f.fai = fai; this.o.observe(f); } va() { if (this.on) return; this.on = 1; const passo = () => { const t = performance.now(); while (this.L.length && performance.now() - t < 7) { const f = this.L.shift(); if (f.isConnected) f.append(f.fai()); } if (this.L.length) requestAnimationFrame(passo); else this.on = 0; }; requestAnimationFrame(passo); } via() { this.o.disconnect(); this.L.length = 0; } }
+
+export function bottega(g, k, titolo, nota) {
+  if (k === 18) return g.autosalone();
+  const ui = g.ui, box = el('div', 'apel'), fil = el('div', 'apfi'), gr = el('div', 'apgr vzgr'), GE = generi(k), P = ui.panel(titolo || SIGNS[k], box, { cls: 'apli', wide: 1, close: () => coda.via() }), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'), carte = []; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo')); const coda = new Coda(P.body); let ge = GE[0][0];
+  let voglia = ''; const conta = () => { voglia = S.meta?.startsWith('art:') ? S.meta.split(':')[1] : ''; borsa.querySelector('b').textContent = S.pts; for (const c of carte) c.agg(); }; conta();
+  function carta(a) {
+    const mob = !a.t || CAT[a.id] === a, q = el('button', 'apvo vz'), f = el('div', 'apfo mag'), b = el('b'), s = el('span'); b.textContent = a.n; q.append(f, b); if (a.t === 'esca' || a.t === 'canna') q.append(el('small', 'vzd', a.d)); q.append(s); coda.metti(f, () => mob ? suTela(figura(g, a.id, colore(a), 220), 110) : a.t === 'ing' ? fotina(g, 'ing:' + a.k + 200, G => intera(G, a.k), 200) : a.t === 'esca' || a.t === 'canna' ? fotina(g, a.id + 200, a.f, 200) : a.t === 'ric' ? ritrattoR(g, a.k) : figurina(g, a)); if (mob && occasione(k) === a.id) q.append(el('i', 'vzoc', 'Solo oggi'));
+    q.agg = () => {
+      const ho = !mob && a.t !== 'cibo' && a.t !== 'ing' && a.t !== 'esca' && (a.t === 'ric' ? sa(a.k) : mio(a.id)), p = prezzoDi(a), n = mob ? possiede(a.id) : a.t === 'cibo' ? S.food[a.k] || 0 : a.t === 'ing' ? quanti(a.k) : a.t === 'esca' ? S.esche?.[a.k] || 0 : 0; q.classList.toggle('sip', !ho && S.pts >= p && (!mob || ci(a))); q.classList.toggle('me', mob && voglia === a.id); q.classList.toggle('suo', ho);
+      s.innerHTML = ho ? { storia: 'Leggi', disco: 'È tuo', spartito: 'È tuo', ric: 'La sai già', canna: 'È tua' }[a.t] || (addosso(a) ? 'Lo indossi' : 'Indossa') : mob && p < a.p ? `${IC.stella}<s>${a.p}</s>${p}` : IC.stella + p; let e = q.querySelector('.vzn'); if (n && !e) q.append(e = el('em', 'vzn')); if (e) { e.innerHTML = n > 1 ? '×' + n : IC.ok; e.hidden = !n; } /* una spunta: ce l'ha già; ×N: quante ne ha */ let l = q.querySelector('.vzl'); if (mob && !ci(a) && !l) { q.append(l = el('em', 'vzl')); l.textContent = 'Casa livello ' + a.liv; } if (l) l.hidden = ci(a);
+    };
+    q.onclick = () => {
+      if (mob) return scheda(g, a.id, colore(a), { fatto: conta, via: () => P.off() });
+      if (a.t === 'ric' && sa(a.k)) return ui.toast('La cucini a casa, ai fornelli', 'gnam'); if (a.t === 'ing' && !cistaCibo(a.k, ING[a.k])) return g.zainoPieno(); if (a.t === 'ing' || a.t === 'ric') { if (!g.spendi(a.p, a.id)) { sfx.no(); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); return; } if (a.t === 'ing') { riponi(a.k); S.n.spese = (S.n.spese || 0) + 1; sfx.ok(); g.nelloZaino(); } else { impara(a.k); seq([67, 72, 76, 79, 84], .08, .18); ui.toast('Ricetta imparata: ' + a.n, 'gnam'); } save(); salta(q); g.emit('compra', a.id); return conta(); }
+      if (a.t === 'esca' || a.t === 'canna') { if (a.t === 'canna' && mio(a.id)) return ui.toast('La usi quando peschi', 'pesce'); if (a.t === 'esca' && !cistaEsca(a.k)) return g.zainoPieno(); if (!g.spendi(a.p, a.id)) { sfx.no(); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); return; } if (a.t === 'esca') { prendi(a.k); sfx.ok(); g.nelloZaino(); } else { S.own.push(a.id); seq([67, 72, 76, 79, 84], .08, .18); } save(); salta(q); g.emit('compra', a.id); return conta(); }
+      if (a.t === 'cibo') { if (!cistaCibo(a.k)) return g.zainoPieno(); if (!g.spendi(a.p, a.id)) { sfx.no(); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); return; } S.food[a.k] = (S.food[a.k] || 0) + 1; S.n.buone = (S.n.buone || 0) + 1; save(); sfx.ok(); salta(q); g.emit('compra', a.id); g.nelloZaino(); return conta(); }
+      if (mio(a.id)) { if (a.t === 'storia') { P.off(); return leggi(g, a); } if (a.t === 'disco' || a.t === 'spartito') return ui.toast(DOVE[a.t], 'nota'); indossa(g, a); sfx.pop(); salta(q); return conta(); }
+      capo(g, a, conta);
+    }; return q;
+  }
+  const salta = q => { q.classList.remove('si'); void q.offsetWidth; q.classList.add('si'); };
+  function riempi() { for (const q of fil.children) q.classList.toggle('sel', q.k === ge); gr.replaceChildren(); carte.length = 0; const oc = occasione(k), peso = a => voglia && a.id === voglia ? -2 : a.id === oc ? -1 : 0; for (const a of [...GE.find(q => q[0] === ge)[2]].sort((a, b) => peso(a) - peso(b) || a.p - b.p)) { const c = carta(a); carte.push(c); gr.append(c); } conta(); P.body.scrollTop = 0; }
+  if (GE.length > 1) { for (const [id, n] of GE) { const q = el('button', '', n, () => { sfx.tick(); ge = id; riempi(); }); q.k = id; fil.append(q); } box.append(fil); } if (nota) box.append(el('p', 'vznota', nota)); box.append(gr); riempi(); return P;
+}
+// il colore con cui una cosa sta in vetrina: cambia ogni giorno, così la bottega non è mai uguale
+export const colore = a => a.v0 ?? (varianti(a) ? semi(today() + a.id) % varianti(a) : mischia(semi(today() + a.id) % 8, semi(a.id) % 5));
+
+// ---------------------------------------------------------------- la carta di una cosa sola: si guarda da ogni lato, si sceglie il colore, si compra
+function carta2(g) {
+  const w = el('div', 'velo apv'), c = el('section', 'apca vzca'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), x = el('button', 'tondo', IC.chiudi, () => off()); let giro = null, viva = 1, prima = performance.now(); c.setAttribute('role', 'dialog'); x.setAttribute('aria-label', 'Chiudi');
+  const off = poi => { if (!viva) return; viva = 0; giro?.via(); w.classList.remove('on'); setTimeout(() => { w.remove(); g.modal = Math.max(0, g.modal - 1); poi?.(); }, 170); };
+  const gira = (id, v) => { const a = CAT[id]; giro?.via(); giro = null; const q = suTela(figura(g, id, v, 300), 200); f.replaceChildren(q); if (a.muro || a.tap) return; setTimeout(() => { if (!viva || q !== f.firstChild) return; giro = new Giostrina(g, modello(id, v), { px: 300, ...occhiata(a) }); }, 260); };
+  const passo = now => { if (!viva) return; requestAnimationFrame(passo); const dt = Math.min(.05, (now - prima) / 1000); prima = now; if (!giro || giro.ko) return; giro.passo(dt); if (giro.n && f.firstChild !== giro.k) f.replaceChildren(giro.k); }; requestAnimationFrame(passo);
+  c.append(f, t, x); w.append(c); w.addEventListener('pointerdown', e => { if (e.target === w) off(); }); $('#pannelli').append(w); g.modal++; requestAnimationFrame(() => w.classList.add('on')); sfx.pop(); return { c, f, t, off, gira, no: () => { sfx.no(); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); }, scrivi(n, d) { c.setAttribute('aria-label', n); t.replaceChildren(el('h2'), el('p')); t.firstChild.textContent = n; t.lastChild.textContent = d; }, barra(p) { const b = el('div', 'apba', `<div class="barra"><i></i></div><b>${S.pts}/${p}</b>`); b.querySelector('i').style.width = Math.min(1, S.pts / p) * 100 + '%'; t.append(b); } };
+}
+let aperta = null;
+export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
+  const a = CAT[id], dove = typeof a?.k === 'string' ? a.k : 'b' + diChi(a?.k); if (!a || aperta) return; const C = carta2(g), ui = g.ui, qui = banco || g.inside?.banco != null && diChi(g.inside.banco) === diChi(a.k), off0 = C.off; aperta = C; C.off = poi => { aperta = null; off0(poi); }; C.c.querySelector(':scope>.tondo').onclick = () => C.off();
+  function scrivi() {
+    const p = prezzoDi(a), ho = S.pts >= p, k = `art:${id}:${v}`, mia = S.meta?.startsWith(`art:${id}:`); C.c.classList.toggle('sip', ho && qui && ci(a)); C.scrivi(a.n, a.d); if (SIPROVA.has(id) && qui) C.t.append(tastierina(id)); colori();
+    if (!ci(a)) { C.t.append(el('p', 'apno', `Ci vuole la casa al livello ${a.liv}.`)); if (!mia) C.t.append(voglio(k)); return; }
+    if (!ho) C.barra(p); C.t.append(ho ? qui ? el('button', 'bt apbt', `Compra per ${p} ${IC.stella}`, () => compra(p)) : el('button', 'bt apbt', typeof a.k === 'string' ? 'Portami in piazza' : 'Portami in bottega', () => C.off(() => g.vaiA?.(dove))) : mia ? el('button', 'bt apbt lieve', `Ti mancano ${p - S.pts} ${IC.stella}`, () => C.no()) : voglio(k));
+  }
+  const voglio = k => el('button', 'bt apbt lieve', 'Voglio questo!', () => { S.meta = k; save(); sfx.ok(); fatto?.(); C.off(() => { g.aggVoglia?.(1); const m = prezzoDi(a) - S.pts; ui.toast(m > 0 ? `Ti mancano ${m} stelline` : 'Segnato! Lo trovi in alto', 'stella', 2600); }); });
+  // i colori: le stoffe, o le versioni che ha
+  function colori() {
+    const n = varianti(a), L = n ? Array.from({ length: n }, (_, i) => ({ i, on: v % n === i, v: i })) : pallini(id, v)[0] || []; if (L.length < 2) return; const D = el('div', 'vzco');
+    for (const q of L) { const b = el('button', q.on ? 'on' : '', '', () => { if (b.classList.contains('on')) return; v = q.v; if (S.meta?.startsWith(`art:${id}:`)) S.meta = `art:${id}:${v}`; sfx.tick(); C.gira(id, v); for (const o of D.children) o.classList.toggle('on', o === b); }); if (n) b.append(suTela(figura(g, id, q.i, 90), 40)); else b.style.background = q.c; b.setAttribute('aria-label', 'Colore ' + (q.i + 1)); D.append(b); } C.t.append(D);
+  }
+  function compra(p) {
+    if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); preso?.(); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
+    C.c.classList.remove('sip'); C.c.classList.add('presa'); C.f.append(el('i', 'vzbo', IC.scatola)); C.scrivi('È tuo!', a.giard ? 'Ti aspetta negli scatoloni: va in giardino.' : 'Ti aspetta negli scatoloni, a casa.');
+    C.t.append(el('button', 'bt apbt', 'Mettilo al suo posto', () => { C.off(() => { via?.(); aCasa(g, id, v); }); }), el('button', 'aplt', 'Resto qui', () => { sfx.pop(); C.off(); }));
+  }
+  C.gira(id, v); scrivi();
+}
+// da indossare: si compra e si mette subito
+function capo(g, a, fatto) {
+  const C = carta2(g); C.f.append(figurina(g, a)); C.scrivi(a.n, a.d); const p = a.p, ho = S.pts >= p; if (!ho) C.barra(p); C.c.classList.toggle('sip', ho);
+  C.t.append(el('button', 'bt apbt' + (ho ? '' : ' lieve'), ho ? `Compra per ${p} ${IC.stella}` : `Ti mancano ${p - S.pts} ${IC.stella}`, () => { if (!g.spendi(p, a.id)) return C.no(); S.own.push(a.id); save(true); sfx.ok(); seq([72, 76, 79, 84], .08, .14); g.emit('compra', a.id); if (CAPI.test(a.t)) indossa(g, a); g.hero.joy = 1.6; fatto?.(); C.off(() => { if (a.t === 'storia') g.ui.toast('La rileggi quando vuoi: è nello zainetto', 'zaino'); if (DOVE[a.t]) g.ui.toast(DOVE[a.t], 'nota'); }); }));
+  if (a.t === 'disco') C.t.append(assaggio(() => inciso(a))); if (a.t === 'spartito') C.t.append(assaggio(() => pagina(a)));
+}
+// dalla bottega a casa, con «Arreda» già aperto e la cosa nuova al suo posto: poi la sposta come vuole
+async function aCasa(g, id, v) {
+  const a = CAT[id], h = g.casaBea(), fuori = !!a.giard, pronta = () => g.arredo && !g.busy && !g.cine && !g.modal && !g.ride && !g.act && g.arredo.dove() >= 0 && (fuori || g.inside);
+  if (!pronta()) { const ok = await g.viaggia({ x: h.x, y: 0, z: h.z, ry: h.ry, poi: fuori ? undefined : () => h.poi() }); if (ok === false) return; for (let i = 0; i < 60 && !pronta(); i++) await new Promise(r => setTimeout(r, 150)); }
+  if (!pronta()) return; g.arredo.apri('scatole'); setTimeout(() => { if (g.arredo.on) g.arredo.tira(id, v); }, 650);
+}
+export function setup(g) { g.vetrina = (id, v = 0) => scheda(g, id, v); g.bottega = (k, t) => bottega(g, k, t); }
