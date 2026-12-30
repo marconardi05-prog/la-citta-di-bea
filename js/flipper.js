@@ -58,7 +58,7 @@ export function flipper(g) {
       disegna(c, t) {
         const or = T.W > T.H; c.drawImage(fon, x0 - 4 * s, y0 - 4 * s, (T.W + 8) * s, (T.H + 8) * s);
         // i due tasti ai lati, così si capisce dove toccare
-        for (const i of [0, 1]) { const w = or ? x0 - 14 : 0, X = or ? (i ? k.W - w / 2 - 4 : w / 2 + 4) : k.W * (i ? .76 : .24), Y = or ? k.H * .66 : min(k.H - 48, y0 + T.H * s + 52), r = or ? min(44, w * .42) : 38; if (r < 16) continue; el(c, X, Y + 4, r, r, 'rgba(30,18,70,.35)'); el(c, X, Y + (M.premi[i] ? 3 : 0), r, r, M.premi[i] ? '#ffd257' : '#ff6f93'); c.save(); c.translate(X, Y + (M.premi[i] ? 3 : 0)); c.scale(i ? -1 : 1, 1); c.rotate(M.premi[i] ? -.4 : .35); rr(c, -r * .5, -r * .13, r * 1.05, r * .26, r * .13, '#fff'); el(c, -r * .42, 0, r * .2, r * .2, '#fff'); c.restore(); }
+        for (const i of [0, 1]) { const w = or ? x0 - 14 : 0, X = or ? (i ? k.W - w / 2 - 4 : w / 2 + 4) : k.W * (i ? .76 : .24), Y = or ? k.H * .66 : min(k.H - 48, y0 + T.H * s + 62), r = or ? min(44, w * .42) : 38; if (r < 16) continue; el(c, X, Y + 4, r, r, 'rgba(30,18,70,.35)'); el(c, X, Y + (M.premi[i] ? 3 : 0), r, r, M.premi[i] ? '#ffd257' : '#ff6f93'); c.save(); c.translate(X, Y + (M.premi[i] ? 3 : 0)); c.scale(i ? -1 : 1, 1); c.rotate(M.premi[i] ? -.4 : .35); rr(c, -r * .5, -r * .13, r * 1.05, r * .26, r * .13, '#fff'); el(c, -r * .42, 0, r * .2, r * .2, '#fff'); c.restore(); }
         c.save(); c.translate(x0, y0); c.scale(s, s);
         for (const [i, z] of T.Z.entries()) { const on = M.ste[i]; el(c, z[0], z[1], 4.4, 4.4, on ? 'rgba(255,226,122,.45)' : 'rgba(255,255,255,.14)'); star(c, z[0], z[1], on ? 4 + sin(t * 8) * .3 : 3.4, on ? '#ffe27a' : 'rgba(255,255,255,.5)'); }
         { const [x, y] = T.T[1]; c.beginPath(); c.moveTo(x - 23, y - 2.6); c.lineTo(x, y - 8.4); c.lineTo(x + 23, y - 2.6); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 1.6; c.strokeStyle = '#fff6ec'; c.stroke(); c.fillStyle = '#ffc94d'; c.fill(); }
@@ -71,7 +71,7 @@ export function flipper(g) {
         const p = M.p; if (p) { if (M.luna <= 0) M.scia.forEach((q, i) => { if (i) el(c, q[0], q[1], R0 * (1 - i / 10), R0 * (1 - i / 10), `rgba(255,240,200,${.20 * (1 - i / 9)})`); }); const r = R0 * (M.luna > 0 ? cl(M.luna * 1.4, .25, 1) : 1); el(c, p.x, p.y + .7, r, r, 'rgba(20,12,60,.35)'); el(c, p.x, p.y, r, r, rg(c, p.x, p.y, r * 1.2, '#ffffff', '#e8e4f8', '#a79bd0')); if (!p.in && !p.va) { const a = 1 + sin(t * 6) * .12; heart(c, p.x, p.y - 8, 2.2 * a, '#ff6f93'); } }
         c.restore();
         // le palline che restano, e che cosa fare all'inizio
-        for (let i = 0; i < M.palle - (p ? 1 : 0); i++) el(c, x0 + (or ? T.W * s - 14 - i * 15 : 14 + i * 15), y0 + (or ? -10 : -12), 5.5, 5.5, '#fff'); if (p && !p.in && !p.va) txt(c, 'Tocca per lanciare', x0 + T.cx * s, y0 + T.H * s * (or ? .73 : .72), 22, '#fff', { out: 'rgba(60,30,100,.8)' });
+        for (let i = 0; i < M.palle - (p ? 1 : 0); i++) el(c, x0 + (or ? T.W * s - 14 - i * 15 : 14 + i * 15), y0 + (or ? -10 : -12), 5.5, 5.5, '#fff'); if (p && !p.in && !p.va) txt(c, 'Tocca per lanciare', x0 + T.cx * s, y0 + T.H * s * (or ? .73 : .663), or ? 22 : 20, '#fff', { out: 'rgba(60,30,100,.8)' });
       },
       giu(X, Y, id) { giu(id, lato(X)); }, su(X, Y, id) { su(id); }, tasto(q, d) { const l = { arrowleft: 0, a: 0, arrowright: 1, d: 1, l: 1 }[q]; if (l != null) { d ? dita.has('k' + q) || giu('k' + q, l) : su('k' + q); return 1; } if (q === ' ' || q === 'arrowup') { if (d) M.lancia(); return 1; } } };
   } });
