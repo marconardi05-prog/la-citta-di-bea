@@ -115,7 +115,11 @@ A('baschi', 'imprese', 'abito', 'Un cappello nuovo per Bea', '# cappelli per Bea
 A('cappotti', 'imprese', 'abito', 'Un cappotto nuovo', '# cappotti', roba('cappotto:'), [1, 3, 5, 8, 11], 2);
 A('spille', 'imprese', 'stella', 'La prima spilla', '# spille', roba('spilla:'), [1, 3], 1);
 A('scie', 'imprese', 'goccia', 'Il primo profumo', '# profumi', roba('scia:'), [1, 4], 2);
-A('dischi', 'imprese', 'nota', 'Il primo disco', '# dischi', roba('disco:'), [1, 2, 4], 2);
+A('dischi', 'imprese', 'nota', 'Il primo disco', '# dischi', roba('disco:'), [1, 2, 4, 7, 10, 14], 2, 'b6');
+A('canzoni', 'imprese', 'nota', 'Suona una canzone', 'Suona # canzoni', n('canzoni'), [1, 3, 6, 10, 16, 25, 40, 60, 100], 3, 'b6');
+A('repertorio', 'imprese', 'libro', 'Impara una canzone', 'Impara # canzoni diverse', lun(() => S.suo), [1, 4, 8, 12, 16, 20], 3, 'b6');
+A('incisi', 'imprese', 'nota', 'Incidi un disco tuo', 'Incidi # dischi tuoi', n('incisi'), [1, 3, 6, 10], 2);
+A('ascolti', 'imprese', 'nota', 'Metti un disco a casa', 'Metti # dischi a casa', n('dischi'), [1, 5, 15, 30], 2);
 A('storie', 'imprese', 'libro', 'Un libro tutto tuo', '# libri tuoi', roba('storia:'), [1, 2, 3], 1);
 A('giorni', 'imprese', 'giu', '', 'Torna in città per # giorni', () => S.days || 0, [2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90], 3);
 A('giornate', 'imprese', 'ok', 'Fai tutte e tre le cose del giorno', 'Fai tutte le cose del giorno per # giorni', n('giornate'), [1, 3, 7, 14, 21, 30, 45], 3);

@@ -8,6 +8,8 @@ import { cose } from './attivita.js';
 const n = k => S.n[k] || 0, fino = (v, m = 1) => () => [Math.min(m, v()), m], V = () => S.villa || {}, lun = o => Array.isArray(o) ? o.length : Object.keys(o || {}).length, posati = () => (V().m || []).length;
 const tinte = () => ['carte', 'pavi', 'tende', 'vernici'].reduce((a, k) => a + lun(V()[k]), 0), nomi = () => Object.values(V().st || {}).filter(q => q?.n).length, mieC = () => S.own.filter(q => /^(basco|cappotto|spilla|pom|scia)/.test(q)).length, podio = () => Math.min(9, ...Object.values(S.kart?.gara || {}).filter(Boolean));
 const costa = L => L.sort((a, b) => VOCI[a].p - VOCI[b].p), porte = si => costa(Object.keys(VOCI).filter(k => VOCI[k].k === 'vicini' && !!aperto(k) === si)), SF = ['louvre', 'notre', 'mont', 'arc', 'cafe', 'lux', 'caro', 'tower'], unaSfida = () => SF.find((k, i) => aperto(k) && !S.hearts[i + 1]);
+// che cosa c'è in casa sua, montato o ancora negli scatoloni
+const ha = L => L.filter(id => (V().m || []).some(q => q[0] === id) || Object.keys(V().box || {}).some(k => k.split(':')[0] === id && V().box[k] > 0)).length, STRU = ['xilofono', 'microfono', 'chitarra', 'violino', 'sax', 'tastiera', 'piano', 'arpa', 'batteria', 'coda'], GIRA = ['giradischi', 'radio', 'jukebox'], montato = L => (V().m || []).some(q => L.includes(q[0]));
 export const APRE = [['pet', 'Eccoci a casa, Bea. È piccola, ma crescerà.']];
 export const GUIDA = [
   { id: 'scatole', t: 'Apri gli scatoloni', d: 'Metti le tue prime cose dove vuoi. Potrai sempre spostarle.', ora: () => posati() ? 'Tocca «Arreda» e metti le altre cose' : 'Tocca «Apri gli scatoloni»', ic: 'scatola', va: 'dentro', st: fino(posati, 7), p: 10 },
@@ -31,8 +33,12 @@ export const LIBERE = [
   { id: 'bolle', t: 'Lava la tartarughina', d: 'Tocca la sua faccina, in alto a destra.', ora: 'Tocca la tartarughina, in alto a destra', ic: 'goccia', va: 'tarta', ev: 'bagno', p: 5 },
   { id: 'pop', s: 'cinema', t: 'Prepara i popcorn', d: 'Al carretto davanti al cinema.', ora: 'Tocca «Popcorn!»', ic: 'popcorn', va: 'cinema', st: fino(() => n('popcorn') + n('pop2')), p: 10 },
   { id: 'azione', s: 'cinema', t: 'Gira una scena', d: 'Tocca il ciak davanti al cinema.', ora: 'Tocca «Ciak, si gira!»', ic: 'ciak', va: 'cinema', st: fino(() => n('ciak')), p: 10 },
+  { id: 'arpa', t: 'Suona una canzone', d: 'Provala all’arpa del negozio di musica.', ora: 'Tocca «Suona», all’arpa', ic: 'nota', va: 'b6', ev: 'suona', p: 10 },
   { id: 'nome', t: 'Dai un nome a una stanza', d: 'In «Arreda», tocca il nome in alto.', ic: 'matita', va: 'dentro', st: fino(nomi), p: 5 },
   { id: 'quadri', s: 'museo', t: 'Guarda cinque quadri', d: 'Al museo, uno per uno.', ora: 'Avvicinati ai quadri, uno per uno', ic: 'foto', va: 'museo', st: fino(() => Object.keys(S.visti).filter(k => k.startsWith('f:')).length, 5), p: 15 },
+  { id: 'strumento', t: 'Compra uno strumento', d: 'Nel negozio di musica. Poi lo suoni a casa.', ora: 'Tocca «Cosa vendi?»', ic: 'nota', va: 'b6', st: fino(() => ha(STRU)), p: 15 },
+  { id: 'incidi', s: () => ha(STRU) > 0, t: 'Incidi un disco tutto tuo', d: 'Suona a casa e tocca «Registra».', ora: () => montato(STRU) ? 'Tocca «Suona», poi «Registra»' : 'Prima monta lo strumento: tocca «Arreda»', ic: 'nota', va: 'dentro', ev: 'incide', p: 20 },
+  { id: 'vinile', s: () => ha(GIRA) > 0, t: 'Metti un disco', d: 'Sul giradischi, a casa tua.', ora: () => montato(GIRA) ? 'Tocca «Metti un disco»' : 'Prima monta il giradischi: tocca «Arreda»', ic: 'nota', va: 'dentro', ev: 'disco', p: 5 },
   { id: 'cima2', s: 'ruota', t: 'Sali sulla ruota', d: 'Da lassù si vede il mare tutto intorno.', ora: 'Tocca «Sali sulla ruota»', ic: 'ruotona', va: 'ruota', ev: 'ruota', p: 15 },
   { id: 'sfida', s: unaSfida, t: 'Vinci la sfida di un quartiere', d: 'Ce n’è una in ogni quartiere.', ora: () => `Tocca «${VOCI[unaSfida()]?.n}»`, ic: 'stella', va: unaSfida, ev: 'vinta', p: 25 },
   { id: 'papere', s: 'barca', t: 'Salva cinque anatroccoli', d: 'Passa vicino a loro in barca: ti seguono.', ora: ['Tocca «Sali in barca»', 'Tocca «Chiama la barchetta»'], ic: 'papera', va: 'barca', st: fino(() => lun(S.papere?.t), 5), p: 25 },
@@ -63,6 +69,7 @@ export const SEMPRE = [
   { id: 'r4', t: 'Vendi tre cose', d: 'Alla tua bancarella, con Matteo.', ora: ['Tocca «Porta a Matteo»', 'Tocca «Incassa»'], ic: 'zaino', va: 'bea', ev: 'vende', n: 3, p: 15 },
   { id: 'r5', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', ev: 'gara', p: 20 },
   { id: 'r6', t: 'Compra una cosa per la casa', d: 'Nel negozio che vuoi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', ev: 'mobile', p: 15 },
+  { id: 'r10', s: () => montato(STRU), t: 'Suona due canzoni', d: 'Con uno dei tuoi strumenti.', ora: 'Tocca «Suona», a casa', ic: 'nota', va: 'dentro', ev: 'suona', n: 2, p: 15 },
   { id: 'r7', s: 'monte', t: 'Scendi con gli sci', d: 'Sul Monte Faloria.', ora: 'Tocca «Sali in seggiovia»', ic: 'scia', va: 'monte', ev: 'sci', p: 20 },
   { id: 'r8', s: 'slurp', t: 'Fai un turno da Slurp', d: 'Aiuta Cannella dietro il bancone.', ora: () => S.n['ab:cannella'] ? 'Tocca «Lavora al bancone»' : 'Parla con Cannella', ic: 'tazza', va: 'slurp', ev: 'slurp', p: 20 },
   { id: 'r9', s: 'chianti', t: 'Servi ai tavoli', d: 'Aiuta Anna Rita, Al Chianti.', ora: ['Tocca «Il libro delle serate»', 'Tocca «Entra Al Chianti»'], ic: 'tazza', va: 'chianti', ev: 'chianti', p: 20 },

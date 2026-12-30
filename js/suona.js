@@ -24,7 +24,7 @@ export const STRUM = {
 };
 const NOMEP = { cassa: 'Cassa', rullante: 'Rullante', charleston: 'Charleston', aperto: 'Aperto', tom: 'Tom', timpano: 'Timpano', piatto: 'Piatto' }, TAMB = ['piatto', 'charleston', 'tom', 'timpano', 'rullante', 'cassa'];
 const NERI = new Set([1, 3, 6, 8, 10]), TINTE = ['#ff6f86', '#ff8a5c', '#ff9f43', '#ffb82e', '#f2cf2a', '#7fd04f', '#4fc98a', '#3fc4c4', '#4fa8ff', '#7f8cff', '#a57bff', '#e07be0'], LALA = ['la', 'na', 'oh', 'ah', 'du', 'ba'];
-const COP = ['#ff8fb0', '#7fc8ff', '#8fdcb4', '#b79cff', '#ffc21f', '#ff9a5c'], DISCHI_MAX = 12, LUNGO = 90;
+const COP = ['#ff8fb0', '#7fc8ff', '#8fdcb4', '#b79cff', '#ffc21f', '#ff9a5c'], DISCHI_MAX = 40, LUNGO = 90;
 export const spartito = c => !c.p || mio(c.id);
 export function setup(g) {
   const mo = g.W.motore, H = g.hero;
@@ -86,7 +86,7 @@ export function setup(g) {
     }
     function premio(c) {
       fase = 'fine'; comandi(); B.classList.remove('on'); sfx.applausi(); gioia = 3; g.pet.joy = 3; g.fx.burst(bx, ALT + .35, bz, 26, ['#ffe27a', '#ff8fb0', '#8fc4ff', '#b8f0a0'], 2.2, .13, 1.3, 1.5); (S.suo ||= {})[c.k] = (S.suo[c.k] || 0) + 1; S.n.canzoni = (S.n.canzoni || 0) + 1; const n = g.guadagna('canzone', c.p > 24 ? 12 : c.p ? 9 : 7, bx, ALT + .4, bz, 6); g.emit('suona', c.k, id); save();
-      foglio(b => { b.append(el('h3', '', 'Bravissima!'), el('p', '', `«${c.n}» ${I.con}.` + (n ? ` <b>+${n} ${IC.stella}</b>` : ''))); const w = el('div', 'suz'); w.append(el('button', 'bt lieve', 'Ancora', () => impara(c)), el('button', 'bt', 'Un’altra canzone', () => lista())); b.append(w); });
+      foglio(b => { b.append(el('h3', '', 'Bravissima!'), el('p', '', `«${c.n}» ${I.con}.`), ...(n ? [el('p', 'suin1', `<b>+${n}</b>${IC.stella}`)] : [])); const w = el('div', 'suz'); w.append(el('button', 'bt lieve', 'Ancora', () => impara(c)), el('button', 'bt', 'Un’altra canzone', () => lista())); b.append(w); });
     }
     // ------------------------------------------------------------ i fogli: l'elenco delle canzoni, il disco appena inciso
     function foglio(f, c = '') { F.className = 'suf ' + c; F.replaceChildren(); F.classList.toggle('on', !!f); D.classList.toggle('fogl', !!f); if (f) { const b = el('div', 'sufb'); F.append(b); f(b); } }
@@ -126,7 +126,7 @@ export function setup(g) {
     }
     const cam = g.cam; /* seduta di spalle non si vedrebbe: si gira un po' verso di noi, con il busto e di più con la testa */ g.shot = dt => { const k = exp(4.2, dt); cam.position.lerp(oc, k); mira.lerp(gua, k); cam.lookAt(mira); const W = innerWidth, Q = innerHeight, giu2 = Math.round((D.classList.contains('fogl') ? .10 * Q : alto * .47) * ss(.1, .8, t)); cam.setViewOffset(W, Q, 0, giu2, W, Q); H.root.visible = true; };
     function chiudi() {
-      if (chiuso) return; chiuso = 1; orch?.via(); inc = null; for (const p of [...giu.keys()]) lascia(p); D.classList.remove('on'); setTimeout(() => D.remove(), 260); document.body.classList.remove('pescando'); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', misura); for (const o of via) { if (o.gruppo) o.gruppo.removeFromParent(); else mo.togli(o); } base.removeFromParent(); for (const o of nas) o.vivo = 0; if (nas.length) nas.rifai(); cam.clearViewOffset(); mood.brano = mb; H.siede = 0; H.joy = 0; g.cine = null; g.shot = null; g.petGo = null; g.modal--; g.yaw = ya; g.pitch = pi0; g.head = q.ry; const [x, z] = I.d < 0 ? [da.x, da.z] : [bx, bz]; g.p.set(x, Y0, z); g.v.set(0, 0, 0); mo.pr = 0; mo.P.x = 1e9; sfx.pop(); save();
+      if (chiuso) return; chiuso = 1; g.suonando = null; orch?.via(); inc = null; for (const p of [...giu.keys()]) lascia(p); D.classList.remove('on'); setTimeout(() => D.remove(), 260); document.body.classList.remove('pescando'); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', misura); for (const o of via) { if (o.gruppo) o.gruppo.removeFromParent(); else mo.togli(o); } base.removeFromParent(); for (const o of nas) o.vivo = 0; if (nas.length) nas.rifai(); cam.clearViewOffset(); mood.brano = mb; H.siede = 0; H.joy = 0; g.cine = null; g.shot = null; g.petGo = null; g.modal--; g.yaw = ya; g.pitch = pi0; g.head = q.ry; const [x, z] = I.d < 0 ? [da.x, da.z] : [bx, bz]; g.p.set(x, Y0, z); g.v.set(0, 0, 0); mo.pr = 0; mo.P.x = 1e9; sfx.pop(); save();
     }
     X.onclick = () => chiudi(); libero(); dico(I.tipo === 'pelli' ? 'Suona come vuoi, o scegli un ritmo' : 'Suona come vuoi, o scegli una canzone', 4); g.suonando = { TA, premi, lascia, lista, impara, libero, registra, chiudi, tutti, get fase() { return fase; }, get guida() { return guida; }, get orch() { return orch; }, vis };
   }
