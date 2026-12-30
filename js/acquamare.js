@@ -4,6 +4,7 @@ import { U, LIFE, RESA, clamp, ss } from './core.js';
 import { LUCE } from './motore.js';
 import { bordo, dRiver, SCI, CIO, orlo, FOCI, RIVA0, zr, wr } from './map.js';
 export const MARE = -1.25; // lo stesso livello della Senna
+export const ISOLA = { x: 60, z: 335, k: 1.7, r: 30.6, e: 1.268 }; // le Maldive viste dalla città, a sud, in mezzo al mare
 const LATO = 480, CZ = -5, NT = 480; // il quadrato di mare che conosce la costa
 // quanto è lontana la costa: sopra zero in acqua (anche nel fiume, alle foci), sotto zero sulla terra
 export function costa(x, z) {
@@ -21,7 +22,7 @@ const O = [[.21, .13, .90, .105], [-.17, .25, 1.12, .075], [.41, -.31, 1.65, .04
 const calma = (x, z) => { const o = Math.abs(z - zr(clamp(x, FOCI[0], FOCI[1]))) - wr(0) - 1, a = Math.max(FOCI[0] - x, x - FOCI[1]); return Math.max(ss(0, 7, o), ss(3, 18, a)); };
 export function onda(x, z, t, sh = lungoCosta(x, z)) { const F = calma(x, z); if (F <= 0) return MARE; let h = 0; for (const [a, b, w, k] of O) h += k * Math.sin(a * x + b * z + w * t); const l = ss(1, 11, sh), r = .5 + .5 * Math.sin(sh * .62 + t * .80 + .5 * Math.sin(x * .09 + z * .07)); return MARE + F * (h * l + .15 * r ** 5 * ss(.2, 3, sh) * (1 - ss(8, 16, sh)) + .055 * Math.sin(t * .80 + .5 * Math.sin(x * .09 + z * .07) + .9) * (1 - ss(1, 5, sh))); }
 // il colore del mare: lo usa anche la Senna nell'ultimo tratto, dove si mescolano
-export const MARE_VAR = `uniform sampler2D uCosta; float costaA( vec2 p ) { return texture2D( uCosta, clamp( ( p - vec2( 0.0, ${CZ.toFixed(1)} ) ) / ${LATO.toFixed(1)} + .5, .001, .999 ) ).r; }`;
+export const MARE_VAR = `uniform sampler2D uCosta; float costaA( vec2 p ) { float s = texture2D( uCosta, clamp( ( p - vec2( 0.0, ${CZ.toFixed(1)} ) ) / ${LATO.toFixed(1)} + .5, .001, .999 ) ).r, l = ( length( ( p - vec2( ${ISOLA.x.toFixed(1)}, ${ISOLA.z.toFixed(1)} ) ) * vec2( 1.0, ${ISOLA.e.toFixed(3)} ) ) - ${ISOLA.r.toFixed(1)} ) * .30; return min( s, l ); }`;
 export const MARE_FN = `
 vec3 mareC( vec2 p, vec3 V, float D, float sh, vec2 pe, float cr, out float al ) {
   float t = uTime, lon = smoothstep( 24.0, 190.0, D ), vic = 1.0 - smoothstep( 14.0, 60.0, D );

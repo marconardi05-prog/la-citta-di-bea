@@ -4,14 +4,15 @@ import { Geo, U, clamp, lerp, ss, mixc } from './core.js';
 import { modello, elica, coperchio, MOZZO, POSTO, CERNIERA } from './idrovolante.js';
 import { aperto } from './crescendo.js';
 import { moloCasa, CASAMOLO } from './molocasa.js';
-import { MARE, onda } from './acquamare.js';
+import { MARE, onda, ISOLA } from './acquamare.js';
+import { isoletta } from './lontano.js';
 import { Anelli } from './nuoto.js';
 import * as Q from './spiaggia.js';
 import { scritta } from './isola.js';
 import { S, save } from './save.js';
 import { sfx, banco, mood } from './audio.js';
 import { el } from './ui.js';
-import { pilota, rotta, cielo } from './pilota.js';
+import { pilota, cielo } from './pilota.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, W0 = '#fffaf2', V = new T.Vector3(), V2 = new T.Vector3(), N = new T.Vector3(), N2 = new T.Vector3();
 
 // il motore: due note basse che pulsano come le pale, e il vento
@@ -109,14 +110,12 @@ export function setup(g) {
   const A = g.aereo = new Aereo(g, g.world), onde = (x, z) => onda(x, z, t0()), K = moloCasa(g);
   // i due posti dove sta: dietro la piazza e sotto casa di Bea. L'idrovolante è uno solo, e aspetta al molo più vicino a lei
   const BASI = {
-    citta: { ax: M.ax, az: M.az, ry: M.ry, lato: -1, y: MARE + .41, qui: { x: M.ax - .60, y: M.y, z: M.z + .35 }, giu: PI, largo: [M.ax, MARE, M.az + 3.8],
+    citta: { scendi: 'Atterra in piazza', ax: M.ax, az: M.az, ry: M.ry, lato: -1, y: MARE + .41, qui: { x: M.ax - .60, y: M.y, z: M.z + .35 }, giu: PI,
       via: [[M.ax, MARE, M.az], [-172, MARE, 43], [-186, MARE, 47], [-203, 4.5, 58], [-212, 15, 96], [-214, 27, 160], [-216, 34, 220]], prima: [[M.ax, MARE, M.az], [-172, MARE, 43], [-186, MARE, 47], [-203, 4.5, 58], [-206, 14, 92], [-186, 21, 138], [-140, 25, 184], [-66, 27, 226], [30, 33, 252], [120, 42, 290]], s: 1,
-      anelli: [[-212, 13, 45], [-239, 18, 72], [-246, 24, 122], [-238, 31, 178], [-228, 36, 232], [-216, 39, 290]], primi: [[-212, 13, 45], [-239, 18, 72], [-230, 22, 122], [-190, 25, 166], [-130, 28, 200], [-62, 31, 236], [28, 34, 256], [110, 38, 266], [188, 42, 298]], da: [-262, 46, 262], rientro: [[-254, 38, 214], [-242, 28, 168], [-227, 18, 128], [-213, 9, 88]],
-      torna: [[-250, 34, 190], [-226, 24, 130], [-212, 11, 84], [-200, 2.4, 58], [-184, MARE, 48.5], [-170, MARE, 45.9], [M.ax, MARE, M.az + 3.8]] },
-    casa: { ax: K.ax, az: K.az, ry: K.ry, lato: -1, y: MARE + .41, qui: K.qui, giu: K.giu, largo: [K.ax, MARE, K.az - 3.8],
+      acqua: [-196, 49, [-176, 46.4], [M.ax, M.az + 3.8]] },
+    casa: { scendi: 'Atterra a casa', ax: K.ax, az: K.az, ry: K.ry, lato: -1, y: MARE + .41, qui: K.qui, giu: K.giu,
       via: [[K.ax, MARE, K.az], [140, MARE, 7], [156, MARE, 5], [174, 4.5, -4], [196, 16, -34], [212, 28, -86], [218, 36, -140]], prima: [[K.ax, MARE, K.az], [140, MARE, 7], [156, MARE, 9], [174, 4.5, 24], [180, 14, 66], [166, 21, 126], [118, 25, 182], [40, 27, 222], [-60, 33, 250], [-150, 42, 280]], s: -1,
-      anelli: [[176, 13, 3], [207, 18, -24], [218, 24, -74], [219, 31, -130], [216, 38, -214]], primi: [[176, 13, 12], [206, 18, 38], [208, 22, 88], [184, 25, 142], [136, 28, 188], [66, 31, 222], [-14, 34, 244], [-92, 37, 256], [-152, 40, 272], [-208, 42, 302]], da: [272, 46, -178], rientro: [[266, 38, -132], [253, 28, -88], [237, 18, -52], [214, 9, -23]],
-      torna: [[262, 34, -96], [236, 24, -52], [212, 11, -20], [192, 2.4, -2], [172, MARE, 3.2], [152, MARE, 3.6], [K.ax, MARE, K.az - 3.8]] } };
+      acqua: [176, 3.4, [152, 3.6], [K.ax, K.az - 3.8]] } };
   for (const b of Object.values(BASI)) { const c = cos(b.ry), s = sin(b.ry); b.corpo = [C.cyl(b.ax, b.az, .62, -4, MARE + 1.0)]; for (const k of [-1.2, 1.2]) b.corpo.push(C.cyl(b.ax + s * k, b.az + c * k, .5, -4, MARE + .9)); for (const k of [-1, 1]) b.corpo.push(C.cyl(b.ax + c * k * 2.3 - s * .6, b.az - s * k * 2.3 - c * .6, .42, -4, MARE + .35)); for (const q of b.corpo) q.su = q.y1; }
   // quando l'aereo non è lì, al suo posto c'è solo acqua
   const attracco = b => { for (const q of Object.values(BASI)) for (const o of q.corpo) o.y1 = q === b ? o.su : -4; }; attracco(null);
@@ -124,18 +123,22 @@ export function setup(g) {
   g.ups.push((dt, t) => { if (g.inside) return; if (!via) { const V1 = aperto('maldive') && dist(BASI.casa) < dist(BASI.citta) ? BASI.casa : BASI.citta; if (V1 !== B && dist(B) > 60) B = V1; if (qui !== B) attracco(qui = B); A.galleggia(B.ax, B.az, B.ry, onde, t); A.vuole = 0; A.gira(dt); } man.forEach((q, i) => { if (!i) q.rotation.set(-.25 + .10 * sin(t * .8), 2.2 + .35 * sin(t * .23), 0, 'YXZ'); else q.rotation.set(.10 + .10 * sin(t * 3.1 - i * .9), .12 * sin(t * 2.3 - i * .8), 0); }); });
   // l'ultimo tratto lo fa da solo: ammara, si accosta, e Bea scende
   const moli = Object.values(BASI);
+  // le Maldive si vedono in fondo al mare: dalla spiaggia, e soprattutto in volo
+  { const o = mo.mobile(isoletta(), 'both', g.world); o.position.set(ISOLA.x, MARE, ISOLA.z); o.scale.setScalar(ISOLA.k); }
+  const VOLO = { cielo: null, onde, isola: { x: ISOLA.x, z: ISOLA.z, r: 74 }, moli, suono: rumore, nube: nuvola, padre: g.world }, ISO = { p: [ISOLA.x, 12, ISOLA.z], nome: 'Maldive Ampezzane' }; (g.segnali ||= []).push(() => via && !g.inside ? [{ x: ISOLA.x, z: ISOLA.z, c: '#ffc83d', far: 1, r: 8 }] : []);
   async function ammara(r) {
-    const b = B = r.molo, a = { ...r, y: r.acqua ? MARE : r.y }; if (!(r.presso && Math.hypot(r.x - b.largo[0], r.z - b.largo[2]) < 7)) await vola(g, A, rotta(a, b.torna, cielo(g, moli), r.acqua || Math.hypot(r.x - b.torna[2][0], r.z - b.torna[2][2]) > 40 ? 1 : 3), { vmax: r.presso ? 7 : 24 + Math.min(12, Math.hypot(r.x - b.ax, r.z - b.az) / 22), su: r.acqua && !r.presso, giu: 1, piano: r.presso, fermo: r.acqua, dolce: 1, onde, cam: [[0, .15, 9.5, 3.2], [.55, .6, 9.5, 2.8], [.85, 1.1, 8.5, 2.6], [1, 1.5, 7.5, 2.4]].map(([u, k, d, h]) => [u, k * b.s, d, h]) });
+    const b = B = r.molo;
     attracco(qui = b); await volta(g, A, [b.ax, b.az, b.ry], onde, b.giu + PI); await scarica(g, A, b.lato, b.y, b.qui, b.giu); via = 0;
   }
+  async function laggiu(b, k) { nuvola(1); const Mal = await (g._maldive ||= import('./maldive.js')); A.libera(); S.n.voli = (S.n.voli || 0) + 1; g.emit('volo'); g._atterra = k; await g.entra('maldive', () => Mal.maldive(g), { ...b.qui, head: b.giu, yaw: b.giu + PI }); if (!g.inside) { g.cine = null; nuvola(0); via = 0; } }
   async function parti(b = B, film) {
     if (via || g.busy) return; via = 1; B = b; g.nuota = null; const prima = !S.seen.volo, s = b.s; S.seen.volo = 1; save(); A.galleggia(b.ax, b.az, b.ry, onde, g.t); A.o.updateMatrixWorld(true); await carica(g, A, b.lato, b.y);
-    if (!film) { attracco(null); g._maldive ||= import('./maldive.js'); const r = await pilota(g, A, { sale: [g.p, g.head], cielo: cielo(g, moli), onde, anelli: prima ? b.primi : b.anelli, nuvole: 1, moli, suono: rumore, nube: nuvola, padre: g.world, dice: prima ? { 3: 'Guarda, la città è tutta un’isola!', 5: 'E laggiù c’è quella di cioccolata!' } : null }); if (r.molo) return ammara(r); nuvola(1); }
+    if (!film) { attracco(null); g._maldive ||= import('./maldive.js'); const r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), sale: [g.p, g.head], freccia: ISO, spiega: 1 }); if (r.molo) return ammara(r); nuvola(1); }
     else await vola(g, A, prima ? b.prima : b.via, { vmax: 27, su: 1, sale: [g.p, g.head], onde, nube1: 1, cam: (prima ? [[0, 1.25, 7.5, 2.4], [.10, .85, 9, 2.2], [.30, .55, 10, 3.4], [.62, .85, 11, 4.2], [1, .25, 12, 3.6]] : [[0, 1.25, 7.5, 2.4], [.22, .8, 9, 2.4], [.6, .5, 10, 3.2], [1, .2, 11, 3.4]]).map(([u, a, d, h]) => [u, a * s, d, h]), dice: prima ? [[.30, 'Guarda, la città è tutta un’isola!'], [.66, 'E laggiù c’è quella di cioccolata!']] : null });
-    const Mal = await (g._maldive ||= import('./maldive.js')); A.libera(); S.n.voli = (S.n.voli || 0) + 1; g.emit('volo'); g._atterra = prima ? 2 : 1; await g.entra('maldive', () => Mal.maldive(g), { ...b.qui, head: b.giu, yaw: b.giu + PI }); if (!g.inside) { g.cine = null; nuvola(0); via = 0; }
+    await laggiu(b, prima ? 2 : 1);
   }
   // il ritorno: chi è già sull'aereo, sopra le nuvole, arriva in città o sotto casa
-  g.tornaDalMare = async (dove = 'citta') => { const b = B = BASI[dove], p = b.da, q = b.rientro[0]; via = 1; nuvola(1); await g.esci(); attracco(null); ammara(await pilota(g, A, { posa: [...p, Math.atan2(q[0] - p[0], q[2] - p[2])], cielo: cielo(g, moli), onde, anelli: b.rientro, moli: [b, ...moli.filter(q => q !== b)], suono: rumore, nube: nuvola, padre: g.world })); };
+  g.tornaDalMare = async () => { B = BASI.casa; via = 1; nuvola(1); await g.esci(); attracco(null); const x = ISOLA.x - 18, z = ISOLA.z - 90, r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), posa: [x, 44, z, Math.atan2(-20 - x, 0 - z)], moli: [BASI.casa, BASI.citta], freccia: { p: [K.ax, 5, K.az], nome: 'Casa' } }); if (r.molo) return ammara(r); /* ha cambiato idea ed è tornata verso l'isola */ await laggiu(BASI.casa, 1); };
   for (const b of Object.values(BASI)) g.thing({ x: b.qui.x, z: b.qui.z, y: b.qui.y, vx: b.ax, vz: b.az, r: 2.1, pr: 1, icon: 'aereo', label: 'Guida l’idrovolante', serra: 'maldive', when: () => !via && B === b, fn: () => parti(b) });
   g.volaMaldive = () => parti();
   // da qualunque posto, anche da dentro casa: al molo più vicino, e si parte
