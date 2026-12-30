@@ -41,7 +41,7 @@ export const LIBERE = [
   { id: 'pupazzo', s: 'v12', t: 'Fai un pupazzo di neve', d: 'A casa di Nonno Vischio.', ora: 'Tocca «Fai un pupazzo di neve»', ic: 'neve', va: 'v12', ev: 'pupazzo', p: 15 },
   { id: 'pista', s: 'bilbo', t: 'Balla da Bilbò', d: 'In mezzo alla pista.', ic: 'nota', va: 'bilbo', st: fino(() => n('pista')), p: 20 },
   { id: 'falo', s: 'slurp', t: 'Arrostisci un marshmallow', d: 'Al falò di Slurp, seduta sul tronco.', ora: 'Tocca «Siediti al fuoco»', ic: 'fuoco', va: 'slurp', ev: 'marsh', p: 15 },
-  { id: 'caldo', s: 'slurp', t: 'Assaggia tre specialità', d: 'Da Slurp.', ora: 'Parla con Cannella: «Prendo qualcosa»', ic: 'tazza', va: 'slurp', st: fino(() => lun(S.slurp?.gus), 3), p: 15 },
+  { id: 'caldo', s: 'slurp', t: 'Assaggia tre specialità', d: 'Da Slurp.', ora: () => S.n['ab:cannella'] ? 'Tocca «Prendi qualcosa»' : 'Parla con Cannella', ic: 'tazza', va: 'slurp', st: fino(() => lun(S.slurp?.gus), 3), p: 15 },
   { id: 'gondola', s: 'chianti', t: 'Fai un giro in gondola', d: 'Tino aspetta davanti al ristorante.', ora: 'Tocca «Sali in gondola»', ic: 'barca', va: 'chianti', ev: 'gondola', p: 15 },
   { id: 'sera', s: 'chianti', t: 'Servi ai tavoli', d: 'Aiuta Anna Rita per una sera.', ora: ['Tocca «Il libro delle serate»', 'Tocca «Entra Al Chianti»'], ic: 'tazza', va: 'chianti', st: fino(() => n('chianti')), p: 25 },
   { id: 'gara', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo. Basta arrivare in fondo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', st: fino(() => n('kart')), p: 20 },
@@ -64,7 +64,7 @@ export const SEMPRE = [
   { id: 'r5', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', ev: 'gara', p: 20 },
   { id: 'r6', t: 'Compra una cosa per la casa', d: 'Nel negozio che vuoi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', ev: 'mobile', p: 15 },
   { id: 'r7', s: 'monte', t: 'Scendi con gli sci', d: 'Sul Monte Faloria.', ora: 'Tocca «Sali in seggiovia»', ic: 'scia', va: 'monte', ev: 'sci', p: 20 },
-  { id: 'r8', s: 'slurp', t: 'Fai un turno da Slurp', d: 'Aiuta Cannella dietro il bancone.', ora: 'Parla con Cannella: «Passo dietro il bancone»', ic: 'tazza', va: 'slurp', ev: 'slurp', p: 20 },
+  { id: 'r8', s: 'slurp', t: 'Fai un turno da Slurp', d: 'Aiuta Cannella dietro il bancone.', ora: () => S.n['ab:cannella'] ? 'Tocca «Lavora al bancone»' : 'Parla con Cannella', ic: 'tazza', va: 'slurp', ev: 'slurp', p: 20 },
   { id: 'r9', s: 'chianti', t: 'Servi ai tavoli', d: 'Aiuta Anna Rita, Al Chianti.', ora: ['Tocca «Il libro delle serate»', 'Tocca «Entra Al Chianti»'], ic: 'tazza', va: 'chianti', ev: 'chianti', p: 20 },
 ];
 // ogni tanto, fra una missione e l'altra, arriva qualcosa per la casa

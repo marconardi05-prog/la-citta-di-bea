@@ -1,4 +1,5 @@
 // Gli abitanti: animaletti che respirano, si girano a guardarti, saltellano quando arrivi e hanno sempre qualcosa da dire.
+import { vicino } from './saluti.js';
 import { con } from './nomi.js';
 import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
@@ -40,18 +41,20 @@ export const viso = (k, c, cap) => {
   if (a && k !== 'piccione' && k !== 'papera' && chiaro(a)) s = s.split(`fill="${a}"`).join(`fill="${a}" stroke="#dfcabd" stroke-width="1.600"`);
   if (k === 'piccione' && cap) s = s.replace(/<ellipse cx="28" cy="14"[^>]*>/, '').replace(/<path d="M27 8l-1-4"[^>]*>/, ''); return cap && SOPRA[cap] ? s.replace('</svg>', SOPRA[cap] + '</svg>') : s; };
 let SEGNO;
+// chi ha qualcosa da proporre si presenta prima col suo pulsante, poi saluta
+const o_ = a => !a.fn || a.subito || S.n['ab:' + a.id];
 export class Abitante {
   // { id, nome, k: 'gatto' | 'piccione' | 'papera', x, y, z, ry, s, seme, opt, cap, capC, frasi, fn, novita, label, extra(G), mondo }
   constructor(g, o) {
     Object.assign(this, { s: 1.3, r: 2.0, ry: 0, y: 0, seme: 0, opt: {}, frasi: [], w: Math.random() * 9, salto: 0, d: 99 }, o); this.g = g; const mo = g.W.motore, R = this.o = new T.Group(); this.ry0 = this.ry; R.position.set(this.x, this.y, this.z); R.scale.setScalar(this.s); R.rotation.y = this.ry; (o.mondo || g.world).add(R); if (!o.mondo) (g.W.ombrosi ||= []).push(R);
     const m = this.m = mo.mobile(animal(this.k, this.seme, { ...(this.cap ? { hat: false } : {}), ...this.opt }), 'both', R); if (this.cap) { const G = new Geo(); CAPPELLO[this.cap](G, this.capC); const h = TESTA[this.k], c = mo.mobile(G.build(), 'both', m); c.position.set(h[0], h[1], h[2]); c.scale.setScalar(h[3]); c.rotation.set(-.06, 0, -.10); } if (o.extra) { const G = new Geo(); o.extra(G); mo.mobile(G.build(), 'both', m); }
     if (o.novita) { SEGNO ||= (() => { const G = new Geo(); G.lit(1, () => G.shape('stella', { oro: '#ffc83d' }, 0, 0, 0, .34)); return G.build(); })(); this.segno = mo.mobile(SEGNO, 'both', R); this.segno.position.y = { gatto: .92, papera: .70, piccione: .86, marmotta: .90, orso: 1.0, volpe: .98, coniglio: 1.06 }[this.k]; }
-    this.chi = { face: viso(this.k, manto(this.k, this.seme, { ...(this.cap ? { hat: false } : {}), ...this.opt }), this.cap), name: this.nome }; this.cosa = o.muto ? null : g.thing({ x: this.x, y: this.y, z: this.z, r: this.r, icon: o.icon || 'parla', label: o.label || 'Parla ' + con('con', this.nome), when: o.when, fn: () => this.parla() });
+    this.chi = { face: viso(this.k, manto(this.k, this.seme, { ...(this.cap ? { hat: false } : {}), ...this.opt }), this.cap), name: this.nome }; this.subito = o.subito; this.saluti = o.saluti || (o.fn ? null : o.frasi); this.cosa = o.muto || !o.fn ? null : g.thing({ x: this.x, y: this.y, z: this.z, r: this.r, icon: o.icon || 'parla', label: o.label || 'Parla ' + con('con', this.nome), when: o.when, fn: () => this.parla() });
     const L = g.abitanti ||= []; L.push(this); if (L.length === 1) g.ups.push((dt, t) => { for (const a of g.abitanti) a.passo(dt, t); });
   }
   voce() { ({ gatto: sfx.meow, papera: sfx.quack, piccione: sfx.coo, marmotta: sfx.fischio, orso: sfx.borbotta, volpe: sfx.guaito, coniglio: sfx.squit })[this.k]?.(); }
   passo(dt, t) {
-    const g = this.g, c = g.cam.position; if (this.mondo ? g.inside?.root !== this.mondo : g.inside) return; const e = Math.hypot(this.x - c.x, this.z - c.z); if (e > 75) return; const p = g.p, dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz), q = t + this.w, R = this.o; if (d < 4.6 && this.d >= 4.6 && Math.abs(p.y - this.y) < 2) { this.salto = 1; if (Math.random() < .5) this.voce(); } this.d = d; const v = d < 6.5 && Math.abs(p.y - this.y) < 3;
+    const g = this.g, c = g.cam.position; if (this.mondo ? g.inside?.root !== this.mondo : g.inside) return; const e = Math.hypot(this.x - c.x, this.z - c.z); if (e > 75) return; const p = g.p, dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz), q = t + this.w, R = this.o; if (d < 4.6 && this.d >= 4.6 && Math.abs(p.y - this.y) < 2) { this.salto = 1; if (Math.random() < .5) this.voce(); } this.d = d; if (this.saluti?.length && !this.finite && o_(this) && Math.abs(p.y - this.y) < 2) vicino(g, this, dt, d, this.mondo ? 2.5 : 4.4, this.saluti, () => { const k = 'ab:' + this.id; S.n[k] = (S.n[k] || 0) + 1; g.emit('parla', this.id); }); const v = d < 6.5 && Math.abs(p.y - this.y) < 3;
     R.rotation.y += dAng(R.rotation.y, this.guida ?? (v ? Math.atan2(dx, dz) : this.ry0 + Math.sin(q * .43) * .4)) * Math.min(1, dt * (this.guida != null ? 11 : v ? 5 : 1.6)); this.salto = Math.max(0, this.salto - dt * 1.9); const h = Math.abs(Math.sin(this.salto * PI * 2)) * .16 * (this.salto > 0 ? 1 : 0) + (this.hop || 0), b = Math.sin(q * 2.4) * .018, s = 1 + b - h * .4; this.m.position.y = h; this.m.scale.set(1 - b * .5 + h * .2, s, 1 - b * .5 + h * .2); this.m.rotation.z = Math.sin(q * 1.3) * .03; if (this.segno) { const n = !!this.novita(); this.segno.visible = n; if (n) { this.segno.rotation.y = t * 1.8 - R.rotation.y; this.segno.scale.setScalar(1 + .10 * Math.sin(t * 5)); } } this.passi?.(dt, t);
   }
   sposta(x, y, z) { this.x = x; this.y = y; this.z = z; this.o.position.set(x, y, z); if (this.cosa) Object.assign(this.cosa, { x, y, z }); }
