@@ -2,7 +2,7 @@
 import { S, save } from './save.js';
 import { cesto, togli as via, pila } from './merce.js';
 import { CIBI, STORIE, DISCHI, figurina, mio } from './compra.js';
-import { RICETTE } from './ricette.js';
+import { RICETTE, mioGrado, cucinaF } from './ricette.js';
 import { disegna } from './mercevista.js';
 import { scatola } from './scatole.js';
 import { fotina } from './banco.js';
@@ -25,7 +25,7 @@ export function voci(B) {
   }
   for (const v of L) if (v.gen === 'pesce') { /* si prende sempre il più piccolo: il più bello resta per ultimo */ v.L.sort((a, b) => a.cm - b.cm); v.m = v.L[0]; v.d = v.q > 1 ? `Ne hai ${v.q}. Il più grande è ${cm(v.L[v.q - 1])}.` : `Lungo ${cm(v.m)}.`; } else if (v.gen === 'scarpa') v.d = `Sotto la suola c’è scritto «${casa(suola(v.m)).nome}».`; else if (v.gen === 'bottiglia') v.d = 'Dentro c’è un foglietto arrotolato.'; else if (v.gen === 'conch') v.d = 'Fatto con quattro conchiglie delle Maldive.'; else v.d = null;
   for (const k in Q.food || {}) if (Q.food[k] > 0 && CIBI[k]) { const a = CIBI[k]; L.push({ k: 'f:' + k, gen: FIORI.has(k) ? 'fiori' : 'merenda', id: k, n: a.n, d: a.d, q: Q.food[k], g: a.g, p: a.p, togli() { Q.food[k] = Math.max(0, Q.food[k] - 1); save(); }, foto: (g, px) => suTela(figurina(g, { id: 'cibo:' + k, t: 'cibo', k, ...a }), px), f: a.f || (G => ware(G, a.w[0], 0, 0, 0, a.w[1], 1)) }); }
-  for (const k in Q.disp || {}) if (Q.disp[k] > 0 && RICETTE[k]) L.push({ k: 's:' + k, gen: 'scat', id: k, n: RICETTE[k].n, d: 'Si cucina a casa, ai fornelli.', q: Q.disp[k], g: RICETTE[k].g > 3 ? 3 : 1, p: RICETTE[k].p, togli() { Q.disp[k] = Math.max(0, Q.disp[k] - 1); save(); }, key: 'scat:' + k + 'z', f: G => scatola(G, k) });
+  for (const k in Q.disp || {}) if (Q.disp[k] > 0 && RICETTE[k]) L.push({ k: 's:' + k, gen: 'scat', id: k, n: RICETTE[k].n, d: RICETTE[k].g > mioGrado() ? `Per cucinarla ci vuole ${cucinaF(RICETTE[k].g)}.` : 'Si cucina a casa, ai fornelli.', alta: RICETTE[k].g > mioGrado(), q: Q.disp[k], g: RICETTE[k].g > 3 ? 3 : 1, p: RICETTE[k].p, togli() { Q.disp[k] = Math.max(0, Q.disp[k] - 1); save(); }, key: 'scat:' + k + 'z', f: G => scatola(G, k) });
   for (const k in Q.esche || {}) if (Q.esche[k] > 0 && ESCHE[k]) L.push({ k: 'e:' + k, gen: 'esca', id: k, n: ESCHE[k].n, d: ESCHE[k].d, q: Q.esche[k], g: 1, p: 1, togli() { Q.esche[k] = Math.max(0, Q.esche[k] - 1); save(); }, key: 'esca:' + k + 'z', f: ESCHE[k].f });
   if (B) return L;
   for (const a of STORIE) if (mio(a.id)) L.push({ k: a.id, gen: 'storia', a, n: a.n, d: a.d, q: 1, fuori: 1, foto: (g, px) => suTela(figurina(g, a), px) });

@@ -48,7 +48,7 @@ export function apri(g, o = {}) {
   function usi(v) {
     const B = [], add = (t, f, c) => B.length < 3 && B.push(tasto(t, f, B.length ? 'lieve' : c)), isola = In?.id === 'maldive', qui = aCasa(g), vic = Number.isInteger(In?.j) && In.capo ? casa(In.j) : null;
     if (vic && !['scarpa', 'storia', 'disco', 'scat', 'bottiglia'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
-    if (v.gen === 'scat' && qui) add('Cucina', () => via(() => cucinaQui(g, v.id)));
+    if (v.gen === 'scat' && qui && !v.alta) add('Cucina', () => via(() => cucinaQui(g, v.id)));
     if (v.gen === 'pesce') { if (qui) add('Cucina', () => via(() => cucinaQui(g))); const a = riva(g); if (a) add('Rimetti in acqua', () => libera(v, a)); }
     if (v.gen === 'piatto' || v.gen === 'merenda') { add('Mangia', () => mangia(v, 0)); add('Alla tartarughina', () => mangia(v, 1)); }
     if (v.gen === 'fiori') add('Alla tartarughina', () => mangia(v, 1));

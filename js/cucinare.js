@@ -5,7 +5,7 @@ import { S, save } from './save.js';
 import { sfx, seq } from './audio.js';
 import { IC, el } from './ui.js';
 import { cesto, metti } from './merce.js';
-import { RICETTE, GRADO, NOMEG, TANTE, quanti, usa, riponi, bottegaDi, vale, ricco, nome, siDecora } from './ricette.js';
+import { RICETTE, GRADO, NOMEG, TANTE, cucinaF, quanti, usa, riponi, bottegaDi, vale, ricco, nome, siDecora } from './ricette.js';
 import { scatola } from './scatole.js';
 import { banco, intera, fotina } from './banco.js';
 import { piatto } from './piattibea.js';
@@ -19,7 +19,7 @@ const stelle = q => '<em class="cusl">' + [1, 2, 3].map(i => `<i class="${i <= q
 export const ritrattoR = (g, k, px = 220) => fotina(g, 'ric:' + k + px, G => piatto(G, { r: k, i: 0, ...(k === 'biscotti' ? { c: '#ff9fc4' } : {}) }), px);
 export const fotoScatola = (g, k, px = 220) => fotina(g, 'scat:' + k + px, G => scatola(G, k), px);
 // ---------------------------------------------------------------- «Che cosa cuciniamo?»: si tocca un piatto. Se ha già la scatola si comincia subito; se no la compra qui, con un tasto, e si comincia lo stesso
-const cucinaN = g => NOMEG[g].replace(/^(La|L’) ?/, '').replace(/^./, c => c.toUpperCase()), cucinaF = g => NOMEG[g][0].toLowerCase() + NOMEG[g].slice(1);
+const cucinaN = g => NOMEG[g].replace(/^(La|L’) ?/, '').replace(/^./, c => c.toUpperCase());
 function ricettario(g, gr, parti) {
   const box = el('div', 'ricb'), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'), P = g.ui.panel('Cosa cuciniamo?', box, { cls: 'ricp', wide: 1 }), L = Object.values(RICETTE), ho = R => quanti(R.id) > 0, peso = R => (ho(R) ? 0 : R.pesce ? 1000 : 100) + R.p, si = L.filter(R => R.g <= gr).sort((a, b) => peso(a) - peso(b)), no = L.filter(R => R.g > gr).sort((a, b) => a.g - b.g);
   borsa.querySelector('b').textContent = S.pts; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo')); let turno = 0, via = 0;

@@ -7,7 +7,7 @@ import { figura, suTela, modello, occhiata } from './arreda.js';
 import { villa, nelBox, possiede } from './mobilia.js';
 import { diChi, SIGNS } from './house.js';
 import { S, save, today } from './save.js';
-import { RICETTE, NOMEG, mioGrado, riponi, quanti } from './ricette.js';
+import { RICETTE, NOMEG, cucinaF, mioGrado, riponi, quanti } from './ricette.js';
 import { ING } from './dispensa.js';
 import { cistaCibo, cistaEsca } from './merce.js';
 import { ESCHE, PESCHERIA, prendi } from './esche.js';
@@ -29,8 +29,8 @@ export const prezzoDi = a => a.id && occasione(a.k) === a.id ? Math.round(a.p * 
 const cucinaDi = k => [...Object.values(RICETTE).filter(R => R.p && R.b === k).sort((a, b) => a.p - b.p).map(R => ({ id: 'scat:' + R.id, t: 'scat', k: R.id, n: R.n, d: 'Nella scatola c’è già tutto. Si cucina a casa, ai fornelli.', p: R.p, g: R.g })), ...Object.entries(ING).filter(([, a]) => a.mon && a.b === k).map(([i, a]) => ({ id: 'deco:' + i, t: 'deco', k: i, n: a.n, d: a.d, p: a.p }))];
 function generi(k) {
   const M = mobili(k), T = [...cucinaDi(k), ...(k === 'tempesta' ? PESCHERIA : MERCE[k] || [])], L = [], dai = (id, n, q) => q.length && L.push([id, n, q]), R = CATEG.slice(1).map(([c, n]) => [c, n, M.filter(a => a.r === c)]), G = R.filter(q => q[2].length > 4), P = R.filter(q => q[2].length < 5).flatMap(q => q[2]);
-  dai('scat', 'Da cucinare', T.filter(a => a.t === 'scat')); dai('deco', 'Per decorare', T.filter(a => a.t === 'deco')); dai('esche', 'Esche', T.filter(a => a.t === 'esca')); dai('canne', 'Canne', T.filter(a => a.t === 'canna')); dai('gnam', 'Merende', T.filter(a => a.t === 'cibo')); dai('capi', 'Da indossare', T.filter(a => CAPI.test(a.t) && a.t !== 'zaino')); dai('zaini', 'Zainetti', T.filter(a => a.t === 'zaino')); dai('storie', 'Storie', T.filter(a => a.t === 'storia')); if (k === 13) { const s = G.findIndex(q => q[0] === 'musica'); if (s >= 0) dai('musica', 'Strumenti', G.splice(s, 1)[0][2]); } dai('dischi', 'Dischi', T.filter(a => a.t === 'disco')); dai('fogli', 'Spartiti', T.filter(a => a.t === 'spartito')); for (const q of G) dai(...q); dai('casa', G.length ? 'Altro' : 'Per casa', P);
-  const tutto = L.flatMap(q => q[2]); return tutto.length > 9 && L.length > 1 ? [['tutto', 'Tutto', tutto], ...L] : [['tutto', '', tutto]];
+  dai('gnam', 'Da mangiare', T.filter(a => a.t === 'cibo')); dai('scat', 'Da cucinare a casa', T.filter(a => a.t === 'scat')); dai('deco', 'Per decorare', T.filter(a => a.t === 'deco')); dai('esche', 'Esche', T.filter(a => a.t === 'esca')); dai('canne', 'Canne', T.filter(a => a.t === 'canna')); dai('capi', 'Da indossare', T.filter(a => CAPI.test(a.t) && a.t !== 'zaino')); dai('zaini', 'Zainetti', T.filter(a => a.t === 'zaino')); dai('storie', 'Storie', T.filter(a => a.t === 'storia')); if (k === 13) { const s = G.findIndex(q => q[0] === 'musica'); if (s >= 0) dai('musica', 'Strumenti', G.splice(s, 1)[0][2]); } dai('dischi', 'Dischi', T.filter(a => a.t === 'disco')); dai('fogli', 'Spartiti', T.filter(a => a.t === 'spartito')); for (const q of G) dai(...q); dai('casa', G.length ? 'Altro' : 'Per la casa', P);
+  const tutto = L.flatMap(q => q[2]); return L.length < 2 ? [['tutto', '', tutto]] : tutto.length > 26 || L.length > 4 ? [['tutto', 'Tutto', tutto], ...L] : Object.assign(L, { capi: 1 }); /* poche cose: una pagina sola, ogni gruppo col suo titolo; tante: le linguette */
 }
 // una figura per volta, e solo di quello che si vede
 class Coda { constructor(radice) { this.L = []; this.o = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { this.o.unobserve(e.target); this.L.push(e.target); this.va(); } }, { root: radice, rootMargin: '160px' }); } metti(f, fai) { f.fai = fai; this.o.observe(f); } va() { if (this.on) return; this.on = 1; const passo = () => { const t = performance.now(); while (this.L.length && performance.now() - t < 7) { const f = this.L.shift(); if (f.isConnected) f.append(f.fai()); } if (this.L.length) requestAnimationFrame(passo); else this.on = 0; }; requestAnimationFrame(passo); } via() { this.o.disconnect(); this.L.length = 0; } }
@@ -57,8 +57,8 @@ export function bottega(g, k, titolo, nota) {
     }; return q;
   }
   const salta = q => { q.classList.remove('si'); void q.offsetWidth; q.classList.add('si'); };
-  function riempi() { for (const q of fil.children) q.classList.toggle('sel', q.k === ge); gr.replaceChildren(); carte.length = 0; const oc = occasione(k), peso = a => voglia && a.id === voglia ? -2 : a.id === oc ? -1 : 0; for (const a of [...GE.find(q => q[0] === ge)[2]].sort((a, b) => peso(a) - peso(b) || a.p - b.p)) { const c = carta(a); carte.push(c); gr.append(c); } conta(); P.body.scrollTop = 0; }
-  if (GE.length > 1) { for (const [id, n] of GE) { const q = el('button', '', n, () => { sfx.tick(); ge = id; riempi(); }); q.k = id; fil.append(q); } box.append(fil); } if (nota) box.append(el('p', 'vznota', nota)); box.append(gr); riempi(); return P;
+  function riempi() { for (const q of fil.children) q.classList.toggle('sel', q.k === ge); gr.replaceChildren(); carte.length = 0; const oc = occasione(k), peso = a => voglia && a.id === voglia ? -2 : a.id === oc ? -1 : 0; for (const Q of GE.capi ? GE : [GE.find(q => q[0] === ge)]) { if (GE.capi) gr.append(el('h3', 'rict', Q[1])); for (const a of [...Q[2]].sort((a, b) => peso(a) - peso(b) || a.p - b.p)) { const c = carta(a); carte.push(c); gr.append(c); } } conta(); P.body.scrollTop = 0; }
+  if (GE.length > 1 && !GE.capi) { for (const [id, n] of GE) { const q = el('button', '', n, () => { sfx.tick(); ge = id; riempi(); }); q.k = id; fil.append(q); } box.append(fil); } if (nota) box.append(el('p', 'vznota', nota)); box.append(gr); riempi(); return P;
 }
 // il colore con cui una cosa sta in vetrina: cambia ogni giorno, così la bottega non è mai uguale
 export const colore = a => a.v0 ?? (varianti(a) ? semi(today() + a.id) % varianti(a) : mischia(semi(today() + a.id) % 8, semi(a.id) % 5));
@@ -95,7 +95,7 @@ export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
 // una cosa piccola: la figura, che cos'è, e un tasto solo per comprarla. «paga» risponde 1 se è andata
 const alta = a => a.t === 'scat' && a.g > mioGrado();
 function chiedi(g, a, figura1, paga) {
-  const C = carta2(g), ho = S.pts >= a.p; let fatto = 0; C.f.append(figura1()); C.scrivi(a.n, a.d || ''); if (alta(a)) return C.t.append(el('p', 'apno', `Ci vuole ${NOMEG[a.g][0].toLowerCase() + NOMEG[a.g].slice(1)}.`)); if (!ho) C.barra(a.p); C.c.classList.toggle('sip', ho);
+  const C = carta2(g), ho = S.pts >= a.p; let fatto = 0; C.f.append(figura1()); C.scrivi(a.n, a.d || ''); if (alta(a)) return C.t.append(el('p', 'apno', `Ci vuole ${cucinaF(a.g)}.`)); if (!ho) C.barra(a.p); C.c.classList.toggle('sip', ho);
   C.t.append(el('button', 'bt apbt' + (ho ? '' : ' lieve'), ho ? `Compra per ${a.p} ${IC.stella}` : `Ti mancano ${a.p - S.pts} ${IC.stella}`, () => { if (fatto) return; if (S.pts < a.p) return C.no(); if (!paga()) return C.no(); fatto = 1; C.off(); }));
 }
 // da indossare: si compra e si mette subito
