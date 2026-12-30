@@ -67,7 +67,7 @@ export const CASE = {
   5: [
     { t: 'Annaffia il fiore 2 volte', p: 10, d: ['Ho piantato un seme e non mi ricordo di che cosa.', '*Basta annaffiarlo e lo scopriamo.'], ev: 'fiore', n: 2, via: 'fai', f: 'Guarda com’è cresciuto. Ha buon carattere.' },
     { t: 'Porta la piantina a Signora Teiera', p: 15, d: ['Signora Teiera mi ha chiesto un po’ di verde per il locale.', '*Gliela porto io, tanto passo di lì.'], a: 'k14', o: [1, 1, 'la piantina'], r: 'Che bella. La metto vicino alla finestra.' },
-    { t: 'Porta il miele a Madame Glicine', p: 20, d: ['Quest’anno le mie api hanno fatto poco miele.', '*Te ne porto un barattolo.'], ch: ['miele', 'il miele'], va: 'b1', f: 'Buono. Quasi come il loro, ma non glielo dico.' },
+    { t: 'Porta il miele a Madame Glicine', p: 20, d: ['Quest’anno le mie api hanno fatto poco miele.', '*Te ne porto un barattolo.'], ch: ['miele', 'il miele'], va: 'b4', f: 'Buono. Quasi come il loro, ma non glielo dico.' },
     { t: 'Annaffia il fiore 4 volte', p: 25, d: ['Se lo segui bene, arriva fino al soffitto.', '*Quanta acqua ci vuole?', 'Quattro annaffiate, senza fretta.'], ev: 'fiore', n: 4, via: 'fai', f: 'Adesso serve una scala. Bellissimo.' },
   ],
   4: [
@@ -120,6 +120,8 @@ export const ANCORA = {
   5: [['Annaffia il fiore 3 volte', 'fiore', 0, 3, 14]], 4: [['Suona una canzone con i piedi', 'brano', 0, 1, 14]], 12: [['Fai un pupazzo di neve', 'pupazzo', 0, 1, 12], ['Suona le luci dell’albero', 'albero', 0, 1, 12]],
   17: [['Tira la leva 3 volte', 'leva', 0, 3, 12], ['Guida Bip in meno di 25 secondi', 'bip', v => v < 25, 1, 24]], 0: [['Mettiti in posa per un ritratto', 'ritratto', 0, 1, 12], ['Disegna sulla parete', 'disegna', 0, 1, 10]], 6: [['Collauda il razzo', 'razzo', 0, 1, 14], ['Prova il planetario', 'planetario', 0, 1, 12]],
 };
+// quale tasto si tocca, in casa, per fare quella cosa (con = davanti: non è un tasto, è proprio la frase)
+export const FARE = { volamago: 'Entra nel cerchio magico', sfilata: 'Mettiti in posa', strike: '=Spingi la palla contro i birilli', sveglia: 'Aggiusta l’orologio', gioco: 'Gioca con le bolle', albero: ['Canta con l’albero', 'Accendi l’albero'], bip: 'Sali su Bip', disegna: 'Disegna sul muro', planetario: ['Spegni la luce', 'Accendi la luce'], razzo: 'Sali sul razzo' };
 export const NOMI = { 0: 'Zia Michetta', 8: 'Signor Giravolta', 6: 'Monsieur Brie', 15: 'Madame Ciliegina', 3: 'Monsieur Lampone', 5: 'Madame Gianduia', 2: 'Signor Schiumetta', 14: 'Signora Teiera', 12: 'Signor Stracciatella', 1: 'Mademoiselle Petunia', 13: 'Signor Diesis', 7: 'Madame Chapeau', 9: 'Madame Perla', 10: 'Mademoiselle Essenza', 4: 'Madame Parentesi', 11: 'Madame Bottoncino', 17: 'Madame Trapunta' };
 // ================================================================ i banchi dei negozi
 // g il gioco · u che cosa si conta ('fatti' i pezzi fatti, 'punti' il risultato del gioco) · m 1 = meno è meglio · L gli obiettivi, dal più facile · t il titolo · d le parole delle prime volte · f come chiude

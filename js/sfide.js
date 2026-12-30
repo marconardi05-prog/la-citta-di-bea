@@ -35,7 +35,8 @@ export function rinnova() {
 // ---------------------------------------------------------------- quella che Bea sta facendo, come la vede il quaderno
 let voci = () => []; // le cose nello zainetto: arrivano quando il gioco è partito, così questo file non gira in tondo con i minigiochi
 const cerca = id => voci().find(v => v.id === id || v.gen === 'pesce' && (id === 'pesce' || id === 'pesce' + v.m.i));
-const vista = x => { const d = def(x.c, x.i); return { sf: x, id: x.c + ':' + x.i, t: d.t, d: d.a || d.ch ? '' : 'Da ' + nome(x.c) + '.', ic: d.a || d.ch ? 'dono' : 'stella', p: d.p, n: d.n || 1, q: x.q || 0, va: x.ok ? dovSta(x.c) : d.a ? dovSta(d.a) : d.ch && !cerca(d.ch[0]) ? d.va : dovSta(x.c) }; };
+const vista = x => { const d = def(x.c, x.i); return { sf: x, id: x.c + ':' + x.i, t: d.t, d: 'Per ' + nome(x.c) + '.', per: nome(x.c), di: dovSta(x.c), ic: d.a || d.ch ? 'dono' : 'stella', p: d.p, n: d.n || 1, q: x.q || 0, va: x.ok ? dovSta(x.c) : d.a ? dovSta(d.a) : d.ch && !cerca(d.ch[0]) ? d.va : dovSta(x.c) }; };
+export const ce = id => !!cerca(id), consegnaA = d => 'Consegna ' + nomeDi(d.o); // c'è già nello zainetto? · le parole sul tasto della consegna
 export const missione = () => { const x = sf().a[0]; return x ? vista(x) : null; };
 export const accettate = () => sf().a.map(vista);
 export const inAttesa = () => sf().o.map(o => { const d = def(o.c, o.i); return { c: o.c, t: d.t, p: d.p, chi: nome(o.c), va: dovSta(o.c) }; });
@@ -56,8 +57,9 @@ export function setup(g) {
   const ui = g.ui, W = g.W, mo = W.motore; let t = 0, fermo = 0, chiude = 0; import('./roba.js').then(m => { voci = m.voci; });
   // ---------------------------------------------------------------- il tasto davanti a chi abita o lavora qui: c'è solo quando serve
   g.tastoSfida = c => {
-    const F = sf(); if (chiude) return null; const x = F.a.find(x => def(x.c, x.i).a === c); if (x) return { t: 'Consegna ' + nomeDi(def(x.c, x.i).o), fa: (r, a) => passa(r, a, x, def(x.c, x.i)) };
+    const F = sf(); if (chiude) return null; const x = F.a.find(x => def(x.c, x.i).a === c); if (x) return { t: consegnaA(def(x.c, x.i)), fa: (r, a) => passa(r, a, x, def(x.c, x.i)) };
     const y = F.a.find(x => x.c === c && def(c, x.i).ch), v = y && cerca(def(c, y.i).ch[0]); if (v) return { t: 'Consegna ' + def(c, y.i).ch[1], fa: (r, a) => dallo(r, a, y, def(c, y.i), v) };
+    const z = F.a.find(x => x.c === c && !x.ok), zb = z && def(c, z.i); if (zb?.banco) return { t: zb.t, fa: () => g.giochi?.[zb.banco.g]?.() }; // già accettata e non ancora vinta: si riprova da qui
     const o = F.o.find(o => o.c === c); return o ? { t: BANCHI[num(c)] && !inCasa(c) ? def(c, o.i).t : 'Parla con ' + nome(c), parla: 1, fa: (r, a) => accetta(r, a, o) } : null;
   };
   // se chi abita qui sta per chiedere proprio quella cosa, il suo tasto basta: non se ne mostrano due uguali
@@ -71,7 +73,7 @@ export function setup(g) {
   const passa = (r, a, x, d) => consegna(g, r, a, G => forma(G, d.o), OGGETTI[d.o]?.lungo || .32, via => ui.talk([[a.chi, d.r]], null, () => { via(); premia(x, a); }));
   function dallo(r, a, x, d, v) { const m = v.m; v.togli(m); save(); consegna(g, r, a, v.f, v.gen === 'pesce' ? .36 : .30, via => ui.talk([[a.chi, d.f]], null, () => { via(); premia(x, a); })); }
   // se la casa è ancora chiusa, chi aspetta qualcosa apre e lo prende sulla porta
-  g.sullaPorta = c => { const x = sf().a.find(x => def(x.c, x.i).a === c); return x && !aperto(c) ? { t: 'Consegna ' + nomeDi(def(x.c, x.i).o), fa: chi => ui.talk([[chi, def(x.c, x.i).r]], null, () => premia(x, null)) } : null; };
+  g.sullaPorta = c => { const x = sf().a.find(x => def(x.c, x.i).a === c); return x && !aperto(c) ? { t: consegnaA(def(x.c, x.i)), fa: chi => ui.talk([[chi, def(x.c, x.i).r]], null, () => premia(x, null)) } : null; };
   // ---------------------------------------------------------------- quando è fatta
   function premia(x, a) {
     const F = sf(), d = def(x.c, x.i), c = x.c; F.a = F.a.filter(q => q !== x); if (d.banco) (S.ord ||= {})[d.banco.g] = (S.ord[d.banco.g] || 0) + 1; else if (x.i < 100) (F.f[c] ||= []).push(x.i); else F.n[c] = (F.n[c] || 0) + 1;
@@ -89,6 +91,6 @@ export function setup(g) {
   const SEGNI = new Map(); const porta = v => inCasa(v) ? CASE[num(v)] : W.doors.find(d => d.spec?.shop != null && d.spec.neg === +v.slice(1));
   function posa() { const su = new Set(sf().o.map(o => dovSta(o.c))); for (const v of su) if (!SEGNI.has(v)) { const d = porta(v); if (!d) continue; const m = mo.mobile(geo, 'both', g.world), h = (d.h || 1.9) + 1.05; m.position.set(d.x + Math.sin(d.ry) * .55, d.y + h, d.z + Math.cos(d.ry) * .55); SEGNI.set(v, { m, y: d.y + h, ry: d.ry, k: 0, on: 0 }); mo.pr = 0; mo.P.x = 1e9; } for (const [v, q] of SEGNI) q.on = su.has(v) ? 1 : 0; }
   W.upd.push((dt, t) => { for (const q of SEGNI.values()) { q.k += (q.on - q.k) * min(1, dt * 5); q.m.visible = q.k > .02; if (!q.m.visible) continue; q.m.scale.setScalar(q.k); q.m.position.y = q.y + Math.sin(t * 1.8 + q.ry * 3) * .07; q.m.rotation.y = q.ry + Math.sin(t * .9 + q.ry) * .35; } });
-  (g.segnali ||= []).push(() => { const V = new Set(sf().o.map(o => dovSta(o.c))); return [...V].map(porta).filter(Boolean).map(d => ({ x: d.x, z: d.z, c: '#ff8a2a', r: 6 })); });
+  (g.segnali ||= []).push(() => { const V = new Map(); for (const o of sf().o) { const v = dovSta(o.c), d = porta(v); if (d && !V.has(v)) { const q = def(o.c, o.i); V.set(v, { x: d.x, z: d.z, c: '#ff8a2a', r: 6, n: nome(o.c), d: q.t + ' · ' + q.p + ' stelline' }); } } return [...V.values()]; });
   rinnova();
 }

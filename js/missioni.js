@@ -11,6 +11,7 @@ import { luoghi } from './fiocchi.js';
 import { nelBox } from './mobilia.js';
 import { CAT } from './catalogo.js';
 import * as SF from './sfide.js';
+import { adesso, luogoDi } from './adesso.js';
 const { sin, cos, min, max, round } = Math, $ = q => document.querySelector(q);
 const PRIMA = ['pet', 'Bea! Hanno rifatto tutta la città. Si ricomincia da capo, io e te.']; // per chi giocava già prima
 conStoria(GUIDA.length + LIBERE.length);
@@ -30,7 +31,7 @@ function daAprire() {
   const v = VOCI[id]; return { id: 'a:' + id, t: v.k === 'vicini' ? 'Conosci ' + v.n.replace(/^Da /, '') : 'Apri ' + v.n.replace(/^(Il|Lo|La|L’|I|Gli|Le)(?= |(?<=’))/, q => q.toLowerCase()), d: v.d, ic: v.ic, apri: id, p: max(5, min(40, round(v.p * .15 / 5) * 5)) };
 }
 // una sfida che aspetta da qualche parte, la più vicina
-const daGuadagnare = g => { const L = SF.inAttesa(); if (!L.length) return null; const d = q => { const p = g?.missioni?.dove(q.va); return p ? (p.x - g.p.x) ** 2 + (p.z - g.p.z) ** 2 : 0; }, q = L.find(q => q.c === g?.inside?.chi) || L.sort((a, b) => d(a) - d(b))[0]; return { id: 'o:' + q.c + q.t, t: q.t, d: `Parla con ${q.chi}.`, ic: 'stella', va: q.va, p: q.p, n: 1, q: 0, chi: q.c }; };
+const daGuadagnare = g => { const L = SF.inAttesa(); if (!L.length) return null; const d = q => { const p = g?.missioni?.dove(q.va); return p ? (p.x - g.p.x) ** 2 + (p.z - g.p.z) ** 2 : 0; }, q = L.find(q => q.c === g?.inside?.chi) || L.sort((a, b) => d(a) - d(b))[0]; return { id: 'o:' + q.c + q.t, t: q.t, d: `${q.chi} ti aspetta ${luogoDi(q.va)}.`, per: q.chi, di: q.va, ic: 'stella', va: q.va, p: q.p, n: 1, q: 0, chi: q.c }; };
 let vista = null; // quella che aspetta non cambia sotto gli occhi mentre ci si va
 const attesa = g => { const qui = g?.inside?.chi, io = qui && SF.inAttesa().find(q => q.c === qui); if (io && vista?.chi !== qui) vista = null; if (vista && SF.inAttesa().some(q => q.c === vista.chi && q.t === vista.t)) return vista; return vista = daGuadagnare(g); };
 export const corrente = g => { const o = stato(), a = SF.missione(); if (inGuida()) return a || GUIDA[o.g]; if (o.k === 'd') return daFare(); if (o.k === 'a') { const m = daAprire(); if (m) return m; } return a || attesa(g || globalThis.G) || daFare(); };
@@ -38,8 +39,8 @@ export const corrente = g => { const o = stato(), a = SF.missione(); if (inGuida
 export function quanto(m) { if (m.apri) return [aperto(m.apri) ? 1 : 0, 1]; if (m.fase) return [(S.villa?.lv || 1) >= m.fase ? 1 : 0, 1]; if (m.q != null) return [min(m.q, m.n), m.n]; if (m.st) return m.st(); const n = m.n || 1; return [min(n, stato().n), n]; }
 
 export function setup(g) {
-  const ui = g.ui, b = $('#btra'); let t = 0, lon = 0, preso = 0, chi = '', pr = null, fr = 14, LU = null, segno = null;
-  b.innerHTML = '<i></i><div><b></b><span class="barra"><i></i></span></div><em></em><u hidden></u>'; b.setAttribute('aria-label', 'Il quaderno: la missione, le cose di oggi e tutto quello che c’è da fare');
+  const ui = g.ui, b = $('#btra'); let t = 0, forte = false, lon = 0, preso = 0, chi = '', pr = null, fr = 14, LU = null, segno = null;
+  b.innerHTML = '<i></i><div><b></b><small></small></div><em></em><span class="barra"><i></i></span><u hidden></u>'; let ora = null, lontano = null; b.setAttribute('aria-label', 'Il quaderno: la missione, le cose di oggi e tutto quello che c’è da fare');
   // ---------------------------------------------------------------- dove si va
   const posti = () => LU ||= luoghi(g), vicinoA = L => L.reduce((a, l) => { const d = (l.x - g.p.x) ** 2 + (l.z - g.p.z) ** 2; return !a || d < a[0] ? [d, l] : a; }, null)?.[1];
   function dove(v) {
@@ -55,7 +56,7 @@ export function setup(g) {
   const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(m.va);
   const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase)?.p || 0 : 0;
   async function portami(m) {
-    const d = meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
+    const d = dove(adesso(g, m, costo(m)).va) || meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
     await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
   }
   g.vaiA = v => { const d = dove(v); return d ? g.viaggia({ x: d.x + sin(d.ry) * 1.9, z: d.z + cos(d.ry) * 1.9, ry: d.ry }) : null; };
@@ -64,7 +65,9 @@ export function setup(g) {
     const o = stato(), m = corrente(g), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = m.id;
     if (chi !== id) { chi = id; b.querySelector('i').innerHTML = IC[m.ic] || IC.stella; b.querySelector('b').textContent = m.t; if (salta) { b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta'); } }
     b.querySelector('.barra').style.display = n > 1 ? '' : 'none'; b.querySelector('.barra i').style.width = q / n * 100 + '%'; const e = b.querySelector('em'); e.textContent = p ? su ? 'Si può!' : `${q}/${n}` : n > 1 ? `${q}/${n}` : ''; e.style.display = e.textContent ? '' : 'none';
-    const N = min(99, nuove().length), u = b.querySelector('u'); u.hidden = !N; u.textContent = N; const acceso = p > 0 && su || m.va === 'quaderno'; if (acceso !== pr) { if (acceso && pr === false && p) { sfx.ok(); [76, 81, 88].forEach((n, i) => setTimeout(() => note(n, .10, .3), 260 + i * 90)); fr = 16; } pr = acceso; b.classList.toggle('pronto', acceso); }
+    // il passo di adesso: dove andare, con chi parlare, che tasto toccare
+    if (g.missioni) { ora = adesso(g, m, p); const s = b.querySelector('small'); if (s.textContent !== ora.t) s.textContent = ora.t; }
+    b.querySelector('u').hidden = !nuove().length; /* il pallino: nel quaderno c'è qualcosa da ritirare */ const acceso = p > 0 && su || m.va === 'quaderno'; if (acceso !== pr) { if (acceso && pr === false && p) { sfx.ok(); [76, 81, 88].forEach((n, i) => setTimeout(() => note(n, .10, .3), 260 + i * 90)); fr = 16; } pr = acceso; b.classList.toggle('pronto', acceso); }
   }
   g.aggMissione = agg; const pts0 = ui.pts.bind(ui); ui.pts = (n, plus) => { pts0(n, plus); agg(); };
   // ---------------------------------------------------------------- quello che succede in città
@@ -80,7 +83,7 @@ export function setup(g) {
   const aspetta = f => { let n = 0; const id = setInterval(() => { n = g.libera() ? n + 1 : 0; if (n > 1) { clearInterval(id); f(); } }, 140); };
   // il nome si spunta in alto, con quello che ha fruttato
   function spunta(t, p, poi) {
-    preso = 2; b.hidden = false; b.classList.remove('pronto'); pr = null; b.classList.add('fatta'); b.querySelector('i').innerHTML = IC.ok; b.querySelector('b').textContent = t; b.querySelector('.barra').style.display = 'none'; const e = b.querySelector('em'); e.style.display = p ? '' : 'none'; e.innerHTML = `+${p} ${IC.stella}`; sfx.ok(); seq([72, 76, 79, 84], .08, .15); g.hero.joy = 1.8; g.pet.joy = 1.8;
+    preso = 2; b.hidden = false; b.classList.remove('pronto'); pr = null; b.classList.add('fatta'); b.querySelector('i').innerHTML = IC.ok; b.querySelector('b').textContent = t; b.querySelector('.barra').style.display = 'none'; b.querySelector('small').textContent = 'Fatto!'; const e = b.querySelector('em'); e.style.display = p ? '' : 'none'; e.innerHTML = `+${p} ${IC.stella}`; sfx.ok(); seq([72, 76, 79, 84], .08, .15); g.hero.joy = 1.8; g.pet.joy = 1.8;
     setTimeout(() => { preso = 0; chi = ''; agg(1); fr = 16; dono(); poi?.(); }, 1900);
   }
   g.missioneFatta = (t, p) => { const o = stato(); if (!o.ap) return; o.tot++; vista = null; o.k = ''; save(); g.emit('missione', 'sfida'); spunta(t, p); };
@@ -94,22 +97,22 @@ export function setup(g) {
   function comincia() { const o = stato(); preso = 1; const via = () => { o.ap = 1; save(true); preso = 0; sfx.star(); agg(1); fr = 16; annuncia(corrente(g)); }, dopo = () => g.comandi ? g.comandi(via) : via(); inGuida() && !o.g ? ui.talk(S.prima ? [PRIMA, ...APRE] : APRE, null, dopo) : via(); }
   // ---------------------------------------------------------------- la freccia: sempre durante la guida, poi solo per un po' quando la missione cambia o si guarda il quaderno
   g.ups.push(dt => {
-    if ((t -= dt) < 0) { t = .4; passo(); const o = stato(); segno = o.ap && !preso ? meta(corrente(g)) : null; }
-    const o = stato(), si = segno && o.ap && !preso && (inGuida() || fr > 0) && !g.inside && !g.cine && !g.modal && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 26; if (fr > 0 && !g.modal && !g.inside) fr -= dt;
+    if ((t -= dt) < 0) { t = .4; passo(); const o = stato(); const q = o.ap && !preso ? ora : null; segno = q ? q.p ? { x: q.p[0], y: q.p[1], z: q.p[2] } : q.va ? dove(q.va) : null : null; lontano = q ? g.inside ? q.va ? dove(q.va) : null : segno : null; forte = inGuida() || !!corrente(g).sf || !!o.k; }
+    const o = stato(), si = segno && o.ap && !preso && (g.inside ? !ora.esci || fr > 0 : forte || fr > 0) && !g.cine && !g.modal && !g.busy && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > (g.inside ? 1.2 : ora.p ? 5 : 26); if (fr > 0 && !g.modal && !g.busy) fr -= dt;
     if (si && !S.seen.volo && o.tot && !g.ui.next && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 3600 && (lon += dt) > 7) { S.seen.volo = 1; save(); g.say('pet', 'È lontano? Tocca la missione: ti ci porto in volo.', 4600); }
     if (si) { g._fm = 1; ui.mira([segno.x, segno.y, segno.z], g.cam); } else if (g._fm) { g._fm = 0; ui.mira(null); }
   });
-  (g.segnali ||= []).push(() => segno && !preso ? [{ x: segno.x, z: segno.z, c: '#ff4f86', far: true, r: 8 }] : []);
+  (g.segnali ||= []).push(() => lontano && !preso ? [{ x: lontano.x, z: lontano.z, c: '#ff4f86', far: true, r: 8, n: 'La tua missione', d: corrente(g).t }] : []);
   // ---------------------------------------------------------------- il quaderno
   // la mattina si apre da solo, col saluto della tartarughina: titolo, frase e quello che succede quando si chiude
   function quaderno({ titolo = 'Il quaderno', frase, poi } = {}) {
     const m = corrente(g), p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), B = el('div', 'qua'), P = ui.panel(titolo, B, { cls: 'lqua', wide: 1, close: () => { if (!rifa) { fr = 16; poi?.(); } } }); let rifa = 0; if (frase) { const s = el('p', 'gsa', `<i>${FACES.pet}</i><span></span>`); s.querySelector('span').textContent = frase; B.append(s); }
-    const M = el('section', 'qmis', '<small>La tua missione</small><div class="qti"><i></i><h3></h3></div><p></p>'); M.querySelector('i').innerHTML = IC[m.ic] || IC.stella; M.querySelector('h3').textContent = m.t; M.querySelector('p').textContent = m.d;
+    const M = el('section', 'qmis', '<small>La tua missione</small><div class="qti"><i></i><h3></h3></div><p></p>'); M.querySelector('i').innerHTML = IC[m.ic] || IC.stella; M.querySelector('h3').textContent = m.t; const O1 = adesso(g, m, p), pp = M.querySelector('p'); pp.className = 'qora'; pp.innerHTML = `<b>Adesso</b><span></span>`; pp.querySelector('span').textContent = O1.t; if (m.per) { const s = el('p', 'qper'); s.textContent = m.per + ', ' + luogoDi(m.di); M.querySelector('.qti').after(s); }
     if (n > 1) { const r = el('div', 'qpr', '<span class="barra"><i></i></span><b></b>'); r.querySelector('i').style.width = q / n * 100 + '%'; r.querySelector('b').textContent = `${q}/${n}`; M.append(r); }
-    const G = el('div', 'qgi', `<span class="qpz">+${m.p} ${IC.stella}</span>`), va = !g.act && !g.gioco && !g.ride; if (p && q < n) { M.append(el('p', 'qman', `Ti mancano ${n - q} stelline. Con le sfide si fa presto.`)); } const d = p && q >= n ? 1 : p ? null : meta(m);
+    const G = el('div', 'qgi', `<span class="qpz">+${m.p} ${IC.stella}</span>`), va = !g.act && !g.gioco && !g.ride; if (p && q < n) { M.append(el('p', 'qman', `Ti mancano ${n - q} stelline. Con le sfide si fa presto.`)); } const d = p && q >= n ? 1 : p ? null : O1.va ? dove(O1.va) : null;
     if (d && va) G.append(el('button', 'bt', p ? q >= n ? m.apri ? `${VOCI[m.apri].k === 'vicini' ? 'Porta un dolcetto ·' : 'Apri per'} ${p} ${IC.stella}` : 'Vai da Mastro Martello' : '' : 'Portami lì', () => { sfx.pop(); P.off(); setTimeout(() => p && q >= n && m.apri ? g.serra(m.apri) : portami(m), 120); })); M.append(G);
     // le altre da scegliere: si tocca, e diventa la sua
-    if (!inGuida()) { const A = altre(m); if (A.length) { const R = el('div', 'qalt', '<h4>Oppure</h4>'); for (const [k, a] of A) { const r = el('button', 'desi', `<i>${IC[a.ic] || IC.stella}</i><p><b></b><small></small></p>${a.apri || a.fase ? '' : `<u>+${a.p} ${IC.stella}</u>`}`, () => { sfx.pop(); const o = stato(); if (k.sf) { o.k = ''; SF.segui(k.sf); } else { o.k = k === 'g' ? '' : k; if (k === 'g') vista = a; } save(); rifa = 1; chi = ''; agg(1); P.off(); setTimeout(() => quaderno({ titolo, poi }), 60); }); r.querySelector('b').textContent = a.t; r.querySelector('small').textContent = a.apri || a.fase ? `Si ${a.fase ? 'fa' : 'apre'} con ${costo(a)} stelline` : a.d; R.append(r); } M.append(R); } }
+    if (!inGuida()) { const A = altre(m); if (A.length) { const R = el('div', 'qalt', '<h4>Oppure</h4>'); for (const [k, a] of A) { const r = el('button', 'desi', `<i>${IC[a.ic] || IC.stella}</i><p><b></b><small></small></p>${a.apri || a.fase ? '' : `<u>+${a.p} ${IC.stella}</u>`}`, () => { sfx.pop(); const o = stato(); if (k.sf) { o.k = ''; SF.segui(k.sf); } else { o.k = k === 'g' ? '' : k; if (k === 'g') vista = a; } save(); rifa = 1; chi = ''; agg(1); P.off(); setTimeout(() => quaderno({ titolo, poi }), 60); }); r.querySelector('b').textContent = a.t; r.querySelector('small').textContent = a.apri || a.fase ? `Si ${a.fase ? 'fa' : 'apre'} con ${costo(a)} stelline` : a.per ? a.per + ', ' + luogoDi(a.di) : a.d; R.append(r); } M.append(R); } }
     const O = el('section', 'qog', '<h4></h4>'); O.querySelector('h4').textContent = fatti() === 3 ? 'Oggi: tutto fatto!' : 'Da fare oggi'; O.append(righe(1));
     const N = nuove(), tot = fatte(), T = el('section', 'qst' + (N.length ? ' su' : ''), '<i></i><div><b></b><span class="barra"><i></i></span></div>'); T.querySelector('i').innerHTML = IC.stella; T.querySelector('b').textContent = N.length ? N.length === 1 ? 'Una cosa nuova fatta!' : `${N.length} cose nuove fatte!` : `${tot} ${tot === 1 ? 'cosa fatta' : 'cose fatte'} su 1000`; T.querySelector('.barra i').style.width = max(tot ? 1.5 : 0, tot / 10) + '%';
     if (N.length) T.append(el('button', 'bt', `Ritira +${valgono(N)} ${IC.stella}`, () => { sfx.pop(); P.off(); setTimeout(rimanda, 160); })); B.append(M, O, T);
