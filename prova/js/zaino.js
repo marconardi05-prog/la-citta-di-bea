@@ -1,6 +1,7 @@
 // Lo zainetto aperto: Bea dal vivo a sinistra con lo zaino ai piedi, a destra le caselle. Si tocca una cosa, lei la tira fuori e la tiene in mano;
 // sotto ci sono i tasti per usarla: si mangia, si cucina, si regala, si legge, si rimette in acqua.
 import { ricco, trasloca } from './ricette.js';
+import { siVende, richiesta, chiede, prezzo, PerChi } from './banchetto.js';
 import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
 import { S, save, today } from './save.js';
@@ -38,7 +39,7 @@ export function apri(g, o = {}) {
   let LV = [], bs = [];
   function griglia() {
     LV = voci(); const N = posti(), n = occupate(), su = box.scrollTop; box.replaceChildren(); bs = []; nu.textContent = `${n}/${N}`; nu.classList.toggle('pieno', n >= N); let i = 0;
-    for (const v of LV) { const b = el('button', 'zai'), f = el('span'); b.setAttribute('aria-label', v.n + (v.q > 1 ? ', ' + v.q : '')); b.append(f); if (v.q > 1) b.append(el('em', '', '×' + v.q)); b.k = v.k; b.classList.toggle('on', sel?.k === v.k); b.onclick = () => { if (morde) return; sfx.pop(); scegli(sel?.k === v.k ? null : v); }; box.append(b); bs.push(b); setTimeout(() => { if (f.isConnected) f.append(foto(g, v)); }, 15 + i++ * 14); }
+    for (const v of LV) { const b = el('button', 'zai'), f = el('span'); b.setAttribute('aria-label', v.n + (v.q > 1 ? ', ' + v.q : '')); b.append(f); if (v.q > 1) b.append(el('em', '', '×' + v.q)); b.k = v.k; b.classList.toggle('on', sel?.k === v.k); b.classList.toggle('vuole', !!v.m && siVende(v.m) && v.L.some(chiede)); b.onclick = () => { if (morde) return; sfx.pop(); scegli(sel?.k === v.k ? null : v); }; box.append(b); bs.push(b); setTimeout(() => { if (f.isConnected) f.append(foto(g, v)); }, 15 + i++ * 14); }
     for (let k = n; k < N; k++) box.append(el('div', 'zai vuo')); box.scrollTop = su;
   }
   // ---- la carta di sotto: che cos'è e che cosa ci si può fare
@@ -59,7 +60,9 @@ export function apri(g, o = {}) {
     if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); }
     return B;
   }
-  function scegli(v) { rimetti(); sel = v; for (const b of bs) b.classList.toggle('on', b.k === v?.k); if (!v) return vuota(); tira(v); carta(v.n, v.d ?? ['È venuto bene.', 'È venuto bene.', 'È venuto benissimo!', 'È perfetto!'][v.st || 0], usi(v)); }
+  // che cosa se ne fa: quanto vale da Matteo, o chi la sta cercando proprio adesso
+  const cheVale = v => { if (!v.m || !siVende(v.m)) return ''; const r = richiesta(); return chiede(v.m) ? ` ${PerChi(r)} vale ${prezzo(v.m) + r.piu} stelline${In?.j === r.j && In.capo ? '' : ': vai da Matteo'}.` : ` Da Matteo vale ${prezzo(v.m)} stelline.`; };
+  function scegli(v) { rimetti(); sel = v; for (const b of bs) b.classList.toggle('on', b.k === v?.k); if (!v) return vuota(); tira(v); carta(v.n, ((v.d ?? 'Cucinato da te.') + cheVale(v)).trim(), usi(v)); }
   // ---- quello che tiene in mano
   const oggetto = (f, lungo) => { const G = new Geo(); f(G); const geo = G.build(); geo.computeBoundingBox(); const b = geo.boundingBox, d = max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) || 1, s = lungo / d; geo.translate(-(b.max.x + b.min.x) / 2, -b.min.y, -(b.max.z + b.min.z) / 2); geo.boundingBox = null; geo.computeBoundingSphere(); const m = mo.mobile(geo, 'both', sc); m.castShadow = true; mo.pr = 0; mo.P.x = 1e9; return { o: m, s, a: (b.max.y - b.min.y) * s }; };
   const manoXYZ = (y = .262, z = .262) => { H.body.updateWorldMatrix(true, false); V.set(0, y, z); H.body.localToWorld(V); return [V.x, V.y, V.z]; };
