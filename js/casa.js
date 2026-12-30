@@ -16,7 +16,7 @@ const NT = PORTE * 2, AL = (PIANO[1] - PIANO[0]) / SCALA.n, RU = (SCALA.x0 - SCA
 // la luce di dentro: un foglietto visto dall'alto con il sole che entra dalle finestre e le lampade accese, un piano per colore
 const LX = 115, LZ = 30.5, LW = 13, LD = 29, NX = 104, NZ = 232;
 const PARS = 'uniform sampler2D uLume;', DOPO = `{ vec4 q4 = texture2D( uLume, vec2( ( vW.x + ${(-LX).toFixed(1)} ) / ${LW.toFixed(1)}, ( vW.z - ${LZ.toFixed(1)} ) / ${LD.toFixed(1)} ) ); vec2 q2 = vW.y > 2.70 ? q4.ba : q4.rg; float gi = 1.0 - uNight; o += a * ( vec3( 1.0, .92, .74 ) * q2.x * smoothstep( .3, .9, N.y ) * gi * .55 + vec3( 1.0, .64, .32 ) * q2.y * ( .10 * gi + uNight * 1.05 ) ); }`;
-const TESTA = `uniform vec4 uGiu[ ${NT / 4} ]; uniform float uPiano;`, MOSSA = `{ int wi = int( aK.z * 255.0 + .5 ); if ( wi > 0 ) p.y = min( p.y, max( p.y - uGiu[ ( wi - 1 ) >> 2 ][ ( wi - 1 ) & 3 ], uPiano - ( wi > ${PORTE} ? .05 : 0.0 ) ) ); }`;
+const TESTA = `uniform vec4 uGiu[ ${NT / 4} ]; uniform float uPiano; uniform float uAlto;`, MOSSA = `{ int wi = int( aK.z * 255.0 + .5 ); if ( wi == 255 ) p.y -= uAlto; else if ( wi > 0 ) p.y = min( p.y, max( p.y - uGiu[ ( wi - 1 ) >> 2 ][ ( wi - 1 ) & 3 ], uPiano - ( wi > ${PORTE} ? .05 : 0.0 ) ) ); }`;
 let NERO; const nero = () => { if (NERO) return NERO; NERO = new T.DataTexture(new Uint8Array(4), 1, 1); NERO.needsUpdate = true; NERO.keep = 1; return NERO; };
 
 // dentro casa ci sono due pavimenti e una scala; di fuori la telecamera non deve finire nelle case vicine
@@ -39,8 +39,8 @@ export class Casa {
     R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.visible = false; R.updateMatrixWorld(true); this.C = new MuriCasa(this); { const [x, z] = inMondo(0, 0); this.cx = x; this.cz = z; }
     // la luce dentro
     this.lume = new T.DataTexture(new Uint8Array(NX * NZ * 4), NX, NZ, T.RGBAFormat); this.lume.magFilter = this.lume.minFilter = T.LinearFilter; this.lume.keep = 1; const veste = m => { Object.assign(m.uniforms, { uLume: { value: this.lume }, uNeve: { value: 0 }, uLampi: { value: nero() } }); return m; }, dopo = DOPO, pars = PARS;
-    this.giu = [0, 1].map(() => new Float32Array(NT)); this.muro = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = { value: this.giu[p] }; m.uniforms.uPiano = { value: PIANO[p] }; return m; });
-    this.appesi = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, due: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = this.muro[p].uniforms.uGiu; m.uniforms.uPiano = this.muro[p].uniforms.uPiano; return m; });
+    this.alto = { value: 0 }; /* chi arreda guarda da sopra: soffitti, travi e cornici spariscono */ this.giu = [0, 1].map(() => new Float32Array(NT)); this.muro = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = { value: this.giu[p] }; m.uniforms.uPiano = { value: PIANO[p] }; m.uniforms.uAlto = this.alto; return m; });
+    this.appesi = [0, 1].map(p => { const m = veste(luce({ sveglio: 1, due: 1, pars, dopo, testa: TESTA, mossa: MOSSA })); m.uniforms.uGiu = this.muro[p].uniforms.uGiu; m.uniforms.uPiano = this.muro[p].uniforms.uPiano; m.uniforms.uAlto = this.alto; return m; });
     this.mats = { ...W.mats, solid: veste(luce({ sveglio: 1, pars, dopo })), both: veste(luce({ sveglio: 1, due: 1, pars, dopo })) }; this.metti();
   }
   // le ombre dei mobili si disegnano dall'alto: solo quelle del piano dove sta Bea
@@ -87,8 +87,8 @@ export class Casa {
   apre(si) { this.aperta = si ? 1 : 0; this.vedi(this.piano, 1); if (si) this.muovi(0, this.g.cam); }
   via() { this.g.W.podere?.apri(null); }
   // in che piano è Bea. In casa i due piani ci sono sempre tutti e due; quando si arreda resta solo quello, e di sopra si vede la sala dal vano della scala
-  vedi(p, subito) {
-    this.piano = p; const [A, B] = this.piani; if (!this.aperta) { for (const q of this.piani) if (q) { q.gr.visible = true; for (const o of q.gr.children) o.visible = true; q.g.fill(0); q.via.fill(0); } for (const v of this.giu) v.fill(0); this.g.W.podere?.apri('dentro'); return; } if (B) B.gr.visible = p === 1; A.gr.visible = true; for (const o of A.gr.children) o.visible = p === 0 || o === A.gusci.get('scala') || !!o.userData.pozzo; this.g.W.podere?.apri(p); const q = this.piani[p]; q.g.fill(subito ? 0 : 1); q.via.fill(0); if (p) this.giu[0].fill(0); this.pronti = subito ? 1 : 0;
+  vedi(p) {
+    this.piano = p; this.alto.value = this.aperta ? 90 : 0; const [A, B] = this.piani; if (!this.aperta) { for (const q of this.piani) if (q) { q.gr.visible = true; for (const o of q.gr.children) o.visible = true; q.g.fill(0); q.via.fill(0); } for (const v of this.giu) v.fill(0); this.g.W.podere?.apri('dentro'); return; } if (B) B.gr.visible = p === 1; A.gr.visible = true; for (const o of A.gr.children) o.visible = p === 0 || o === A.gusci.get('scala') || !!o.userData.pozzo; this.g.W.podere?.apri(p); const q = this.piani[p]; q.g.fill(0); q.via.fill(0); if (p) this.giu[0].fill(0);
   }
   sali(p) { this.vedi(p); this.muovi(0, this.g.cam); this.g.st.ombre(this); this.g.emit('piano', p); }
   // ---------------------------------------------------------------- i muri si fanno da parte: quelli che la telecamera ha davanti
@@ -97,8 +97,8 @@ export class Casa {
     const q = this.piani[this.piano], P = this.g.p, [cu, cv] = inCasa(cam.position.x, cam.position.z), cy = cam.position.y, [u, v] = inCasa(P.x, P.z), y = PIANO[this.piano], T1 = y + ALTO[this.piano], F = this.fuoco, L = F ? [[F[0], F[1], y + .5]] : [[u, v, P.y + .9], [u, v, P.y + .2]], b = this.qui && scatola(this.qui); if (b) for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) L.push([lerp(b.x0 + .7, b.x1 - .7, i), lerp(b.z0 + .7, b.z1 - .7, j), y + .1]);
     q.M.forEach((m, i) => {
       if (m.aria) return; const dc = (cu - m.m[0]) * m.n[0] + (cv - m.m[1]) * m.n[1], era = q.via[i]; let giu = m.fuori && dc > (era ? -.25 : .05); if (!giu) for (const [a, c, h] of L) { const dt2 = (a - m.m[0]) * m.n[0] + (c - m.m[1]) * m.n[1]; if (dc * dt2 >= 0) continue; const t = dc / (dc - dt2), x = cu + (a - cu) * t, z = cv + (c - cv) * t, w = Math.abs((x - m.m[0]) * m.u[0] + (z - m.m[1]) * m.u[1]); if (w < m.L / 2 + (era ? .35 : .10) && cy + (h - cy) * t < T1 + (era ? .5 : .15)) { giu = true; break; } }
-      q.via[i] = giu ? 1 : 0; const k = this.pronti ? 1 : dt / .28; q.g[i] = clamp(q.g[i] + clamp(q.via[i] - q.g[i], -k, k)); const e = q.g[i] * q.g[i] * (3 - 2 * q.g[i]); this.giu[this.piano][i] = e * (ALTO[this.piano] - BASSO); this.giu[this.piano][i + PORTE] = e * (ALTO[this.piano] + .1);
-    }); this.pronti = 0;
+      q.via[i] = q.g[i] = giu ? 1 : 0; const e = q.g[i]; /* di colpo: niente muri che salgono e scendono da soli */ this.giu[this.piano][i] = e * (ALTO[this.piano] - BASSO); this.giu[this.piano][i + PORTE] = e * (ALTO[this.piano] + .1);
+    });
   }
   update(dt, t, cam) {
     const P = this.g.p, F = this.fuoco; if (this.f >= SCALA.f && !F) { if (!this.piano && P.y > 2.25) this.sali(1); else if (this.piano && P.y < 2.05) this.sali(0); }

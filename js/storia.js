@@ -17,7 +17,7 @@ export const GUIDA = [
   { id: 'forno', t: 'Scopri il Panificio', d: 'È in Via Monte Napoleone. Segui la freccia.', ora: 'Tocca «Panificio»', ic: 'gnam', va: 'b0', ev: 'stanza', se: v => v === 'b0', p: 5 },
   { id: 'prima', t: 'Dai una mano a Zia Michetta', d: 'È dietro al banco del Panificio.', chi: 'k0', ic: 'stella', va: 'b0', st: fino(() => n('sfide')), p: 0, poi: [['pet', 'Con le stelline si compra tutto: mobili, posti nuovi, anche una casa più grande.']] },
   { id: 'mobile', t: 'Compra un mobile', d: 'Da Arredamenti, in Via Monte Napoleone.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', st: fino(() => n('mobili')), p: 10 },
-  { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ora: 'Tocca «Arreda», in basso', ic: 'scatola', va: 'casa', st: fino(posati, 8), p: 10 },
+  { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ora: 'Tocca «Arreda», in alto a destra', ic: 'scatola', va: 'casa', st: fino(posati, 8), p: 10 },
   { id: 'notte', t: 'Vai a dormire', d: 'Avvicinati al letto.', ora: 'Tocca «Dormi», vicino al letto', ic: 'letto', va: 'dentro', ev: 'dormi', p: 5 },
   { id: 'toctoc', t: 'Conosci Nonna Lana', d: 'Abita vicino alla piazza.', ic: 'porta', apri: 'v1', p: 5 },
   { id: 'gomitolo', t: 'Dai una mano a Nonna Lana', d: 'Parla con lei, a casa sua.', chi: 'v1', ic: 'stella', va: 'v1', st: fino(() => (S.sf?.f?.v1 || []).length + (S.sf?.n?.v1 || 0)), p: 0 },
