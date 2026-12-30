@@ -59,7 +59,7 @@ export function apri(g, o = {}) {
     if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); else if (!isola) add('Portami lì', () => via(() => g.vaiA('v' + j))); }
     return B;
   }
-  function scegli(v) { rimetti(); sel = v; for (const b of bs) b.classList.toggle('on', b.k === v?.k); if (!v) return vuota(); tira(v); carta(v.n, v.d ?? ['Non è venuto benissimo.', 'Si può mangiare. Con coraggio.', 'È venuto bene!', 'È perfetto!'][v.st || 0], usi(v)); }
+  function scegli(v) { rimetti(); sel = v; for (const b of bs) b.classList.toggle('on', b.k === v?.k); if (!v) return vuota(); tira(v); carta(v.n, v.d ?? ['È venuto bene.', 'È venuto bene.', 'È venuto benissimo!', 'È perfetto!'][v.st || 0], usi(v)); }
   // ---- quello che tiene in mano
   const oggetto = (f, lungo) => { const G = new Geo(); f(G); const geo = G.build(); geo.computeBoundingBox(); const b = geo.boundingBox, d = max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) || 1, s = lungo / d; geo.translate(-(b.max.x + b.min.x) / 2, -b.min.y, -(b.max.z + b.min.z) / 2); geo.boundingBox = null; geo.computeBoundingSphere(); const m = mo.mobile(geo, 'both', sc); m.castShadow = true; mo.pr = 0; mo.P.x = 1e9; return { o: m, s, a: (b.max.y - b.min.y) * s }; };
   const manoXYZ = (y = .262, z = .262) => { H.body.updateWorldMatrix(true, false); V.set(0, y, z); H.body.localToWorld(V); return [V.x, V.y, V.z]; };

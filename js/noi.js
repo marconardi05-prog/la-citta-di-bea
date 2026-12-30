@@ -19,7 +19,7 @@ export const MUSEO = {
     { id: 'capolavori', nome: 'Capolavori', tema: 'verde', foto: ['gioconda', 'notte', 'perla', 'onda', 'girasoli', 'bacio', 'urlo', 'ninfee', 'venere', 'viandante', 'gotico'].map(q => ({ q, fisso: 1 })) },
     { id: 'grande', nome: 'Noi due', tema: 'rosso', foto: ['mongolfiera', 'torre', 'mare', 'senna', 'luna', 'picnic', 'giostra', 'torta', 'natale'].map((q, i) => ({ q, id: 'no' + i })) },
     { id: 'viaggio', nome: 'In viaggio', tema: 'blu', foto: [{ q: 'presto', fisso: 1 }, ...['senna', 'mongolfiera', 'torre', 'mare', 'monti', 'pioggia'].map((q, i) => ({ q, id: 'vi' + i }))] },
-    { id: 'estate', nome: 'D\'estate', tema: 'mare', foto: ['mare', 'picnic', 'giostra', 'mare', 'luna', 'picnic', 'mare'].map((q, i) => ({ q, id: 'es' + i })) },
+    { id: 'estate', nome: 'D’estate', tema: 'mare', foto: ['mare', 'picnic', 'giostra', 'mare', 'luna', 'picnic', 'mare'].map((q, i) => ({ q, id: 'es' + i })) },
     { id: 'laboratorio', nome: 'Sala giochi', tema: 'viola', foto: [] },
   ],
 };

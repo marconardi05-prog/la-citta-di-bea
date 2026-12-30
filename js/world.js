@@ -168,5 +168,5 @@ L.push(...W.kart.lampi); for (const k of [0, 1]) mo.copie(L.filter((l, i) => (l[
       const o1 = new T.Mesh(G, m); o1.frustumCulled = false; scene.add(o1); } }
   { // da qui in poi serve solo sapere se si cammina sulla pietra: un foglio piccolo al posto di quello grande
     const n = 1024, m = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) m[j * n + i] = md[((j * 2 + 1) * 2048 + i * 2 + 1) * 4]; molla(md.buffer); md = null; W.maskAt = (x, z) => [m[((z + S3 / 2) / S3 * n | 0) * n + ((x + S3 / 2) / S3 * n | 0)] || 0, 0, 0]; }
-  W.H1 = H1; W.podere = new Podere(W, mo, scene); await tick('Annaffio il giardino di Bea', .85); W.podere.metti(); await mo.finisci(k => tick('Disegno la città fino all\'orizzonte', .86 + k * .08)); return W;
+  W.H1 = H1; W.podere = new Podere(W, mo, scene); await tick('Annaffio il giardino di Bea', .85); W.podere.metti(); await mo.finisci(k => tick('Disegno la città fino all’orizzonte', .86 + k * .08)); return W;
 }
