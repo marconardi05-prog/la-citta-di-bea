@@ -1,6 +1,6 @@
 // Il motore: tutta la città resta sempre visibile, fino all'orizzonte, ma ogni cosa è disegnata con i pezzi giusti per la sua distanza.
 import * as T from 'three';
-import { U, LIFE, RESA, Geo, OCCHIO, NL, liv, mat, col, tuftTex, tappTex, vita, svuotaMagazzino, chiedi, rendi, presta, ridai } from './core.js';
+import { U, LIFE, RESA, Geo, OCCHIO, NL, liv, libera, mat, col, tuftTex, tappTex, vita, svuotaMagazzino, chiedi, rendi, presta, ridai } from './core.js';
 const TAU = Math.PI * 2;
 
 // ================================================================ la luce, uguale per tutti
@@ -186,6 +186,15 @@ export class Motore {
   // una cosa che si muove (o sta da sola): il dettaglio cambia con la distanza
   mobile(g, m = 'both', p = this.scene) { const o = new T.Mesh(g, m.isMaterial ? m : this.M[m]), L = g.userData.L, s = g.boundingSphere, v = new T.Vector3(); if (L) o.onBeforeRender = (r, sc, cam) => { const e = o.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), dv = Math.max(.1, v.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cam.position) - s.radius * q), k = liv(dv * OCCHIO.m(dv) / q); g.setDrawRange(L[k * 2], L[k * 2 + 1]); }; p.add(o); this.mob.push(o); return o; }
   occlude(x, z, c, s, hx, hz, t) { const o = { x, z, c, s, hx: hx + .1, hz: hz + .1, t, r: Math.hypot(hx, hz) + .15 }; this.occ.push(o); return o; }
+  // tanti pezzi che stanno insieme (la casa di Bea col giardino), visti da lontano, diventano un pezzo solo. Va chiamato appena nati: dopo il primo disegno le loro misure non sono più in memoria
+  insieme(L, root) {
+    const per = new Map(), b = new T.Box3(); for (const o of L) { const g = o.geometry; if (!o.isMesh || !g.userData.L || !g.index?.array.length) continue; (per.get(o.material) || per.set(o.material, []).get(o.material)).push(o); b.union(new T.Box3().copy(g.boundingBox).applyMatrix4(o.matrixWorld)); }
+    const G = { v: [...per.values()].flat(), o: [], s: b.getBoundingSphere(new T.Sphere()) }; for (const [m, q] of per) {
+      const A = {}, I = []; let n = 0; for (const o of q) { const g = o.geometry, J = g.index.array, R = g.userData.L, map = new Map(), at = g.attributes; for (let i = R[10], f = R[10] + R[11]; i < f; i++) { let k = map.get(J[i]); if (k == null) { map.set(J[i], k = n++); for (const a in at) { const t = at[a], D = (A[a] ||= { t, L: [] }).L; for (let c = 0; c < t.itemSize; c++) D.push(t.array[J[i] * t.itemSize + c]); } } I.push(k); } }
+      if (!I.length) continue; const g = new T.BufferGeometry(); for (const a in A) { const { t, L: D } = A[a]; if (D.length === n * t.itemSize) g.setAttribute(a, new T.BufferAttribute(new t.array.constructor(D), t.itemSize, t.normalized)); } g.setIndex(I); g.computeBoundingSphere(); libera(g); const o = new T.Mesh(g, m); o.layers.mask = 0; root.add(o); o.updateMatrixWorld(true); G.o.push(o); }
+    (this.gruppi ||= []).push(G); this.P.x = 1e9; return G;
+  }
+  divisi(G) { const i = this.gruppi?.indexOf(G) ?? -1; if (i < 0) return; this.gruppi.splice(i, 1); for (const o of G.o) { o.removeFromParent(); o.geometry.dispose(); } }
   // via una cosa fatta con mobile() (o una che copre la vista)
   togli(o) { let i = this.mob.indexOf(o); if (i >= 0) this.mob.splice(i, 1); i = this.occ.indexOf(o); if (i >= 0) this.occ.splice(i, 1); if (o.isObject3D) { o.parent?.remove(o); o.geometry.dispose(); } this.P.x = 1e9; }
   // fonde le versioni lontane, quartiere per quartiere
@@ -236,7 +245,8 @@ export class Motore {
   velo(subito) {
     if ((this.battito = (this.battito + 1 | 0) % 6) && !subito) return; const P = this.P, lim = 2.2 * OCCHIO.k, S = this.velati ||= new T.Vector3();
     const prova = o => { if (!o.frustumCulled || !o.geometry.boundingSphere) return; const e = o.matrixWorld.elements, s = o.geometry.boundingSphere, r = s.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6])), d = S.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(P); o.layers.mask = d > r + 7 && (r < lim * d || this.nascosto(S.x, S.z, r + .7, S.y + r + .5)) ? 0 : 1; };
-    for (const o of this.mob) prova(o); for (const f of this.piatte || []) f.o.layers.mask = Math.hypot(f.x - P.x, f.z - P.z) > f.r + 9 && this.nascosto(f.x, f.z, f.r, f.t) ? 0 : 1; // piatte: i pezzi del fiume
+    for (const o of this.mob) prova(o); for (const G of this.gruppi || []) { const via = liv(Math.max(.1, G.s.center.distanceTo(P) - G.s.radius) * OCCHIO.k) >= 5; if (via) for (const o of G.v) o.layers.mask = 0; for (const o of G.o) if (via) prova(o); else o.layers.mask = 0; }
+    for (const f of this.piatte || []) f.o.layers.mask = Math.hypot(f.x - P.x, f.z - P.z) > f.r + 9 && this.nascosto(f.x, f.z, f.r, f.t) ? 0 : 1; // piatte: i pezzi del fiume
   }
   // scelta delle cose da disegnare: si rifà solo quando la telecamera si è spostata o girata un po'
   run(cam, h) {

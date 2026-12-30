@@ -36,7 +36,7 @@ export class Podere {
   constructor(W, mo, scene) {
     Object.assign(this, { W, mo, scene, f: 0, pezzi: [], urti: [], copre: [], posti: {}, foglie: [], casa: [], parti: [], aperto: null }); const R = this.root = new T.Group(); R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.name = 'podere'; scene.add(R); R.updateMatrixWorld(true); (W.ombrosi ||= []).push(R);
   }
-  libera() { const { W, mo } = this; for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; this.casa = []; this.aperto = null; for (const o of this.parti || []) if (o) mo.togli(o); this.parti = []; }
+  libera() { const { W, mo } = this; mo.divisi(this.unaCasa); mo.divisi(this.unGiardino); for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; this.casa = []; this.aperto = null; for (const o of this.parti || []) if (o) mo.togli(o); this.parti = []; }
   // un ostacolo in coordinate della casa
   urto(o) { const [X, Z] = inMondo(o.x, o.z), C = this.W.solids; const u = o.r != null ? C.cyl(X, Z, o.r, o.y0, o.y1) : C.obox(X, Z, CASA.ry + (o.ry || 0), 0, 0, o.hx, o.hz, o.y0, o.y1); u.pod = 1; this.urti.push(u); return u; }
   // la casa aperta come una casa di bambola: null chiusa, 0 si vede il piano terra, 1 il piano di sopra (e sotto restano i muri veri)
@@ -47,10 +47,11 @@ export class Podere {
   // la casa vista da fuori, con i colori scelti da Bea
   pelle(f) {
     const { W, mo, root } = this, su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); this.casa.push(o); return o; }, C = casaZone(f, mo.k0 || 0); for (const g of C.zone) su(g); for (const g of C.foglie) this.foglie.push(su(g, 'foglie')); if (C.vetri.length) { const o = W.vetri(C.vetri.map(v => [...v.slice(0, 4), v[4] ?? .8])); root.add(o); this.pezzi.push(o); this.casa.push(o); } if (C.fumo.length) { const o = W.fumi(C.fumo.map(([x, y, z]) => { const [X, Z] = inMondo(x, z); return [X, y, Z]; })); this.pezzi.push(o); this.casa.push(o); }
+    this.unaCasa = mo.insieme(this.casa, root);
   }
   // colori nuovi: si rifà solo la casa, il giardino resta com'è
   ridipingi() {
-    const { mo } = this, via = new Set(this.casa), a = this.aperto; vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of this.parti) if (o) mo.togli(o); this.parti = []; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
+    const { mo } = this, via = new Set(this.casa), a = this.aperto; mo.divisi(this.unaCasa); vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of this.parti) if (o) mo.togli(o); this.parti = []; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
   }
   metti(f = fase()) {
     this.libera(); vernicia(); const { W, mo, root } = this, k0 = mo.k0 || 0, t0 = performance.now(), su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); return o; }; this.f = f;
@@ -70,6 +71,7 @@ export class Podere {
     const te = W.prato; te.nuovo(); for (const G of giri(f, 0, -.05)) if (G.chiuso) te.dipingi('#00f', G.lati.map(l => l.a)); te.tondo('#00f', xp, 2.8, f < 4 ? 1.35 : 2.25); const w = LARGO[f] / 2; if (f > 1) te.riga('#0f0', XG - w, 3.6, XG + w, ZG + 1); else for (let z = 4; z < ZG + .8; z += .5) te.tondo('#00f', curvaV(z), z, .30); te.riga('#0f0', XG - Math.max(w, 1.2), ZG - .2, XG + Math.max(w, 1.2), ZG + 1.4); if (C2) te.tondo('#0f0', C2.x, C2.z, C2.r - .05); if (f === 6) te.tondo('#0f0', T3[0], T3[1], T3[2] + .3); const V = VASCHE[f]; if (V) { const giro = d => Array.from({ length: 96 }, (_, i) => bordo(V, i / 96, d)); te.dipingi('#0f0', giro(-V.b - (f < 5 ? .9 : f < 6 ? 1.3 : 1.8))); te.dipingi('#ff0', giro(-V.b * .5)); for (const [x, z] of g.posti.sassi || []) te.tondo('#00f', x, z, .42); } te.invia(mo.Q.r);
     // ---- le luci della sera: la porta, il viale, le finestre
     this.fisse = [[USCIO[0], 1.5, 3.7, 3.6, .85], ...g.luci, ...aperture(f, 0).filter(a => a.k === 'fin' && a.z > 1.5 && a.w > .7).map(a => [a.x, .6, a.z + 1.0, 3.0, .45])]; this.lampioni([]);
+    { const ca = new Set(this.casa); this.unGiardino = mo.insieme(this.pezzi.filter(o => !ca.has(o)), root); }
     this.posta(); this.ms = Math.round(performance.now() - t0); mo.pr = 0; return this;
   }
   // le luci fisse della casa, più quelle che Bea ha messo in giardino: [x, y, z, raggio, forza] in coordinate della casa
