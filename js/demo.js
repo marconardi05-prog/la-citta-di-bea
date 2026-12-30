@@ -9,6 +9,7 @@ import { ESCHE } from './esche.js';
 import { DISCHI, SPARTITI } from './compra.js';
 import { GUIDA } from './storia.js';
 import { el, IC } from './ui.js';
+import { guardia } from './guardia.js';
 import { sfx } from './audio.js';
 import { rinnova } from './sfide.js';
 const TANTE = 99999, ds = document.documentElement.dataset;
@@ -28,7 +29,7 @@ export function riempi() {
 export function apri() { if (S.demo === 'bea') return; if (!S.demo) riempi(); else { for (const k in VOCI) S.ap[k] ||= 1; if (!S.scat) scorte(); fornelli(); } save(true); }
 export function setup(g) {
   g.on2(k => { if (k === 'spesa' && S.demo === 1 && S.pts < TANTE / 2) { S.pts = TANTE; g.ui.pts(S.pts); } });
-  const riapri = () => { save(true); setTimeout(() => location.reload(), 600); };
+  const riapri = () => { save(true); setTimeout(() => guardia.riapri(g.st.r), 600); };
   g.prova = () => {
     const b = el('div', 'imp'), P = g.ui.panel('Per provare', el('div', 'menu p-imposta'), { cls: 'menuf', wide: true }); P.body.firstElementChild.append(b);
     const riga = (n, V, sel, f, nota) => { const r = el('div', 'sce', '<span></span><div></div>'), d = r.querySelector('div'); r.querySelector('span').textContent = n; for (const [v, t] of V) { const q = el('button', v === sel ? 'sel' : '', t, () => { sfx.pop(); f(v, q, d); }); d.append(q); } if (nota) r.append(el('p', 'nota', nota)); b.append(r); }, scelto = (q, d) => { for (const o of d.children) o.classList.toggle('sel', o === q); };
