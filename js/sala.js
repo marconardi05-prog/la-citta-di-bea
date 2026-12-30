@@ -97,9 +97,9 @@ function popcorn(g, r) {
 }
 // ---------------------------------------------------------------- sedersi
 function siedi(g, r, p) {
-  if (g.ride) return; const a = g.p.clone(), b = new T.Vector3(p.x, p.y + .13, p.z + .02), h0 = g.head; let t = 0; sfx.jump();
-  const R = g.ride = { label: 'Alzati', d: 1, pet: { x: p.x + (p.s > 0 && p.i < 3 || p.s < 0 && p.i === 0 ? .92 : -.92), y: p.y + .74, z: p.z - .04, ry: PI }, posto: p, off() { g.ride = null; g.hero.siede = 0; g.p.set(p.x, p.y, p.z - .62); g.v.set(0, 0, 0); g.ground = true; sfx.jump(); }, update(dt) { t = Math.min(1, t + dt * 2.4); const e = t * t * (3 - 2 * t); g.p.lerpVectors(a, b, e); g.p.y += Math.sin(e * PI) * .30; g.head = PI + (1 - e) * (Math.atan2(Math.sin(h0 - PI), Math.cos(h0 - PI))); g.hero.siede = e; const q = g.hero.root; q.position.copy(g.p); q.rotation.set(0, g.head, 0); g.hero.update(dt, 0, 0, 0); g.spd = 0; if (r.secchio && Math.random() < dt * .5) { sfx.eat(); g.fx.burst(p.x, p.y + .85, p.z - .2, 2, ['#fff3cc'], .6, .10, .5, 3); } } };
-  if (r.posti.some(q => q.preso && Math.abs(q.x - R.pet.x) < .2 && q.f === p.f)) Object.assign(R.pet, { x: p.x + .40, y: p.y + 1.02, z: p.z + .06 }); g.yaw = 0; setTimeout(() => { if (g.ride === R) programma(g, r); }, 620); g.emit('siede');
+  if (g.ride) return; const a = g.p.clone(), b = new T.Vector3(p.x, p.y + .40, p.z - .03) /* il cuscino è alto 40 */, h0 = g.head; let t = 0; sfx.jump();
+  const R = g.ride = { label: 'Alzati', d: 1, pet: { x: p.x + (p.s > 0 && p.i < 3 || p.s < 0 && p.i === 0 ? .45 : -.45), y: p.y + .575, z: p.z - .05, ry: PI } /* sui braccioli, accanto a lei */, posto: p, off() { g.ride = null; g.hero.siede = 0; g.p.set(p.x, p.y, p.z - .62); g.v.set(0, 0, 0); g.ground = true; sfx.jump(); }, update(dt) { t = Math.min(1, t + dt * 2.4); const e = t * t * (3 - 2 * t); g.p.lerpVectors(a, b, e); g.p.y += Math.sin(e * PI) * .30; g.head = PI + (1 - e) * (Math.atan2(Math.sin(h0 - PI), Math.cos(h0 - PI))); g.hero.siede = e; const q = g.hero.root; q.position.copy(g.p); q.rotation.set(0, g.head, 0); g.hero.update(dt, 0, 0, 0); g.spd = 0; if (r.secchio && Math.random() < dt * .5) { sfx.eat(); g.fx.burst(p.x, p.y + .85, p.z - .2, 2, ['#fff3cc'], .6, .10, .5, 3); } } };
+  g.yaw = 0; setTimeout(() => { if (g.ride === R) programma(g, r); }, 620); g.emit('siede');
 }
 // ---------------------------------------------------------------- il programma della sala
 const POS = new Map();

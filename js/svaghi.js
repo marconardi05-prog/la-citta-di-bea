@@ -47,7 +47,7 @@ export function setup(g) { fiume(g); volo(g); }
 function fiume(g) {
   // ci si siede sul bordo della zatterina, con i piedi nell'acqua
   const FRASI = ['Metti i piedi in acqua. Io faccio finta di essere una boa.', 'Se passa una papera, salutala tu. Io e lei abbiamo litigato.', 'Senti che silenzio. A parte me.', 'Una foglia! Va al mare anche lei.'];
-  const siedi = k => { const p = PONTILI[k], q = p.w(7.06, 1.30), b = p.w(6.98, .78), pt = p.w(6.70, 1.22); siediti(g, { x: q[0], z: q[1], y: YP, ry: p.ry, h: .10, lato: 0, vista: 1.10, alto: .20, d: .86, pet: { x: pt[0], y: YP + .14, z: pt[1], ry: p.ry }, frase: scelta(FRASI) }); const r = g.ride; if (!r) return; const giu = r.off; r.off = () => { giu(); g.p.set(b[0], YP, b[1]); }; };
+  const siedi = k => { const p = PONTILI[k], q = p.w(7.06, 1.30), b = p.w(6.98, .78), pt = p.w(6.70, 1.22); siediti(g, { x: q[0], z: q[1], y: YP, ry: p.ry, h: .05, lato: 0, vista: 1.10, alto: .20, d: .86, pet: { x: pt[0], y: YP + .02, z: pt[1], ry: p.ry }, frase: scelta(FRASI) }); const r = g.ride; if (!r) return; const giu = r.off; r.off = () => { giu(); g.p.set(b[0], YP, b[1]); }; };
   PONTILI.forEach((p, k) => { const a = p.w(7.02, 1.0); g.thing({ x: a[0], z: a[1], y: YP, r: .92, icon: 'panca', label: 'Siediti sul bordo', fn: () => siedi(k) }); });
 }
 function volo(g) {

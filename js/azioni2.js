@@ -13,12 +13,12 @@ const pet = (g, t) => g.say('pet', t, 3400), gioia = (g, s = 1.4) => { g.hero.jo
 const Y = q => (q.y || 0) + (q.h || 0), bur = (g, q, y = .9, n = 12, c = oro, v = 1.7) => g.fx.burst(q.x, Y(q) + y, q.z, n, c, v, .11, .8, 2.4);
 // l'altezza vera del sedile: si guarda la forma dall'alto, in quel punto, restando sotto «alto»
 const QU = new Map(); function quota(id, v, x, z, alto) { const k = id + x + '/' + z; if (QU.has(k)) return QU.get(k); x += .013; z += .011; const G = forma(id, v), a = G.userData.L[2], n = G.userData.L[3], I = G.index.array, P = G.attributes.position.array; let B = 0; for (let i = a; i < a + n; i += 3) { const p = I[i] * 3, q = I[i + 1] * 3, r = I[i + 2] * 3, x0 = P[p] - x, z0 = P[p + 2] - z, x1 = P[q] - x, z1 = P[q + 2] - z, x2 = P[r] - x, z2 = P[r + 2] - z, A = x1 * z2 - x2 * z1, C = x2 * z0 - x0 * z2, D = x0 * z1 - x1 * z0, T = A + C + D; if (Math.abs(T) < 1e-7 || A * T < 0 || C * T < 0 || D * T < 0) continue; const y = (A * P[p + 1] + C * P[q + 1] + D * P[r + 1]) / T; if (y > B && y <= alto) B = y; } QU.set(k, B); return B; }
-const AVANTI = { sedia: .02, sgabello: 0, puf: 0, pufmaggio: 0, tenda: .05, uovo: .04, chaise: .12, g_panca: .06, panca: .04 }, ALTO = { tenda: .5, uovo: .8 };
-const siedi = (g, r, q, più = {}) => { const a = q.o?.a, hx = a ? a.s[0] : .4, due = hx > .5, lato = due ? -Math.min(.42, hx * .46) : 0, av = AVANTI[q.n] ?? .09; seduta(g, r, q, { h: Math.max(.05, quota(q.n, q.v, lato, av, ALTO[q.n] || .75) - .01), lato, avanti: av, ...più }); };
+const AVANTI = { sedia: .02, sgabello: 0, puf: 0, pufmaggio: 0, tenda: .62, uovo: .04, chaise: .12, g_panca: .06, panca: .04 }, ALTO = { tenda: .5, uovo: .8 };
+const siedi = (g, r, q, più = {}) => { const a = q.o?.a, hx = a ? a.s[0] : .4, due = hx > .5 && q.n !== 'tenda' /* nella tenda ci si siede sulla soglia */, lato = due ? -Math.min(.42, hx * .46) : 0, av = AVANTI[q.n] ?? .09; seduta(g, r, q, { h: Math.max(.01, quota(q.n, q.v, lato, av, ALTO[q.n] || .75) - (q.n === 'puf' ? .035 : .01)), lato, avanti: av, ...più }); };
 // un sedile che dondola: il pezzo esce dalla casa, si muove con lei, e poi torna al suo posto
-function dondolo(g, r, q, frase, k = .11, passo = 2.3, h) {
-  if (g.ride) return; const s = sin(q.ry), c = cos(q.ry), H = h ?? quota(q.n, q.v, 0, .06, .85); seduta(g, r, q, { h: H, avanti: .04, frase }); const Q = g.ride; if (!Q) return; const V = q.o && g.mobilia.vivo(q.o), su = Q.update, via = Q.off; let t = 0; if (V) V.gr.rotation.order = 'YXZ';
-  Q.update = dt => { su(dt); t += dt; const [ix, iy] = g.modal ? [0, 0] : g.stick(), a = sin(t * passo) * k * clamp((t - .4) * 1.5), R0 = g.hero.root; if (V) V.gr.rotation.x = a; g.p.x += s * H * sin(a); g.p.z += c * H * sin(a); R0.position.copy(g.p); R0.rotation.set(a, g.head, 0, 'YXZ'); }; Q.off = f => { via.call(Q, f); g.hero.root.rotation.set(0, g.head, 0); V?.fine(); };
+function dondolo(g, r, q, frase, k = .11, passo = 2.3, h, cavalca) {
+  if (g.ride) return; const s = sin(q.ry), c = cos(q.ry), H = h ?? quota(q.n, q.v, 0, .06, .85); const av = cavalca ? -.15 : .04; seduta(g, r, q, { h: H, avanti: av, frase, cavalca }); const Q = g.ride; if (!Q) return; const V = q.o && g.mobilia.vivo(q.o), su = Q.update, via = Q.off; let t = 0; if (V) V.gr.rotation.order = 'YXZ';
+  Q.update = dt => { su(dt); t += dt; const [ix, iy] = g.modal ? [0, 0] : g.stick(), a = sin(t * passo) * k * clamp((t - .4) * 1.5), R0 = g.hero.root; if (V) V.gr.rotation.x = a; g.p.x += s * H * sin(a); g.p.z += c * H * sin(a); g.p.y -= av * sin(a); R0.position.copy(g.p); R0.rotation.set(a, g.head, 0, 'YXZ'); }; Q.off = f => { via.call(Q, f); g.hero.root.rotation.set(0, g.head, 0); V?.fine(); };
 }
 // l'altalena vera: più si spinge (con la levetta o tenendo premuto Salta) più va in alto
 function altalena(g, r, q) {
@@ -36,6 +36,7 @@ function doccia(g, r, q) {
 export function setup(g) {
   const A = AZIONI, dice = (k, L) => pet(g, giro(k, L)), menu = k => g.menu(k), mangia = A.tavolo.fn, inn = A.pianta.fn, casa = f => (gg, r, q) => (r.id === 'casa' ? f(gg, r, q) : null);
   Object.assign(A, {
+    letto: { ...A.letto, fn: (g, r, q) => dormi(g, q, q.o ? { h: quota(q.n, q.v, 0, .3, q.n === 'castelletto' ? 1.75 : 1) + .03, alto: q.n === 'baldacchino' ? .24 : q.n === 'castelletto' ? .30 : undefined } : { h: .62 }) }, /* nel letto a castello si dorme di sopra; nel baldacchino si guarda sotto la balza */
     cassetti: { ...A.comodino, label: 'Apri i cassetti' }, siedi: { icon: 'panca', label: 'Siediti', fn: siedi }, siedi2: { icon: 'panca', label: 'Siediti', fn: siedi },
     dondola: { icon: 'panca', label: 'Dondolati', fn: (g, r, q) => dondolo(g, r, q, giro('dondolo', ['Avanti e indietro, come le onde. Ma con il cuscino.', 'Mi manca solo uno scialle e sono una nonna perfetta.', 'Se ti addormenti, spingo io.'])) },
     acqua: { icon: 'goccia', label: 'Lavati le mani', fn: (g, r, q) => { sfx.acqua(1.6); for (let i = 0; i < 16; i++) g.fx.add(q.x + (R() - .5) * .3, Y(q) + 1.0, q.z + (R() - .5) * .3, (R() - .5) * .5, .7 + R() * .5, (R() - .5) * .5, ['#bfeaff', '#ffffff', '#ffd6ea'][i % 3], .10, 1.3, .3); gioia(g, 1); dice('mani', ['Profumi di sapone alla pesca.', 'Anche le zampe? Tutte e quattro? Va bene…', 'Una bolla è scappata! Lasciala andare, ha un impegno.']); } },
@@ -91,5 +92,5 @@ export function setup(g) {
   // in casa di Bea certe cose aprono davvero quello che promettono: l'armadio i vestiti, la scrivania le lettere
   for (const k of ['armadio', 'specchio']) { const v = A[k], f = v.fn; A[k] = { ...v, fn: (g, r, q) => { if (r.id !== 'casa' || !g.guardaroba) return f(g, r, q); if (k === 'armadio') sfx.cigola(1); else { gioia(g, 2); sfx.star(); } g.guardaroba({}); } }; }
   { const f = A.scrittoio.fn; A.scrittoio = { ...A.scrittoio, fn: (g, r, q) => (r.id === 'casa' ? (sfx.maniglia(), menu('lettere')) : f(g, r, q)) }; }
-  { const f = A.cavallino.fn; A.cavallino = { ...A.cavallino, fn: (g, r, q) => (q.o ? dondolo(g, r, q, giro('cavallo', ['Al galoppo! Cioè, avanti e indietro. Ma al galoppo!', 'Questo cavallo non si stanca mai. Io sì, guardandolo.', 'Yuhuu! Piano con le curve!']), .17, 3.4, .62) : f(g, r, q)) }; }
+  { const f = A.cavallino.fn; A.cavallino = { ...A.cavallino, fn: (g, r, q) => (q.o ? dondolo(g, r, q, giro('cavallo', ['Al galoppo! Cioè, avanti e indietro. Ma al galoppo!', 'Questo cavallo non si stanca mai. Io sì, guardandolo.', 'Yuhuu! Piano con le curve!']), .17, 3.4, .31, 1) : f(g, r, q)) }; }
 }

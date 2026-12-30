@@ -2,7 +2,7 @@
 import { Geo, clamp, lerp, ss, col, mixc } from './core.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos;
 const CREMA = '#fff3dc', CORA = '#f4574f', CORA2 = '#c93b45', ORO = '#ffc83d', LEGNO = '#b5713c', LEG2 = '#8a4f2b', CUOIO = '#8b4a30', CUO2 = '#b56a42', FERRO = '#4b5270', FER2 = '#8d97b8', W0 = '#fffaf2', ACQ = '#46c7cf';
-export const POSTO = { bea: [0, .47, .74], pet: [0, .60, 1.56], ry: 0 }; // dove si siedono
+export const POSTO = { bea: [0, .605, .74], pet: [0, .60, 1.56], ry: 0 }; // dove si siedono
 const sp = (a, b) => Math.sign(a) * Math.abs(a) ** b;
 // una curva morbida fra i valori di una tabella: t da 0 a 1 lungo le righe
 const liscia = (T0, t) => { const n = T0.length - 1, x = clamp(t) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, P = k => T0[clamp(k, 0, n)]; return T0[0].map((_, j) => { const a = P(i - 1)[j], b = P(i)[j], c = P(i + 1)[j], d = P(i + 2)[j]; return b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); }); };
