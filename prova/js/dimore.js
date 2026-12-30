@@ -1,5 +1,6 @@
 // Le case degli abitanti. In ognuna: qualcuno da conoscere, una cosa buffa da fare (sotto la stella che gira) e una stellina nascosta.
 import { con } from './nomi.js';
+import { ricco } from './ricette.js';
 import * as T from 'three';
 import { U, mixc } from './core.js';
 import { Stanza, sfumato } from './interni.js';
@@ -42,7 +43,7 @@ export function dimora(g, d, j) {
 const GRAZIE = {
   piatto3: ['L’hai cucinato tu? Ma è perfetto! Non so se mangiarlo o appenderlo.', 'Zitti tutti. Sto assaggiando. … Ne esiste altro?', 'Se apri un ristorante, io abito lì.'],
   piatto2: ['Che profumo! Lo finisco prima che si raffreddi.', 'Buono! Si sente che non hai avuto fretta.', 'Lo mangio adesso, qui, in piedi. Non ce la faccio ad aspettare.'],
-  piatto1: ['Hai cucinato per me? È il pensiero che conta. Davvero. Tanto.', 'Interessante. Croccante dove di solito è morbido.', 'Lo tengo per dopo. Molto dopo.'],
+  piatto1: ['Cucinato da te? Allora lo mangio subito.', 'Semplice e buono. Grazie, Bea.', 'Stasera non accendo il fornello. Che bello.'],
   pesce: ['Un pesce! Mi sta guardando. Ci guardiamo.', 'Freschissimo! Stasera ho ospiti: lui.', 'L’hai pescato tu? Raccontami tutto, anche le parti inventate.'],
   bottiglia: ['Una bottiglia col messaggio dentro! Non lo apro subito: me lo godo.'],
   conch: ['Un braccialetto! Senti: se scuoto la zampa fa il mare.', 'Lo metto subito. E non lo tolgo più.', 'Ma sono conchiglie vere? Adesso ho il mare al polso.'],
@@ -53,7 +54,8 @@ export function dona(g, r, v, m, forma, lungo) {
   const j = r.j, a = r.capo; if (!a) return; S.n.regali = (S.n.regali || 0) + 1; save(); g.emit('regala');
   const premio = (n, L) => consegna(g, r, a, forma, lungo, via => a.dici(L, null, () => { via(); cuori(g, r, a); if (n) { g.gain(n, a.x, 1.5, a.z + .5); sale(g, r, a); } }));
   if (v.gen === 'scarpa') return premio(12, ['La mia scarpetta! La cercavo da una vita. Da martedì.', 'E pensare che stavo imparando a saltellare.']);
-  const k = v.gen === 'piatto' ? 'piatto' + Math.max(1, v.st || 0) : v.gen, primo = unaAlGiorno('dono' + j), val = v.gen === 'piatto' || v.gen === 'pesce' || v.gen === 'conch' ? m?.v || 2 : v.p || 3; premio(primo ? Math.max(1, Math.round(val * (k === 'piatto1' ? .4 : .8))) : 0, [giro('do' + k, GRAZIE[k] || GRAZIE.merenda)]);
+  const p = g.cercato?.(m, j); if (p) return premio(p, ['È proprio quello che cercavo!']);
+  const k = v.gen === 'piatto' ? 'piatto' + (ricco(m) > .66 ? 3 : ricco(m) > .3 ? 2 : 1) : v.gen, primo = unaAlGiorno('dono' + j), val = m?.v || v.p || 3; premio(primo ? Math.max(1, Math.round(val * .8)) : 0, [giro('do' + k, GRAZIE[k] || GRAZIE.merenda)]);
 }
 function sale(g, r, a) { const j = r.j, n = amicizia(j); a.chi.name = r.casa.nome + ' ' + cuoricini(j); if (!n) return; if (n === 3) tra(r, 1700, () => a.dici(['Aspetta. Questo è per te: lo tenevo per un’occasione speciale. E questa lo è.'], null, () => { g.gain(15, a.x, 1.5, a.z + .4); })); if (n === 5) tra(r, 1700, () => a.dici(['Cinque cuori. Sai che cosa vuol dire?', 'Che questa è anche casa tua. Per sempre. C’è scritto anche sullo zerbino, sotto.'], null, () => { g.gain(30, a.x, 1.5, a.z + .4); g.ui.big('Amici per sempre', r.casa.nome, 3000); seq([72, 76, 79, 84, 88], .12, .2); })); }
 function cuori(g, r, a) { a.salto = 1; for (let i = 0; i < 14; i++) g.fx.add(a.x + (Math.random() - .5) * .7, 1 + Math.random() * .5, a.z + .3, (Math.random() - .5) * .5, .7 + Math.random() * .7, .2, ['#ff7f9d', '#ffb3c8', '#ff5f83'][i % 3], .15, 1.4, -.1); sfx.heart(); g.hero.joy = 2; g.pet.joy = 2; }
