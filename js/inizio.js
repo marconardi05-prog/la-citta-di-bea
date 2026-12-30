@@ -42,7 +42,12 @@ export function setup(g) {
     if (prima) { nelMezzo(c); scatole(1); await frame(); const [X, Z] = inMondo(XG + .15, 9.4); g.posto(null, X, .1, Z, PI / 2, -PI / 2); prepara(); await frame(); return; }
     const L = mattina && g.mobilia.L.find(m => m.p < 2 && /letto/.test(m.a?.az || '')); if (L) sveglia = aLetto(c, L); await frame();
   };
-  const era = g.begun; g.begun = () => { era?.(); if (prima) volo(); else if (sveglia) sveglia(); };
+  const era = g.begun; g.begun = () => { era?.(); if (prima) volo(); else if (sveglia) sveglia(); else if (!g.inside && !g.ride) arrivo(); };
+  // ogni volta che si apre: dalla copertina la telecamera scende piano fino a Bea
+  function arrivo() {
+    g.shot = null; g.camera(.016); const A = g.cam.position.clone(), q = g.cam.quaternion.clone(), D = A.clone().sub(g.tgt).setY(0).normalize(), B = A.clone(); for (let i = 1; i <= 12; i++) { const x = A.x + D.x * i, y = A.y + i * .55, z = A.z + D.z * i; if (g.C.hit(x, y, z, .5, true)) break; B.set(x, y, z); }
+    let t = 0; const c = g.cam.clone(); c.position.copy(B); c.lookAt(g.tgt); const qb = c.quaternion.clone(), f = dt => { t += dt; const e = ss(0, 1, clamp(t / 1.7)), k = 1 - (1 - e) * (1 - e); g.cam.position.lerpVectors(B, A, k); g.cam.quaternion.slerpQuaternions(qb, q, k); if (t >= 1.7 && g.shot === f) g.shot = null; }; g.shot = f; f(0);
+  }
   // ---------------------------------------------------------------- la mattina: un attimo sotto le coperte, poi giù dal letto
   function aLetto(c, m) {
     const p = m.p || 0, [X, Z] = inMondo(m.x, m.z), ry = CASA.ry + m.ry, s = sin(ry), k = cos(ry), y0 = PIANO[p], h = y0 + (m.a.s?.[0] < .62 ? .56 : .62), x = X + s * .10, z = Z + k * .10; if (c.piani[p]) c.vedi(p, 1);
@@ -55,7 +60,7 @@ export function setup(g) {
     return () => { via = 1; };
   }
   // ---------------------------------------------------------------- la prima volta: dalla piazza alla casetta, tutta la città sotto
-  const OCCHI = new T.CatmullRomCurve3([[-134, 20, 77], [-94, 24, 83], [-52, 30, 84], [-14, 29, 80], [24, 23, 74], [58, 14, 60], [84, 6.4, 49.6], [97.5, 2.9, 46.7], [106.4, 1.95, 46.05]].map(p => new T.Vector3(...p))), MIRE = new T.CatmullRomCurve3([[-72, 7, 36], [-42, 9, 24], [-2, 5, 20], [36, 5, 28], [82, 3, 43], [112, 3, 47], [120, 3.2, 47], [120, 3, 47], [120, 2.5, 47]].map(p => new T.Vector3(...p))), E = new T.Vector3(), Q = new T.Vector3(), DU = 11.5; let tv = 0;
+  const OCCHI = new T.CatmullRomCurve3([[-176, 9.5, 84], [-134, 19, 82], [-94, 24, 83], [-52, 30, 84], [-14, 29, 80], [24, 23, 74], [58, 14, 60], [84, 6.4, 49.6], [97.5, 2.9, 46.7], [106.4, 1.95, 46.05]].map(p => new T.Vector3(...p))), MIRE = new T.CatmullRomCurve3([[-70, 17, 28], [-66, 10, 32], [-42, 9, 24], [-2, 5, 20], [36, 5, 28], [82, 3, 43], [112, 3, 47], [120, 3.2, 47], [120, 3, 47], [120, 2.5, 47]].map(p => new T.Vector3(...p))), E = new T.Vector3(), Q = new T.Vector3(), DU = 11.5; let tv = 0;
   function prepara() { g.modal++; g.shot = dt => { const k = clamp(tv / DU), u = OCCHI.getUtoTmapping(clamp(lerp(ss(0, 1, k), k, .30))); OCCHI.getPoint(u, E); MIRE.getPoint(u, Q); g.cam.position.copy(E); g.cam.lookAt(Q); }; g.cine = dt => { const R = g.hero.root; R.position.copy(g.p); R.rotation.set(0, g.head, 0); g.hero.update(dt, 0, 0, 0); }; }
   function volo() {
     let detto = 0, fine = 0; ui.bars(true, () => { tv = DU; }); const passo = dt => { tv += dt; if (tv > 1.2 && !detto) { detto = 1; g.say('pet', 'Questa è la tua città, Bea.', 2600); } if (tv > 6.6 && detto === 1) { detto = 2; g.say('pet', 'E quella laggiù, piccola piccola, è casa nostra.', 3000); } if (tv >= DU && !fine) { fine = 1; g.ups.splice(g.ups.indexOf(passo), 1); dentro(); } }; g.ups.push(passo);
