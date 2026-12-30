@@ -18,10 +18,10 @@ export function pickTier() { const touch = matchMedia('(pointer: coarse)').match
 const A = s => new T.Color(s), CALDA = new T.Color('#ffb067'), SOLE = new T.Vector3(-66, 82, 50);
 export class Stage {
   constructor(Q, host, da) {
-    if ((devicePixelRatio || 1) < 1.6) Object.assign(Q, { scala: TAVOLO, da: 0, cima: [0, 0, 0] }); this.Q = Q; grafica(Q); this.giu = true; const r = this.r = new T.WebGLRenderer({ antialias: !Q.bloom && Q.liscio !== false, powerPreference: 'high-performance' }); this.grs = [0, 1, 2].map(i => Math.min(Q.scala.length - 1, (Array.isArray(da) ? da[i] : da) ?? Q.da)); this.ctx = 0; this.gr = this.grs[0]; this.px = Math.min(devicePixelRatio || 1, Q.scala[this.gr][0]); r.setPixelRatio(.5); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = false; host.prepend(r.domElement); host.classList.toggle('sfuma', !Q.bloom);
+    if ((devicePixelRatio || 1) < 1.6) Object.assign(Q, { scala: TAVOLO, da: 0, cima: [0, 0, 0] }); else if (MELA && Q.name === 'alta') Object.assign(Q, { cima: [2, 1, 2], stanze: 60e6, campioni: 2 }); /* su iPhone la memoria della scheda grafica è poca: bordi a due campioni (lo schermo è già finissimo) e meno stanze tenute pronte */ this.Q = Q; grafica(Q); this.giu = true; const r = this.r = new T.WebGLRenderer({ antialias: !Q.bloom && Q.liscio !== false, powerPreference: 'high-performance' }); this.grs = [0, 1, 2].map(i => Math.min(Q.scala.length - 1, (Array.isArray(da) ? da[i] : da) ?? Q.da)); this.ctx = 0; this.gr = this.grs[0]; this.px = Math.min(devicePixelRatio || 1, Q.scala[this.gr][0]); r.setPixelRatio(.5); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = false; host.prepend(r.domElement); host.classList.toggle('sfuma', !Q.bloom);
     const s = this.scene = new T.Scene(); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5; s.fog = new T.Fog('#ffd3b8', 130, 560);
     this.hl = new T.HemisphereLight('#fff4fa', '#f0b2b4', 1.9); this.sun = new T.DirectionalLight('#ffe2b4', 2.75); this.sun.position.copy(SOLE); s.add(this.hl, this.sun, this.sun.target);
-    this.cam = new T.PerspectiveCamera(55, 1, .12, 1300); if (Q.bloom) this.bloom = this.fx = new Bagliori(r, s, this.cam);
+    this.cam = new T.PerspectiveCamera(55, 1, .12, 1300); if (Q.bloom) this.bloom = this.fx = new Bagliori(r, s, this.cam, Q.campioni);
     this.night(0); this.resize(); addEventListener('resize', () => this.resize());
   }
   // la città: il motore e le sue ombre, disegnate una volta sola
@@ -50,7 +50,7 @@ export class Stage {
   // le stesse luci per i materiali della città
   tinte() { const f = this.scene.fog; LUCE.uSole.value.copy(this.sun.color).multiplyScalar(this.sun.intensity); LUCE.uCielo.value.copy(this.hl.color).multiplyScalar(this.hl.intensity); LUCE.uTerra.value.copy(this.hl.groundColor).multiplyScalar(this.hl.intensity); if (this.fx) LUCE.uNebC.value.copy(f.color); else f.color.getRGB(LUCE.uNebC.value, T.SRGBColorSpace); LUCE.uNeb.value.set(f.near, f.far); }
   // finché il sipario è giù la tela resta piccola: meno memoria proprio quando ne serve di più
-  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.giu ? Math.min(.5, this.px) : this.px); this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.mo) this.mo.peso = this.peso(); if (this.fx) { this.fx.setPixelRatio(this.px); this.fx.setSize(w, h); } }
+  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.giu ? Math.min(.5, this.px) : this.px); this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.mo) this.mo.peso = this.peso(); if (this.fx) { this.fx.setPixelRatio(this.giu ? Math.min(.5, this.px) : this.px); this.fx.setSize(w, h); } }
   setPx(v) { this.px = v; this.resize(); }
   // un gradino in più o in meno sulla scala della qualità
   // città, stanze e pista dei kart hanno ognuna il suo gradino
