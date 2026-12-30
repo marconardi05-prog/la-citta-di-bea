@@ -129,7 +129,7 @@ export const STORIA = [
       { id: 'sera', t: 'Servi ai tavoli', d: 'Aiuta Anna Rita per una sera.', ic: 'tazza', va: 'chianti', st: fino(() => n('chianti')), p: 25 },
       { id: 'slurp', t: 'Apri Slurp', d: 'Crêpe, cioccolata calda e un falò.', ic: 'tazza', apri: 'slurp', p: 20 },
       { id: 'caldo', t: 'Assaggia tre specialità', d: 'Da Slurp.', ic: 'tazza', va: 'slurp', st: fino(() => lun(S.slurp?.gus), 3), p: 10 },
-      { id: 'falo', t: 'Arrostisci un marshmallow', d: 'Al falò di Slurp: dorato, non nero.', ic: 'fuoco', va: 'slurp', ev: 'marsh', p: 10, poi: P('Perfetto. Il mio è carbone, ma con personalità.') },
+      { id: 'falo', t: 'Arrostisci un marshmallow', d: 'Al falò di Slurp, seduta sul tronco.', ic: 'fuoco', va: 'slurp', ev: 'marsh', p: 10, poi: P('Perfetto. Il mio è caduto nel fuoco. Diciamo che l’ho offerto.') },
     ],
     chiude: P('Che profumo. La prossima volta apparecchiamo anche per la Luna.'), dono: ['candelabro', 0], p: 130,
   },
