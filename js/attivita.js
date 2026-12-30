@@ -73,8 +73,8 @@ A('vola', 'citta', 'tarta', 'Una stella alla tartaruga volante', '# stelle alla 
 A('popcorn', 'citta', 'popcorn', 'Popcorn al cinema', 'Popcorn # volte', () => (S.n.popcorn || 0) + (S.n.pop2 || 0), [1, 5, 15], 1, 'cinema');
 A('ciak', 'citta', 'ciak', 'Ciak, si gira!', '# ciak davanti al cinema', n('ciak'), [1, 3, 8], 1, 'cinema');
 A('quadri', 'citta', 'foto', 'Guarda da vicino un quadro', 'Guarda da vicino # quadri', quadri, [1, 5, 10, 20, 30, 40], 2, 'museo');
-for (const [k, t] of [['puzzle', 'il puzzle'], ['memory', 'il memory'], ['mosaico', 'il mosaico'], ['bolle', 'le bolle'], ['stelle', 'le costellazioni']]) A('m:' + k, 'citta', 'puzzle', `Una stella con ${t}`, `# stelle con ${t}`, () => Math.max(0, ...Object.entries(S.gst || {}).filter(([q]) => q === k || q.startsWith(k + ':')).map(q => q[1])), [1, 2, 3], 2, 'museo');
-A('costella', 'citta', 'stella', 'Disegna una costellazione', 'Disegna # costellazioni', lun(() => S.cost), [1, 3, 6, 9, 12], 3, 'museo');
+for (const [k, t, dove = 'museo'] of [['puzzle', 'il puzzle'], ['memory', 'il memory'], ['mosaico', 'il mosaico'], ['bolle', 'le bolle di sapone', 'v3'], ['stelle', 'le costellazioni', 'v6']]) A('m:' + k, 'citta', 'puzzle', `Una stella con ${t}`, `# stelle con ${t}`, () => Math.max(0, ...Object.entries(S.gst || {}).filter(([q]) => q === k || q.startsWith(k + ':')).map(q => q[1])), [1, 2, 3], 2, dove);
+A('costella', 'citta', 'stella', 'Disegna una costellazione', 'Disegna # costellazioni', lun(() => S.cost), [1, 3, 6, 9, 12], 3, 'v6');
 A('pesci', 'citta', 'pesce', 'Pesca un pesce', '# pesci diversi', lun(() => S.fish), [1, 3, 5, 7, 9, 11, 12, 13, 14], 3, 'maldive');
 A('pescati', 'citta', 'pesce', 'Tira su un pesce', 'Tira su # pesci', n('pescati'), [1, 5, 10, 20, 35, 50, 75, 100], 2, 'maldive');
 A('amo', 'citta', 'pesce', 'Porta a Zio Amo il pesce che cerca', 'Porta a Zio Amo # pesci che cerca', n('zio'), [1, 3, 7, 15, 30], 3, 'maldive');
