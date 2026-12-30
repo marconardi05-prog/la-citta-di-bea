@@ -13,7 +13,7 @@ export const PASSAGGI = STRISCE.map(p => vicino(...p)).filter(Boolean);
 
 // l'asfalto sa da solo dove sono le strisce: nel colore dei vertici porta la distanza dal centro, i metri fatti e se è un passaggio pedonale
 function asfalto() {
-  const m = luce({ bianco: 1, rim: .02, extra: `{ float u = ( a.r - .5 ) * ${(MEZZA * 2).toFixed(2)}, s = a.g * 1024.0, zeb = a.b, w = fwidth( u ) + .0015, l = fwidth( s ) + .002, m = abs( u );
+  const m = luce({ bianco: 1, rim: .02, extra: `{ float u = ( vC.r - .5 ) * ${(MEZZA * 2).toFixed(2)}, s = vC.g * 1024.0, zeb = vC.b, w = fwidth( u ) + .0015, l = fwidth( s ) + .002, m = abs( u );
       float n1 = texture2D( uNoise, vW.xz * .9 ).g, n2 = texture2D( uNoise, vW.xz * .043 ).r, n3 = texture2D( uNoise, vW.xz * 4.7 ).r;
       vec3 c = mix( vec3( .262, .232, .345 ), vec3( .335, .298, .420 ), n2 ) * ( .86 + .16 * n1 + .16 * n3 );
       c *= 1.0 - .10 * smoothstep( .34, .0, abs( m - .82 ) ) * ( .6 + .8 * n1 ); /* dove passano sempre le ruote è un filo più scuro */
