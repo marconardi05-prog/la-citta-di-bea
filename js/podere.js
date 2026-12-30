@@ -54,6 +54,7 @@ export class Podere {
     const { mo } = this, via = new Set(this.casa), a = this.aperto; mo.divisi(this.unaCasa); vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of Object.values(this.parti)) if (o) mo.togli(o); this.parti = {}; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
   }
   metti(f = fase()) {
+    { let a = 9e3, b = 9e3, c = -9e3, d = -9e3; for (const p of [0, 1]) for (const s of stanze(f, p)) if (!s.aria) for (const P of s.parti) for (const [u, v] of P) { const [x, z] = inMondo(u, v); a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } U.uCasa.value.set(a, b, c, d); }
     this.libera(); vernicia(); const { W, mo, root } = this, k0 = mo.k0 || 0, t0 = performance.now(), su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); return o; }; this.f = f;
     // ---- la casa
     this.pelle(f);
