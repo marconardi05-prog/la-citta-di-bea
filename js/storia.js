@@ -5,6 +5,7 @@
 import { S } from './save.js';
 import { aperto, VOCI } from './crescendo.js';
 import { cose } from './attivita.js';
+import { mie } from './parco.js';
 const n = k => S.n[k] || 0, fino = (v, m = 1) => () => [Math.min(m, v()), m], V = () => S.villa || {}, lun = o => Array.isArray(o) ? o.length : Object.keys(o || {}).length, posati = () => (V().m || []).length;
 const tinte = () => ['carte', 'pavi', 'tende', 'vernici'].reduce((a, k) => a + lun(V()[k]), 0), nomi = () => Object.values(V().st || {}).filter(q => q?.n).length, mieC = () => S.own.filter(q => /^(basco|cappotto|spilla|pom|scia)/.test(q)).length, podio = () => Math.min(9, ...Object.values(S.kart?.gara || {}).filter(Boolean));
 const costa = L => L.sort((a, b) => VOCI[a].p - VOCI[b].p), porte = si => costa(Object.keys(VOCI).filter(k => VOCI[k].k === 'vicini' && !!aperto(k) === si)), SF = ['louvre', 'notre', 'mont', 'arc', 'cafe', 'lux', 'caro', 'tower'], unaSfida = () => SF.find((k, i) => aperto(k) && !S.hearts[i + 1]);
@@ -21,6 +22,7 @@ export const GUIDA = [
   { id: 'toctoc', t: 'Conosci Nonna Lana', d: 'Abita vicino alla piazza.', ic: 'porta', apri: 'v1', p: 5 },
   { id: 'gomitolo', t: 'Dai una mano a Nonna Lana', d: 'Parla con lei, a casa sua.', chi: 'v1', ic: 'stella', va: 'v1', st: fino(() => (S.sf?.f?.v1 || []).length + (S.sf?.n?.v1 || 0)), p: 0 },
 ];
+const conAuto = () => mie().length > 0;
 // una volta sola ciascuna: compaiono quando il posto è aperto
 export const LIBERE = [
   { id: 'colori', t: 'Cambia colore a una stanza', d: 'In «Arreda»: pareti, pavimento o tende.', ic: 'pennello', va: 'dentro', st: fino(tinte), p: 10 },
@@ -57,6 +59,11 @@ export const LIBERE = [
   { id: 'sei', s: 'isola', t: 'Assaggia sei dolci', d: 'Sull’isola di cioccolata.', ora: 'Avvicinati a un dolce e assaggialo', ic: 'torta', va: 'isola', st: fino(() => lun(S.cio?.dolci), 6), p: 20 },
   { id: 'giu', s: 'isola', t: 'Scendi dallo scivolo', d: 'Parte dalla cima della montagna di cioccolata.', ora: 'Sali in cima alla montagna e tocca «Scivola!»', ic: 'scivolo', va: 'isola', st: fino(() => n('scivolo')), p: 15 },
   { id: 'fave', s: 'isola', t: 'Trova le cinque fave d’oro', d: 'Sono nascoste sull’isola di cioccolata.', ora: 'Cercale in giro: brillano', ic: 'gnam', va: 'isola', st: fino(() => lun(S.cio?.fave), 5), p: 50 },
+  { id: 'gomme', t: 'Cambia le gomme', d: 'Alla Signora Marmitta serve una mano, in Officina.', ora: 'Tocca «Cambia le gomme»', ic: 'ruota', va: 'b9', ev: 'gioco', se: v => v.id === 'gomme', p: 10 },
+  { id: 'macchina', s: () => conAuto() || S.pts >= 600, t: 'Compra la tua prima macchina', d: 'In Officina, da 600 stelline in su.', ora: 'Tocca «Cosa vendi?»', ic: 'auto', va: 'b9', st: fino(() => mie().length), p: 30 },
+  { id: 'panoramica', s: conAuto, t: 'Fai il giro dell’isola', d: 'La Panoramica gira tutto intorno: segui la strada.', ic: 'auto', guida: 1, va: '', ev: 'giro', p: 20 },
+  { id: 'passaggio', s: conAuto, t: 'Dai un passaggio', d: 'Qualcuno aspetta sul ciglio della strada.', ora: 'Tocca «Fai salire»', ic: 'auto', guida: 1, va: 'ciglio', ev: 'passaggio', p: 15 },
+  { id: 'palloncini', s: conAuto, t: 'Prendi dodici palloncini', d: 'Guidando, in un giro solo. Si parte dall’arco vicino a casa tua.', ora: 'Tocca «Caccia ai palloncini»', ic: 'cuore', guida: 1, va: 'arco', ev: 'palloncini', se: v => v >= 12, p: 20 },
   { id: 'otto', t: 'Conosci otto vicini', d: 'Bussa alle porte ancora chiuse.', ora: 'Tocca «Fai amicizia»', ic: 'porta', s: () => porte(true).length > 3, va: () => porte(false)[0], st: fino(() => porte(true).length, 8), p: 40 },
   { id: 'quaranta', t: 'Quaranta cose in casa', d: 'I mobili si comprano nei negozi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', s: () => cose() > 20, va: 'b5', st: fino(cose, 40), p: 60 },
   { id: 'cima', s: 'tower', t: 'Arriva in cima alla Torre', d: 'Sali di macaron in macaron.', ora: 'Tocca «In cima al mondo»', ic: 'stella', va: 'tower', st: fino(() => S.hearts[8] ? 1 : 0), p: 100 },
@@ -70,6 +77,8 @@ export const SEMPRE = [
   { id: 'r5', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', ev: 'gara', p: 20 },
   { id: 'r6', t: 'Compra una cosa per la casa', d: 'Nel negozio che vuoi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', ev: 'mobile', p: 15 },
   { id: 'r10', s: () => montato(STRU), t: 'Suona due canzoni', d: 'Con uno dei tuoi strumenti.', ora: 'Tocca «Suona», a casa', ic: 'nota', va: 'dentro', ev: 'suona', n: 2, p: 15 },
+  { id: 'r11', s: conAuto, t: 'Dai due passaggi', d: 'Sulla cartina vedi chi aspetta.', ora: 'Tocca «Fai salire»', ic: 'auto', guida: 1, va: 'ciglio', ev: 'passaggio', n: 2, p: 20 },
+  { id: 'r12', s: conAuto, t: 'Prendi sedici palloncini', d: 'Guidando, in un giro solo.', ora: 'Tocca «Caccia ai palloncini»', ic: 'cuore', guida: 1, va: 'arco', ev: 'palloncini', se: v => v >= 16, p: 20 },
   { id: 'r7', s: 'monte', t: 'Scendi con gli sci', d: 'Sul Monte Faloria.', ora: 'Tocca «Sali in seggiovia»', ic: 'scia', va: 'monte', ev: 'sci', p: 20 },
   { id: 'r8', s: 'slurp', t: 'Fai un turno da Slurp', d: 'Aiuta Cannella dietro il bancone.', ora: () => S.n['ab:cannella'] ? 'Tocca «Lavora al bancone»' : 'Parla con Cannella', ic: 'tazza', va: 'slurp', ev: 'slurp', p: 20 },
   { id: 'r9', s: 'chianti', t: 'Servi ai tavoli', d: 'Aiuta Anna Rita, Al Chianti.', ora: ['Tocca «Il libro delle serate»', 'Tocca «Entra Al Chianti»'], ic: 'tazza', va: 'chianti', ev: 'chianti', p: 20 },

@@ -92,6 +92,15 @@ A('piatti', 'citta', 'gnam', 'Assaggia un piatto Al Chianti', 'Assaggia # piatti
 A('sere', 'citta', 'tazza', 'Una stella ai tavoli Al Chianti', '# stelle ai tavoli Al Chianti', () => som(S.chianti?.sere), [1, 3, 6, 10, 15, 20, 25, 30], 3, 'chianti');
 A('gusti', 'citta', 'tazza', 'Assaggia una specialità da Slurp', 'Assaggia # specialità da Slurp', lun(() => S.slurp?.gus), [1, 3, 5, 7], 2, 'slurp');
 A('turni', 'citta', 'tazza', 'Una stella al bancone di Slurp', '# stelle al bancone di Slurp', () => som(S.slurp?.turni), [1, 3, 6, 10, 15, 20, 25, 30], 3, 'slurp');
+// in macchina
+const conAuto = () => Object.keys(S.auto?.own || {}).length > 0;
+A('auto', 'imprese', 'auto', 'Compra una macchina', 'Compra # macchine', lun(() => S.auto?.own), FINO(8), 3);
+A('gomme', 'botteghe', 'ruota', '', 'Cambia # gomme di fila in Officina', () => S.best.gomme || 0, [3, 6, 9, 12, 15], 2);
+A('giri', 'citta', 'auto', 'Fai il giro dell’isola in macchina', 'Fai # giri dell’isola in macchina', n('giri'), [1, 5, 10, 25, 50], 2, conAuto);
+A('passaggi', 'vicini', 'auto', 'Dai un passaggio a qualcuno', 'Dai # passaggi in macchina', n('passaggi'), [1, 5, 10, 20, 30, 50, 75, 100], 3, conAuto);
+A('palloncini', 'citta', 'cuore', '', 'Prendi # palloncini in macchina', n('palloncini'), [10, 50, 100, 200, 400, 800], 3, conAuto);
+A('unGiro', 'citta', 'cuore', '', 'Prendi # palloncini in un giro solo', () => S.best.palloncini || 0, [8, 12, 16, 20, 24], 3, conAuto);
+A('trombe', 'citta', 'clacson', 'Compra un clacson nuovo', 'Compra # clacson nuovi', lun(() => S.auto?.tr), [1, 3, 6], 2, conAuto);
 A('gare', 'citta', 'bandiera', 'Finisci una gara ai kart', 'Finisci # gare ai kart', n('kart'), [1, 3, 6, 10, 20, 30, 50], 3, 'kart');
 A('vinte', 'citta', 'bandiera', 'Vinci una gara ai kart', 'Vinci # gare ai kart', n('kartv'), [1, 3, 6, 10, 20], 3, 'kart');
 A('discese', 'citta', 'scia', 'Una discesa con gli sci', '# discese con gli sci', n('sci'), [1, 3, 6, 10, 20, 30], 3, 'monte');

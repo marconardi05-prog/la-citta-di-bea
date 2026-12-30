@@ -100,6 +100,8 @@ export function frecce(W, mo, C, Q) {
       k++;
     });
   }
+  // in fondo alla via, da una parte e dall'altra: i panettoni. Si passa a piedi, le auto restano fuori
+  for (const z of [66.7, 106.4]) for (const d of [-5.95, -2.85, -.95, .95, 2.85, 5.95]) { const x = -66 + d, y = H(x, z); G.kind(2, () => G.lathe(x, y, z, [[.29, 0], [.31, .05], [.31, .12], [.27, .17]], '#f3d9c4', 20)); G.lathe(x, y, z, [[.27, .17], [.285, .24], [.25, .36], [.16, .45], [.001, .485]], ['#d98a4e', '#e8a45e', '#d58446', '#b9692f', '#a85c28'], 20); G.ball(x + .08, y + .44, z + .05, .034, '#7a3b52', 8); G.ball(x - .10, y + .40, z + .08, .030, '#ffc94d', 8); G.ball(x - .02, y + .43, z - .11, .030, '#7a3b52', 8); C.cyl(x, z, .28, -1, .5); }
   mo.fisso(G); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(PA, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(IX);
   const tx = new T.CanvasTexture(K); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Q.aniso || 4; const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })); m.renderOrder = 1; m.name = 'frecce'; W.root.add(m);
   (W.upd ||= []).push(() => m.material.color.setRGB(1, 1, 1).lerp(NOTTE, U.uNight.value));

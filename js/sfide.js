@@ -12,7 +12,7 @@ import { consegna } from './dono.js';
 import { OGGETTI, forma, nomeDi } from './sfideoggetti.js';
 import { Geo } from './core.js';
 const { min, max, random, floor } = Math;
-const RIPOSO = 600, SCADE = 900, INCASA = 4, INNEGOZIO = 5; // secondi di gioco, e quante sfide aspettano insieme
+const RIPOSO = 600, SCADE = 900, INCASA = 1, INNEGOZIO = 1; // secondi di gioco, e quante sfide aspettano insieme
 // s: secondi giocati · f: quelle scritte già fatte · n: quante altre · r: fino a quando riposa chi l'ha appena data · o: quelle che aspettano · a: quelle accettate
 export const sf = () => S.sf ||= { s: 0, f: {}, n: {}, r: {}, o: [], a: [] };
 const num = c => +c.slice(1), inCasa = c => c[0] === 'v';
@@ -29,8 +29,8 @@ function prossima(c) { const F = sf(), k = num(c), L = inCasa(c) ? TC[k] : CONSE
 const TUTTI = [...Object.keys(BANCHI), ...Object.keys(CONSEGNE)].map(k => 'k' + k);
 const quante = c => inCasa(c) || CONSEGNE[num(c)] ? (sf().f[c] || []).length + (sf().n[c] || 0) : S.ord?.[BANCHI[num(c)].g] || 0;
 export function rinnova() {
-  const F = sf(), n0 = F.o.length; F.o = F.o.filter(o => { if (o.t > F.s && (!inCasa(o.c) || aperto(o.c))) return true; F.r[o.c] = F.s + RIPOSO / 2; return false; }); let nuove = n0 !== F.o.length;
-  const riempi = (L, q) => { let h = F.o.filter(o => L.includes(o.c)).length; if (h >= q) return; const V = L.filter(c => !F.o.some(o => o.c === c) && !F.a.some(a => a.c === c) && !(F.r[c] > F.s)).map(c => [quante(c) * 1.5 + random() * 2 - (c === 'k0' && !quante(c) ? 9 : 0), c]).sort((a, b) => a[0] - b[0]); for (const [, c] of V) { if (h++ >= q) break; F.o.push({ c, i: prossima(c), t: F.s + SCADE * (.7 + random() * .6) }); nuove = true; } };
+  const F = sf(), n0 = F.o.length; F.o = F.o.filter(o => { if (o.t > F.s && (!inCasa(o.c) || aperto(o.c))) return true; F.r[o.c] = F.s + RIPOSO / 2; return false; }); let ca = 0, ne = 0; F.o = F.o.filter(o => inCasa(o.c) ? ca++ < INCASA : ne++ < INNEGOZIO); let nuove = n0 !== F.o.length;
+  const riempi = (L, q) => { let h = F.o.filter(o => L.includes(o.c)).length; if (h >= q) return; const V = L.filter(c => !F.o.some(o => o.c === c) && !F.a.some(a => a.c === c) && !(F.r[c] > F.s)).map(c => [quante(c) * 1.5 + random() * 2 - (c === 'k0' && !quante(c) ? 9 : 0), c]).sort((a, b) => a[0] - b[0]); for (const [, c] of V) { if (h >= q) break; if (F.o.some(o => dovSta(o.c) === dovSta(c))) continue; /* due nello stesso negozio no */ h++; F.o.push({ c, i: prossima(c), t: F.s + SCADE * (.7 + random() * .6) }); nuove = true; } };
   riempi(Object.keys(TC).filter(j => CASE[j] && aperto('v' + j)).map(j => 'v' + j), INCASA); riempi(TUTTI, INNEGOZIO); return nuove;
 }
 // ---------------------------------------------------------------- quella che Bea sta facendo, come la vede il quaderno
@@ -93,6 +93,6 @@ export function setup(g) {
   const SEGNI = new Map(); const porta = v => inCasa(v) ? CASE[num(v)] : W.doors.find(d => d.spec?.shop != null && d.spec.neg === +v.slice(1));
   function posa() { const su = new Set(sf().o.map(o => dovSta(o.c))); for (const v of su) if (!SEGNI.has(v)) { const d = porta(v); if (!d) continue; const m = mo.mobile(geo, 'both', g.world), bot = v[0] === 'b', h = (d.h || 1.9) + (bot ? .34 : 1.05), a = bot ? .8 : .55; /* nelle botteghe sta fra la porta e l'insegna, più piccolo: il nome del negozio si legge sempre */ m.position.set(d.x + Math.sin(d.ry) * a, d.y + h, d.z + Math.cos(d.ry) * a); SEGNI.set(v, { m, y: d.y + h, ry: d.ry, k: 0, on: 0, g: bot ? .62 : 1 }); mo.pr = 0; mo.P.x = 1e9; } for (const [v, q] of SEGNI) q.on = su.has(v) ? 1 : 0; }
   W.upd.push((dt, t) => { for (const q of SEGNI.values()) { q.k += (q.on - q.k) * min(1, dt * 5); q.m.visible = q.k > .02; if (!q.m.visible) continue; q.m.scale.setScalar(q.k * q.g); q.m.position.y = q.y + Math.sin(t * 1.8 + q.ry * 3) * .07; q.m.rotation.y = q.ry + Math.sin(t * .9 + q.ry) * .35; } });
-  (g.segnali ||= []).push(() => { const V = new Map(); for (const o of sf().o) { const v = dovSta(o.c), d = porta(v); if (d && !V.has(v)) { const q = def(o.c, o.i); V.set(v, { x: d.x, z: d.z, c: '#ff8a2a', r: 6, n: nome(o.c), d: q.t + ' · ' + q.p + ' stelline' }); } } return [...V.values()]; });
+  (g.segnali ||= []).push(() => { const V = new Map(); for (const o of sf().o) { const v = dovSta(o.c), d = porta(v); if (d && !V.has(v)) { const q = def(o.c, o.i); V.set(v, { x: d.x, z: d.z, c: '#ff8a2a', r: 6, v, chi: nome(o.c), n: q.t, premio: q.p }); } } return [...V.values()]; });
   rinnova();
 }

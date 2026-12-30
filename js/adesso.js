@@ -14,7 +14,8 @@ const hy = Math.hypot;
 const NOMI = { b0: 'al Panificio', b1: 'all’Alimentari', b2: 'in Pasticceria', b3: 'da Caffè e Gelati', b4: 'dal Fioraio', b5: 'da Arredamenti', b6: 'al negozio di Musica', b7: 'in Boutique', b8: 'in Libreria', b9: 'in Officina',
   casa: 'a casa tua', dentro: 'a casa tua', bea: 'alla tua bancarella', martello: 'da Mastro Martello', cannocchiale: 'a un cannocchiale', giostra: 'alla giostra', cinema: 'al Cinema', museo: 'al Museo', ruota: 'alla ruota panoramica', barca: 'al pontile della barchetta',
   maldive: 'all’idrovolante', pesca: 'all’idrovolante', amo: 'all’idrovolante', baita: 'alla baita', bilbo: 'da Bilbò', slurp: 'da Slurp', chianti: 'al ristorante Al Chianti', kart: 'al Kartodromo', monte: 'al Monte Faloria', isola: 'all’isola di cioccolata', volante: 'alla pista di volo',
-  louvre: 'al Palazzo degli Specchi', caro: 'al Porto delle Lanterne', lux: 'al Giardino delle Lucciole', arc: 'all’Arco delle Stelle', notre: 'all’Isola delle Campane', cafe: 'in Piazza del Dolce', mont: 'alla Collina delle Nuvole', tower: 'alla Torre dei Desideri' };
+  louvre: 'al Palazzo degli Specchi', caro: 'al Porto delle Lanterne', lux: 'al Giardino delle Lucciole', arc: 'all’Arco delle Stelle', notre: 'all’Isola delle Campane', cafe: 'in Piazza del Dolce', mont: 'alla Collina delle Nuvole', tower: 'alla Torre dei Desideri',
+  auto: 'alla tua macchina', ciglio: 'a prendere chi aspetta', arco: 'all’arco dei palloncini' };
 const vic = v => /^v\d+$/.test(v || '') ? casa(+v.slice(1)).nome : null, risolvi = v => typeof v === 'function' ? v() : v;
 export const vai = v => { v = risolvi(v); const n = vic(v); return n ? 'Vai a casa ' + con('di', n) : NOMI[v] ? 'Vai ' + NOMI[v] : ''; };
 export const luogoDi = v => vic(v) ? 'a casa sua' : vai(v).slice(4); // «al Panificio», «a casa sua»: dopo il nome di qualcuno
@@ -67,5 +68,8 @@ function passo(g, m, costo) {
   if (costo) { if (S.pts < costo) return { t: `Ti mancano ${costo - S.pts} stelline`, manca: costo - S.pts }; if (m.fase) return qui(g, 'martello', 'Tocca «Parla con Mastro Martello»'); const t = `${VOCI[m.apri].k === 'vicini' ? 'Fai amicizia' : VOCI[m.apri].n} · ${VOCI[m.apri].p}`, r = qui(g, m.apri, `Tocca «${t}»`); /* davanti a una cosa chiusa il tasto è il suo lucchetto col prezzo, mai «Entra» o «Bussa» */ if (!r.va) r.t = `Tocca «${t}»`; return r; }
   // alla bancarella si va con qualcosa da vendere: se nello zainetto non c'è niente, prima si cucina
   if (m.va === 'bea' && !(S.merce || []).some(siVende)) { if (m.ev === 'vende' && S.banco?.L?.length) return { t: 'Matteo sta vendendo le tue cose', va: 'bea' }; return qui(g, 'dentro', 'Prepara qualcosa da vendere: tocca «Cucina»'); }
+  // in macchina: prima si sale, poi si va
+  if (m.guida && !g.act) { if (g.inside) return { t: 'Esci e vai alla tua macchina', p: uscita(g), va: 'auto', esci: 1 }; if (!g.ride?.auto) { if (g.ride) return { t: m.d }; const c = g.missioni.dove('auto'), o = c && hy(c.x - g.p.x, c.z - g.p.z) < 9 && trova(g.things, l => l.startsWith('Sali: ')); return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 1.9) } : { t: vai('auto'), va: 'auto' }; }
+    const c = m.va && g.missioni.dove(m.va), k = /«(.+?)»/.exec(m.ora || '')?.[1], T = g.auto?.altro?.(); if (!c) return { t: m.d }; if (T && k && di(T).startsWith(k)) return { t: `Tocca «${di(T)}»`, p: [c.x, c.y, c.z] }; return { t: vai(m.va), va: m.va }; }
   if ((g.ride || g.act) && !g.inside?.chi) return { t: m.d }; return qui(g, m.va, m.ora || m.d);
 }
