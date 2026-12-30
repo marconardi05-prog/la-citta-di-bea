@@ -6,8 +6,11 @@ import { AL_RAMO, POSTO, sullaStrada } from './tracciato.js';
 import { PARCO, inUso, mie } from './parco.js';
 import { scritta } from './isola.js';
 import { baule } from './baule.js';
+import { telo } from './telo.js';
 import { fuochino } from './garagefx.js';
 import { sfx, seq } from './audio.js';
+// dove si mette Bea per tirare il telo: davanti, dalla parte dello sportello. Le misure sono quelle di ogni macchina, mezza larghezza e muso
+const DAVANTI = id => { const [l, m] = { vespa: [.85, .82], cinquecento: [.80, 1.46], maggiolino: [.85, 1.62], fuoristrada: [.92, 1.58], pulmino: [.92, 1.90], spider: [.86, 1.92], americana: [1.0, 2.24], carrozza: [.85, 1.28] }[id] || [.9, 1.9]; return [l + .95, m + .5]; };
 const { sin, cos, PI, max, abs } = Math, TAU = PI * 2, W0 = '#fffaf0', GOLD = '#ffc83d', aspetta = ms => new Promise(r => setTimeout(r, ms));
 // ---------------------------------------------------------------- il fiocco: due nodi gonfi, le code, e il nastro che scende sui fianchi
 function fiocco(G, c = '#ff4f86') {
@@ -58,12 +61,28 @@ export function setup(g) {
   const FIOCCO = { vespa: .72, cinquecento: .80, maggiolino: .80, fuoristrada: 1.02, pulmino: 1.95, spider: .74, americana: .86, carrozza: .80 };
   function togliFiocco(festa) { if (!fio) return; if (festa) { const v = new T.Vector3(); fio.getWorldPosition(v); g.fx.burst(v.x, v.y + .2, v.z, 34, ['#ff5f8f', '#ffd76a', '#ffffff', '#ffb3cf'], 3.4, .22, 1.2, 1.4); sfx.pop(); } mo.togli(fio); fio = null; if (S.auto?.fi) { S.auto.fi = 0; save(); } }
   g.on2(k => { if (k === 'guida' && fio) togliFiocco(1); });
-  // ---------------------------------------------------------------- la consegna: qui fuori, all'inizio della strada
+  // ---------------------------------------------------------------- la macchina nuova è un regalo: sta lì sotto il telo, Bea lo tira, i fari si accendono, lei sale e si parte
   g.consegnaAuto = async () => {
-    const u = inUso(); if (!u) return; const i = 9, R = AL_RAMO, x = R.X[i], z = R.Z[i], h = Math.atan2(R.TX[i], R.TZ[i]), s = sin(h), c = cos(h), prima = mie().length === 1, q = (av, di) => [x + s * av + c * di, z + c * av - s * di], [bx, bz] = q(1.2, 2.9);
-    for (let k = 0; k < 60 && (g.busy || g.cine || g.modal > 0); k++) await aspetta(60); const ok = await g.viaggia({ x: bx, y: 0, z: bz, ry: Math.atan2(bx - x, bz - z), pt: .22, poi: () => { } }); if (ok === false) { B.aggiorna([x, z, h]); mettiFiocco(); return; }
-    B.metti(u.id, u.v, u.n, x, z, h); mettiFiocco(); B.ricorda(); const P = PARCO[u.id], y = 1.62, cam = (a, r, k) => [x + sin(h + a) * r, k, z + cos(h + a) * r]; g.hero.joy = 5; g.pet.joy = 4; g.head = Math.atan2(x - bx, z - bz); seq([60, 64, 67, 72, 76, 79, 84, 88], .11, .16); fuochino(g, x, 1.3, z); setTimeout(() => fuochino(g, x, 1.6, z), 900); g.ui.big(P.n, 'La tua ' + (prima ? 'prima ' : 'nuova ') + 'macchina', 3600);
-    g.film([[0, cam(1.0, 6.8, 1.7), [x, y, z]], [2.4, cam(.35, 6.2, 1.35), [x, y, z]], [4.8, cam(-.55, 6.6, 1.9), [x, y, z]]], () => { g.yaw = Math.atan2(bx - x, bz - z); g.tele = 1; if (prima) { monta(1); g.ui.talk([['pet', 'È nostra! Il posto auto accanto al cancello di casa adesso ha anche la tettoia.'], ['pet', 'Quando la macchina è lontana, apri lo zainetto e scuoti le chiavi: arriva da sola.']], null, null, { salta: 1 }); } });
+    const u = inUso(); if (!u) return; const i = 9, R = AL_RAMO, x = R.X[i], z = R.Z[i], h = Math.atan2(R.TX[i], R.TZ[i]), s = sin(h), c = cos(h), prima = mie().length === 1, P = PARCO[u.id], q = (di, av) => [x + s * av + c * di, z + c * av - s * di];
+    for (let k = 0; k < 60 && (g.busy || g.cine || g.modal > 0); k++) await aspetta(60);
+    let T0 = null, F = null, A = null, qui = null; const monta1 = () => { if (T0) return; B.metti(u.id, u.v, u.n, x, z, h); togliFiocco(); A = B.car.A; qui = [A.largo + .95, A.lungo[1] + .50]; T0 = telo(g, B.car.o, u.id, u.v, [qui[0] - .28, .62, qui[1] - .22]); const G = new Geo(); fiocco(G, '#ffc83d'); F = mo.mobile(G.build(), 'both', B.car.o); F.scale.setScalar(1.75); T0.passo(0); F.position.set(...T0.centro()); };
+    const [bx, bz] = q(...DAVANTI(u.id)), ry = Math.atan2(x - bx, z - bz); if (g.busy || g.cine || g.ride || g.act) { B.aggiorna([x, z, h]); mettiFiocco(); return; }
+    // il sipario si chiude in bottega e si riapre qui fuori, col pacco già davanti a lei
+    g.busy = 1; g.modal++; g.ui.action(null); await g.ui.sipario(() => { monta1(); B.ricorda(); g.posto(null, bx, W.solids.top(bx, bz, 1.2, .5, .1).h, bz, ry, ry + PI); g.modal = Math.max(0, g.modal - 1); scena(); g.update(.016); }); g.busy = 0;
+    function scena() { const largo = g.cam.aspect < .85 ? 1.62 : 1, cam = (a, r, k) => [x + sin(h + a) * r * largo, k, z + cos(h + a) * r * largo], H = g.hero; g.head = ry; H.root.rotation.set(0, ry, 0); H.joy = 1.1; g.pet.joy = 6; const [px, pz] = q(qui[0] + .75, qui[1] + .1); g.petGo = { x: px, y: g.p.y, z: pz, ry };
+    // la scena: mezzo secondo per guardare il pacco, poi via il telo
+    let t = 0, tappa = 0, volto = 0; const lampo = k => { B.luci = k; }, passo = dt => {
+      t += dt; T0?.passo(dt); if (T0 && F) { F.position.set(...T0.centro()); const k = T0.via; F.rotation.z = sin(k * 14) * .35 * k; F.scale.setScalar(1.75 * (1 - .62 * k)); F.visible = T0.m.visible; }
+      if (tappa === 0 && t > 1.35) { tappa = 1; H.regge = 1; sfx.velluto?.(); } if (tappa === 1 && t > 1.65) { tappa = 2; T0?.tira(); sfx.whoosh(); }
+      if (tappa === 2 && t > 2.75) { tappa = 3; H.regge = 0; H.joy = 2.2; volto = 1; fuochino(g, x, 1.3, z); seq([60, 64, 67, 72, 76, 79, 84, 88], .10, .15); g.ui.big(P.n, prima ? 'La tua prima macchina' : 'È tua!', 2000); }
+      if (tappa === 3 && t > 3.35) { tappa = 4; smonta(); B.clacson?.(); lampo(1); } if (tappa === 4 && t > 3.55) { tappa = 5; lampo(0); } if (tappa === 5 && t > 3.72) { tappa = 6; lampo(1); } if (tappa === 6 && t > 3.95) { tappa = 7; lampo(0); }
+      if (volto && t < 5.5) { const a = Math.atan2(g.cam.position.x - g.p.x, g.cam.position.z - g.p.z); g.head += Math.atan2(sin(a - g.head), cos(a - g.head)) * Math.min(1, dt * 9); H.root.rotation.y = g.head; } /* tolto il telo si gira tutta contenta */
+      if (t > 2.6 && B.car) B.car.passo(dt, t, { v: 0, st: 0, lampo: B.luci || 0 });
+    }; g.ups.push(passo);
+    function smonta() { if (F) { mo.togli(F); F = null; } if (T0) { T0.togli(); T0 = null; } }
+    const y = B.car.A.alto * .55 + .58, L = q(largo > 1 ? 1.15 : .45, .35), me = [L[0], y, L[1]]; g.film([[0, cam(-.40, 5.9, 1.60), me], [1.6, cam(-.30, 5.4, 1.42), me], [3.4, cam(-.16, 5.2, 1.20), me], [5.2, cam(.42, 5.3, 1.15), [x, 1.15, z]]], () => { g.ups.splice(g.ups.indexOf(passo), 1); smonta(); lampo(0); H.regge = 0; g.petGo = null; g.yaw = h + PI; g.pitch = .27; g.tele = 1; if (prima) monta(1); g.busy = 0;
+      // mentre sale la telecamera le gira intorno e finisce dietro: da lì si guida
+      let k = 0; const giro = dt => { k = Math.min(1, k + dt / 2.3); const e = k * k * (3 - 2 * k); g.cam.position.set(...cam(.42 + 2.35 * e, 5.3 - 1.15 * sin(PI * e) + .3 * e, 1.15 + .70 * e)); g.cam.lookAt(x, 1.15 - .1 * e, z); }; g.shot = giro; giro(0); B.sali().finally(() => { const lascia = () => { if (g.shot === giro) g.shot = null; }; setTimeout(lascia, 500); }); }); }
   };
   // quando si apre il gioco
   if (inUso()) { monta(); B.aggiorna(); if (S.auto.fi) mettiFiocco(); }
