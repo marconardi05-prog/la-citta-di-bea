@@ -86,7 +86,7 @@ A('papere', 'citta', 'papera', 'Riporta a casa un anatroccolo', 'Riporta a casa 
 A('smarriti', 'citta', 'pala', 'Ritrova una cosa persa da Capitan Baffetto', 'Ritrova # cose perse da Capitan Baffetto', () => S.tes?.rit?.length || 0, [1, 3, 5, 7, 10], 4, 'lux');
 A('ciocc', 'citta', 'tazza', 'Una cioccolata in baita', '# cioccolate in baita', n('ciocc'), [1, 5, 15], 2, 'baita');
 A('enrosa', 'citta', 'cuore', 'Guarda le montagne diventare rosa', 'Guarda # volte le montagne diventare rosa', n('enrosa'), [1, 5], 2, 'baita');
-A('pupazzo', 'citta', 'neve', 'Fai un pupazzo di neve', 'Fai # pupazzi di neve', n('pupazzo'), [1, 5], 1, 'baita');
+A('pupazzo', 'citta', 'neve', 'Fai un pupazzo di neve', 'Fai # pupazzi di neve', n('pupazzi'), [1, 5], 1, 'v12');
 A('ballo', 'citta', 'nota', 'Una serata in pista da Bilbò', '# serate in pista da Bilbò', n('pista'), [1, 5, 15], 2, 'bilbo');
 A('piatti', 'citta', 'gnam', 'Assaggia un piatto Al Chianti', 'Assaggia # piatti Al Chianti', lun(() => S.chianti?.gus), [1, 3, 6, 9, 13], 3, 'chianti');
 A('sere', 'citta', 'tazza', 'Una stella ai tavoli Al Chianti', '# stelle ai tavoli Al Chianti', () => som(S.chianti?.sere), [1, 3, 6, 10, 15, 20, 25, 30], 3, 'chianti');

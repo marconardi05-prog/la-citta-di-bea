@@ -5,6 +5,7 @@ import { arreda } from './bilbosala.js';
 import { luci, coriandoli } from './bilboluci.js';
 import { compagnia, ballerina } from './bilboballo.js';
 import { disco } from './bilbosuono.js';
+import { S, save } from './save.js';
 export function sala(g) {
   const r=new Stanza(g,{nome:'Bilbò',sotto:'Mélodie ai dischi  ·  126 BPM',d:8.4,w:10.8,h:5.2,amb:.66,
     dist:3.87, pitch:.15, centro:.23, centroz:.21,cz:.5,sp:3.6, salto:5.4,ingresso:[0,0,.81,0,0],
@@ -15,18 +16,21 @@ export function sala(g) {
   r.sfondo=sfumato('#160e33','#3b1950','#1d1240');
   palco(r);arreda(r);luci(r);compagnia(r);ballerina(r);
   disco(r);coriandoli(r);
-  let insieme=-100,inizio=0;
+  let insieme=-100,inizio=0,contata=0;
+  // Una serata in pista: conta la prima volta che balla davvero, una per ogni visita.
+  const serata=()=>{if(contata)return;contata=1;S.n.pista=(S.n.pista||0)+1;save();g.emit('ballo')};
   const inPista=()=>Math.abs(g.p.x)<3.54 && g.p.z<2.96 && g.p.z>-2.14;
   const punto={x:0,z:.36,r:4.7};
-  r.cosa({...punto,icon:'nota',label:'Cambia passo',pr:.2,when:inPista,fn:r.cambia});
+  r.cosa({...punto,icon:'nota',label:'Cambia passo',pr:.2,when:inPista,fn:()=>{serata();r.cambia()}});
   // Mantieni il pulsante al suo posto mentre scendono i coriandoli.
   r.cosa({...punto,icon:'cuore',label:'Tutti insieme!',when:inPista,fn:()=>{
     if(r.battito<insieme+7)return;
+    serata();
     insieme=Math.ceil(r.battito+.72);
     r.lancio(insieme);
   }});
   r.prima=()=>{
-    inizio=g.t;insieme=-100;r.battito=0;r.riposo();r.suona();
+    inizio=g.t;insieme=-100;contata=0;r.battito=0;r.riposo();r.suona();
     document.body.classList.add('bilbo');
   };
   r.via=()=>{

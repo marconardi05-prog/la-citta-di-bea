@@ -71,7 +71,7 @@ export function setup(g) {
     giroIsola(); if (sale) sale.f(dt); if (festa) { avanzo(dt); if (festa) giocaPalloncini(dt, t); } if (!gita) return; const q = gita, a = q.a, A = B.car.A; q.t += dt; posto(V); a.sposta(V.x, V.y, V.z); a.guida = B.h; a.o.rotation.y = B.h; a.d = 9;
     B.car.punto(V, [0, A.alto + .20 + sin(t * 2.6) * .07, A.lungo[0] * .42]); Object.assign(g.ride.pet, { x: V.x, y: V.y, z: V.z, vola: 1 });
     const d = hypot(q.m.x - B.x, q.m.z - B.z); if (q.detti < 2 && q.t > [3.6, 15][q.detti] && d > 26) { q.detti++; fumetto(g, a, scegli('gita', VIAGGIO)); } const p = 1 + .05 * sin(t * 4); anello.scale.set(p, 1, p); anello.rotation.y = t * .4;
-    ui.chal({ id: 'gita', title: a.nome, sub: d < 9 ? 'Fermati qui' : `${q.F.n} · ${round(d)} m`, v: clamp(1 - d / q.tot), exit: () => scarica(0) }); /* arrivati: a fermarsi è lei, la macchina non frena da sola */ if (B.ferma && av < .4) B.ferma = 0; if (d < 9 && av < .9) scarica(1);
+    ui.chal({ id: 'gita', title: a.nome, sub: d < 9 ? 'Fermati: scende qui' : `Va ${q.F.a} · ${round(d)} m`, v: clamp(1 - d / q.tot), exit: () => scarica(0) }); /* arrivati: a fermarsi è lei, la macchina non frena da sola */ if (B.ferma && av < .4) B.ferma = 0; if (d < 9 && av < .9) scarica(1);
   };
   B.fine = () => { if (g.ride) return; isI = null; isL = 0; B.ferma = 0; if (festa) sgonfia(); if (gita) scarica(0); };
   // ---------------------------------------------------------------- sempre: chi aspetta, chi è appena sceso, chi se ne va
