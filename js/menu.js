@@ -13,7 +13,7 @@ import { nTimbri, LUOGHI, passaporto } from './mondo.js';
 import { PESCI } from './giochi4.js';
 import { FILM } from './pellicole.js';
 import { CINEMA, MUSEO } from './noi.js';
-import { inCielo } from './attivita.js';
+import { fatte } from './attivita.js';
 import { VOCI, aperto } from './crescendo.js';
 import { villa, possiede } from './mobilia.js';
 import { CAT } from './catalogo.js';
@@ -31,7 +31,7 @@ export const giocato = id => (S.n['g:' + id] || 0) > 0;
 const STE = n => { let s = ''; for (let i = 0; i < 3; i++) s += `<svg viewBox="0 0 24 24" class="${i < n ? 'si' : ''}"><path d="M12 2.600l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>`; return s; };
 // ---------------------------------------------------------------- le raccolte del diario
 const RACC = g => { const C = elenco(g.W), foto = MUSEO.sale.flatMap(s => s.foto || []).length, ab = [...BASCHI, ...BERRETTI, ...LANA, ...CAPPOTTI, ...SPILLE, ...PERTARTA, ...DISCHI, ...PROFUMI], MO = Object.keys(CAT), VO = Object.values(VOCI).filter(o => o.k !== 'magie'), T = [...FILM, ...(CINEMA.video || [])]; return [
-  { n: 'Stelle nel cielo', ic: 'stella', c: '#ffc53d', v: Math.min(1000, inCielo()), t: 1000, d: 'Ogni cosa nuova che fai ne accende una.', quad: 1 },
+  { n: 'Le mille cose', ic: 'ok', c: '#ffc53d', v: Math.min(1000, fatte()), t: 1000, d: 'Ogni cosa nuova che fai vale stelline.', quad: 1 },
   { n: 'Posti aperti', ic: 'lucchetto', c: '#ff9fc0', v: VO.filter(o => aperto(o.id)).length, t: VO.length, d: 'La città che hai aperto con le stelline.', lista: 1 },
   { n: 'La tua casa', ic: 'casa', c: '#ff7fb0', v: villa().lv, t: 6, d: 'Mastro Martello, davanti al cancello, la fa più grande.' },
   { n: 'Mobili', ic: 'panca', c: '#35c3b0', v: MO.filter(k => possiede(k)).length, t: MO.length, d: 'Quanti mobili diversi hai in casa.', va: { tipo: 'botteghe' } },

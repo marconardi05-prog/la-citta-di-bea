@@ -6,8 +6,7 @@ import { el, IC, FACES } from './ui.js';
 import { sfx, seq, note } from './audio.js';
 import { STORIA, SEMPRE, MISSIONI } from './storia.js';
 import { VOCI, aperto, pronta } from './crescendo.js';
-import { nuove, raccogli, inCielo, conStoria, totale } from './attivita.js';
-import { TAPPE } from './cielo.js';
+import { nuove, raccogli, fatte, conStoria, totale } from './attivita.js';
 import { righe, fatti } from './desideri.js';
 import { luoghi } from './fiocchi.js';
 import { nelBox } from './mobilia.js';
@@ -18,7 +17,7 @@ conStoria(MISSIONI);
 export const stato = () => S.sto ||= { c: 0, m: 0, n: 0, u: [], tot: 0, ap: 0 };
 export const corrente = () => { const o = stato(), C = STORIA[o.c]; return C ? C.M[min(o.m, C.M.length - 1)] : SEMPRE[(o.s || 0) % SEMPRE.length]; };
 // a che punto è una missione: [quanto, su quanto]
-export function quanto(m) { if (m.apri) return [aperto(m.apri) ? 1 : 0, 1]; if (m.fase) return [(S.villa?.lv || 1) >= m.fase ? 1 : 0, 1]; if (m.cielo) { const t = min(m.cielo, totale()); return [min(t, inCielo()), t]; } if (m.st) return m.st(); const n = m.n || 1; return [min(n, stato().n), n]; }
+export function quanto(m) { if (m.apri) return [aperto(m.apri) ? 1 : 0, 1]; if (m.fase) return [(S.villa?.lv || 1) >= m.fase ? 1 : 0, 1]; if (m.cielo) { const t = min(m.cielo, totale()); return [min(t, fatte()), t]; } if (m.st) return m.st(); const n = m.n || 1; return [min(n, stato().n), n]; }
 
 export function setup(g) {
   const ui = g.ui, b = $('#btra'); let t = 0, lon = 0, preso = 0, chi = '', pr = null, fr = 14, LU = null, segno = null;
@@ -92,12 +91,12 @@ export function setup(g) {
     const G = el('div', 'qgi', `<span class="qpz">+${m.p} ${IC.stella}</span>`), va = !g.act && !g.gioco && !g.ride; if (p && q < n) { M.append(el('p', 'qman', `Ti mancano ${n - q} stelline. Con gli ordini nelle botteghe si fa presto.`)); } const d = p && q >= n ? 1 : p ? !g.inside && Math.hypot(g.p.x + 66, (g.p.z - 86) * .6) > 16 || g.inside?.id === 'casa' : meta(m);
     if (d && va) G.append(el('button', 'bt', p ? q >= n ? m.apri ? `${VOCI[m.apri].k === 'vicini' ? 'Porta un dolcetto ·' : 'Apri per'} ${p} ${IC.stella}` : 'Vai da Mastro Martello' : 'Portami alle botteghe' : 'Portami lì', () => { sfx.pop(); P.off(); setTimeout(() => p && q >= n && m.apri ? g.serra(m.apri) : portami(m), 120); })); M.append(G);
     const O = el('section', 'qog', '<h4></h4>'); O.querySelector('h4').textContent = fatti() === 3 ? 'Oggi: tutto fatto!' : 'Da fare oggi'; O.append(righe(1));
-    const N = nuove(), tot = inCielo(), T = el('section', 'qst' + (N.length ? ' su' : ''), '<i></i><div><b></b><span class="barra"><i></i></span></div>'); T.querySelector('i').innerHTML = IC.stella; T.querySelector('b').textContent = N.length ? N.length === 1 ? 'Una cosa nuova fatta!' : `${N.length} cose nuove fatte!` : `${tot} ${tot === 1 ? 'stella' : 'stelle'} su 1000`; T.querySelector('.barra i').style.width = max(tot ? 1.5 : 0, tot / 10) + '%';
-    T.append(el('button', 'bt' + (N.length ? '' : ' lieve'), N.length ? `Ritira +${valgono(N)} ${IC.stella}` : 'Guarda il cielo', () => { sfx.pop(); P.off(); setTimeout(rimanda, 160); })); B.append(M, O, T);
+    const N = nuove(), tot = fatte(), T = el('section', 'qst' + (N.length ? ' su' : ''), '<i></i><div><b></b><span class="barra"><i></i></span></div>'); T.querySelector('i').innerHTML = IC.stella; T.querySelector('b').textContent = N.length ? N.length === 1 ? 'Una cosa nuova fatta!' : `${N.length} cose nuove fatte!` : `${tot} ${tot === 1 ? 'cosa fatta' : 'cose fatte'} su 1000`; T.querySelector('.barra i').style.width = max(tot ? 1.5 : 0, tot / 10) + '%';
+    if (N.length) T.append(el('button', 'bt', `Ritira +${valgono(N)} ${IC.stella}`, () => { sfx.pop(); P.off(); setTimeout(rimanda, 160); })); B.append(M, O, T);
   }
-  // quanto vale quello che c'è da ritirare: le cose nuove, più il premio di ogni figura del cielo che si completa
-  function valgono(N) { const da = inCielo(), quale = n => TAPPE.filter(q => q <= n).length; let p = N.reduce((s, q) => s + q.premio, 0); for (let k = quale(da), k1 = quale(min(1000, da + N.length)); k < k1; k++) p += 15 + k * 10; return p; }
-  function rimanda() { const N = nuove(), da = inCielo(), p = valgono(N); raccogli(N); const a = min(1000, inCielo()); if (p) g.gain(p); save(true); g.cielo?.metti(a); agg(); g.firmamento({ da, a, premio: p }); }
+  // quanto vale quello che c'è da ritirare: le cose nuove, più un premio ogni cinquanta
+  function valgono(N) { const da = fatte(); let p = N.reduce((s, q) => s + q.premio, 0); for (let k = da / 50 | 0; k < ((da + N.length) / 50 | 0); k++) p += 15 + k * 10; return p; }
+  function rimanda() { const N = nuove(), p = valgono(N); if (!N.length) return; raccogli(N); if (p) g.gain(p, g.p.x, g.p.y + 1.2, g.p.z); g.hero.joy = g.pet.joy = 1.4; seq([67, 72, 76, 79], .08, .16); save(true); agg(); }
   g.quaderno = quaderno; g.rimanda = rimanda; b.addEventListener('click', () => { if (g.modal || g.busy || g.cine) return; sfx.pop(); const m = corrente(); if (!preso && costo(m) && S.pts >= costo(m) && m.apri && pronta(m.apri) && !nuove().length) return g.serra(m.apri); quaderno(); });
   g.missioni = { stato, corrente, quanto, dove, meta, portami, agg, passo, get preso() { return preso; } }; agg();
 }

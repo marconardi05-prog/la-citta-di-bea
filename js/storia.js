@@ -3,7 +3,7 @@
 //   apri: 'voce' (si apre con le stelline) · fase: n (la casa a quel livello) · st: () => [quanto, su quanto] · ev: 'evento', se: v => vale?, n: quante volte }
 import { S } from './save.js';
 import { aperto, VOCI } from './crescendo.js';
-import { cose, BANCHI, inCielo } from './attivita.js';
+import { cose, BANCHI, fatte } from './attivita.js';
 const n = k => S.n[k] || 0, ord = id => (S.ord || {})[id] || 0, fino = (v, m = 1) => () => [Math.min(m, v()), m], V = () => S.villa || {}, lun = o => Array.isArray(o) ? o.length : Object.keys(o || {}).length;
 const banchi = () => BANCHI.filter(([id]) => ord(id)).length, tutti = () => Object.values(S.ord || {}).reduce((a, b) => a + b, 0), porte = () => Object.keys(VOCI).filter(k => VOCI[k].k === 'vicini' && aperto(k)).length, vinte = () => S.hearts.slice(1).filter(Boolean).length;
 const tinte = () => ['carte', 'pavi', 'tende', 'vernici'].reduce((a, k) => a + lun(V()[k]), 0), nomi = () => Object.values(V().st || {}).filter(q => q?.n).length, mieC = () => S.own.filter(q => /^(basco|cappotto|spilla|pom|scia)/.test(q)).length, posati = () => (V().m || []).length;
@@ -21,7 +21,7 @@ export const STORIA = [
       { id: 'scatole', t: 'Apri gli scatoloni', d: 'Metti le tue prime cose dove vuoi. Potrai sempre spostarle.', ic: 'scatola', va: 'dentro', st: fino(posati, 7), p: 10, poi: P('C’è tutto. Manca solo il profumo di pane.') },
       { id: 'forno', t: 'Vai al Panificio', d: 'È in Via Monte Napoleone. Segui la freccia.', ic: 'gnam', va: 'b0', ev: 'stanza', se: v => v === 'b0', p: 5 },
       { id: 'pane', t: 'Prepara il primo ordine', d: 'Parla con Zia Michetta.', ic: 'gnam', va: 'b0', st: fino(() => ord('forno')), p: 10, poi: P('Stelline! Con queste si compra tutto.') },
-      { id: 'prima', t: 'Accendi la prima stella', d: 'Ogni cosa nuova accende una stella. Tocca la missione, lì in alto.', q: 'Ogni cosa nuova accende una stella e vale un premio.', ic: 'stella', va: 'quaderno', st: fino(inCielo), p: 5, poi: P('Eccola lassù. Quella un po’ storta è la nostra.') },
+      { id: 'prima', t: 'Accendi la prima stella', d: 'Ogni cosa nuova accende una stella. Tocca la missione, lì in alto.', q: 'Ogni cosa nuova accende una stella e vale un premio.', ic: 'stella', va: 'quaderno', st: fino(fatte), p: 5, poi: P('Eccola lassù. Quella un po’ storta è la nostra.') },
       { id: 'mobile', t: 'Compra un mobile', d: 'Da Arredamenti, in Via Monte Napoleone.', ic: 'sedia', va: 'b5', st: fino(() => n('mobili')), p: 10 },
       { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ic: 'scatola', va: 'casa', st: fino(posati, 8), p: 10, poi: P('Ecco. Adesso sembra casa nostra.') },
       { id: 'notte', t: 'Vai a dormire', d: 'Avvicinati al letto.', ic: 'letto', va: 'dentro', ev: 'dormi', p: 5 },

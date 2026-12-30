@@ -1,4 +1,4 @@
-// Le mille cose di Bea: ogni gradino raggiunto è una stella che torna in cielo. Si contano da sole, da quello che fa: qui non c'è niente da premere.
+// Le mille cose di Bea: ogni gradino raggiunto vale stelline. Si contano da sole, da quello che fa: qui non c'è niente da premere.
 // Una riga: [id, gruppo, icona, testo per uno, testo per tanti (# è il numero), quanto si è fatto, gradini, difficoltà del gradino più alto, lucchetto che deve essere aperto]
 import { S } from './save.js';
 import { VOCI, aperto, ATTIVITA } from './crescendo.js';
@@ -130,7 +130,7 @@ export const premioDi = (a, i) => ATTIVITA[a.gradini.length < 2 ? a.dif : Math.r
 export const testo = (a, i) => { const q = a.gradini[i]; return q === 1 && a.uno ? a.uno : (a.tanti || a.uno).replace('#', q >= 1000 ? String(q).replace(/(\d)(?=(\d{3})+$)/g, '$1.') : q); };
 // quanti gradini sono stati raggiunti adesso, e quante stelle sono già tornate su
 const arrivata = a => { const v = a.v(); let i = 0; while (i < a.gradini.length && v >= a.gradini[i]) i++; return i; };
-export const inCielo = () => som(S.att);
+export const fatte = () => som(S.att);
 export function nuove() { const N = [], T = S.att ||= {}; for (const a of L) for (let i = T[a.id] || 0, m = arrivata(a); i < m; i++) N.push({ a, i, premio: premioDi(a, i) }); return N; }
 export function raccogli(N) { const T = S.att ||= {}; let p = 0; for (const { a, i, premio } of N) if ((T[a.id] || 0) === i) { T[a.id] = i + 1; p += premio; } return p; }
 // le più vicine da finire: una per gruppo, solo di cose già aperte
