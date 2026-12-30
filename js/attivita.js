@@ -97,7 +97,6 @@ const conAuto = () => Object.keys(S.auto?.own || {}).length > 0;
 A('auto', 'imprese', 'auto', 'Compra una macchina', 'Compra # macchine', lun(() => S.auto?.own), FINO(8), 3);
 A('gomme', 'botteghe', 'ruota', '', 'Cambia # gomme di fila in Officina', () => S.best.gomme || 0, [3, 6, 9, 12, 15], 2);
 A('giri', 'citta', 'auto', 'Fai il giro dell’isola in macchina', 'Fai # giri dell’isola in macchina', n('giri'), [1, 5, 10, 25, 50], 2, conAuto);
-A('passaggi', 'vicini', 'auto', 'Dai un passaggio a qualcuno', 'Dai # passaggi in macchina', n('passaggi'), [1, 5, 10, 20, 30, 50, 75, 100], 3, conAuto);
 A('palloncini', 'citta', 'cuore', '', 'Prendi # palloncini in macchina', n('palloncini'), [10, 50, 100, 200, 400, 800], 3, conAuto);
 A('unGiro', 'citta', 'cuore', '', 'Prendi # palloncini in un giro solo', () => S.best.palloncini || 0, [8, 12, 16, 20, 24], 3, conAuto);
 A('trombe', 'citta', 'clacson', 'Compra un clacson nuovo', 'Compra # clacson nuovi', lun(() => S.auto?.tr), [1, 3, 6], 2, conAuto);
