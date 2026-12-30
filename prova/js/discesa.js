@@ -1,9 +1,9 @@
 // La discesa di Monte Faloria, solo regole: come si scia, porte, cuori, salti, giravolte, pupazzi, la palla di neve. Niente disegno, così si prova anche da sola.
 const { sin, cos, abs, min, max, exp, sign, floor, round, sqrt } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const PISTE = [
-  { k: 'azzurra', nome: 'Azzurra', sotto: 'La passeggiata', v: 9.3, w: 3.1, aiuto: 1, abeti: 0, ghiaccio: 0, palla: 0 },
-  { k: 'rossa', nome: 'Rossa', sotto: 'Lo slalom', v: 11.5, w: 2.7, aiuto: .7, abeti: 6, ghiaccio: 2, palla: 0 },
-  { k: 'nera', nome: 'Nera', sotto: 'La palla di neve', v: 13.2, w: 2.7, aiuto: .55, abeti: 8, ghiaccio: 3, palla: 1 }];
+  { k: 'azzurra', nome: 'Azzurra', sotto: 'La passeggiata', v: 9.3, w: 3.1, abeti: 0, ghiaccio: 0, palla: 0 },
+  { k: 'rossa', nome: 'Rossa', sotto: 'Lo slalom', v: 11.5, w: 2.7, abeti: 6, ghiaccio: 2, palla: 0 },
+  { k: 'nera', nome: 'Nera', sotto: 'La palla di neve', v: 13.2, w: 2.7, abeti: 8, ghiaccio: 3, palla: 1 }];
 export const NPORTE = 24, GIRO = .50;
 // lo sterzo: a = quanto al massimo si gira di lato (radianti), r = quanto in fretta gli sci obbediscono
 const A0 = .42; export const STERZO = { a: A0, r: 6.5 }, FORZA = () => .92 / STERZO.a;
@@ -37,8 +37,7 @@ export class Discesa {
   passo(dt, i) {
     if (this.fase === 'via') return; const { M, Q, cose } = this, fin = this.fase === 'fine', s0 = this.s, k = M.val('k', s0), pe = (M.val('y', s0 - 1.5) - M.val('y', s0 + 1.5)) / 3; if (!fin) this.t += dt; else this.coda += dt; for (const w of ['turbo', 'storta', 'tonda', 'salva']) if (this[w] > 0) { this[w] = max(0, this[w] - dt); if (w === 'tonda' && !this.tonda) { this.salva = 1.1; this.dopo('sboccia'); } }
     const gh = !this.aria && cose.ghiaccio.some(g => s0 > g.s && s0 < g.s + g.l && abs(this.d - g.d) < g.w), x = fin ? clamp(-this.d * .5, -1, 1) : clamp(i.x || 0, -1, 1) * (this.tonda ? .35 : 1);
-    // la porta più vicina chiama un poco a sé, se il dito non dice il contrario
-    let at = x * STERZO.a; const p = cose.porte[this.ip]; if (p && !fin && !this.aria) { const ds = p.s - s0, e = p.d - this.d; if (ds > .5 && ds < 9.5 && abs(e) < 2.6 && x * e >= -.12) at += clamp(e / max(2.4, ds) * .95, -.26, .26) * Q.aiuto * (1 - .35 * abs(x)); }
+    const at = x * STERZO.a; // curva solo dove dice il pollice
     this.a += (clamp(at, -STERZO.a - .08, STERZO.a + .08) - this.a) * (1 - exp(-dt * (this.aria ? 2.4 : gh ? 1.9 : STERZO.r)));
     // la velocità: la pendenza spinge, le curve strette rallentano, dritta come un fuso si vola
     const v1 = Q.v * (.84 + .95 * clamp(pe, 0, .42)) * (1 - .16 * min(1, abs(this.a) / STERZO.a) ** 1.6) * (1 + .055 * min(1, this.fila / 8)) * (this.turbo ? 1.30 : 1) * (this.tonda ? .70 : 1) * (this.storta ? .74 : 1) * (this.sul ? .78 : 1) * (gh ? 1.08 : 1);
@@ -50,7 +49,7 @@ export class Discesa {
     if (!this.aria) { const q = M.salti.find(q => s0 < q.s + q.l && this.s >= q.s + q.l); if (q && !this.tonda) { this.aria = 1; this.h = q.h; this.vh = this.v * 1.4 * q.h / q.l + 1.9; this.giri = 0; this.giro = 0; this.hmax = 0; this.grande = 1; this.dopo('rampa'); } else if (i.salto && !fin && !this.tonda && M.rampa(this.s) === 0) { this.aria = 1; this.h = .01; this.vh = 4.7; this.giri = 0; this.giro = 0; this.hmax = 0; this.grande = 0; this.dopo('salto'); } }
     else { if (i.salto && !this.giro && !fin) { this.giro = 1e-4; this.tipo = this.giri % 2; this.dopo('giro', { tipo: this.tipo }); } if (this.giro) { this.giro += dt / GIRO; if (this.giro >= 1) { this.giro = 0; this.giri++; this.dopo('girata'); } } this.vh -= 12.2 * dt; this.h += this.vh * dt; this.hmax = max(this.hmax, this.h); if (this.h <= 0 && this.vh < 0) { this.h = 0; this.aria = 0; if (this.giro > .74) { this.giri++; this.giro = 0; } if (this.giro) { this.giro = 0; this.giri = 0; this.storta = .75; this.dopo('storta'); } else if (this.giri) { this.acro += this.giri; this.turbo = .9 + .5 * this.giri; this.dopo('acro', { n: this.giri }); } else this.dopo('atterra', { grande: this.grande }); this.vh = 0; } }
     if (fin) return; const s1 = this.s, passa = o => o.s > s0 && o.s <= s1;
-    while (this.ip < cose.porte.length && cose.porte[this.ip].s <= s1) { const q = cose.porte[this.ip++]; if (abs(this.d - q.d) < q.w / 2 + .28) { q.ok = 1; this.presi++; this.fila++; this.meglio = max(this.meglio, this.fila); this.dopo('porta', { p: q, fila: this.fila, bene: abs(this.d - q.d) < .55 }); } else { q.ok = -1; if (this.fila > 3) this.dopo('persafila', { fila: this.fila }); this.fila = 0; this.dopo('mancata', { p: q }); } }
+    while (this.ip < cose.porte.length && cose.porte[this.ip].s <= s1) { const q = cose.porte[this.ip++]; if (abs(this.d - q.d) < q.w / 2 + .34) { q.ok = 1; this.presi++; this.fila++; this.meglio = max(this.meglio, this.fila); this.dopo('porta', { p: q, fila: this.fila, bene: abs(this.d - q.d) < .55 }); } else { q.ok = -1; if (this.fila > 3) this.dopo('persafila', { fila: this.fila }); this.fila = 0; this.dopo('mancata', { p: q }); } }
     for (const c of cose.cuori) if (!c.via && passa(c)) { if (abs(this.d - c.d) < 1.2 && abs(this.h - c.y) < 1.35) { c.via = 1; this.cuori++; this.dopo('cuore', { c }); } }
     for (const c of cose.pupazzi) if (!c.via && passa(c) && abs(this.d - c.d) < .92 && this.h < 1.0) { c.via = 1; this.pupazzi++; this.dopo('pupazzo', { c }); }
     for (const c of cose.abeti) if (!c.via && passa(c) && abs(this.d - c.d) < .62 && this.h < .75 && !this.tonda && !this.salva) { c.via = 1; this.tonda = 1.35; this.cadute++; this.fila = 0; this.dopo('tonda', { c }); }

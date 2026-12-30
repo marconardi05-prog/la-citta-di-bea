@@ -2,7 +2,8 @@
 // Muri, porte e finestre vengono dalla pianta (pianta.js), la stessa che disegna le stanze: quello che si vede da fuori è lo spazio che c'è dentro.
 // Coordinate della casa: +z il cancello, +x la destra di chi la guarda.
 import { rng, mixc, Geo } from './core.js';
-import { stanze, T1, T2, T3, ANGOLO } from './pianta.js';
+import { stanze, T1, T2, T3, ANGOLO, H0, H1, Y1 } from './pianta.js';
+import { ritaglia } from './ritaglia.js';
 import { cuoreSu, sagoma } from './tetti.js';
 import { lantern, posy } from './house.js';
 import { vaso, ANTE } from './facciate.js';
@@ -65,10 +66,12 @@ const zona = (id, f) => f < 3 ? 'C' : ZONE.find(z => z[1].test(id))?.[0] || 'C';
 export function monta(L, dove) { const Z = new Map(); L.forEach((q, i) => { const k = dove(q.id), o = Z.get(k) || { g: new Geo(), v: new Geo(1) }; Z.set(k, o); const D = new Geo(), F = new Geo(); q.fn(o.g, D, F, rng(100 + i * 7), o.v); o.g.unisci(D).unisci(F); }); return Z; }
 const attrezzi = () => { const ve = []; return { fumo: [], ve, vetro: (...a) => ve.push(a), vetri: (m, l) => ve.push([[l.a[0], .46, l.a[1]], [l.b[0], .46, l.b[1]], [l.b[0], E0, l.b[1]], [l.a[0], E0, l.a[1]]]) }; };
 export function casaZone(f, k0 = 0) { const K = attrezzi(), Z = monta(pezzi(f, K), id => zona(id, f)), o = { k0, tieni: false, prestito: true }; return { zone: [...Z.values()].filter(z => z.g.n).map(z => z.g.build(o)), foglie: [...Z.values()].filter(z => z.v.n).map(z => z.v.build(o)), vetri: K.ve, fumo: K.fumo }; }
-// quello che resta fuori quando la casa è aperta: p 0 solo il gradino d'ingresso, p 1 tutto il piano di sotto coi suoi tettucci, il balcone e la terrazza
+// tetti, gronde e anelli delle torri entrano un po' nelle stanze: da dentro non si devono vedere, quindi si tagliano a filo del muro
+const sgombra = (f, G) => ritaglia(G, [0, 1].flatMap(p => stanze(f, p).filter(s => !s.aria).flatMap(s => s.parti.map(P => ({ P, y0: p ? Y1 - .02 : .12, y1: (p ? Y1 + H1 : H0) + .012 })))));
+// quello che resta fuori quando Bea è in casa: p 'dentro' tutto tranne i muri; quando si arreda, p 0 solo il gradino d'ingresso, p 1 tutto il piano di sotto coi suoi tettucci, il balcone e la terrazza
 export function casaParte(f, k0, p) {
-  const giù = new Set(stanze(f, 0).map(s => 'muri:' + s.id)), si = id => id === 'ingresso' || p && (giù.has(id) || /^(base:torre2?|balcone|tetto:serra|terrazza|ponte|torre3)$/.test(id) || f < 6 && /^(tetto:camera|tetto:cucina|camino:cucina)$/.test(id));
-  const K = attrezzi(), Z = monta(pezzi(f, K).filter(q => si(q.id)), () => 0).get(0); return Z.g.build({ k0, tieni: false, prestito: true });
+  const giù = new Set(stanze(f, 0).map(s => 'muri:' + s.id)), si = id => p === 'dentro' ? !id.startsWith('muri:') : id === 'ingresso' || p && (giù.has(id) || /^(base:torre2?|balcone|tetto:serra|terrazza|ponte|torre3)$/.test(id) || f < 6 && /^(tetto:camera|tetto:cucina|camino:cucina)$/.test(id));
+  const K = attrezzi(), Z = monta(pezzi(f, K).filter(q => si(q.id)), () => 0).get(0); if (p === 'dentro') sgombra(f, Z.g); return Z.g.build({ k0, tieni: false, prestito: true });
 }
 // la porta che si apre: le ante sono le stesse che si vedono da chiusa
 export const PORTA = { w: 1.10, h: 1.585 };

@@ -34,15 +34,15 @@ export class Prato {
 }
 export class Podere {
   constructor(W, mo, scene) {
-    Object.assign(this, { W, mo, scene, f: 0, pezzi: [], urti: [], copre: [], posti: {}, foglie: [], casa: [], parti: [], aperto: null }); const R = this.root = new T.Group(); R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.name = 'podere'; scene.add(R); R.updateMatrixWorld(true); (W.ombrosi ||= []).push(R);
+    Object.assign(this, { W, mo, scene, f: 0, pezzi: [], urti: [], copre: [], posti: {}, foglie: [], casa: [], parti: {}, aperto: null }); const R = this.root = new T.Group(); R.position.set(CASA.x, 0, CASA.z); R.rotation.y = CASA.ry; R.name = 'podere'; scene.add(R); R.updateMatrixWorld(true); (W.ombrosi ||= []).push(R);
   }
-  libera() { const { W, mo } = this; mo.divisi(this.unaCasa); mo.divisi(this.unGiardino); for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; this.casa = []; this.aperto = null; for (const o of this.parti || []) if (o) mo.togli(o); this.parti = []; }
+  libera() { const { W, mo } = this; mo.divisi(this.unaCasa); mo.divisi(this.unGiardino); for (const o of this.pezzi) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } for (const o of this.copre) mo.togli(o); W.solids.togli(this.urti); this.spegni?.(); this.pezzi = []; this.copre = []; this.urti = []; this.foglie = []; this.casa = []; this.aperto = null; for (const o of Object.values(this.parti || {})) if (o) mo.togli(o); this.parti = {}; }
   // un ostacolo in coordinate della casa
   urto(o) { const [X, Z] = inMondo(o.x, o.z), C = this.W.solids; const u = o.r != null ? C.cyl(X, Z, o.r, o.y0, o.y1) : C.obox(X, Z, CASA.ry + (o.ry || 0), 0, 0, o.hx, o.hz, o.y0, o.y1); u.pod = 1; this.urti.push(u); return u; }
-  // la casa aperta come una casa di bambola: null chiusa, 0 si vede il piano terra, 1 il piano di sopra (e sotto restano i muri veri)
+  // la casa quando Bea è dentro: null da fuori; 'dentro' tetti, torri e balconi al loro posto, ma i muri sono quelli di casa.js; 0 e 1, per arredare, solo quello che sta sotto il piano che si guarda
   apri(p) {
-    if (p === this.aperto) return; const { mo } = this; this.aperto = p; for (const o of this.casa) o.visible = p == null; for (const o of this.copre) { const i = mo.occ.indexOf(o); if (p == null && i < 0) mo.occ.push(o); else if (p != null && i >= 0) mo.occ.splice(i, 1); }
-    for (const k of [0, 1]) { if (p === k && !this.parti[k]) { const o = this.parti[k] = mo.mobile(casaParte(this.f, mo.k0 || 0, k), 'both', this.root); o.updateMatrixWorld(true); } if (this.parti[k]) this.parti[k].visible = p === k; } mo.P.x = 1e9; mo.pr = 0;
+    if (p === this.aperto) return; const { mo } = this; this.aperto = p; for (const o of this.casa) o.visible = p == null || p === 'dentro' && o.material !== mo.M.both && o.material !== mo.V?.both; for (const o of this.copre) { const i = mo.occ.indexOf(o); if (p == null && i < 0) mo.occ.push(o); else if (p != null && i >= 0) mo.occ.splice(i, 1); }
+    for (const k of [0, 1, 'dentro']) { if (p === k && !this.parti[k]) { const o = this.parti[k] = mo.mobile(casaParte(this.f, mo.k0 || 0, k), 'both', this.root); o.updateMatrixWorld(true); } if (this.parti[k]) this.parti[k].visible = p === k; } mo.P.x = 1e9; mo.pr = 0;
   }
   // la casa vista da fuori, con i colori scelti da Bea
   pelle(f) {
@@ -51,9 +51,10 @@ export class Podere {
   }
   // colori nuovi: si rifà solo la casa, il giardino resta com'è
   ridipingi() {
-    const { mo } = this, via = new Set(this.casa), a = this.aperto; mo.divisi(this.unaCasa); vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of this.parti) if (o) mo.togli(o); this.parti = []; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
+    const { mo } = this, via = new Set(this.casa), a = this.aperto; mo.divisi(this.unaCasa); vernicia(); for (const o of via) { mo.togli(o); if (o.isMesh && !o.geometry.userData.L) o.geometry.dispose(); } this.pezzi = this.pezzi.filter(o => !via.has(o)); this.foglie = this.foglie.filter(o => !via.has(o)); this.casa = []; for (const o of Object.values(this.parti)) if (o) mo.togli(o); this.parti = {}; this.pelle(this.f); this.aperto = null; for (const o of this.casa) o.visible = true; if (a != null) this.apri(a); mo.pr = 0; mo.P.x = 1e9;
   }
   metti(f = fase()) {
+    { let a = 9e3, b = 9e3, c = -9e3, d = -9e3; for (const p of [0, 1]) for (const s of stanze(f, p)) if (!s.aria) for (const P of s.parti) for (const [u, v] of P) { const [x, z] = inMondo(u, v); a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } U.uCasa.value.set(a, b, c, d); }
     this.libera(); vernicia(); const { W, mo, root } = this, k0 = mo.k0 || 0, t0 = performance.now(), su = (g, m = 'both') => { const o = mo.mobile(g, m, root); o.updateMatrixWorld(true); this.pezzi.push(o); return o; }; this.f = f;
     // ---- la casa
     this.pelle(f);

@@ -1,48 +1,15 @@
-// Perché si guida: chi aspetta sul ciglio e chiede un passaggio, e la caccia ai palloncini lungo la Panoramica.
+// In macchina lungo la Panoramica: il giro dell’isola e la caccia ai palloncini, per chi ne ha voglia.
 import * as T from 'three';
 import { Geo, clamp } from './core.js';
 import { S, save } from './save.js';
 import { PANORAMICA as R, MEZZA } from './tracciato.js';
-import { Abitante } from './abitanti.js';
-import { aspetto } from './passanti.js';
-import { fumetto } from './fumetti.js';
-import { giro as scegli } from './frasi.js';
-import { con } from './nomi.js';
 import { mie } from './parco.js';
 import { sfx, note, seq } from './audio.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, random, round } = Math, TAU = PI * 2, V = new T.Vector3(), dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, giraN = i => (i % R.N + R.N) % R.N;
-// le fermate: il punto della strada, come si chiama, come si dice «portami…»
-export const FERMATE = [[100, 'Giardino delle Lucciole', 'al Giardino delle Lucciole'], [205, 'La giostra', 'alla giostra'], [300, 'Kartodromo', 'al Kartodromo'], [356, 'Via Monte Napoleone', 'in Via Monte Napoleone'], [444, 'Piazza della Fontana', 'in Piazza della Fontana'], [604, 'Il laghetto', 'al laghetto'], [706, 'Arco delle Stelle', 'all’Arco delle Stelle'], [856, 'Bilbò', 'al Bilbò'], [950, 'Collina delle Nuvole', 'alla Collina delle Nuvole'], [1128, 'Il frutteto', 'al frutteto'], [1204, 'Piazza del Dolce', 'in Piazza del Dolce'], [1284, 'Il cinema', 'al cinema']].map(([i, n, a]) => ({ i, n, a }));
-const CHI = [1, 9, 8, 7, 10, 14, 18, 0, 6, 20, 3, 17, 5, 12, 4], VIAGGIO = ['Da qui la torre sembra più vicina.', 'Di solito ci metto mezz’ora a piedi.', 'Guidi meglio di mio cugino. Lui però non ha la macchina.', 'Che bella aria. Tengo giù il finestrino.', 'Questa curva mi piace sempre.', 'Ti dispiace se accendo la radio?', 'Il mare oggi è fermissimo.', 'Era da tanto che non facevo il giro lungo.', 'Ecco perché la chiamano Panoramica.', 'Sai che da piccolo avevo paura dei ponti?', 'Se vuoi ti tengo la cartina. Al contrario, ma la tengo.', 'Ho fatto bene ad aspettare te.', 'La prossima volta porto i panini.', 'Piano nelle curve, ho le uova in borsa.', 'Mi piace il colore. L’hai scelto tu?', 'Qui una volta c’era solo il prato.', 'Senti che silenzio, quando rallenti.', 'A quest’ora la luce è bellissima.', 'I sedili sono più comodi del mio divano.', 'Quasi quasi mi compro una macchina anch’io.', 'Guarda, i gabbiani ci seguono.', 'Al ritorno vado a piedi, così smaltisco.'],
-  GRAZIE = ['Arrivati! Grazie, Bea.', 'Perfetto, giusto in tempo.', 'Che comodità. Grazie mille!', 'Sei stata gentilissima.', 'Grazie! La prossima volta offro io il gelato.', 'Meglio di un taxi.', 'Grazie del giro. E della compagnia.', 'Qui va benissimo. Buona strada!'];
 export function setup(g) {
-  const B = g.auto, { ui, W } = g, mo = W.motore, C = W.solids, N = 24; let gita = null, chi = null, sale = null, aspetta = 6, scesi = [], festa = null;
-  // ---------------------------------------------------------------- dove si sta ad aspettare: sul ciglio, fuori dalla strada e lontano da pali e panchine
-  const ciglio = f => { for (let k = 0; k < 16; k++) for (const s of [-1, 1]) { const i = giraN(f.i + (k & 1 ? 1 : -1) * Math.ceil(k / 2) * 3), l = s * (MEZZA + .95), x = R.X[i] + R.TZ[i] * l, z = R.Z[i] - R.TX[i] * l, y = C.top(x, z, 1.4, .8, .1).h; if (abs(y) > .32 || C.hit(x, y + .6, z, .42)) continue; return { x, y, z, i, ry: atan2(R.X[i] - x, R.Z[i] - z) }; } return { x: R.X[f.i], y: 0, z: R.Z[f.i], i: f.i, ry: 0 }; };
-  const P = FERMATE.map(f => (f.p = null, () => f.p ||= ciglio(f))), dove = k => P[k](), tratta = (a, b) => { const d = abs(a - b); return min(d, R.N - d) * R.passo; };
-  // chi aspetta: lo stesso aspetto che ha a casa sua. Il modello si fa una volta e poi si riusa
-  const cast = new Map(), attore = j => { let a = cast.get(j); if (!a) { a = new Abitante(g, { ...aspetto(j), id: 'gita' + j, muto: 1, x: 0, y: -40, z: 0 }); a.s0 = a.s; a.j = j; a.o.visible = false; cast.set(j, a); } return a; };
-  const metti = (a, q) => { a.sposta(q.x, q.y, q.z); a.ry0 = q.ry; a.guida = undefined; a.bordo = 0; a.o.rotation.set(0, q.ry, 0); a.o.scale.setScalar(a.s0); a.om.visible = true; a.o.visible = true; };
-  function nuova() { // qualcuno chiede un passaggio, non troppo lontano e non proprio sotto gli occhi
-    const q0 = B.car ? [B.x, B.z] : [g.p.x, g.p.z], L = FERMATE.map((f, k) => [k, hypot(dove(k).x - q0[0], dove(k).z - q0[1])]).filter(([, d]) => d > 38 && d < 130); if (!L.length) return; const da = L[random() * L.length | 0][0], A = FERMATE.map((f, k) => k).filter(k => tratta(FERMATE[da].i, FERMATE[k].i) > 120); let j; do j = CHI[random() * CHI.length | 0]; while (j === S.gita?.j && CHI.length > 1); S.gita = { j, da, a: A[random() * A.length | 0] }; save(); pronto();
-  }
-  function pronto() { const q = S.gita; if (chi) chi.o.visible = false; chi = null; if (!q || !FERMATE[q.da] || !FERMATE[q.a] || q.da === q.a) { S.gita = null; return; } chi = attore(q.j); chi.detto = 0; metti(chi, dove(q.da)); scesi = scesi.filter(e => e.a !== chi); g.emit('segnali'); }
-  const luogo = () => S.gita && chi && !gita ? dove(S.gita.da) : null;
-  g.passaggio = () => { if (!mie().length) return null; if (!S.gita) nuova(); const q = luogo(); return q && { ...q, n: chi.nome, da: FERMATE[S.gita.da], a: FERMATE[S.gita.a] }; };
-  g.passaggio.arco = { x: R.X[1352], y: 4.4, z: R.Z[1352], ry: 0 }; g.passaggio.fermate = () => P.map(f => f());
-  (g.segnali ||= []).push(() => { const q = mie().length ? luogo() : null; return q ? [{ x: q.x, z: q.z, c: '#4f7ff5', r: 5, ic: 'auto', n: chi.nome, d: 'Aspetta un passaggio ' + FERMATE[S.gita.a].a }] : []; });
-  g.segnali.push(() => B.car && !g.ride?.auto ? [{ x: B.x, z: B.z, c: '#f5689a', r: 5, ic: 'auto', n: 'La tua macchina', d: 'È parcheggiata qui' }] : []);
-  // ---------------------------------------------------------------- si sale: un saltello dal ciglio al sedile accanto. La tartarughina intanto prende il volo e segue la macchina
-  const posto = v => { const A = B.car.A, p = A.posti.pet; return B.car.punto(v, [p[0], p[1] - .16, p[2]]); };
-  function carica() { if (sale || gita || !chi) return; const da = new T.Vector3(chi.x, chi.y, chi.z), a = chi; a.bordo = 1; B.ferma = 1; sfx.pop(); sale = { t: 0, f(dt) { if (abs(B.v) > .25) return; this.t += dt / .75; const k = clamp(this.t), e = k * k * (3 - 2 * k); posto(V); V.lerpVectors(da, V, e); V.y += sin(k * PI) * .85; a.sposta(V.x, V.y, V.z); a.om.visible = false; a.guida = k < .5 ? atan2(B.x - a.x, B.z - a.z) : B.h; a.o.scale.setScalar(a.s0 * (1 - .30 * e)); if (k >= 1) { sale = null; B.ferma = 0; B.vm -= .45; sfx.land(); a.voce(); parti(a); } } }; }
-  function parti(a) { const q = S.gita, F = FERMATE[q.a], m = dove(q.a), tot = max(40, hypot(m.x - B.x, m.z - B.z)); gita = { a, F, m, tot, t: 0, detti: 0, km: tratta(FERMATE[q.da].i, F.i) }; g.act = { id: 'gita', fast: 1, act: 1, mira: () => [m.x, 2.3, m.z], update() { } }; anello.position.set(R.X[m.i], .03, R.Z[m.i]); anello.visible = true; fumetto(g, a, `Andiamo ${F.a}!`); g.emit('segnali'); }
-  function chiudi() { g.act = null; ui.chal(null); anello.visible = false; S.gita = null; save(); gita = null; chi = null; aspetta = 25 + random() * 20; g.emit('segnali'); }
-  function scarica(ok) { // si scende sul ciglio, dalla parte di chi viaggia accanto
-    const { a, m, km } = gita, A = B.car.A, lib = (x, z) => { const y = C.top(x, z, B.y + .5, .6, .1).h; return abs(y - B.y) < .5 && !C.hit(x, y + .6, z, .3) ? y : null; }; let giu = null; for (const [lx, lz] of [[-A.largo - .9, 0], [-A.largo - 1.7, .4], [A.largo + 1.8, .6], [-A.largo - 1.2, -1.6], [0, A.lungo[0] - 1.2]]) { V.set(lx, 0, lz).applyMatrix4(B.car.o.matrixWorld); const y = lib(V.x, V.z); if (y != null) { giu = new T.Vector3(V.x, y, V.z); break; } } giu ||= new T.Vector3(m.x, m.y, m.z); const da = new T.Vector3(a.x, a.y, a.z); B.ferma = ok ? 1 : 0; chiudi();
-    sale = { t: 0, f(dt) { if (ok && abs(B.v) > .25) return; this.t += dt / .6; const k = clamp(this.t), e = k * k * (3 - 2 * k); V.lerpVectors(da, giu, e); V.y += sin(k * PI) * .7; a.sposta(V.x, V.y, V.z); a.o.scale.setScalar(a.s0 * (.70 + .30 * e)); if (k < 1) return; sale = null; a.bordo = 0; B.ferma = 0; B.vm += .3; a.guida = undefined; a.ry0 = atan2(B.x - a.x, B.z - a.z); a.om.visible = true; a.salto = 1; a.voce(); scesi.push({ a, t: 0 }); sfx.land(); if (!ok) { fumetto(g, a, 'Da qui vado a piedi. Grazie lo stesso!'); return; } fumetto(g, a, scegli('gitagrazie', GRAZIE)); seq([67, 72, 76, 79], .08, .15); g.hero.joy = 1.6; g.pet.joy = 1.6; g.guadagna('passaggio', round(8 + km / 45), a.x, a.y + 1.5, a.z); g.fx.burst(a.x, a.y + 1.2, a.z, 16, ['#ff8fb8', '#ffd76a', '#ffffff'], 2.4, .2, .9, 1); S.n.passaggi = (S.n.passaggi || 0) + 1; save(); g.emit('passaggio', a.nome); } };
-  }
-  // il cerchio per terra dove si arriva
-  const anello = (() => { const G = new Geo(); G.lit(1, () => { G.ring(0, .02, 0, 1.75, .060, '#ff5f8a', 40, 6); G.ring(0, .02, 0, 1.35, .030, '#ffc1d3', 36, 5); G.at(0, .01, 0, 0, 1, -PI / 2); G.shape('cuore', { rosa: '#ff5f8a' }, 0, 0, 0, .62); G.up(); }); const m = mo.mobile(G.build(), 'both', g.world); m.visible = false; return m; })();
+  const B = g.auto, { ui, W } = g, mo = W.motore, C = W.solids, N = 24; let festa = null;
+  g.arcoPalloncini = { x: R.X[1352], y: 4.4, z: R.Z[1352], ry: 0 };
+  (g.segnali ||= []).push(() => B.car && !g.ride?.auto ? [{ x: B.x, z: B.z, c: '#f5689a', r: 5, ic: 'auto', n: 'La tua macchina', d: 'È parcheggiata qui' }] : []);
   // ---------------------------------------------------------------- la caccia ai palloncini: un giro intero, un po' a destra e un po' a sinistra
   const ARCO = 1352, COL = ['#ff5f8a', '#ffc83d', '#4fb0ff', '#8b6fe0', '#3fc48f', '#ff8a4f'];
   const palla = c => { const G = new Geo(); G.at(0, 1.04, 0, 0, [1, 1.16, 1]); G.kind(10, () => G.ball(0, 0, 0, .46, c, 24)); G.up(); G.lathe(0, .50, 0, [[.045, 0], [.012, .05]], c, 8); G.pipe([[0, .50, 0], [.03, .34, .01], [-.02, .18, 0], [.01, .04, 0]], .007, '#fff3e6', 4); return G.build(); };
@@ -64,19 +31,10 @@ export function setup(g) {
   // il giro dell'isola: si conta quanta Panoramica si è percorsa, sempre nello stesso verso, da quando si è saliti
   let isI = null, isL = 0, isR = 0; function giroIsola() { let m = 9, b = -1; if (isI == null) { for (let i = 0; i < R.N; i += 2) { const d = hypot(R.X[i] - B.x, R.Z[i] - B.z); if (d < m) { m = d; b = i; } } } else for (let k = -24; k <= 24; k++) { const i = giraN(isI + k), d = hypot(R.X[i] - B.x, R.Z[i] - B.z); if (d < m) { m = d; b = i; } } if (b < 0) { if (isI != null && (isR += 1) > 400) { isI = null; isL = 0; } return; } isR = 0; if (isI != null) { let s = b - isI; if (s > R.N / 2) s -= R.N; if (s < -R.N / 2) s += R.N; isL += s; } isI = b; if (abs(isL) >= R.N) { isL = 0; S.n.giri = (S.n.giri || 0) + 1; save(); g.emit('giro', S.n.giri); if (!g.act) { ui.toast('Hai fatto il giro dell’isola', 'auto'); g.guadagna('giro', 8, B.x, B.y + 1.8, B.z); } } }
   // ---------------------------------------------------------------- il tasto in più mentre si guida
-  const T1 = { icon: 'auto', get label() { return 'Fai salire ' + con('', chi.nome); }, fn: carica }, T2 = { icon: 'dono', label: 'Caccia ai palloncini', fn: gara };
-  B.altro = () => { if (g.act || sale || gita || festa || g.modal) return null; const q = luogo(); if (q && hypot(q.x - B.x, q.z - B.z) < 7.5) return T1; const s = abs(sin(B.h) * R.TX[ARCO] + cos(B.h) * R.TZ[ARCO]); return hypot(R.X[ARCO] - B.x, R.Z[ARCO] - B.z) < 13 && s > .5 ? T2 : null; };
+  const T2 = { icon: 'dono', label: 'Caccia ai palloncini', fn: gara };
+  B.altro = () => { if (g.act || festa || g.modal) return null; const s = abs(sin(B.h) * R.TX[ARCO] + cos(B.h) * R.TZ[ARCO]); return hypot(R.X[ARCO] - B.x, R.Z[ARCO] - B.z) < 13 && s > .5 ? T2 : null; };
   // ---------------------------------------------------------------- mentre si guida
-  B.viaggio = (dt, t, av) => {
-    giroIsola(); if (sale) sale.f(dt); if (festa) { avanzo(dt); if (festa) giocaPalloncini(dt, t); } if (!gita) return; const q = gita, a = q.a, A = B.car.A; q.t += dt; posto(V); a.sposta(V.x, V.y, V.z); a.guida = B.h; a.o.rotation.y = B.h; a.d = 9;
-    B.car.punto(V, [0, A.alto + .20 + sin(t * 2.6) * .07, A.lungo[0] * .42]); Object.assign(g.ride.pet, { x: V.x, y: V.y, z: V.z, vola: 1 });
-    const d = hypot(q.m.x - B.x, q.m.z - B.z); if (q.detti < 2 && q.t > [3.6, 15][q.detti] && d > 26) { q.detti++; fumetto(g, a, scegli('gita', VIAGGIO)); } const p = 1 + .05 * sin(t * 4); anello.scale.set(p, 1, p); anello.rotation.y = t * .4;
-    ui.chal({ id: 'gita', title: a.nome, sub: `${q.F.n} · ${round(d)} m`, v: clamp(1 - d / q.tot), exit: () => scarica(0) }); /* arrivati: accosta da sola, dolce, anche se lei tiene avanti */ const verso = (sin(B.h) * (q.m.x - B.x) + cos(B.h) * (q.m.z - B.z)) * Math.sign(B.v) > 0; if (!B.ferma && (d < 4.4 + av * av / 24 && verso || d < 6)) B.ferma = clamp(av * av / (2 * max(1.5, d - 2.6)), 9, 24); if (B.ferma && av < .4) { if (d < 11) scarica(1); else B.ferma = 0; }
-  };
-  B.fine = () => { if (g.ride) return; isI = null; isL = 0; B.ferma = 0; if (festa) sgonfia(); if (gita) scarica(0); };
-  // ---------------------------------------------------------------- sempre: chi aspetta, chi è appena sceso, chi se ne va
-  g.ups.push(dt => {
-    if (sale && !g.ride?.auto) sale.f(dt); if (g.inside || !mie().length) return; for (let i = scesi.length; i--;) { const e = scesi[i]; e.t += dt; if (e.t > 14 && hypot(e.a.x - g.p.x, e.a.z - g.p.z) > 22 || e.t > 90) { e.a.o.visible = false; scesi.splice(i, 1); } }
-    if (gita || sale) return; if (!S.gita) { if ((aspetta -= dt) < 0) { aspetta = 5; nuova(); } return; } if (chi?.j !== S.gita.j) return pronto(); const d = hypot(chi.x - g.p.x, chi.z - g.p.z); if (d > 32) chi.detto = 0; else if (d < 17 && !chi.detto && !g.act) { chi.detto = 1; chi.salto = 1; fumetto(g, chi, (g.ride?.auto ? 'Mi porti ' : 'Se passi in macchina, mi porti ') + FERMATE[S.gita.a].a + '?'); }
-  });
+  B.viaggio = (dt, t) => { giroIsola(); if (festa) { avanzo(dt); if (festa) giocaPalloncini(dt, t); } };
+  B.fine = () => { if (g.ride) return; isI = null; isL = 0; B.ferma = 0; if (festa) sgonfia(); };
+  delete S.gita;
 }

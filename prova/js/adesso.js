@@ -14,7 +14,7 @@ const NOMI = { b0: 'al Panificio', b1: 'all’Alimentari', b2: 'in Pasticceria',
   casa: 'a casa tua', dentro: 'a casa tua', bea: 'alla tua bancarella', martello: 'da Mastro Martello', cannocchiale: 'a un cannocchiale', giostra: 'alla giostra', cinema: 'al Cinema', museo: 'al Museo', ruota: 'alla ruota panoramica', barca: 'al pontile della barchetta',
   maldive: 'all’idrovolante', pesca: 'all’idrovolante', amo: 'all’idrovolante', baita: 'alla baita', bilbo: 'da Bilbò', slurp: 'da Slurp', chianti: 'al ristorante Al Chianti', kart: 'al Kartodromo', monte: 'al Monte Faloria', isola: 'all’isola di cioccolata', volante: 'alla pista di volo',
   louvre: 'al Palazzo degli Specchi', caro: 'al Porto delle Lanterne', lux: 'al Giardino delle Lucciole', arc: 'all’Arco delle Stelle', notre: 'all’Isola delle Campane', cafe: 'in Piazza del Dolce', mont: 'alla Collina delle Nuvole', tower: 'alla Torre dei Desideri',
-  auto: 'alla tua macchina', ciglio: 'a prendere chi aspetta', arco: 'all’arco dei palloncini' };
+  auto: 'alla tua macchina', arco: 'all’arco dei palloncini' };
 const vic = v => /^v\d+$/.test(v || '') ? casa(+v.slice(1)).nome : null, risolvi = v => typeof v === 'function' ? v() : v;
 export const vai = v => { v = risolvi(v); const n = vic(v); return n ? 'Vai a casa ' + con('di', n) : NOMI[v] ? 'Vai ' + NOMI[v] : ''; };
 export const luogoDi = v => vic(v) ? 'a casa sua' : vai(v).slice(4); // «al Panificio», «a casa sua»: dopo il nome di qualcuno
