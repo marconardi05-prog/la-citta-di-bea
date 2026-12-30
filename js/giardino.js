@@ -94,7 +94,7 @@ export function giardino(f, { k0 = 0 } = {}) {
   if (f < 6) { for (const O of colVarco(orlo(1.3).filter(([x, z]) => z < 23.5 && !(x < -20 && z > 3.5)))) for (let i = 0; i < O.length - 1; i++) { const A = O[i], B = O[i + 1], x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, l = Math.hypot(B[0] - A[0], B[1] - A[1]), ry = Math.atan2(-(B[1] - A[1]), B[0] - A[0]); posa(x, z, ry, (G, D) => staccionata(G, D, l, i)); muretto(x, z, ry, l / 2 + .05, .07, .82); if (i % 5 === 2) pianta('cespuglio', [i % 2 ? 0 : 4], x, z, .66); } }
   // ---- davanti: cancello, viale, corte, cassetta delle lettere
   cancello(q, f, pianta, luci, tondo); viale(q, f); posti.posta = [XG + VARCO[f] + 1.55, ZG + .85];
-  if (C) { posa(C.x, C.z, 0, (G, D) => fontana(G, D)); tondo(C.x, C.z, 1.46, .52); posti.fontana = [C.x, C.z]; }
+  if (C) { posa(C.x, C.z, 0, (G, D) => fontana(G, D)); (tondo(C.x, C.z, 1.46, .52), tondo(C.x, C.z, .80, 2.25, .95)); posti.fontana = [C.x, C.z]; }
   const letto = (L, s = .9) => { for (const [x, z, k] of L) pianta('aiuola', [k], x, z, s); }, K = [2, 7, 4, 9, 0, 3, 8, 1];
   { const d = LARGO[f] / 2 + .85; let i = 0; if (!C) for (let z = f === 1 ? 6.0 : 5.6; z < ZG - 1.4; z += f === 1 ? 2.9 : 2.0, i++) for (const s of [-1, 1]) if (f > 1 || (i + (s > 0)) % 2 === 0 || i === 0) letto([[(f === 1 ? curvaV(z) : XG) + s * d, z, K[(i * 2 + (s > 0)) % 8]]]);
     if (C) { const n = f < 6 ? 5 : 7; for (const s of [-1, 1]) for (let j = 0; j < n; j++) { const a = lerp(.62, PI - .62, (j + .5) / n) * s; letto([[C.x + sin(a) * (C.r + .85), C.z + cos(a) * (C.r + .85), K[(j * 2 + (s > 0)) % 8]]]); } for (const s of [-1, 1]) if (f < 6) letto([[XG + s * d, ZG - 1.7, K[s > 0 ? 1 : 4]]]); } }
