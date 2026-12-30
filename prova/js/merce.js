@@ -1,4 +1,4 @@
-// Quello che Bea ha con sé, a caselle: i pesci, i piatti, i braccialetti (S.merce), gli ingredienti (S.disp), le merende e i fiori (S.food).
+// Quello che Bea ha con sé, a caselle: i pesci, i piatti, i braccialetti (S.merce), le scatole da cucinare (S.disp), le merende e i fiori (S.food).
 // q: quanto è venuto bene (1, 2 o 3 stelle). v: quanto vale. Niente disegno qui: lo leggono la pesca, la cucina, le botteghe e la bancarella.
 import { S, save } from './save.js';
 import { posti } from './zainetto.js';
