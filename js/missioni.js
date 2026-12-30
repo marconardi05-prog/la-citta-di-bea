@@ -1,27 +1,45 @@
-// Le missioni: sempre una sola, sempre in vista. In alto c'è scritto che cosa fare, una freccia dice da che parte, e il quaderno tiene insieme tutto il resto.
+// Le missioni: in alto se ne vede sempre una sola, con una freccia che dice da che parte. Nel quaderno ci sono anche le altre, e sceglie Bea.
 import { BANCHI } from './bancarelle.js';
 import { S, save } from './save.js';
-import { casa } from './vicini.js';
 import { el, IC, FACES } from './ui.js';
 import { sfx, seq, note } from './audio.js';
-import { STORIA, SEMPRE, MISSIONI } from './storia.js';
-import { VOCI, aperto, pronta } from './crescendo.js';
-import { nuove, raccogli, fatte, conStoria, totale } from './attivita.js';
+import { APRE, GUIDA, LIBERE, SEMPRE, DONI } from './storia.js';
+import { VOCI, aperto, pronta, mancano } from './crescendo.js';
+import { nuove, raccogli, fatte, conStoria } from './attivita.js';
 import { righe, fatti } from './desideri.js';
 import { luoghi } from './fiocchi.js';
 import { nelBox } from './mobilia.js';
 import { CAT } from './catalogo.js';
-const { sin, cos, min, max } = Math, $ = q => document.querySelector(q), ROM = ['Capitolo 1', 'Capitolo 2', 'Capitolo 3', 'Capitolo 4', 'Capitolo 5', 'Capitolo 6', 'Capitolo 7', 'Capitolo 8', 'Capitolo 9', 'Capitolo 10', 'Capitolo 11', 'Capitolo 12'];
+import * as SF from './sfide.js';
+const { sin, cos, min, max, round } = Math, $ = q => document.querySelector(q);
 const PRIMA = ['pet', 'Bea! Hanno rifatto tutta la città. Si ricomincia da capo, io e te.']; // per chi giocava già prima
-conStoria(MISSIONI);
-export const stato = () => S.sto ||= { c: 0, m: 0, n: 0, u: [], tot: 0, ap: 0 };
-export const corrente = () => { const o = stato(), C = STORIA[o.c]; return C ? C.M[min(o.m, C.M.length - 1)] : SEMPRE[(o.s || 0) % SEMPRE.length]; };
+conStoria(GUIDA.length + LIBERE.length);
+// g: a che passo è la guida · ap: è cominciata · tot: quante ne ha fatte · f: quelle libere già fatte · d, a: quella per divertirsi e quella da aprire di adesso · k: quale delle due ha scelto · n, u: i conti di quella in corso
+export const stato = () => { const o = S.sto ||= {}; if (o.g == null) { const c = o.c || 0; Object.assign(o, { g: c ? GUIDA.length : min(o.m || 0, GUIDA.length - 1), n: 0, u: [], tot: o.tot || 0, ap: o.ap || 0, f: {}, k: '' }); for (const q of ['c', 'm', 's', 'fin']) delete o[q]; } return o; };
+const serve = m => { const s = typeof m.s === 'function' ? m.s() : m.s; return m.s == null || s === true || !!s && aperto(s); }, inGuida = () => stato().g < GUIDA.length;
+// quella per divertirsi: prima le cose mai fatte, poi quelle che si possono rifare
+function daFare() {
+  const o = stato(); let m = [...LIBERE, ...SEMPRE].find(q => q.id === o.d); if (m && serve(m)) return m;
+  const L = LIBERE.filter(q => !o.f[q.id] && serve(q) && (!q.st || q.st()[0] < q.st()[1])), R = SEMPRE.filter(q => serve(q) && q.id !== o.ld); m = L[0] || R[(o.tot * 5 + (S.days || 0)) % R.length]; o.d = m.id; o.n = 0; o.u = []; return m;
+}
+// quella da aprire: se Bea ha scelto lei che cosa vuole è quella; altrimenti la meno cara, cambiando ogni volta genere
+function daAprire() {
+  const o = stato(), w = S.meta && VOCI[S.meta] && !aperto(S.meta) && pronta(S.meta) ? S.meta : null, vale = id => id && VOCI[id] && !aperto(id) && pronta(id), lv = S.villa?.lv || 1, casa = lv < 6 && (o.tot || 0) > 9 ? 'casa' : null;
+  let id = w || (vale(o.a) || o.a === 'casa' && casa ? o.a : null); if (!id) { const M = mancano().slice(0, 5), q = M.find(v => v.k !== o.la) || M[0]; id = casa && o.la === 'citta' ? casa : q?.id || casa; } if (!id) return null; o.a = id;
+  if (id === 'casa') return { id: 'casa' + (lv + 1), t: 'Ingrandisci la casa', d: 'Il progetto è da Mastro Martello, davanti a casa tua.', ic: 'giraCasa', fase: lv + 1, p: 20 };
+  const v = VOCI[id]; return { id: 'a:' + id, t: v.k === 'vicini' ? 'Conosci ' + v.n.replace(/^Da /, '') : 'Apri ' + v.n.replace(/^(Il|Lo|La|L’|I|Gli|Le)(?= |(?<=’))/, q => q.toLowerCase()), d: v.d, ic: v.ic, apri: id, p: max(5, min(40, round(v.p * .15 / 5) * 5)) };
+}
+// una sfida che aspetta da qualche parte, la più vicina
+const daGuadagnare = g => { const L = SF.inAttesa(); if (!L.length) return null; const d = q => { const p = g?.missioni?.dove(q.va); return p ? (p.x - g.p.x) ** 2 + (p.z - g.p.z) ** 2 : 0; }, q = L.find(q => q.c === g?.inside?.chi) || L.sort((a, b) => d(a) - d(b))[0]; return { id: 'o:' + q.c + q.t, t: q.t, d: `Parla con ${q.chi}.`, ic: 'stella', va: q.va, p: q.p, n: 1, q: 0, chi: q.c }; };
+let vista = null; // quella che aspetta non cambia sotto gli occhi mentre ci si va
+const attesa = g => { const qui = g?.inside?.chi, io = qui && SF.inAttesa().find(q => q.c === qui); if (io && vista?.chi !== qui) vista = null; if (vista && SF.inAttesa().some(q => q.c === vista.chi && q.t === vista.t)) return vista; return vista = daGuadagnare(g); };
+export const corrente = g => { const o = stato(), a = SF.missione(); if (inGuida()) return a || GUIDA[o.g]; if (o.k === 'd') return daFare(); if (o.k === 'a') { const m = daAprire(); if (m) return m; } return a || attesa(g || globalThis.G) || daFare(); };
 // a che punto è una missione: [quanto, su quanto]
-export function quanto(m) { if (m.apri) return [aperto(m.apri) ? 1 : 0, 1]; if (m.fase) return [(S.villa?.lv || 1) >= m.fase ? 1 : 0, 1]; if (m.cielo) { const t = min(m.cielo, totale()); return [min(t, fatte()), t]; } if (m.st) return m.st(); const n = m.n || 1; return [min(n, stato().n), n]; }
+export function quanto(m) { if (m.apri) return [aperto(m.apri) ? 1 : 0, 1]; if (m.fase) return [(S.villa?.lv || 1) >= m.fase ? 1 : 0, 1]; if (m.q != null) return [min(m.q, m.n), m.n]; if (m.st) return m.st(); const n = m.n || 1; return [min(n, stato().n), n]; }
 
 export function setup(g) {
   const ui = g.ui, b = $('#btra'); let t = 0, lon = 0, preso = 0, chi = '', pr = null, fr = 14, LU = null, segno = null;
-  b.innerHTML = '<i></i><div><b></b><span class="barra"><i></i></span></div><em></em><u hidden></u>'; b.setAttribute('aria-label', 'Il quaderno: la missione, le cose di oggi e le mille stelle');
+  b.innerHTML = '<i></i><div><b></b><span class="barra"><i></i></span></div><em></em><u hidden></u>'; b.setAttribute('aria-label', 'Il quaderno: la missione, le cose di oggi e tutto quello che c’è da fare');
   // ---------------------------------------------------------------- dove si va
   const posti = () => LU ||= luoghi(g), vicinoA = L => L.reduce((a, l) => { const d = (l.x - g.p.x) ** 2 + (l.z - g.p.z) ** 2; return !a || d < a[0] ? [d, l] : a; }, null)?.[1];
   function dove(v) {
@@ -34,8 +52,7 @@ export function setup(g) {
     const a = (g.abitanti || []).find(a => a.id === v && (!a.mondo || a.mondo === g.inside?.root)); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
   }
   // dove manda la missione adesso: se c'è un nastro da pagare e non bastano le stelline, non manda da nessuna parte
-  const inMano = m => m.ev === 'pacco' && S.pacco; // il pacchetto ce l'ha già lei: si va da chi lo aspetta
-  const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(inMano(m) ? 'v' + S.pacco.a : m.va);
+  const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(m.va);
   const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase)?.p || 0 : 0;
   async function portami(m) {
     const d = meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
@@ -44,40 +61,41 @@ export function setup(g) {
   g.vaiA = v => { const d = dove(v); return d ? g.viaggia({ x: d.x + sin(d.ry) * 1.9, z: d.z + cos(d.ry) * 1.9, ry: d.ry }) : null; };
   // ---------------------------------------------------------------- la missione, in alto
   function agg(salta) {
-    const o = stato(), m = corrente(), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine || o.fin) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = o.c + ':' + o.m + ':' + (o.s || 0);
+    const o = stato(), m = corrente(g), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = m.id;
     if (chi !== id) { chi = id; b.querySelector('i').innerHTML = IC[m.ic] || IC.stella; b.querySelector('b').textContent = m.t; if (salta) { b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta'); } }
     b.querySelector('.barra').style.display = n > 1 ? '' : 'none'; b.querySelector('.barra i').style.width = q / n * 100 + '%'; const e = b.querySelector('em'); e.textContent = p ? su ? 'Si può!' : `${q}/${n}` : n > 1 ? `${q}/${n}` : ''; e.style.display = e.textContent ? '' : 'none';
     const N = min(99, nuove().length), u = b.querySelector('u'); u.hidden = !N; u.textContent = N; const acceso = p > 0 && su || m.va === 'quaderno'; if (acceso !== pr) { if (acceso && pr === false && p) { sfx.ok(); [76, 81, 88].forEach((n, i) => setTimeout(() => note(n, .10, .3), 260 + i * 90)); fr = 16; } pr = acceso; b.classList.toggle('pronto', acceso); }
   }
   g.aggMissione = agg; const pts0 = ui.pts.bind(ui); ui.pts = (n, plus) => { pts0(n, plus); agg(); };
   // ---------------------------------------------------------------- quello che succede in città
-  const porta = v => { const d = /^b(\d+)$/.exec(v) && g.W.doors.find(d => 'b' + d.i === v); return d ? 'b' + d.spec.neg : v; };
-  g.on2((k, v) => { const o = stato(), m = corrente(); if (!o.ap || preso || m.ev !== k) return; if (k === 'stanza') v = porta(v); if (m.se && !m.se(v)) return; if (m.u) { const id = String(m.u(v)); if (o.u.includes(id)) return; o.u.push(id); } o.n++; save(); agg(); });
-  // una missione alla volta: quando è fatta si aspetta che sia libera, poi il premio, due parole, e la prossima
+  const porta = v => { const d = /^b(\d+)$/.exec(v) && g.W.doors.find(d => 'b' + d.i === v); return d ? 'b' + d.spec.neg : v; }, contata = () => inGuida() ? GUIDA[stato().g] : daFare();
+  g.on2((k, v) => { const o = stato(); if (!o.ap || preso) return; const m = contata(); if (m.ev !== k) return; if (k === 'stanza') v = porta(v); if (m.se && !m.se(v)) return; if (m.u) { const id = String(m.u(v)); if (o.u.includes(id)) return; o.u.push(id); } o.n++; save(); agg(); });
+  // quando una è fatta si aspetta che Bea sia libera, poi il premio e la prossima
   function passo() {
     const o = stato(); if (preso || document.body.classList.contains('inizio')) return; if (!o.ap) { if (g.libera() && !g.primaVolta) comincia(); return; }
-    agg(); const m = corrente(), [q, n] = quanto(m); if (q < n || !g.libera()) return; compiuta(m);
+    agg(); if (!g.libera()) return; const ok = m => m && quanto(m)[0] >= quanto(m)[1]; if (inGuida()) { if (ok(GUIDA[o.g]) && !SF.missione()?.q) compiuta(GUIDA[o.g], 'g'); return; }
+    const a = o.a && (o.a === 'casa' ? (S.villa?.lv || 1) > (o.lv || 1) ? o.a : null : aperto(o.a) ? o.a : null); if (a) { const v = VOCI[a]; o.la = v?.k || 'casa'; o.a = ''; if (o.k === 'a') o.k = ''; return compiuta(v ? { id: 'a:' + a, t: 'Aperto: ' + v.n, p: max(5, min(40, round(v.p * .15 / 5) * 5)) } : { id: 'casa', t: 'La casa è cresciuta', p: 20 }, 'a'); }
+    o.lv = S.villa?.lv || 1; const m = daFare(); if (ok(m)) compiuta(m, 'd');
   }
   const aspetta = f => { let n = 0; const id = setInterval(() => { n = g.libera() ? n + 1 : 0; if (n > 1) { clearInterval(id); f(); } }, 140); };
-  function compiuta(m) {
-    const o = stato(), C = STORIA[o.c]; preso = 2; o.tot++; o.n = 0; o.u = []; if (C) { o.m++; if (o.m >= C.M.length) o.fin = 1; } else o.s = (o.s || 0) + 1; g.gain(m.p, g.p.x, g.p.y + 1.1, g.p.z); save(true); g.emit('missione', m.id);
-    b.classList.remove('pronto'); pr = null; b.classList.add('fatta'); b.querySelector('i').innerHTML = IC.ok; b.querySelector('b').textContent = m.t; b.querySelector('.barra').style.display = 'none'; const e = b.querySelector('em'); e.style.display = ''; e.innerHTML = `+${m.p} ${IC.stella}`; sfx.ok(); seq([72, 76, 79, 84], .08, .15); g.hero.joy = 1.8; g.pet.joy = 1.8;
-    const poi = () => { if (o.fin) { chiudi(); return; } preso = 0; chi = ''; agg(1); fr = 16; annuncia(corrente()); }; setTimeout(() => m.poi ? aspetta(() => ui.talk(m.poi, null, poi)) : poi(), m.poi ? 1100 : 1900);
+  // il nome si spunta in alto, con quello che ha fruttato
+  function spunta(t, p, poi) {
+    preso = 2; b.hidden = false; b.classList.remove('pronto'); pr = null; b.classList.add('fatta'); b.querySelector('i').innerHTML = IC.ok; b.querySelector('b').textContent = t; b.querySelector('.barra').style.display = 'none'; const e = b.querySelector('em'); e.style.display = p ? '' : 'none'; e.innerHTML = `+${p} ${IC.stella}`; sfx.ok(); seq([72, 76, 79, 84], .08, .15); g.hero.joy = 1.8; g.pet.joy = 1.8;
+    setTimeout(() => { preso = 0; chi = ''; agg(1); fr = 16; dono(); poi?.(); }, 1900);
   }
-  const annuncia = m => { if (quanto(m)[0] < quanto(m)[1]) setTimeout(() => { if (corrente() === m && g.libera()) g.say('pet', m.d, 4200); }, 700); };
-  // un capitolo che comincia: due parole della tartarughina, il titolo, e la prima cosa da fare
-  function comincia() { const o = stato(), i = o.c, C = STORIA[i]; if (!C) { o.ap = 1; agg(1); return; } preso = 1; const via = () => { o.ap = 1; save(true); preso = 0; ui.big(C.t, ROM[i], 3400); sfx.star(); setTimeout(() => { agg(1); fr = 16; annuncia(corrente()); }, 1500); }, dopo = () => i || !g.comandi ? via() : g.comandi(via); C.apre ? ui.talk(!i && S.prima ? [PRIMA, ...C.apre] : C.apre, null, dopo) : dopo(); }
-  // un capitolo che finisce: due parole, il regalo negli scatoloni, e si volta pagina
-  function chiudi() {
-    const o = stato(), C = STORIA[o.c]; preso = 1; aspetta(() => ui.talk(C.chiude, null, () => {
-      o.fin = 0; o.c++; o.m = 0; o.ap = 0; if (C.dono) nelBox(C.dono[0], C.dono[1], 1); g.gain(C.p, g.p.x, g.p.y + 1.1, g.p.z); save(true); sfx.win(); g.hero.joy = 2.4; g.pet.joy = 2.4; if (C.dono) ui.toast('Un regalo negli scatoloni: ' + CAT[C.dono[0]].n.replace(/^(Il|Lo|La|L’|I|Gli|Le|Un|Una|Uno)(?= |(?<=’))/, q => q.toLowerCase()), 'dono', 3800);
-      setTimeout(() => { preso = 0; chi = ''; agg(); }, 2600);
-    }));
+  g.missioneFatta = (t, p) => { const o = stato(); if (!o.ap) return; o.tot++; vista = null; o.k = ''; save(); g.emit('missione', 'sfida'); spunta(t, p); };
+  function compiuta(m, dove) {
+    const o = stato(); if (dove === 'g') { o.g++; o.n = 0; o.u = []; } else if (dove === 'd') { if (LIBERE.includes(m)) o.f[m.id] = 1; else o.ld = m.id; o.d = ''; o.n = 0; o.u = []; if (o.k === 'd') o.k = ''; } if (m.p) { o.tot++; g.gain(m.p, g.p.x, g.p.y + 1.1, g.p.z); } save(true); g.emit('missione', m.id);
+    const avanti = () => { if (inGuida()) annuncia(corrente(g)); else if (dove === 'g') aspetta(() => ui.talk([['pet', 'Da qui scegli tu. Tocca la missione, in alto, e guarda cosa c’è da fare.']])); }; if (m.p) spunta(m.t, m.p, avanti); else { chi = ''; m.poi ? (preso = 1, setTimeout(() => aspetta(() => ui.talk(m.poi, null, () => { preso = 0; agg(1); fr = 16; avanti(); })), 900)) : (agg(1), fr = 16, avanti()); }
   }
-  // ---------------------------------------------------------------- la freccia: sempre nei primi due capitoli, poi solo per un po' quando la missione cambia o si guarda il quaderno
+  // ogni sette missioni arriva uno scatolone in più
+  function dono() { const o = stato(), k = o.tot / 7 | 0, q = DONI[k - 1]; if (!q || (o.dn || 0) >= k) return; o.dn = k; nelBox(q[0], q[1], 1); save(); setTimeout(() => { sfx.win(); ui.toast('Un regalo negli scatoloni: ' + CAT[q[0]].n.replace(/^(Il|Lo|La|L’|I|Gli|Le|Un|Una|Uno)(?= |(?<=’))/, w => w.toLowerCase()), 'dono', 3800); }, 700); }
+  const annuncia = m => { if (quanto(m)[0] < quanto(m)[1]) setTimeout(() => { if (corrente(g).id === m.id && g.libera()) g.say('pet', m.d, 4200); }, 700); };
+  function comincia() { const o = stato(); preso = 1; const via = () => { o.ap = 1; save(true); preso = 0; sfx.star(); agg(1); fr = 16; annuncia(corrente(g)); }, dopo = () => g.comandi ? g.comandi(via) : via(); inGuida() && !o.g ? ui.talk(S.prima ? [PRIMA, ...APRE] : APRE, null, dopo) : via(); }
+  // ---------------------------------------------------------------- la freccia: sempre durante la guida, poi solo per un po' quando la missione cambia o si guarda il quaderno
   g.ups.push(dt => {
-    if ((t -= dt) < 0) { t = .4; passo(); const o = stato(); segno = o.ap && !preso ? meta(corrente()) : null; }
-    const o = stato(), si = segno && o.ap && !preso && (o.c < 2 || fr > 0) && !g.inside && !g.cine && !g.modal && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 26; if (fr > 0 && !g.modal && !g.inside) fr -= dt;
+    if ((t -= dt) < 0) { t = .4; passo(); const o = stato(); segno = o.ap && !preso ? meta(corrente(g)) : null; }
+    const o = stato(), si = segno && o.ap && !preso && (inGuida() || fr > 0) && !g.inside && !g.cine && !g.modal && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 26; if (fr > 0 && !g.modal && !g.inside) fr -= dt;
     if (si && !S.seen.volo && o.tot && !g.ui.next && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 3600 && (lon += dt) > 7) { S.seen.volo = 1; save(); g.say('pet', 'È lontano? Tocca la missione: ti ci porto in volo.', 4600); }
     if (si) { g._fm = 1; ui.mira([segno.x, segno.y, segno.z], g.cam); } else if (g._fm) { g._fm = 0; ui.mira(null); }
   });
@@ -85,18 +103,21 @@ export function setup(g) {
   // ---------------------------------------------------------------- il quaderno
   // la mattina si apre da solo, col saluto della tartarughina: titolo, frase e quello che succede quando si chiude
   function quaderno({ titolo = 'Il quaderno', frase, poi } = {}) {
-    const o = stato(), C = STORIA[o.c], m = corrente(), p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), B = el('div', 'qua'), P = ui.panel(titolo, B, { cls: 'lqua', wide: 1, close: () => { fr = 16; poi?.(); } }); if (frase) { const s = el('p', 'gsa', `<i>${FACES.pet}</i><span></span>`); s.querySelector('span').textContent = frase; B.append(s); }
-    const M = el('section', 'qmis', '<small></small><div class="qti"><i></i><h3></h3></div><p></p>'); M.querySelector('small').textContent = C ? `${ROM[o.c]} · ${C.t}` : 'La città ti chiama'; M.querySelector('i').innerHTML = IC[m.ic] || IC.stella; M.querySelector('h3').textContent = m.t; M.querySelector('p').textContent = inMano(m) ? `Portalo a ${casa(S.pacco.a).nome}.` : m.q || m.d;
+    const m = corrente(g), p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), B = el('div', 'qua'), P = ui.panel(titolo, B, { cls: 'lqua', wide: 1, close: () => { if (!rifa) { fr = 16; poi?.(); } } }); let rifa = 0; if (frase) { const s = el('p', 'gsa', `<i>${FACES.pet}</i><span></span>`); s.querySelector('span').textContent = frase; B.append(s); }
+    const M = el('section', 'qmis', '<small>La tua missione</small><div class="qti"><i></i><h3></h3></div><p></p>'); M.querySelector('i').innerHTML = IC[m.ic] || IC.stella; M.querySelector('h3').textContent = m.t; M.querySelector('p').textContent = m.d;
     if (n > 1) { const r = el('div', 'qpr', '<span class="barra"><i></i></span><b></b>'); r.querySelector('i').style.width = q / n * 100 + '%'; r.querySelector('b').textContent = `${q}/${n}`; M.append(r); }
-    const G = el('div', 'qgi', `<span class="qpz">+${m.p} ${IC.stella}</span>`), va = !g.act && !g.gioco && !g.ride; if (p && q < n) { M.append(el('p', 'qman', `Ti mancano ${n - q} stelline. Con gli ordini nelle botteghe si fa presto.`)); } const d = p && q >= n ? 1 : p ? !g.inside && Math.hypot(g.p.x + 66, (g.p.z - 86) * .6) > 16 || g.inside?.id === 'casa' : meta(m);
-    if (d && va) G.append(el('button', 'bt', p ? q >= n ? m.apri ? `${VOCI[m.apri].k === 'vicini' ? 'Porta un dolcetto ·' : 'Apri per'} ${p} ${IC.stella}` : 'Vai da Mastro Martello' : 'Portami alle botteghe' : 'Portami lì', () => { sfx.pop(); P.off(); setTimeout(() => p && q >= n && m.apri ? g.serra(m.apri) : portami(m), 120); })); M.append(G);
+    const G = el('div', 'qgi', `<span class="qpz">+${m.p} ${IC.stella}</span>`), va = !g.act && !g.gioco && !g.ride; if (p && q < n) { M.append(el('p', 'qman', `Ti mancano ${n - q} stelline. Con le sfide si fa presto.`)); } const d = p && q >= n ? 1 : p ? null : meta(m);
+    if (d && va) G.append(el('button', 'bt', p ? q >= n ? m.apri ? `${VOCI[m.apri].k === 'vicini' ? 'Porta un dolcetto ·' : 'Apri per'} ${p} ${IC.stella}` : 'Vai da Mastro Martello' : '' : 'Portami lì', () => { sfx.pop(); P.off(); setTimeout(() => p && q >= n && m.apri ? g.serra(m.apri) : portami(m), 120); })); M.append(G);
+    // le altre da scegliere: si tocca, e diventa la sua
+    if (!inGuida()) { const A = altre(m); if (A.length) { const R = el('div', 'qalt', '<h4>Oppure</h4>'); for (const [k, a] of A) { const r = el('button', 'desi', `<i>${IC[a.ic] || IC.stella}</i><p><b></b><small></small></p>${a.apri || a.fase ? '' : `<u>+${a.p} ${IC.stella}</u>`}`, () => { sfx.pop(); const o = stato(); if (k.sf) { o.k = ''; SF.segui(k.sf); } else { o.k = k === 'g' ? '' : k; if (k === 'g') vista = a; } save(); rifa = 1; chi = ''; agg(1); P.off(); setTimeout(() => quaderno({ titolo, poi }), 60); }); r.querySelector('b').textContent = a.t; r.querySelector('small').textContent = a.apri || a.fase ? `Si ${a.fase ? 'fa' : 'apre'} con ${costo(a)} stelline` : a.d; R.append(r); } M.append(R); } }
     const O = el('section', 'qog', '<h4></h4>'); O.querySelector('h4').textContent = fatti() === 3 ? 'Oggi: tutto fatto!' : 'Da fare oggi'; O.append(righe(1));
     const N = nuove(), tot = fatte(), T = el('section', 'qst' + (N.length ? ' su' : ''), '<i></i><div><b></b><span class="barra"><i></i></span></div>'); T.querySelector('i').innerHTML = IC.stella; T.querySelector('b').textContent = N.length ? N.length === 1 ? 'Una cosa nuova fatta!' : `${N.length} cose nuove fatte!` : `${tot} ${tot === 1 ? 'cosa fatta' : 'cose fatte'} su 1000`; T.querySelector('.barra i').style.width = max(tot ? 1.5 : 0, tot / 10) + '%';
     if (N.length) T.append(el('button', 'bt', `Ritira +${valgono(N)} ${IC.stella}`, () => { sfx.pop(); P.off(); setTimeout(rimanda, 160); })); B.append(M, O, T);
   }
+  const altre = m => { const L = SF.accettate().filter(a => a.id !== m.id).slice(0, 2).map(a => [a, a]), w = L.length || SF.missione() ? null : attesa(g), d = daFare(), a = daAprire(); if (w && w.id !== m.id) L.push(['g', w]); const n = L.length > 1 || L[0]?.[0].sf ? 3 : 2; if (d.id !== m.id) L.push(['d', d]); if (a && a.id !== m.id) L.push(['a', a]); return L.slice(0, n); };
   // quanto vale quello che c'è da ritirare: le cose nuove, più un premio ogni cinquanta
   function valgono(N) { const da = fatte(); let p = N.reduce((s, q) => s + q.premio, 0); for (let k = da / 50 | 0; k < ((da + N.length) / 50 | 0); k++) p += 15 + k * 10; return p; }
   function rimanda() { const N = nuove(), p = valgono(N); if (!N.length) return; raccogli(N); if (p) g.gain(p, g.p.x, g.p.y + 1.2, g.p.z); g.hero.joy = g.pet.joy = 1.4; seq([67, 72, 76, 79], .08, .16); save(true); agg(); }
-  g.quaderno = quaderno; g.rimanda = rimanda; b.addEventListener('click', () => { if (g.modal || g.busy || g.cine) return; sfx.pop(); const m = corrente(); if (!preso && costo(m) && S.pts >= costo(m) && m.apri && pronta(m.apri) && !nuove().length) return g.serra(m.apri); quaderno(); });
-  g.missioni = { stato, corrente, quanto, dove, meta, portami, agg, passo, get preso() { return preso; } }; agg();
+  g.quaderno = quaderno; g.rimanda = rimanda; b.addEventListener('click', () => { if (g.modal || g.busy || g.cine) return; sfx.pop(); const m = corrente(g); if (!preso && costo(m) && S.pts >= costo(m) && m.apri && pronta(m.apri) && !nuove().length) return g.serra(m.apri); quaderno(); });
+  g.missioni = { stato, corrente: () => corrente(g), quanto, dove, meta, portami, agg, passo, get preso() { return preso; } }; agg();
 }

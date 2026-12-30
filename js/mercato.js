@@ -16,6 +16,7 @@ import { fumetto } from './fumetti.js';
 import { io } from './voltobea.js';
 import { bottega } from './bottega.js';
 import { cometa, bullone, lana, raro, baratto } from './scambi.js';
+import { mancano } from './crescendo.js';
 const { sin, cos, PI, atan2, max, random } = Math;
 // dove sta chi vende, dietro al suo banco: di lato, indietro, alto quanto la pedana
 const DOVE = { bea: [0, -.70, .36], vischio: [.10, -.30, .34], tempesta: [.05, -.62, .46], lana: [0, -.72, .32], cometa: [0, -.30, .30], bullone: [-.36, -.72, .34] };
@@ -28,6 +29,7 @@ export function setup(g) {
   // gli altri banchi: un tasto solo, e si apre tutto quello che vendono
   for (const [k, icon] of [['vischio', 'fiore'], ['tempesta', 'pesce']]) { const q = banco(k), [x, z] = nel(q, 0, 1.6); g.thing({ x, y: 0, z, r: 2.1, icon, label: 'Cosa vendi?', fn: () => { g.head = atan2(q.x - g.p.x, q.z - g.p.z); M.chi[k].salto = 1; bottega(g, k, q.t, k === 'vischio' && 'Si posano sui piatti, quando li decori: così valgono di più.'); } }); }
   for (const [k, icon, label, fn, when] of [['lana', 'abito', 'Fammi una cosa di lana', lana], ['cometa', 'stella', 'Cos’hai oggi?', cometa, raro], ['bullone', 'gira', 'Barattiamo?', bullone, baratto]]) { const q = banco(k), [x, z] = nel(q, 0, 1.6); g.thing({ x, y: 0, z, r: 2.1, icon, label, ...(when ? { when: () => !!when() } : {}), fn: () => { g.head = atan2(q.x - g.p.x, q.z - g.p.z); M.chi[k].salto = 1; fn(g, M.chi[k]); } }); }
+  { const q = banco('cometa'), [x, z] = nel(q, 0, 1.6); g.thing({ x, y: 0, z, r: 2.1, pr: -.1, icon: 'bacchetta', label: 'Vendi magie?', when: () => mancano('magie').length > 0, fn: () => { g.head = atan2(q.x - g.p.x, q.z - g.p.z); M.chi.cometa.salto = 1; g.magieCometa(); } }); }
   const b = M.b, [x, z] = nel(b, 0, 1.55); M.cosa = g.thing({ x, y: 0, z, r: 2.1, icon: 'zaino', label: () => stato().inc ? `Incassa ${stato().inc}` : 'Porta a Matteo', fn: () => stato().inc ? M.incassa() : M.apri() }); g.ups.push((dt, t) => M.passo(dt, t));
 }
 class Mercato {

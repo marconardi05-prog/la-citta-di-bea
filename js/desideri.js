@@ -11,24 +11,24 @@ const TUTTI = [
   { k: 'innaffia', a: () => unVicino() || (S.n.piante || 0) > 0, t: 'Innaffiare tre piante', d: 'In casa tua o dai vicini.', ic: 'goccia', n: 3 },
   { k: 'siede', t: 'Sedersi a guardare il mondo', d: 'Su una panchina.', ic: 'panca', n: 1 },
   { k: 'gioco', t: 'Giocare in due botteghe', d: 'In Via Monte Napoleone.', ic: 'borsa', n: 2 },
-  { k: 'ordine', t: 'Consegnare due ordini', d: 'In Via Monte Napoleone.', ic: 'borsa', n: 2 },
-  { k: 'ordine', x: 1, t: 'Consegnare quattro ordini', d: 'In Via Monte Napoleone.', ic: 'borsa', n: 4 },
+  { k: 'sfida', t: 'Finire due sfide', d: 'Da chi ha un fumetto sopra la porta.', ic: 'stella', n: 2 },
+  { k: 'sfida', x: 1, t: 'Finire tre sfide', d: 'Da chi ha un fumetto sopra la porta.', ic: 'stella', n: 3 },
   { k: 'tristelle', t: 'Prendere tre stelle in un gioco', d: 'Va bene uno qualsiasi.', ic: 'stella', n: 1 },
   { k: 'dormi', t: 'Fare un sogno', d: 'Nel tuo letto.', ic: 'letto', n: 1 },
   { k: 'carezze', t: 'Coccolare la tartarughina', d: 'Tocca la faccina in alto a destra e accarezzala.', ic: 'cuore', n: 1 },
   { k: 'apri', a: () => Object.keys(S.ap || {}).length > 0, t: 'Aprire un posto nuovo', d: 'Un nastro, una porta o una magia.', ic: 'lucchetto', n: 1 },
   { k: 'posa', t: 'Spostare tre cose in casa', d: 'Con «Arreda».', ic: 'scatola', n: 3 },
   { k: 'stanza', t: 'Entrare in tre posti diversi', d: 'Botteghe o case.', ic: 'porta', n: 3, set: 1 },
-  { k: 'pacco', a: unVicino, t: 'Consegnare un pacchetto', d: 'Chiedi a un vicino se gli serve una mano.', ic: 'dono', n: 1 },
+  { k: 'cucina', t: 'Cucinare un piatto', d: 'Al fornello, in casa tua.', ic: 'gnam', n: 1 },
   { k: 'bagno', t: 'Un bagnetto con le bolle', d: 'Tocca la faccina in alto a destra.', ic: 'goccia', n: 1 },
   { k: 'palleggi', a: () => (S.n.trucchi || 0) > 2, t: 'Otto palleggi di fila', d: 'Tocca la faccina e scegli «Palleggi».', ic: 'palla', n: 1, se: v => v >= 8 },
   { k: 'boing', t: 'Sei salti sui funghi', d: 'Quelli rossi a pois, in giro per la città.', ic: 'salto', n: 6 },
   { k: 'nanna', t: 'Un pisolino della tartarughina', d: 'Tocca la faccina in alto a destra.', ic: 'letto', n: 1 },
   { k: 'compra', t: 'Comprare una cosa buona', d: 'Una merenda, in Via Monte Napoleone.', ic: 'borsa', n: 1 },
   { k: 'trucco', t: 'Tre trucchi della tartarughina', d: 'Tocca la faccina in alto a destra.', ic: 'stella', n: 3 },
-  { k: 'parla', t: 'Due chiacchiere con tre abitanti', d: 'Gatti, piccioni, papere: chi vuoi.', ic: 'parla', n: 3, set: 1 },
+  { k: 'vende', t: 'Vendere due cose', d: 'Alla tua bancarella, con Matteo.', ic: 'zaino', n: 2 },
   { k: 'nascosta', a: unVicino, t: 'Trovare una stellina nascosta', d: 'Ce n’è una in casa di ogni vicino.', ic: 'stella', n: 1 },
-  { k: 'regala', a: unVicino, t: 'Esaudire una voglia', d: 'Un vicino sogna una merenda.', ic: 'cuore', n: 1 },
+  { k: 'regala', a: unVicino, t: 'Fare un regalo a un vicino', d: 'Una cosa buona dal tuo zainetto.', ic: 'dono', n: 1 },
   { k: 'foto', a: 'museo', t: 'Guardare tre quadri al museo', d: 'Sotto la piramide.', ic: 'foto', n: 3 },
   { k: 'giostra', a: 'giostra', t: 'Un giro sulla giostra', d: 'Accanto alla Senna.', ic: 'giostra', n: 1 },
   { k: 'ruota', a: 'ruota', t: 'Salire sulla ruota panoramica', d: 'Accanto alla Senna.', ic: 'ruotona', n: 1 },
@@ -50,7 +50,7 @@ export function oggi() {
 export const fatti = () => oggi().filter(o => o.w.v >= o.n).length;
 export function setup(g) {
   oggi(); g.desideri = { oggi, fatti }; g.on2((k, v) => {
-    if (k === 'gioco') { if (v.ordine) g.emit('ordine', v.id); if (v.stelle >= 3) g.emit('tristelle', v.id); }
+    if (k === 'gioco') { if (v.stelle >= 3) g.emit('tristelle', v.id); }
     const o = oggi().find(o => o.k === k); if (!o || o.w.v >= o.n || o.se && !o.se(v)) return; if (o.set) { const id = String(v); if (o.w.u.includes(id)) return; o.w.u.push(id); } o.w.v++; save(); if (o.w.v < o.n) { if (o.n > 1) setTimeout(() => g.ui.toast(`Oggi: ${o.w.v} di ${o.n}`, o.ic, 1800), 700); return; }
     setTimeout(() => { sfx.star(); g.pet.joy = 2; g.gain(OGGI[0]); g.ui.toast('Fatto: ' + o.t.toLowerCase(), 'cuore', 3400); g.emit('desiderio', k); const w = S.wish; if (fatti() === 3 && !w.fin) { w.fin = 1; S.streak = (S.streak || 0) + 1; S.n.giornate = (S.n.giornate || 0) + 1; save(true); setTimeout(() => regalo(g), 1800); } else save(); }, 900);
   });

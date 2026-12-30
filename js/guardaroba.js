@@ -11,7 +11,7 @@ import { sfx, seq } from './audio.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, ss = k => k * k * (3 - 2 * k), V = new T.Vector3();
 const REP = [['Baschi', 'stella', BASCHI], ['Cappotti', 'abito', CAPPOTTI], ['Lana', 'gomitolo', [...BERRETTI, ...LANA]], ['Spille', 'fiore', SPILLE], ['Zaini', 'zaino', ZAINI], ['Tarta', 'tarta', PERTARTA], ['Scie', 'onde', PROFUMI], ['Magie', 'stella', MAGICI]];
 const SIM = { 'cappotto:stelle': 'cappotto', 'testa:corona': 'corona', 'dorso:ali': 'ali', 'dorso:mantello': 'mantello' }, costa = a => a.p || VOCI[SIM[a.id]]?.p;
-const dove = a => { if (a.k === 'tricorno') return 'Capitan Baffetto'; if (SIM[a.id]) return 'Mago Sim'; if (DALCHIANTI(a)) return 'Al Chianti'; if (DASLURP(a)) return 'Slurp'; const k = MERCE.findIndex(L => L.some(x => x.id === a.id)); return k === 16 ? 'Canale d’Agordo' : k >= 0 ? SIGNS[k] : 'in bottega'; };
+const dove = a => { if (a.k === 'tricorno') return 'Capitan Baffetto'; if (SIM[a.id]) return 'il carretto di Cometa'; if (DALCHIANTI(a)) return 'Al Chianti'; if (DASLURP(a)) return 'Slurp'; const k = MERCE.findIndex(L => L.some(x => x.id === a.id)); return k === 16 ? 'Canale d’Agordo' : k >= 0 ? SIGNS[k] : 'in bottega'; };
 export function guardaroba(g, o = {}) {
   if (g.modal || g.busy || g.cine || g.act || g.ride) return; const P = g.p, In = g.inside, dir = o.dir ?? angolo(g, .5, 1.9); if (dir == null) { g.say('pet', 'Per provarsi i vestiti serve un po’ più di spazio.'); return; }
   let t = 0, giro = 0, vg = 0, spin = 0, quale = 0, chiuso = 0; const cam = g.cam, e0 = cam.position.clone(), l0 = g.tgt.clone(), E = new T.Vector3(), L = new T.Vector3(), s0 = sin(dir), c0 = cos(dir), por = () => cam.aspect < .85;

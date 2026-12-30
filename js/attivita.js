@@ -9,14 +9,13 @@ const n = k => () => S.n[k] || 0, lun = f => () => { const o = f(); return Array
 export const cose = () => V().m.length + som(V().box), quadri = () => Object.keys(S.visti).filter(k => k.startsWith('f:')).length, chiacchiere = () => Object.keys(S.n).filter(k => k.startsWith('ab:'));
 const L = [], A = (id, g, ic, uno, tanti, v, gradini, dif = 2, k = '') => L.push({ id, g, ic, uno, tanti, v, gradini, dif, k });
 const FINO = m => Array.from({ length: m }, (_, i) => i + 1);
-// ---------------------------------------------------------------- botteghe: per ogni banco gli ordini, le stelle del gioco e la storia del negoziante
+// ---------------------------------------------------------------- botteghe: per ogni banco le sfide vinte e le stelle del gioco
 export const BANCHI = [['forno', 'al forno', 'Il forno di mezzanotte', 'Zia Michetta'], ['crepe', 'alla crêperie', 'Crêpes al volo', 'Signor Giravolta'], ['formaggio', 'agli Alimentari', 'Al grammo', 'Monsieur Brie'], ['torta', 'al banco delle torte', 'La torta di Bea', 'Madame Ciliegina'], ['torre', 'al banco dei macaron', 'La torre di macaron', 'Monsieur Lampone'], ['dolci', 'al banco dei cioccolatini', 'La pentola dei dolci', 'Madame Gianduia'], ['cappuccino', 'al Caffè', 'Il cappuccino disegnato', 'Signor Schiumetta'], ['te', 'in sala da tè', 'Il tè delle cinque', 'Signora Teiera'], ['gelati', 'in gelateria', 'La gelateria', 'Signor Stracciatella'], ['fiori', 'dal Fioraio', 'Mazzi al volo', 'Mademoiselle Petunia'], ['parole', 'in Libreria', 'Parole nascoste', 'Madame Parentesi'], ['artiglio', 'ai Giocattoli', 'Pesca il peluche', 'Madame Bottoncino'], ['cappelli', 'al banco dei cappelli', 'La pila di cappelli', 'Madame Chapeau'], ['gemme', 'al banco delle gemme', 'La collana di Madame Perla', 'Madame Perla'], ['profumi', 'al banco dei profumi', 'Il profumo segreto', 'Mademoiselle Essenza'], ['piano', 'alla Musica', 'Il pianoforte', 'Signor Diesis']];
-for (const [id, dove, gioco, chi] of BANCHI) {
-  A('o:' + id, 'botteghe', 'borsa', `Consegna un ordine ${dove}`, `Consegna # ordini ${dove}`, () => (S.ord || {})[id] || 0, [1, 3, 6, 10, 15, 20, 28, 36], 3);
+for (const [id, , gioco, chi] of BANCHI) {
+  A('o:' + id, 'botteghe', 'borsa', `Vinci la sfida di ${chi}`, `Vinci # sfide di ${chi}`, () => (S.ord || {})[id] || 0, [1, 3, 6, 10, 15, 20, 28, 36], 3);
   A('s:' + id, 'botteghe', 'stella', `Una stella a «${gioco}»`, `# stelle a «${gioco}»`, () => (S.gst || {})[id] || 0, [1, 2, 3], 2);
-  A('p:' + id, 'botteghe', 'parla', `Ascolta la storia di ${chi}`, `La storia di ${chi}: puntata #`, () => (S.punt || {})[id] || 0, [1, 2, 3, 4, 5], 1);
 }
-A('ordini', 'botteghe', 'borsa', '', 'Consegna # ordini nelle botteghe', () => som(S.ord), [5, 10, 20, 35, 50, 75, 100, 150, 200, 300], 3);
+A('ordini', 'botteghe', 'borsa', '', 'Vinci # sfide nelle botteghe', () => som(S.ord), [5, 10, 20, 35, 50, 75, 100, 150, 200, 300], 3);
 A('banchi', 'botteghe', 'borsa', '', 'Lavora a # banchi diversi', lun(() => S.ord), [3, 6, 10, 16], 2);
 A('buone', 'botteghe', 'gnam', 'Compra una cosa buona', 'Compra # cose buone', n('buone'), [1, 5, 10, 20, 40, 70], 2);
 // ---------------------------------------------------------------- casa
@@ -41,8 +40,8 @@ for (const j of CIV) {
   const c = casa(j).nome; A('a:' + j, 'vicini', 'cuore', `Un cuore di amicizia con ${c}`, `# cuori di amicizia con ${c}`, () => (S.vic || {})[j] || 0, FINO(5), 2, 'v' + j);
   A('h:' + j, 'vicini', 'stella', `La stellina nascosta in casa di ${c}`, '', () => S.visti['cs' + j] ? 1 : 0, [1], 1, 'v' + j);
 }
-A('pacchi', 'vicini', 'pacco', 'Consegna un pacchetto', 'Consegna # pacchetti', n('pacchi'), [1, 3, 6, 10, 15, 20, 30, 40, 55, 70], 3, unVicino);
-A('voglie', 'vicini', 'gnam', 'Esaudisci una voglia', 'Esaudisci # voglie', n('regali'), [1, 3, 6, 10, 15, 20, 30, 40], 3, unVicino);
+A('sfide', 'vicini', 'stella', 'Finisci una sfida', 'Finisci # sfide in città', n('sfide'), [1, 5, 10, 20, 30, 45, 60, 80, 100, 130, 160, 200, 250, 300], 3);
+A('voglie', 'vicini', 'dono', 'Fai un regalo a un vicino', 'Fai # regali ai vicini', n('regali'), [1, 3, 6, 10, 15, 20, 30, 40], 3, unVicino);
 A('ritratti', 'vicini', 'pennello', 'Fatti fare un ritratto', 'Fatti fare # ritratti', n('ritratti'), [1, 5, 15], 2, 'v0');
 A('brani', 'vicini', 'nota', 'Suona un brano dal Maestro Crescendo', 'Suona # brani dal Maestro Crescendo', n('brani'), [1, 5, 15], 2, 'v4');
 A('fiorite', 'vicini', 'fiore', 'Fai sbocciare un fiore da Madame Glicine', 'Fai sbocciare # fiori da Madame Glicine', n('fiori'), [1, 5, 15], 2, 'v5');
@@ -123,7 +122,7 @@ A('guadagni', 'imprese', 'stella', '', 'Guadagna # stelline', () => S.tot || 0, 
 A('spese', 'imprese', 'borsa', '', 'Spendi # stelline', n('spese'), [50, 200, 500, 1000, 2000, 4000, 7000, 10000, 15000, 20000, 30000], 3);
 export const MILLE = L, PER = Object.fromEntries(L.map(a => [a.id, a]));
 // le missioni della storia sono stelle anche loro: quante ce ne sono in tutto lo dice storia.js
-export function conStoria(quante) { if (PER.storia) return; A('storia', 'imprese', 'libro', 'La prima missione della storia', 'Fai # missioni della storia', () => S.sto?.tot || 0, FINO(quante), 1); PER.storia = L.at(-1); }
+export function conStoria(quante) { if (PER.storia) return; A('storia', 'imprese', 'libro', 'La prima missione', 'Fai # missioni', () => S.sto?.tot || 0, [1, 3, 6, 10, 15, 20, 26, 33, 40, 50, 60, 75, 90, 110, 130, 160, 200, 250, 300, 400], 2); PER.storia = L.at(-1); }
 export const totale = () => L.reduce((a, o) => a + o.gradini.length, 0);
 export const libera = a => !a.k || (typeof a.k === 'function' ? a.k() : aperto(a.k));
 export const premioDi = (a, i) => ATTIVITA[a.gradini.length < 2 ? a.dif : Math.round(i / (a.gradini.length - 1) * a.dif)];

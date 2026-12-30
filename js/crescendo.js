@@ -67,7 +67,7 @@ export const pronta = id => (DOPO[id] || []).every(aperto);
 export const prezzo = id => VOCI[id]?.p ?? 0;
 export const quante = () => Object.keys(VOCI).filter(aperto).length;
 // quello che manca, dal meno caro al più caro
-// le magie non stanno nell'elenco: le vende Mago Sim, a casa sua
+// le magie non stanno nell'elenco: le vende la Professoressa Cometa, al suo carretto in piazza
 export const mancano = (k = 'tutto') => Object.values(VOCI).filter(o => (k === 'tutto' ? o.k !== 'magie' : o.k === k) && !aperto(o.id) && pronta(o.id)).sort((a, b) => a.p - b.p);
 export function segnaAperto(id) { A()[id] = Date.now(); if (S.meta === id) S.meta = ''; save(true); }
 // il traguardo: quello che ha scelto lei, se no la cosa meno cara della città

@@ -1,7 +1,6 @@
-// Il vicinato: chi abita dove, quanto siamo amici, che cosa desidera oggi e quali pacchetti ci sono da consegnare.
-import { S, save, today } from './save.js';
+// Il vicinato: chi abita dove, quanto siamo amici.
+import { S, save } from './save.js';
 import { P } from './map.js';
-import { SIGNS } from './house.js';
 // [chiave, sottotitolo, sei nomi]: una casa ogni ventuno ha lo stesso mestiere, mai lo stesso nome
 export const TEMI = [
   ['pittore', 'Attenzione: vernice fresca', ['Monsieur Pennello', 'Madame Acquerella', 'Signor Tempera', 'Signora Vermiglia', 'Monsieur Chiaroscuro', 'Mademoiselle Pastella']],
@@ -38,10 +37,3 @@ export const dove = d => { let b = 1e9, k = 'tower'; for (const q in DOVE) { con
 export const amico = j => (S.vic ||= {})[j] || 0;
 export function amicizia(j, n = 1) { const V = S.vic ||= {}, a = V[j] || 0; V[j] = Math.min(5, a + n); save(); return V[j] > a ? V[j] : 0; }
 export const cuoricini = j => '♥\uFE0E'.repeat(amico(j));
-// ---- la voglia del giorno: qualcosa che si compra nelle botteghe
-const VOGLIE = [['baguette', 'una baguette calda', 0], ['croissant', 'un croissant', 0], ['margherita', 'un mazzolino di margherite', 1], ['caffelatte', 'una cioccolata calda', 2], ['macaron', 'una torretta di macaron', 3], ['cioccolatino', 'dei cioccolatini', 5], ['formaggio', 'un po’ di formaggio', 6], ['crepe', 'una pila di crêpes', 8], ['cono', 'un gelato', 12], ['frolla', 'dei biscottini da tè', 14], ['tortina', 'una tortina con la ciliegina', 15], ['fragola', 'un cestino di fragole', 15]];
-const mischia = (a, b) => { let h = 2166136261; for (const c of a + ':' + b) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h ^ h >>> 13) >>> 0); };
-export function voglia(j) { const h = mischia(today(), j); if (h % 5 > 2) return null; const g = S.giorni || {}; if (g.d === today() && g['vog' + j]) return null; const [k, n, b] = VOGLIE[(h >>> 4) % VOGLIE.length]; return { k, n, b, dove: SIGNS[b] }; }
-// ---- i pacchetti: uno alla volta, da una casa all'altra
-export function nuovoPacco(j) { const a = CASE[j], V = CASE.filter(d => d.j !== j), L0 = V.filter(d => { const e = Math.hypot(d.x - a.x, d.z - a.z); return e > 22 && e < 95; }), L = L0.length > 2 ? L0 : V, d = L[mischia(today(), j * 31 + (S.n.pacchi || 0)) % L.length]; S.pacco = { da: j, a: d.j }; save(); return d; }
-export const DENTRO = ['un barattolo di risate, chiuso bene', 'una sciarpa per lampioni freddolosi', 'tre bottoni dispari', 'una nuvola in scatola', 'un biscotto a forma di biscotto', 'un sassolino che sembra una luna', 'delle lettere d’amore di una vite', 'un calzino in cerca del fratello', 'un cucchiaino che sa di festa', 'il rumore del mare, da scartare piano'];

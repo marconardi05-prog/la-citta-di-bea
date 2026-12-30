@@ -1,4 +1,4 @@
-// Le magie, i vestiti fatati e i kart speciali: li vende Mago Sim, a casa sua. Arrivano in un pacco, e poi si ritrovano nel menu.
+// Le magie, i vestiti fatati e i kart speciali: li vende la Professoressa Cometa, al suo carretto in piazza. Arrivano in un pacco, e poi si ritrovano nel menu.
 // Sulla schermata principale non c'è niente: sono una piccola aggiunta per chi va a trovarlo.
 import { sgombra } from './viaggio.js';
 import { S, save } from './save.js';
@@ -82,8 +82,8 @@ export function setup(g) {
   // ---------------------------------------------------------------- nel menu: le magie che ha già, da usare quando vuole
   g.haMagie = () => DONI.some(d => d.t === 'magia' && preso(d.id));
   g.bacchetta = () => { const B = el('div', 'lmag'), P = ui.panel('Le tue magie', B, { cls: 'lstelle lbac' }); for (const d of DONI.filter(d => d.t === 'magia' && preso(d.id))) { const su = !!M.on[d.k], fin = d.k === 'pioggia' && !M.pioggiaOggi() && !su, b = el('button', su ? 'su' : fin ? 'fin' : '', `<span>${icona(d)}</span><b></b>`, () => { P.off(); setTimeout(() => { sfx.star?.(); M.usa(d.k); }, 80); }); piccola(d, b.querySelector('span')); b.querySelector('b').textContent = su ? 'Basta: ' + d.n : fin ? 'Domani' : d.n; B.append(b); } };
-  // da Mago Sim: quelle che le mancano, dalla meno cara. La carta col prezzo si apre sopra l'elenco
-  g.magieSim = () => { const L = mancano('magie'); if (!L.length) return false; const B = el('div', 'apel'), gr = el('div', 'apgr'), P = ui.panel('Le magie di Mago Sim', B, { cls: 'apli', wide: 1 }), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'); borsa.querySelector('b').textContent = S.pts; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo'));
+  // dal carretto di Cometa: quelle che le mancano, dalla meno cara. La carta col prezzo si apre sopra l'elenco
+  g.magieCometa = () => { const L = mancano('magie'); if (!L.length) return false; const B = el('div', 'apel'), gr = el('div', 'apgr'), P = ui.panel('Le magie', B, { cls: 'apli', wide: 1 }), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'); borsa.querySelector('b').textContent = S.pts; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo'));
     for (const o of L) { const q = el('button', 'apvo' + (S.pts >= o.p ? ' sip' : ''), '', () => { sfx.pop(); g.carta(o, { verbo: 'Compra', compra: () => { P.off(); setTimeout(() => g.apriVoce(o.id), 120); } }); }), f = el('div', 'apfo mag'), t = el('b'), p = el('span', '', IC.stella + '<em></em>'); f.append(g.figuraMagia(o.id)); t.textContent = o.n; p.querySelector('em').textContent = o.p; q.append(f, t, p); gr.append(q); } B.append(gr); return true; };
 
   g.libera = () => !g.modal && !g.busy && !g.cine && !g.ride && !g.act && !g.shot && !g.gioco && !ui.tenda && !document.body.classList.contains('inizio') && !!(g.ground || g.inside);

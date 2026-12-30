@@ -13,8 +13,8 @@ export const dormito = n => { if (n < .4) S.ora = LUCE + TRAMONTO * .78; else al
 export function setup(g) {
   let t = 0; g.ups.push(dt => {
     if (g.act || g.gioco) return; const q = S.sto, s = (S.ora || 0) + dt;
-    // nel primo capitolo il sole aspetta: tramonta quando è ora di andare a dormire
-    S.ora = q?.c > 0 ? s % CICLO : q?.m > 5 ? Math.max(s, LUCE) % CICLO : Math.min(s, LUCE - 1);
+    // finché c'è la guida il sole aspetta: tramonta quando è ora di andare a dormire
+    S.ora = q?.g > 5 ? s % CICLO : q?.g === 5 ? Math.max(s, LUCE) % CICLO : Math.min(s, LUCE - 1);
     if ((t -= dt) > 0) return; lato(); const d = g.night() - g.st.n; if (Math.abs(d) < .002 || g.magie?.sera?.() || g.cine) { t = .5; return; }
     t = Math.abs(d) > .012 ? .05 : .25; g.st.night(g.st.n + clamp(d, -.006, .006));
   });
