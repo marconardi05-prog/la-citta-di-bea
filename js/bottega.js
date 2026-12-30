@@ -2,7 +2,7 @@
 // I mobili finiscono negli scatoloni di casa; se le stelline non bastano, quella cosa può diventare la sua voglia.
 import { MERCE, mio, figurina, indossa, addosso, leggi, Giostrina } from './compra.js';
 import { CAT, CATEG, varianti, mischia } from './catalogo.js';
-import { STOF, LEGNI } from './mobili.js';
+import { pallini } from './tinte.js';
 import { figura, suTela, modello, occhiata } from './arreda.js';
 import { villa, nelBox, possiede } from './mobilia.js';
 import { diChi, SIGNS } from './house.js';
@@ -77,8 +77,8 @@ export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
   const voglio = k => el('button', 'bt apbt lieve', 'Voglio questo!', () => { S.meta = k; save(); sfx.ok(); fatto?.(); C.off(() => { g.aggVoglia?.(1); const m = prezzoDi(a) - S.pts; ui.toast(m > 0 ? `Ti mancano ${m} stelline` : 'Segnato! Lo trovi in alto', 'stella', 2600); }); });
   // i colori: le stoffe, o le versioni che ha
   function colori() {
-    const n = varianti(a), L = n ? Array.from({ length: n }, (_, i) => i) : a.t.includes('s') ? STOF.map((_, i) => i) : LEGNI.map((_, i) => i); if (n === 1 || L.length < 2) return; const D = el('div', 'vzco'), cv = n ? i => i : a.t.includes('s') ? i => mischia(i, v % 5) : i => mischia(v % 8, i), su = n ? i => v % n === i : a.t.includes('s') ? i => v % 8 === i : i => v % 5 === i;
-    for (const i of L) { const b = el('button', su(i) ? 'on' : '', '', () => { if (su(i)) return; v = cv(i); if (S.meta?.startsWith(`art:${id}:`)) S.meta = `art:${id}:${v}`; sfx.tick(); C.gira(id, v); for (const q of D.children) q.classList.toggle('on', q === b); }); if (n) b.append(suTela(figura(g, id, i, 90), 40)); else b.style.background = a.t.includes('s') ? STOF[i] : LEGNI[i]; b.setAttribute('aria-label', 'Colore ' + (i + 1)); D.append(b); } C.t.append(D);
+    const n = varianti(a), L = n ? Array.from({ length: n }, (_, i) => ({ i, on: v % n === i, v: i })) : pallini(id, v)[0] || []; if (L.length < 2) return; const D = el('div', 'vzco');
+    for (const q of L) { const b = el('button', q.on ? 'on' : '', '', () => { if (b.classList.contains('on')) return; v = q.v; if (S.meta?.startsWith(`art:${id}:`)) S.meta = `art:${id}:${v}`; sfx.tick(); C.gira(id, v); for (const o of D.children) o.classList.toggle('on', o === b); }); if (n) b.append(suTela(figura(g, id, q.i, 90), 40)); else b.style.background = q.c; b.setAttribute('aria-label', 'Colore ' + (q.i + 1)); D.append(b); } C.t.append(D);
   }
   function compra(p) {
     if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); preso?.(); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();

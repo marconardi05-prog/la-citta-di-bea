@@ -7,8 +7,8 @@ import { CASA, VERNICI, inCasa, inMondo } from './villa.js';
 import { SCALA, stanze, stanzaIn, scatola } from './pianta.js';
 import { PIANO, ALTO } from './interno.js';
 import { CARTE, PAVI, TENDE, NASCE, parete, pavimento } from './carte.js';
-import { CAT, mischia, varianti } from './catalogo.js';
-import { STOF, LEGNI } from './mobili.js';
+import { CAT, varianti } from './catalogo.js';
+import { pallini } from './tinte.js';
 import { forma, nelBox, scatoloni, villa, strato, pareti } from './mobilia.js';
 import { XG, ZG, dentroG } from './giardino.js';
 import { ritratto } from './compra.js';
@@ -153,12 +153,12 @@ export class Arreda {
   // i pulsanti del pezzo scelto
   attrezzi() {
     const A = this.ui?.querySelector('.ar-att'), o = this.sel, f = this.provata; if (!A) return; A.classList.toggle('on', !!o || !!f); if (f) { A.innerHTML = ''; delete A.dataset.k; const n = el('b', 'ar-chi'); n.textContent = f.n; A.append(n, el('button', 'ar-b si' + (S.pts < f.s ? ' poco' : ''), IC.stella + `<span>Compra ${f.s}</span>`, () => this.comprala()), el('button', 'ar-b', IC.chiudi + '<span>No, grazie</span>', () => this.prova())); return; } if (!o) { A.innerHTML = ''; delete A.dataset.k; return; } if (A.dataset.k === o.id + this.passi.length && A.firstChild) return; A.dataset.k = o.id + this.passi.length; A.innerHTML = ''; const B = (ic, l, fn, c = '') => { const b = el('button', 'ar-b ' + c, ic + '<span>' + l + '</span>', fn); A.append(b); return b; }; const n = el('b', 'ar-chi'); n.textContent = o.a.n; A.append(n);
-    if (!o.a.muro) B(IC.gira, 'Gira', () => this.gira()); if (varianti(o.a) !== 1) B(IC.tinta, 'Colore', () => this.tinte()); B(IC.scatola, 'Metti via', () => this.incassa());
+    if (!o.a.muro) B(IC.gira, 'Gira', () => this.gira()); if (varianti(o.a) > 1 || !varianti(o.a) && pallini(o.id, o.v).length) B(IC.tinta, 'Colore', () => this.tinte()); B(IC.scatola, 'Metti via', () => this.incassa());
   }
   chiudiTinte() { this.ui?.querySelector('.ar-tinte')?.remove(); }
   tinte(resta) {
     const c = this.ui.querySelector('.ar-tinte'); if (c && !resta) return c.remove(); c?.remove(); const o = this.sel; if (!o) return; const a = o.a, n = varianti(a), D = el('div', 'ar-tinte'), riga = (L, su, fa) => { const r = el('div', 'ar-riga'); L.forEach((q, i) => { const b = el('button', 'ar-col' + (su(i) ? ' on' : ''), '', () => fa(i)); if (typeof q === 'string') b.style.background = q; else b.append(q); b.setAttribute('aria-label', 'Colore ' + (i + 1)); r.append(b); }); D.append(r); };
-    if (!n) { if (a.t.includes('s')) riga(STOF, i => o.v % 8 === i, i => this.colora(mischia(i, o.v % 5))); if (a.t.includes('l')) riga(LEGNI, i => o.v % 5 === i, i => this.colora(mischia(o.v % 8, i))); } else riga(Array.from({ length: n }, (_, i) => suTela(figura(this.g, o.id, i, 90), 46)), i => o.v % n === i, i => this.colora(i)); this.ui.querySelector('.ar-mano').prepend(D);
+    if (!n) for (const L of pallini(o.id, o.v)) riga(L.map(q => q.c), i => L[i].on, i => this.colora(L[i].v)); else riga(Array.from({ length: n }, (_, i) => suTela(figura(this.g, o.id, i, 90), 46)), i => o.v % n === i, i => this.colora(i)); this.ui.querySelector('.ar-mano').prepend(D);
   }
   // la striscia in basso
   lista() {
