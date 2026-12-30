@@ -28,7 +28,7 @@ const trova = (L, f) => L.find(o => { const l = di(o); return l && f(l) && su(o)
 const via = (g, p, o) => { if (p && o) p.via = hy(o.x - g.p.x, o.z - g.p.z) > (o.r || 1.2) + .2; return p; };
 const punto = (g, o, h = 1.55) => o ? via(g, [o.vx ?? o.x, (o.y || 0) + h, o.vz ?? o.z], o) : null, lui = (g, r) => r.capo ? via(g, [r.capo.x, (r.capo.y || 0) + 2.15, r.capo.z], r.capo.t) : null;
 // la porta per uscire da dove si è
-const uscita = g => { const L = g.inside?.things || [], o = L.find(o => o.icon === 'porta' && /^(Esci|Torna)/.test(di(o) || '')) || L.find(o => /^(Esci|Torna)/.test(di(o) || '')); return punto(g, o, 1.7); };
+const uscita = g => { const L = g.inside?.things || [], o = L.find(o => o.icon === 'porta' && /^(Esci|Torna)/.test(di(o) || '')) || L.find(o => /^(Esci|Torna)/.test(di(o) || '')); return punto(g, o, g.inside?.id === 'casa' ? 1.7 : .42); }; // nelle stanze l'uscita è lo zerbino davanti: la freccia ci sta bassa, se no sembra in mezzo al pavimento
 // un tasto detto fra virgolette nella riga: la freccia va lì, se c'è
 const daVirgolette = (g, t, c) => { const m = /«(.+?)»/.exec(t || ''); if (!m) return null; const w = m[1], L = g.inside ? g.inside.things : g.things.filter(o => hy(o.x - (c || g.p).x, o.z - (c || g.p).z) < 16); let b = null, d = 1e9; for (const o of L) { const l = di(o); if (!l || l !== w && !(l.startsWith(w + ' ') && /^ (·|\d)/.test(l.slice(w.length))) || !su(o)) continue; const q = hy(o.x - g.p.x, o.z - g.p.z); if (q < d) { d = q; b = o; } } return punto(g, b); };
 // davanti alla porta giusta si dice il tasto per entrare
