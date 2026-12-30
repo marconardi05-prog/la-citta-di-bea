@@ -5,7 +5,7 @@ import { modello, elica, coperchio, MOZZO, POSTO, CERNIERA } from './idrovolante
 import { aperto } from './crescendo.js';
 import { moloCasa, CASAMOLO } from './molocasa.js';
 import { MARE, onda, ISOLA } from './acquamare.js';
-import { isoletta } from './lontano.js';
+import { isoletta, cittaPronta } from './lontano.js';
 import { Solco } from './solco.js';
 import * as Q from './spiaggia.js';
 import { scritta } from './isola.js';
@@ -45,28 +45,6 @@ export class Aereo {
 }
 // la nuvola che copre lo schermo nel cambio di posto
 export const nuvola = (() => { let o = null; return v => { o ||= document.querySelector('.nube') || document.body.appendChild(el('div', 'nube')); o.style.transition = 'none'; o.style.opacity = v; }; })();
-// un tratto di volo. P: i punti; o: { vmax, su: decolla da fermo, giu: ammara e si ferma, sale: [da dove, direzione], onde, cam: [[u, angolo, distanza, altezza]…], dice: [[u, frase]…], nube0, nube1 }
-export function vola(g, A, P, o) {
-  return new Promise(fine => {
-    const C = new T.CatmullRomCurve3(P.map(p => new T.Vector3(...p)), false, 'centripetal'), L = C.getLength(), vm = o.vmax || 26, ac = o.su ? 5.2 : 0, fr = o.giu ? 4.6 : 0, pre = o.sale ? 1.25 : 0, durata = L / vm + ac / 2 + fr / 2, s = t => { t = clamp(t, 0, durata); let d = 0; const S1 = x => { const k = clamp(x); return k * k * k - k * k * k * k / 2; }; /* l'integrale di ss */ d += t < ac ? ac * S1(t / ac) : ac / 2 + min(t, durata - fr) - ac; if (t > durata - fr) d += fr / 2 - fr * S1((durata - t) / fr); return min(1, d * vm / L); };
-    let t = 0, detto = 0, rol = 0, hd0 = null, chiusa = 0, su = 0, giu = o.piano ? 1 : 0; const da = o.sale ? o.sale[0].clone() : null, h0 = o.sale ? o.sale[1] : 0, su2 = rumore(), onde = o.onde || (() => 0), K = o.cam, por = () => g.cam.aspect < .85 ? 1.35 : 1, occ = new T.Vector3(), gua = new T.Vector3(); let nuovo = 1; g.modal++; mood.zitto = 0;
-    if (o.dolce) A.giri = A.vuole = 1; const fini = () => { if (chiusa) return; chiusa = 1; g.ui.bars(false); g.cine = null; g.shot = null; delete g.petMove; g.modal--; su2.zitto(); if (o.nube1) A.scia.spegni(); fine(); };
-    g.petMove = () => { }; if (!o.sale && !o.fermo) A.giri = A.vuole = 1;
-    const posa = dt => {
-      const tv = max(0, t - pre), u = s(tv), u2 = min(1, u + .004); C.getPointAt(u, V); C.getTangentAt(clamp(u, .001, .999), N); C.getTangentAt(clamp(u + 6 / L, .001, .999), N2); const lv = onde(V.x, V.z), acqua = V.y < lv + .10, hd = Math.atan2(N.x, N.z), cur = dAng(hd, Math.atan2(N2.x, N2.z)), v = (s(tv + .05) - s(max(0, tv - .05))) * L / .1; hd0 ??= hd; rol += (clamp(-cur * 2.4, -.62, .62) * (acqua ? .15 : 1) - rol) * min(1, dt * 2.2);
-      if (acqua) { A.galleggia(V.x, V.z, hd, onde, g.t); A.o.position.y += .10 * ss(5, 16, v); A.o.rotation.x -= .055 * ss(1, 8, v) * (o.giu && tv > durata / 2 ? .4 : 1); A.o.rotation.z += rol; } else { A.o.position.set(V.x, V.y + .10 * sin(g.t * 1.1) * ss(2, 8, V.y - lv), V.z); A.o.rotation.set(-Math.asin(clamp(N.y, -1, 1)) * .85 - .03, hd, rol + .018 * sin(g.t * .9), 'YXZ'); } A.o.updateMatrixWorld(true);
-      A.vuole = o.giu && tv > durata - fr * .5 ? lerp(.25, .5, clamp((durata - tv) / fr * 2)) : t > .5 || !o.sale ? 1 : 0; if (o.giu && tv > durata - .2) A.vuole = 0; A.gira(dt); su2.va(A.giri, ss(4, 26, v) * (acqua ? .4 : 1));
-      A.scia.va(dt, { x: V.x, z: V.z, ry: hd, h: acqua ? 0 : Math.max(0, V.y - lv), v, giri: A.giri, aria: !acqua, onde });
-      if (acqua && v > 3) { const n = Math.random() < dt * 60 ? 2 : 1; for (let i = 0; i < n; i++) for (const q of [-1, 1]) g.fx.add(V.x + cos(hd) * q * (.45 + Math.random() * .3) - sin(hd) * Math.random() * 1.2, lv + .1, V.z - sin(hd) * q * (.45 + Math.random() * .3) - cos(hd) * Math.random() * 1.2, cos(hd) * q * (1.2 + Math.random() * 2) + sin(hd) * v * .3, 1.2 + v * .14 * Math.random(), -sin(hd) * q * (1.2 + Math.random() * 2) + cos(hd) * v * .3, Math.random() < .6 ? '#ffffff' : '#c9f4ff', .20 + Math.random() * .16, .6, 7); }
-      if (o.su && !acqua && !su && v > 6) { su = 1; sfx.whoosh(); } if (o.giu && acqua && !giu && v > 3) { giu = 1; sfx.splash(); A.scia.tocca(V.x, lv, V.z, 1); }
-      A.monta(dt, da ? clamp(t / .95) : 1, da || V, h0, ss(5, 20, v), clamp(cur * 3, -2, 2)); if (o.dice && detto < o.dice.length && u > o.dice[detto][0]) g.say('pet', o.dice[detto++][1], 3200); return [u, hd, v];
-    };
-    g.cine = dt => { t += dt; const [u, hd] = posa(dt); let i = 1; while (i < K.length - 1 && K[i][0] < u) i++; const a = K[i - 1], b = K[i], k = ss(a[0], b[0], u), an = hd + PI + lerp(a[1], b[1], k), di = lerp(a[2], b[2], k) * por(), al = lerp(a[3], b[3], k), p = A.o.position; occ.set(p.x + sin(an) * di, max(p.y + al, onde(p.x, p.z) + .8), p.z + cos(an) * di); gua.set(p.x + sin(hd) * .6, p.y + 1.0, p.z + cos(hd) * .6);
-      if (o.nube1) { const r = durata + pre - t; nuvola(clamp(1 - r / .9)); } if (o.nube0) nuvola(clamp(1 - (t - .05) / 1.0)); if (t > durata + pre + (o.giu ? .35 : 0)) fini(); };
-    g.shot = dt => { const c = g.cam; if (nuovo) { nuovo = 0; if (!o.sale && !o.dolce) { c.position.copy(occ); g._mira = gua.clone(); } else g._mira = o.dolce ? gua.clone() : g.tgt.clone(); } const k = 1 - Math.exp(-dt * (t < 2 && (o.sale || o.dolce) ? lerp(2.6, 6, o.dolce ? t / 2 : 0) : 6)); c.position.lerp(occ, k); g._mira.lerp(gua, 1 - Math.exp(-dt * 9)); c.lookAt(g._mira); g.hero.root.visible = true; };
-    g.ui.bars(true, () => { t = max(t, durata + pre - .02); if (o.nube1) nuvola(1); }); g.cine(0); g.update(.001);
-  });
-}
 // scende sul molo: un saltello, e si riparte a camminare
 export function scendi(g, A, a, ry) { return new Promise(fine => { const da = g.p.clone(), h0 = g.head, pa = g.pp.clone(); let t = 0; g.modal++; g.petMove = () => { }; const u0 = g._mira?.clone(); g.cine = dt => { t += dt; const k = clamp(t / .75), e = ss(0, 1, k); A.gira(dt); g.p.set(lerp(da.x, a.x, e), lerp(da.y, a.y, e) + sin(k * PI) * .8, lerp(da.z, a.z, e)); g.head = h0 + dAng(h0, ry) * e; g.hero.siede = clamp(1 - k * 2.4); const R = g.hero.root; R.position.copy(g.p); R.rotation.set(0, g.head, 0); g.hero.update(dt, 0, k < 1 ? .5 : 0, 0); g.v.set(0, 0, 0); const q = g.pet.root; g.pp.lerp(V.set(a.x + cos(ry) * .6, a.y + .55, a.z - sin(ry) * .6), min(1, dt * 5)); q.position.copy(g.pp); q.rotation.set(0, g.head, 0, 'XYZ'); g.pet.update(dt, 0, 1); if (k >= 1) { A.libera(); g.cine = null; delete g.petMove; g.modal--; g.ground = true; g.yaw = ry + PI; g.pitch = .26; g.tgt.set(g.p.x, g.p.y + 1, g.p.z); fine(); } }; }); }
 
@@ -132,17 +110,14 @@ export function setup(g) {
     const b = B = r.molo;
     b.ry = r.meta; gira(b); attracco(qui = b); ponte(b); await sosta(g, A, [b.ax, b.az, b.ry], onde, b.giu + PI); await scarica(g, A, lato(b), b.y, b.qui, b.giu); via = 0;
   }
-  async function laggiu(b, k) { nuvola(1); const Mal = await (g._maldive ||= import('./maldive.js')); A.libera(); S.n.voli = (S.n.voli || 0) + 1; g.emit('volo'); g._atterra = k; await g.entra('maldive', () => Mal.maldive(g), { ...b.qui, head: b.giu, yaw: b.giu + PI }); if (!g.inside) { g.cine = null; nuvola(0); via = 0; } }
-  async function parti(b = B, film) {
+  async function laggiu(b, k) { nuvola(1); const Mal = await (g._maldive ||= import('./maldive.js')), F = await Promise.race([cittaPronta(), new Promise(f => setTimeout(f, 3500))]); F?.forEach(q => g.st.r.initTexture(q)); /* la città lontana è già pronta quando le nuvole si aprono */ A.libera(); S.n.voli = (S.n.voli || 0) + 1; g.emit('volo'); g._atterra = k; await g.entra('maldive', () => Mal.maldive(g), { ...b.qui, head: b.giu, yaw: b.giu + PI }); if (!g.inside) { g.cine = null; nuvola(0); via = 0; } }
+  async function parti(b = B) {
     if (via || g.busy) return; via = 1; B = b; g.nuota = null; const prima = !S.seen.volo; S.seen.volo = 1; save(); A.galleggia(b.ax, b.az, b.ry, onde, g.t); A.o.updateMatrixWorld(true); await carica(g, A, lato(b), b.y); setTimeout(() => ponte(null), 420); qui = null;
-    if (!film) { attracco(null); g._maldive ||= import('./maldive.js'); const r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), sale: [g.p, g.head], freccia: ISO, spiega: 1 }); if (r.molo) return ammara(r); nuvola(1); }
-    else { /* chi parte dalla mappa: lo stesso decollo, visto da fuori */ const f = [sin(b.ry), cos(b.ry)], o = b.out, s = -cos(b.ry) * o[0] + sin(b.ry) * o[1] > 0 ? 1 : -1; attracco(null); await vola(g, A, [[0, 0, 0], [16, 1, 0], [32, 5, 0], [50, 16, 5.7], [66, 38, 16], [71, 95, 28], [71, 160, 35]].map(([m, n, h]) => [b.ax + f[0] * m + o[0] * n, MARE + h, b.az + f[1] * m + o[1] * n]), { vmax: 27, su: 1, sale: [g.p, g.head], onde, nube1: 1, cam: [[0, 1.25, 7.5, 2.4], [.22, .8, 9, 2.4], [.6, .5, 10, 3.2], [1, .2, 11, 3.4]].map(([u, a, d, h]) => [u, a * s, d, h]), dice: prima ? [[.40, 'Guarda, la città è tutta un’isola!']] : null }); }
+    attracco(null); g._maldive ||= import('./maldive.js'); cittaPronta(); const r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), sale: [g.p, g.head], freccia: ISO, spiega: 1 }); if (r.molo) return ammara(r); nuvola(1);
     await laggiu(b, prima ? 2 : 1);
   }
   // il ritorno: chi è già sull'aereo, sopra le nuvole, arriva in città o sotto casa
   g.tornaDalMare = async () => { B = BASI.casa; via = 1; qui = null; nuvola(1); await g.esci(); attracco(null); for (const b of moli) b.pas.subito(0); const x = ISOLA.x - 18, z = ISOLA.z - 90, r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), posa: [x, 44, z, Math.atan2(-20 - x, 0 - z)], moli: [BASI.casa, BASI.citta], freccia: { p: [BASI.casa.ax, 5, BASI.casa.az], nome: 'Casa' } }); if (r.molo) return ammara(r); /* ha cambiato idea ed è tornata verso l'isola */ await laggiu(BASI.casa, 1); };
   for (const b of Object.values(BASI)) g.thing({ x: b.qui.x, z: b.qui.z, y: b.qui.y, vx: b.ax, vz: b.az, r: 2.1, pr: 1, icon: 'aereo', label: 'Guida l’idrovolante', serra: 'maldive', when: () => !via && B === b, fn: () => parti(b) });
-  g.volaMaldive = () => parti();
   // da qualunque posto, anche da dentro casa: al molo più vicino, e si parte
-  g.portaA = k => { if (k !== 'maldive') return; const b = g.inside === g.mobilia?.casa || dist(BASI.casa) < dist(BASI.citta) ? BASI.casa : BASI.citta; g.viaggia({ ...b.qui, ry: b.giu + PI, poi: () => { if (aperto('maldive')) { B = b; parti(b, 1); } } }); };
 }

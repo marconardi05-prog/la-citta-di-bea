@@ -9,7 +9,7 @@ import { scritta } from './isola.js';
 import { S, save, today } from './save.js';
 import { sfx, note, seq, mood } from './audio.js';
 import { IC } from './ui.js';
-import { alt, norma, dentro, sabbia, mare, cielo, oraDelMare, CIELO, COLLE } from './mare.js';
+import { alt, norma, dentro, sabbia, mare, cielo, oraDelMare, CIELO as MARINO, COLLE } from './mare.js';
 import * as Q from './spiaggia.js';
 import { scrivi } from './sorprese.js';
 import { metti } from './merce.js';
@@ -18,7 +18,7 @@ import { laguna } from './laguna.js';
 import { Aereo, sosta, carica, scarica, nuvola, rumore } from './idrovolo.js';
 import { zattera, Passerella, ALLARGO, fianco } from './parcheggio.js';
 import { pilota } from './pilota.js';
-import { cittaLontana } from './lontano.js';
+import { cittaDalMare } from './lontano.js';
 const PI = Math.PI, TAU = PI * 2, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, W0 = '#fffaf2', GOLD = '#ffc83d';
 export const Z0 = 11.9, Z1 = 19.0, PY = .62; const FONDO = -9; // il pontile; il fondo vero lo tocca chi sa nuotare
 const ZAT = { x0: -10.6, x1: -1.02, z0: 17.12, z1: 19.12, y: .33 }, AEREO = [-8.6, ZAT.z1 + ALLARGO, -PI / 2]; // la zattera va a sinistra del pontile e l'aereo le sta davanti, di traverso: dalla punta si pesca con la vista libera
@@ -107,7 +107,7 @@ export function maldive(g) {
   upd.push((dt, t) => { if (pas.k !== pas.giu) pas.va(dt); if (via) return; A.galleggia(...AEREO, (x, z) => .035 * Math.sin(t * 1.2 + x * .5) + .02 * Math.sin(t * .8 + z * .7), t); A.vuole = 0; A.gira(dt); A.ferma(dt, ...AEREO, piatto); });
   const molo = () => ({ x: AEREO[0] + 1.1, y: ZAT.y, z: ZAT.z1 - .85 });
   // si riparte come si è arrivate: vola libera, e la città è laggiù con la sua Torre
-  const CITTA = { x: 405, z: 430 }; { const o = mk(cittaLontana, root, 'both', 0); o.position.set(CITTA.x, 1.25, CITTA.z); o.rotation.y = Math.atan2(-CITTA.x, -CITTA.z); /* da qui se ne vede il lato sud, come dal mare */ }
+  const CITTA = { x: 405, z: 430 }; const LAGGIU = cittaDalMare(root, CITTA, MARINO); upd.push(dt => LAGGIU.vivi(dt));
   const VOLO = () => ({ cielo: CIELO, onde: piatto, isola: { ...CITTA, r: 362 }, moli: [QUI], suono: rumore, nube: nuvola, padre: root });
   const vai = async () => { if (via || g.busy) return; via = 1; A.o.updateMatrixWorld(true); await carica(g, A, lato(), ZAT.y); setTimeout(() => { pas.giu = 0; }, 420); attracco(0); parte(await pilota(g, A, { ...VOLO(), sale: [g.p, g.head], freccia: { p: [CITTA.x, 34, CITTA.z], nome: 'La città' } })); };
   const parte = async r => { if (r.molo) return ammara(r); nuvola(1); A.libera(); await g.tornaDalMare(); via = 0; };
@@ -119,5 +119,5 @@ export function maldive(g) {
   R.prima = () => { ora(); g.frena = 1; if (g._atterra) nuvola(1); }; R.via = () => { g.frena = 1; R.dond = R.gall = 0; };
   R.dopo = () => { const k = g._atterra; g._atterra = 0; if (k) atterra(k); };
   let on = 2; R.update = (dt, t, cam) => { if (Math.abs(U.uNight.value - R.n0) > .02) ora(); for (const f of [...upd]) f(dt, t, cam); on -= dt; if (on < 0) { on = 4.2 + Math.random() * 1.6; sfx.onda?.(clamp(1.2 - Math.abs(dentro(g.p.x, g.p.z)) * 1.1, .25, 1)); if (Math.random() < .28) sfx.gabbiano?.(); } };
-  R.butta = () => { root.traverse(o => { if (!o.geometry?.userData?.tieni) o.geometry?.dispose?.(); }); }; return R;
+  R.butta = () => { LAGGIU.butta(); root.traverse(o => { if (!o.geometry?.userData?.tieni) o.geometry?.dispose?.(); }); }; return R;
 }
