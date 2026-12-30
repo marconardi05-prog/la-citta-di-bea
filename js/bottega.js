@@ -19,8 +19,7 @@ import { SIPROVA, tastierina, assaggio, pagina } from './prova.js';
 import { inciso } from './dischi.js';
 const $ = q => document.querySelector(q), semi = s => [...s].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0;
 // ---------------------------------------------------------------- la merce
-const ATTESA = { flipper: 1 }; // in vendita quando si potranno suonare davvero
-const PER = {}, mobili = k => PER[k] ||= Object.values(CAT).filter(a => a.k === k && a.p > 0 && !ATTESA[a.az]).sort((a, b) => a.p - b.p);
+const PER = {}, mobili = k => PER[k] ||= Object.values(CAT).filter(a => a.k === k && a.p > 0).sort((a, b) => a.p - b.p);
 const DOVE = { disco: 'Lo ascolti a casa, con un giradischi', spartito: 'Lo trovi tra le canzoni dei tuoi strumenti' };
 const CAPI = /^(zaino|basco|cappotto|spilla|pom|lana|tarta|scia)$/, ci = a => (a.liv || 1) <= villa().lv;
 // ogni giorno, in ogni banco, una cosa costa un quarto di meno
