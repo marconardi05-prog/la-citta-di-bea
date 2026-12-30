@@ -1,5 +1,6 @@
 // Le mille cose di Bea: ogni gradino raggiunto vale stelline. Si contano da sole, da quello che fa: qui non c'è niente da premere.
 // Una riga: [id, gruppo, icona, testo per uno, testo per tanti (# è il numero), quanto si è fatto, gradini, difficoltà del gradino più alto, lucchetto che deve essere aperto]
+import { con } from './nomi.js';
 import { S } from './save.js';
 import { VOCI, aperto, ATTIVITA } from './crescendo.js';
 export const unVicino = () => Object.keys(VOCI).some(k => VOCI[k].k === 'vicini' && aperto(k));
@@ -12,7 +13,7 @@ const FINO = m => Array.from({ length: m }, (_, i) => i + 1);
 // ---------------------------------------------------------------- botteghe: per ogni banco le sfide vinte e le stelle del gioco
 export const BANCHI = [['forno', 'al forno', 'Il forno di mezzanotte', 'Zia Michetta'], ['crepe', 'alla crêperie', 'Crêpes al volo', 'Signor Giravolta'], ['formaggio', 'agli Alimentari', 'Al grammo', 'Monsieur Brie'], ['torta', 'al banco delle torte', 'La torta di Bea', 'Madame Ciliegina'], ['torre', 'al banco dei macaron', 'La torre di macaron', 'Monsieur Lampone'], ['dolci', 'al banco dei cioccolatini', 'La pentola dei dolci', 'Madame Gianduia'], ['cappuccino', 'al Caffè', 'Il cappuccino disegnato', 'Signor Schiumetta'], ['te', 'in sala da tè', 'Il tè delle cinque', 'Signora Teiera'], ['gelati', 'in gelateria', 'La gelateria', 'Signor Stracciatella'], ['fiori', 'dal Fioraio', 'Mazzi al volo', 'Mademoiselle Petunia'], ['parole', 'in Libreria', 'Parole nascoste', 'Madame Parentesi'], ['artiglio', 'ai Giocattoli', 'Pesca il peluche', 'Madame Bottoncino'], ['cappelli', 'al banco dei cappelli', 'La pila di cappelli', 'Madame Chapeau'], ['gemme', 'al banco delle gemme', 'La collana di Madame Perla', 'Madame Perla'], ['profumi', 'al banco dei profumi', 'Il profumo segreto', 'Mademoiselle Essenza'], ['piano', 'alla Musica', 'Il pianoforte', 'Signor Diesis']];
 for (const [id, , gioco, chi] of BANCHI) {
-  A('o:' + id, 'botteghe', 'borsa', `Vinci la sfida di ${chi}`, `Vinci # sfide di ${chi}`, () => (S.ord || {})[id] || 0, [1, 3, 6, 10, 15, 20, 28, 36], 3);
+  A('o:' + id, 'botteghe', 'borsa', `Vinci la sfida ${con('di', chi)}`, `Vinci # sfide ${con('di', chi)}`, () => (S.ord || {})[id] || 0, [1, 3, 6, 10, 15, 20, 28, 36], 3);
   A('s:' + id, 'botteghe', 'stella', `Una stella a «${gioco}»`, `# stelle a «${gioco}»`, () => (S.gst || {})[id] || 0, [1, 2, 3], 2);
 }
 A('ordini', 'botteghe', 'borsa', '', 'Vinci # sfide nelle botteghe', () => som(S.ord), [5, 10, 20, 35, 50, 75, 100, 150, 200, 300], 3);
@@ -46,7 +47,7 @@ A('ritratti', 'vicini', 'pennello', 'Fatti fare un ritratto', 'Fatti fare # ritr
 A('brani', 'vicini', 'nota', 'Suona un brano dal Maestro Crescendo', 'Suona # brani dal Maestro Crescendo', n('brani'), [1, 5, 15], 2, 'v4');
 A('fiorite', 'vicini', 'fiore', 'Fai sbocciare un fiore da Madame Glicine', 'Fai sbocciare # fiori da Madame Glicine', n('fiori'), [1, 5, 15], 2, 'v5');
 A('razzo', 'vicini', 'stella', 'Parti con il razzo di cartone', 'Parti # volte con il razzo di cartone', n('razzo'), [1, 5, 15], 2, 'v6');
-A('pancake', 'vicini', 'gnam', '', 'Una pila di # pancake da Chef Padella', () => S.best.pancake || 0, [5, 10, 15], 2, 'v7');
+A('pancake', 'vicini', 'gnam', '', 'Una pila di # pancake dallo Chef Padella', () => S.best.pancake || 0, [5, 10, 15], 2, 'v7');
 A('molla', 'vicini', 'salto', 'Prova la molla di Pippo Biglia', 'Rimbalza # volte da Pippo Biglia', n('molla'), [1, 10], 1, 'v8');
 A('sfilate', 'vicini', 'abito', 'Sfila da Madame Asola', 'Sfila # volte da Madame Asola', n('sfilate'), [1, 5, 15], 2, 'v10');
 A('alberi', 'vicini', 'stella', 'Addobba l’albero di Nonno Vischio', 'Addobba # volte l’albero di Nonno Vischio', n('alberi'), [1, 3], 1, 'v12');

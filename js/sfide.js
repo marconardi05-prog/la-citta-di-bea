@@ -1,4 +1,5 @@
 // Le sfide: chi abita e chi lavora in città chiede una mano a Bea. Due parole, si gioca, si guadagna. Finita una, più tardi ne arriva un'altra.
+import { con, Con } from './nomi.js';
 import { S, save } from './save.js';
 import { CASE as TC, CONSEGNE, ANCORA, BANCHI, NOMI } from './sfidetesti.js';
 import { CASE, casa, amicizia } from './vicini.js';
@@ -35,7 +36,7 @@ export function rinnova() {
 // ---------------------------------------------------------------- quella che Bea sta facendo, come la vede il quaderno
 let voci = () => []; // le cose nello zainetto: arrivano quando il gioco è partito, così questo file non gira in tondo con i minigiochi
 const cerca = id => voci().find(v => v.id === id || v.gen === 'pesce' && (id === 'pesce' || id === 'pesce' + v.m.i));
-const vista = x => { const d = def(x.c, x.i); return { sf: x, id: x.c + ':' + x.i, t: d.t, d: 'Per ' + nome(x.c) + '.', per: nome(x.c), di: dovSta(x.c), ic: d.a || d.ch ? 'dono' : 'stella', p: d.p, n: d.n || 1, q: x.q || 0, va: x.ok ? dovSta(x.c) : d.a ? dovSta(d.a) : d.ch && !cerca(d.ch[0]) ? d.va : dovSta(x.c) }; };
+const vista = x => { const d = def(x.c, x.i); return { sf: x, id: x.c + ':' + x.i, t: d.t, d: Con('per', nome(x.c)) + '.', per: nome(x.c), di: dovSta(x.c), ic: d.a || d.ch ? 'dono' : 'stella', p: d.p, n: d.n || 1, q: x.q || 0, va: x.ok ? dovSta(x.c) : d.a ? dovSta(d.a) : d.ch && !cerca(d.ch[0]) ? d.va : dovSta(x.c) }; };
 export const ce = id => !!cerca(id), consegnaA = d => 'Consegna ' + nomeDi(d.o); // c'è già nello zainetto? · le parole sul tasto della consegna
 export const missione = () => { const x = sf().a[0]; return x ? vista(x) : null; };
 export const accettate = () => sf().a.map(vista);
@@ -60,9 +61,10 @@ export function setup(g) {
     const F = sf(); if (chiude) return null; const x = F.a.find(x => def(x.c, x.i).a === c); if (x) return { t: consegnaA(def(x.c, x.i)), fa: (r, a) => passa(r, a, x, def(x.c, x.i)) };
     const y = F.a.find(x => x.c === c && def(c, x.i).ch), v = y && cerca(def(c, y.i).ch[0]); if (v) return { t: 'Consegna ' + def(c, y.i).ch[1], fa: (r, a) => dallo(r, a, y, def(c, y.i), v) };
     const z = F.a.find(x => x.c === c && !x.ok), zb = z && def(c, z.i); if (zb?.banco) return { t: zb.t, fa: () => g.giochi?.[zb.banco.g]?.() }; // già accettata e non ancora vinta: si riprova da qui
-    const o = F.o.find(o => o.c === c); return o ? { t: BANCHI[num(c)] && !inCasa(c) ? def(c, o.i).t : 'Parla con ' + nome(c), parla: 1, fa: (r, a) => accetta(r, a, o) } : null;
+    const o = F.o.find(o => o.c === c); return o ? { t: BANCHI[num(c)] && !inCasa(c) ? def(c, o.i).t : 'Parla ' + con('con', nome(c)), parla: 1, fa: (r, a) => accetta(r, a, o) } : null;
   };
   // se chi abita qui sta per chiedere proprio quella cosa, il suo tasto basta: non se ne mostrano due uguali
+  g.sfidaAperta = ev => sf().a.some(x => !x.ok && def(x.c, x.i).ev === ev);
   g.sfidaCasa = c => { const o = sf().o.find(o => o.c === c); return !!o && def(c, o.i).via === 'fai'; };
   // due parole, poi si comincia
   function accetta(r, a, o) {

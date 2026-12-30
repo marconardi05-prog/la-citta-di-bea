@@ -1,4 +1,5 @@
 // Le case degli abitanti. In ognuna: qualcuno da conoscere, una cosa buffa da fare (sotto la stella che gira) e una stellina nascosta.
+import { con } from './nomi.js';
 import * as T from 'three';
 import { U, mixc } from './core.js';
 import { Stanza, sfumato } from './interni.js';
@@ -23,7 +24,7 @@ export const TUTTE = { ...A1, ...A2, ...A3, ...A4 };
 export function faccia(j) { const A = casa(j), [k, cap, manti] = TUTTE[A.k].chi, mt = manti[A.v % manti.length]; return viso(k, manto(k, [1, 3, 5, 7, 2, 4][A.v], { hat: false, scarf: true, hatC: 1, ...(mt ? { coat: mt } : {}) }), cap); }
 export function dimora(g, d, j) {
   const A = casa(j), B = TUTTE[A.k], v = A.v, s = (j * 7 + v) % 2 ? -1 : 1, notte = U.uNight.value > .45 || !!B.notte, [c1, c2, c3, bc, zoc, p1, p2, p3, tinta] = B.pal[v % B.pal.length], ce = B.cielo || ['#8fd0ff', '#ffe9d0'];
-  const r = new Stanza(g, { nome: 'Casa di ' + A.nome, sotto: A.so, w: 8.8, d: 5.8, h: 3.1, seed: j * 13 + 5, dist: 5.2, pitch: .43, centro: .36, sp: 4.6, porta: 0, amb: notte ? .76 : .86, luci: { hi: notte ? 2.0 : 2.25, si: notte ? 1.25 : 1.7, cielo: notte ? '#dcd8ff' : '#ffffff', terra: notte ? '#b79cff' : '#ffe2ea', sole: notte ? '#ffe6c8' : '#fff8ee', bloom: .24, ...(B.luci || {}) }, sfondo: notte ? sfumato('#20246a', '#6a58b8', '#b08ad0') : sfumato(ce[0], ce[1]) }); if (!B.notte) r.ora = +notte;
+  const r = new Stanza(g, { nome: 'Casa ' + con('di', A.nome), sotto: A.so, w: 8.8, d: 5.8, h: 3.1, seed: j * 13 + 5, dist: 5.2, pitch: .43, centro: .36, sp: 4.6, porta: 0, amb: notte ? .76 : .86, luci: { hi: notte ? 2.0 : 2.25, si: notte ? 1.25 : 1.7, cielo: notte ? '#dcd8ff' : '#ffffff', terra: notte ? '#b79cff' : '#ffe2ea', sole: notte ? '#ffe6c8' : '#fff8ee', bloom: .24, ...(B.luci || {}) }, sfondo: notte ? sfumato('#20246a', '#6a58b8', '#b08ad0') : sfumato(ce[0], ce[1]) }); if (!B.notte) r.ora = +notte;
   Object.assign(r, attrezzi(r), { j, entra: [], casa: A, tinta, notte }); r.guscio({ carta: B.carta, c1, c2, c3, bc, zoc, mod: B.mod, ...(B.muro || {}) }, { tipo: B.pav, c1: p1, c2: p2, c3: p3 || undefined, seed: j });
   const o = B.m(r, s, g, { v, tinta, notte, A }) || {};
   // chi ci abita

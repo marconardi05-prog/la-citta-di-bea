@@ -6,20 +6,20 @@ const almeno = n => v => v >= n;
 export const CASE = {
   1: [
     { t: 'Raccogli i 5 gomitoli', p: 10, d: ['Bea, hai due minuti? Mi è caduto il cesto della lana.', '*Stai seduta, li raccolgo io. Quanti sono?', 'Cinque gomitoli.'], ev: 'gomitoli', via: 'fai', f: 'Ci sono tutti. Grazie, cara.' },
-    { t: 'Porta la sciarpa a Signor Pisolo', p: 15, d: ['La sciarpa per Pisolo è finita, ma oggi non riesco a uscire.', '*Dammela, passo io da lui.'], a: 'v9', o: 'sciarpa', r: 'È caldissima. Dille che stasera la metto subito.' },
-    { t: 'Porta i biscotti a Nonna Lana', p: 20, d: ['Stasera vengono le mie amiche e non ho niente da offrire.', '*Porto io i biscotti. Quali preferite?', 'Quelli di Signora Teiera, se ne ha ancora.'], ch: ['frolla', 'i biscottini da tè'], va: 'b3', f: 'Proprio questi. Le mie amiche saranno contente.' },
+    { t: 'Porta la sciarpa al Signor Pisolo', p: 15, d: ['La sciarpa per Pisolo è finita, ma oggi non riesco a uscire.', '*Dammela, passo io da lui.'], a: 'v9', o: 'sciarpa', r: 'È caldissima. Dille che stasera la metto subito.' },
+    { t: 'Porta i biscotti a Nonna Lana', p: 20, d: ['Stasera vengono le mie amiche e non ho niente da offrire.', '*Porto io i biscotti. Quali preferite?', 'Quelli della Signora Teiera, se ne ha ancora.'], ch: ['frolla', 'i biscottini da tè'], va: 'b3', f: 'Proprio questi. Le mie amiche saranno contente.' },
     { t: 'Porta la coperta a Mamma Quaqquà', p: 20, d: ['Ho finito la coperta per i piccoli di Mamma Quaqquà.', '*Gliela porto io.'], a: 'v3', o: 'coperta', r: 'Ne avevamo proprio bisogno. Di notte, vicino al fiume, fa fresco.' },
   ],
   9: [
-    { t: 'Conta le pecore con Signor Pisolo', p: 10, d: ['Stanotte non ho chiuso occhio.', '*Hai provato a contare le pecore?', 'Mi perdo sempre. Le conti tu?'], ev: 'pecore', via: 'fai', f: 'Adesso sì che dormo bene.' },
+    { t: 'Conta le pecore con il Signor Pisolo', p: 10, d: ['Stanotte non ho chiuso occhio.', '*Hai provato a contare le pecore?', 'Mi perdo sempre. Le conti tu?'], ev: 'pecore', via: 'fai', f: 'Adesso sì che dormo bene.' },
     { t: 'Porta la sveglia a Mastro Tictac', p: 15, d: ['Domani devo alzarmi presto e la sveglia si è fermata.', '*La faccio vedere a Mastro Tictac.'], a: 'v18', o: 'sveglia', r: 'È solo la molla. Stasera gliela riporto.' },
-    { t: 'Porta una camomilla a Signor Pisolo', p: 20, d: ['Con una camomilla calda mi addormenterei subito.', '*Te la porto io.'], ch: ['tisana', 'la camomilla'], va: 'b3', f: 'È ancora calda. Grazie, Bea.' },
-    { t: 'Conta le pecore di Signor Pisolo', p: 20, d: ['Ieri ho contato fino a tre e poi mi sono perso.', '*Allora le contiamo insieme.'], ev: 'pecore', via: 'fai', f: 'Stavolta ci siamo arrivati in fondo.' },
+    { t: 'Porta una camomilla al Signor Pisolo', p: 20, d: ['Con una camomilla calda mi addormenterei subito.', '*Te la porto io.'], ch: ['tisana', 'la camomilla'], va: 'b3', f: 'È ancora calda. Grazie, Bea.' },
+    { t: 'Conta le pecore del Signor Pisolo', p: 20, d: ['Ieri ho contato fino a tre e poi mi sono perso.', '*Allora le contiamo insieme.'], ev: 'pecore', via: 'fai', f: 'Stavolta ci siamo arrivati in fondo.' },
   ],
   7: [
     { t: 'Impila 10 pancake', p: 15, d: ['Ho ospiti tra mezz’ora e i pancake ancora da fare.', '*Dammi la padella. Quanti ne servono?', 'Dieci, uno sopra l’altro.'], ev: 'pancake', via: 'fai', f: 'Giusto in tempo. Stanno suonando adesso.' },
     { t: 'Porta la torta a Mastro Tictac', p: 15, d: ['Oggi Mastro Tictac compie gli anni e la torta è pronta.', '*Gliela porto subito.'], a: 'v18', o: [15, 2, 'la torta'], r: 'Se n’è ricordata! Resta, che ne tagliamo una fetta.' },
-    { t: 'Porta un pesce a Chef Padella', p: 30, d: ['Vorrei fare la zuppa, ma il pesce è finito.', '*Ne pesco uno io.', 'Va bene uno qualsiasi, basta che sia fresco.'], ch: ['pesce', 'un pesce appena pescato'], va: 'pesca', se0: 'maldive', f: 'Più fresco di così non si può. Grazie.' },
+    { t: 'Porta un pesce allo Chef Padella', p: 30, d: ['Vorrei fare la zuppa, ma il pesce è finito.', '*Ne pesco uno io.', 'Va bene uno qualsiasi, basta che sia fresco.'], ch: ['pesce', 'un pesce appena pescato'], va: 'pesca', se0: 'maldive', f: 'Più fresco di così non si può. Grazie.' },
     { t: 'Prendi 4 pancake al volo perfetti', p: 25, d: ['L’ultima volta sei stata veloce. Sei anche precisa?', '*Dimmi come li vuoi.', 'Quattro presi nel momento giusto.'], ev: 'pancake', se: almeno(4), via: 'fai', f: 'Precisa e veloce. In cucina mi servirebbe una come te.' },
   ],
   19: [
@@ -30,14 +30,14 @@ export const CASE = {
   ],
   10: [
     { t: 'Sfila sulla passerella', p: 10, d: ['Ho finito la collezione, ma devo vederla addosso a qualcuno.', '*La provo io.', 'Un giro sulla passerella basta.'], ev: 'sfilata', f: 'Adesso so che cosa cambiare. Grazie.' },
-    { t: 'Porta il cappotto a Ispettor Baffo', p: 15, d: ['Ho rifatto le tasche al cappotto di Ispettor Baffo.', '*Abita qui vicino, glielo porto io.'], a: 'v14', o: 'cappotto', r: 'Quattro tasche, come avevo chiesto. Perfetto.' },
+    { t: 'Porta il cappotto all’Ispettor Baffo', p: 15, d: ['Ho rifatto le tasche al cappotto dell’Ispettor Baffo.', '*Abita qui vicino, glielo porto io.'], a: 'v14', o: 'cappotto', r: 'Quattro tasche, come avevo chiesto. Perfetto.' },
     { t: 'Prova 2 abbinamenti', p: 20, d: ['Ho due abbinamenti pronti e nessuno che li provi.', '*Il camerino è libero?', 'È tutto tuo.'], ev: 'camerino', n: 2, via: 'fai', f: 'Il secondo ti stava meglio. Lo metto in vetrina.' },
     { t: 'Porta un tulipano a Madame Asola', p: 20, d: ['Cerco una stoffa del colore dei tulipani, ma dal disegno non si capisce.', '*Ti porto un tulipano vero.'], ch: ['tulipano', 'i tulipani'], va: 'b4', f: 'Ecco, è proprio questo il rosa che volevo.' },
   ],
   8: [
     { t: 'Prendi le 3 stelle sopra il letto', p: 10, d: ['Ho appeso tre stelle sopra il letto, ma non ci arrivo.', '*Salto io.'], ev: 'lettone', via: 'fai', f: 'Tutte e tre! Domani ci provo anch’io.' },
     { t: 'Fai strike', p: 15, d: ['Al bowling non ho mai fatto strike.', '*Ti faccio vedere come si fa.'], ev: 'strike', f: 'Allora si può! Tocca a me.' },
-    { t: 'Porta il trenino a Professor Bullone', p: 20, d: ['Il mio trenino non cammina più.', '*Professor Bullone lo aggiusta di sicuro. Dammelo.'], a: 'v17', o: 'trenino', r: 'Una ruota storta. Domani corre di nuovo.' },
+    { t: 'Porta il trenino al Professor Bullone', p: 20, d: ['Il mio trenino non cammina più.', '*Professor Bullone lo aggiusta di sicuro. Dammelo.'], a: 'v17', o: 'trenino', r: 'Una ruota storta. Domani corre di nuovo.' },
     { t: 'Fai 2 strike', p: 25, d: ['Ieri ho fatto strike anch’io!', '*Allora per batterti me ne servono due.'], ev: 'strike', n: 2, f: 'Due! Va bene, hai vinto tu.' },
   ],
   14: [
@@ -49,7 +49,7 @@ export const CASE = {
   18: [
     { t: 'Salta la lancetta 10 volte di fila', p: 15, d: ['Pippo ha saltato la lancetta otto volte di fila.', '*Io arrivo a dieci.', 'Fammi vedere.'], ev: 'lancetta', se: almeno(10), via: 'fai', f: 'Dieci. A Pippo lo dico io, con calma.' },
     { t: 'Porta l’orologio a Nonna Lana', p: 15, d: ['L’orologio di Nonna Lana è pronto.', '*Passo da lei, è a due passi.'], a: 'v1', o: 'orologio', r: 'Finalmente so di nuovo che ore sono.' },
-    { t: 'Rimonta una sveglia', p: 20, d: ['Ho una sveglia smontata sul banco e un altro lavoro da finire.', '*La rimonto io.'], ev: 'sveglia', f: 'Funziona. Hai la mano ferma.' },
+    { t: 'Acchiappa la sveglia che scappa', p: 20, d: ['Questa sveglia non sta mai ferma. Stamattina è scesa dal banco.', '*Dov’è andata?', 'Senti il ticchettio? Rincorrila.'], ev: 'sveglia', f: 'Presa. Stavolta la tengo in un cassetto.' },
     { t: 'Salta la lancetta 20 volte di fila', p: 30, d: ['Il tuo record è ancora scritto sulla lavagna.', '*Allora oggi lo cambiamo.', 'Prova con venti.'], ev: 'lancetta', se: almeno(20), via: 'fai', f: 'Venti. Ho dovuto cancellare la riga.' },
   ],
   20: [
@@ -66,14 +66,14 @@ export const CASE = {
   ],
   5: [
     { t: 'Annaffia il fiore 2 volte', p: 10, d: ['Ho piantato un seme e non mi ricordo di che cosa.', '*Basta annaffiarlo e lo scopriamo.'], ev: 'fiore', n: 2, via: 'fai', f: 'Guarda com’è cresciuto. Ha buon carattere.' },
-    { t: 'Porta la piantina a Signora Teiera', p: 15, d: ['Signora Teiera mi ha chiesto un po’ di verde per il locale.', '*Gliela porto io, tanto passo di lì.'], a: 'k14', o: [1, 1, 'la piantina'], r: 'Che bella. La metto vicino alla finestra.' },
+    { t: 'Porta la piantina alla Signora Teiera', p: 15, d: ['Signora Teiera mi ha chiesto un po’ di verde per il locale.', '*Gliela porto io, tanto passo di lì.'], a: 'k14', o: [1, 1, 'la piantina'], r: 'Che bella. La metto vicino alla finestra.' },
     { t: 'Porta il miele a Madame Glicine', p: 20, d: ['Quest’anno le mie api hanno fatto poco miele.', '*Te ne porto un barattolo.'], ch: ['miele', 'il miele'], va: 'b4', f: 'Buono. Quasi come il loro, ma non glielo dico.' },
     { t: 'Annaffia il fiore 4 volte', p: 25, d: ['Se lo segui bene, arriva fino al soffitto.', '*Quanta acqua ci vuole?', 'Quattro annaffiate, senza fretta.'], ev: 'fiore', n: 4, via: 'fai', f: 'Adesso serve una scala. Bellissimo.' },
   ],
   4: [
     { t: 'Suona una canzone con i piedi', p: 15, d: ['Ho scritto una canzone per il pavimento. Si suona camminando.', '*Fammi provare.'], ev: 'brano', via: 'fai', f: 'La lascio così. Non tocco più niente.' },
-    { t: 'Porta gli spartiti a Signor Diesis', p: 20, d: ['Signor Diesis aspetta questi spartiti da lunedì.', '*Vado io in Via Monte Napoleone.'], a: 'k13', o: 'spartiti', r: 'Finalmente! Mi mancava il secondo tempo.' },
-    { t: 'Porta un croissant a Maestro Crescendo', p: 20, d: ['Quando compongo mi dimentico di mangiare.', '*Ti porto qualcosa dal panificio.', 'Un croissant sarebbe perfetto.'], ch: ['croissant', 'un croissant'], va: 'b0', f: 'Adesso riesco a finire il pezzo.' },
+    { t: 'Porta gli spartiti al Signor Diesis', p: 20, d: ['Signor Diesis aspetta questi spartiti da lunedì.', '*Vado io in Via Monte Napoleone.'], a: 'k13', o: 'spartiti', r: 'Finalmente! Mi mancava il secondo tempo.' },
+    { t: 'Porta un croissant al Maestro Crescendo', p: 20, d: ['Quando compongo mi dimentico di mangiare.', '*Ti porto qualcosa dal panificio.', 'Un croissant sarebbe perfetto.'], ch: ['croissant', 'un croissant'], va: 'b0', f: 'Adesso riesco a finire il pezzo.' },
     { t: 'Suona 2 canzoni con i piedi', p: 25, d: ['Per il concerto servono due canzoni.', '*Una la so già.'], ev: 'brano', n: 2, via: 'fai', f: 'Il programma è pronto. Sei la prima in scaletta.' },
   ],
   12: [
@@ -84,7 +84,7 @@ export const CASE = {
   ],
   17: [
     { t: 'Tira la leva 3 volte', p: 15, d: ['Questa macchina fa dodici cose. Ne ho viste solo alcune.', '*E le altre?', 'Tira la leva tre volte e lo scopriamo.'], ev: 'leva', n: 3, via: 'fai', f: 'Interessante. Mi segno tutto.' },
-    { t: 'Porta la lente a Professoressa Cometa', p: 25, d: ['La lente nuova per Professoressa Cometa è pronta.', '*La porto io. È fragile?', 'Abbastanza. Non correre.'], a: 'v6', o: 'lente', r: 'Perfetta. Stasera rivedo gli anelli di Saturno.' },
+    { t: 'Porta la lente alla Professoressa Cometa', p: 25, d: ['La lente nuova per la Professoressa Cometa è pronta.', '*La porto io. È fragile?', 'Abbastanza. Non correre.'], a: 'v6', o: 'lente', r: 'Perfetta. Stasera rivedo gli anelli di Saturno.' },
     { t: 'Guida Bip in una gara', p: 20, d: ['Bip ha le ruote nuove e devo collaudarlo.', '*Lo guido io.'], ev: 'bip', f: 'Ruote ottime. E chi guida, pure.' },
     { t: 'Guida Bip in meno di 22 secondi', p: 35, d: ['Secondo i miei calcoli Bip può scendere sotto i ventidue secondi.', '*Secondo me anche.'], ev: 'bip', se: v => v < 22, f: 'I calcoli erano giusti. Per una volta.' },
   ],
@@ -104,7 +104,7 @@ export const CASE = {
 // i banchi senza minigioco: qui si danno una mano con le consegne
 export const CONSEGNE = {
   17: [
-    { t: 'Porta il cuscino a Signor Pisolo', p: 12, d: ['Il cuscino di Signor Pisolo è arrivato e lui, indovina, dorme.', '*Glielo lascio io.'], a: 'v9', o: 'cuscino', r: 'Lo provo subito. Solo cinque minuti.' },
+    { t: 'Porta il cuscino al Signor Pisolo', p: 12, d: ['Il cuscino del Signor Pisolo è arrivato e lui, indovina, dorme.', '*Glielo lascio io.'], a: 'v9', o: 'cuscino', r: 'Lo provo subito. Solo cinque minuti.' },
     { t: 'Porta la lampada a Nonna Lana', p: 15, d: ['Nonna Lana ha preso una lampada per lavorare la sera.', '*È leggera, la porto io.'], a: 'v1', o: 'lampada', r: 'Adesso vedo anche i punti piccoli. Grazie, cara.' },
     { t: 'Porta il tappeto a Capitan Tempesta', p: 20, d: ['Capitan Tempesta vuole un tappeto che non scivoli con le onde.', '*E ce l’hai?', 'È quello arrotolato vicino alla porta.'], a: 'v20', o: 'tappeto', r: 'Provato con mare mosso. Non si muove.' },
     { t: 'Porta la lampada a Mamma Quaqquà', p: 20, d: ['I piccoli di Mamma Quaqquà non dormono senza una luce accesa.', '*Allora gliela porto prima di sera.'], a: 'v3', o: 'lampada', r: 'Stasera si dorme. Tutti, spero.' },
@@ -115,13 +115,15 @@ export const ANCORA = {
   1: [['Raccogli i 5 gomitoli', 'gomitoli', 0, 1, 10]], 9: [['Conta le pecore', 'pecore', 0, 1, 10]], 7: [['Impila 10 pancake', 'pancake', 0, 1, 12], ['Prendi 5 pancake al volo perfetti', 'pancake', almeno(5), 1, 22]],
   19: [['Trova la tartaruga 4 volte di fila', 'cilindri', almeno(4), 1, 18], ['Trova la tartaruga 6 volte di fila', 'cilindri', almeno(6), 1, 28], ['Prendi 7 stelle con la scopa', 'volamago', almeno(7), 1, 24]],
   10: [['Prova 2 abbinamenti', 'camerino', 0, 2, 12], ['Sfila 2 volte sulla passerella', 'sfilata', 0, 2, 14]], 8: [['Prendi le 3 stelle sopra il letto', 'lettone', 0, 1, 10], ['Fai strike', 'strike', 0, 1, 14]],
-  14: [['Risolvi un caso', 'caso', 0, 1, 15]], 18: [['Salta la lancetta 12 volte di fila', 'lancetta', almeno(12), 1, 16], ['Rimonta una sveglia', 'sveglia', 0, 1, 12], ['Salta la lancetta 25 volte di fila', 'lancetta', almeno(25), 1, 30]],
+  14: [['Risolvi un caso', 'caso', 0, 1, 15]], 18: [['Salta la lancetta 12 volte di fila', 'lancetta', almeno(12), 1, 16], ['Acchiappa la sveglia che scappa', 'sveglia', 0, 1, 12], ['Salta la lancetta 25 volte di fila', 'lancetta', almeno(25), 1, 30]],
   20: [['Fai 12 punti al timone', 'timone', almeno(12), 1, 18], ['Fai 20 punti al timone', 'timone', almeno(20), 1, 30]], 3: [['Fai il bagno alle 3 paperelle', 'bagnetto', 0, 1, 12]],
   5: [['Annaffia il fiore 3 volte', 'fiore', 0, 3, 14]], 4: [['Suona una canzone con i piedi', 'brano', 0, 1, 14]], 12: [['Fai un pupazzo di neve', 'pupazzo', 0, 1, 12], ['Suona le luci dell’albero', 'albero', 0, 1, 12]],
   17: [['Tira la leva 3 volte', 'leva', 0, 3, 12], ['Guida Bip in meno di 25 secondi', 'bip', v => v < 25, 1, 24]], 0: [['Mettiti in posa per un ritratto', 'ritratto', 0, 1, 12], ['Disegna sulla parete', 'disegna', 0, 1, 10]], 6: [['Collauda il razzo', 'razzo', 0, 1, 14], ['Prova il planetario', 'planetario', 0, 1, 12]],
 };
 // quale tasto si tocca, in casa, per fare quella cosa (con = davanti: non è un tasto, è proprio la frase)
-export const FARE = { volamago: 'Entra nel cerchio magico', sfilata: 'Mettiti in posa', strike: '=Spingi la palla contro i birilli', sveglia: 'Aggiusta l’orologio', gioco: 'Gioca con le bolle', albero: ['Canta con l’albero', 'Accendi l’albero'], bip: 'Sali su Bip', disegna: 'Disegna sul muro', planetario: ['Spegni la luce', 'Accendi la luce'], razzo: 'Sali sul razzo' };
+export const FARE = { volamago: 'Entra nel cerchio magico', sfilata: 'Mettiti in posa', strike: '=Spingi la palla contro i birilli', sveglia: '=Rincorri la sveglia e prendila', gioco: 'Gioca con le bolle', albero: ['Canta con l’albero', 'Accendi l’albero'], bip: 'Sali su Bip', disegna: 'Disegna sul muro', planetario: ['Spegni la luce', 'Accendi la luce'], razzo: 'Sali sul razzo' };
+// mentre Bea è in groppa, a letto o sul lettone: che cosa si fa
+export const CORSO = { lettone: 'Salta e prendi le tre stelle', pecore: 'Conta le pecore che saltano', razzo: 'Si parte!', camerino: 'Si prova un vestito…' };
 export const NOMI = { 0: 'Zia Michetta', 8: 'Signor Giravolta', 6: 'Monsieur Brie', 15: 'Madame Ciliegina', 3: 'Monsieur Lampone', 5: 'Madame Gianduia', 2: 'Signor Schiumetta', 14: 'Signora Teiera', 12: 'Signor Stracciatella', 1: 'Mademoiselle Petunia', 13: 'Signor Diesis', 7: 'Madame Chapeau', 9: 'Madame Perla', 10: 'Mademoiselle Essenza', 4: 'Madame Parentesi', 11: 'Madame Bottoncino', 17: 'Madame Trapunta' };
 // ================================================================ i banchi dei negozi
 // g il gioco · u che cosa si conta ('fatti' i pezzi fatti, 'punti' il risultato del gioco) · m 1 = meno è meglio · L gli obiettivi, dal più facile · t il titolo · d le parole delle prime volte · f come chiude
