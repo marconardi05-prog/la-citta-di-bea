@@ -133,7 +133,7 @@ export class Mobilia {
   // la forma unica di una stanza: una per quello che sta per terra, una per quello che è appeso
   rifai(p, s) {
     const { casa } = this, q = casa.piani[p], v = q.ch.get(s.id); if (v) for (const o of v) { o.geometry.dispose(); o.removeFromParent(); } const L = this.L.filter(o => o.p === p && !o.vivo && this.stanza(o) === s), A = [], B = [], y0 = PIANO[p]; for (const o of L) { const e = { g: forma(o.id, o.v), x: o.x, y: y0 + o.y, z: o.z, ry: o.ry }; if (o.a.muro) { const w = this.parete(o); if (w) { e.w = w.w + PORTE + 1; B.push(e); continue; } } A.push(e); }
-    const M = []; for (const [l, m] of [[A, casa.mats.both], [B, casa.appesi[p]]]) if (l.length) { const o = conLivelli(casa.mesh(fondi(l, 0, 3), m, q.gr)); if (!p && s.id === 'scala') o.userData.pozzo = 1; if (m !== casa.mats.both) { o.castShadow = false; } M.push(o); } q.ch.set(s.id, M); for (const o of M) o.visible = !casa.piano || p === 1 || !!o.userData.pozzo;
+    const M = []; for (const [l, m] of [[A, casa.mats.both], [B, casa.appesi[p]]]) if (l.length) { const o = conLivelli(casa.mesh(fondi(l, 0, 3), m, q.gr)); if (!p && s.id === 'scala') o.userData.pozzo = 1; if (m !== casa.mats.both) { o.castShadow = false; } M.push(o); } q.ch.set(s.id, M); for (const o of M) o.visible = !casa.aperta || !casa.piano || p === 1 || !!o.userData.pozzo;
   }
   // quello che ferma, quello che si può fare e le luci: si rifà tutto insieme, costa pochissimo
   luci() { this.casa.finestre(this.L.filter(o => o.p < 2 && o.a.luce).map(o => ({ p: o.p, x: o.x, z: o.z, r: o.a.luce[2], f: o.a.luce[1] }))); }

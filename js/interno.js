@@ -5,6 +5,7 @@ import { MURO, H0, H1, Y1, SCALA, stanze, muri, anello, giri, scatola } from './
 import { TINTA, tela } from './villa.js';
 import { CARTE, PAVI, NASCE, TENDE, parete, pavimento } from './carte.js';
 import { piatto } from './interni.js';
+import { soffitto } from './soffitti.js';
 const PI = Math.PI, W0 = '#fffaf0', GOLD = '#ffc83d', O = MURO / 2, CIMA = '#fff1df';
 // quota dei due pavimenti, quanto sono alti i muri da lì in su, quanto ne resta quando si abbassano, e il numero da cui cominciano i pezzi sopra le porte
 export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80;
@@ -61,7 +62,7 @@ export function guscio(f, s, stile) {
   for (const w of F) { G.at(w.o[0], y, w.o[1], w.ry); if (w.vetro) vetri(q, w); else { parete(G, { x0: w.x0, x1: w.x1, h: w.h, B: w.B, st, bois: p ? .62 : .70, ang: w.ang, T: w.T, segna }); for (const b of w.B) apertura(q, b, st, stile.t); } G.up(); }
   const lati = F.map(w => [w.o[0], w.o[1], w.n[0], w.n[1], w.L / 2]), ao = (x, z) => { let d = 9; for (const [a, b, n, m, l] of lati) { const u = Math.max(0, Math.abs((x - a) * m - (z - b) * n) - l), v = (x - a) * n + (z - b) * m; d = Math.min(d, Math.hypot(u, Math.max(0, v))); } return 1 - .24 * Math.exp(-d / .20) - .10 * Math.exp(-d / .9); }, B = scatola(s), box = [[B.x0, B.z0], [B.x1, B.z1]];
   const parti = s.id === 'ballatoio' ? [[[-3.1, -2.6], [3.1, -2.6], [3.1, SCALA.z1], [-3.1, SCALA.z1]], [[-3.1, SCALA.z1], [SCALA.x1, SCALA.z1], [SCALA.x1, -6.6], [-3.1, -6.6]]] : s.parti; for (const P of parti) pavimento(G, P, pv, ao, y, 7, box);
-  return fine(q);
+  soffitto(G, s, F, st, y, ALTO[p]); return fine(q);
 }
 // la serra: un muretto e i telai bianchi, il resto è vetro
 function vetri({ G, segna }, w) { for (const t of w.T) segna(t.i, () => { const n = Math.max(1, Math.round((t.b - t.a) / .72)), m = (t.a + t.b) / 2, L = t.b - t.a; G.box(m, 0, -O, L, .40, MURO, '#f3ead9', { skip: 'kb', ao: .8 }); G.box(m, .40, -O, L + .04, .06, MURO + .08, W0, { b: .014 }); G.box(m, w.h - .16, -O, L, .16, .16, W0, { b: .014 }); for (let i = 0; i <= n; i++) { const x = lerp(t.a, t.b, i / n); G.box(x, .46, -O, .07, w.h - .5, .08, W0, { skip: 'bt' }); if (i < n) { const l = L / n, P = []; for (let k = 0; k <= 6; k++) { const a = PI * k / 6; P.push([x + l / 2 + Math.cos(a) * (l / 2 - .03), w.h - .52 + Math.sin(a) * .30, -O]); } G.pipe(P, .020, W0, 5); G.box(x + l / 2, 1.16, -O, l, .032, .035, W0); } } }); }
