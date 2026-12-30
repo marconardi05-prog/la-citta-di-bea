@@ -28,7 +28,7 @@ export function strade(W, mo, C) {
     const n = r.N, giro = i => r.chiusa ? (i + n) % n : clamp(i, 0, n), L = [], ps = PASSAGGI.filter(p => p[0] === k).map(p => p[1]);
     // i tagli: fitti in curva, radi sul dritto, e precisi dove cominciano ponti e strisce
     { let u = 0; L.push(0); for (let i = 1; i <= n; i++) { const a = r.TX[giro(u)] * r.TZ[giro(i)] - r.TZ[giro(u)] * r.TX[giro(i)], s = i * r.passo, z = ps.some(p => Math.abs(Math.abs(s - p) - Z0) < r.passo / 2), p = ponte(r.X[giro(i)], r.Z[giro(i)]) !== ponte(r.X[giro(i - 1)], r.Z[giro(i - 1)]); if (Math.abs(a) > .085 || (i - u) * r.passo > 3.4 || z || p || i === n) { L.push(i); u = i; } } }
-    const P = (i, l, y = 0) => { const j = giro(i), x = r.X[j] + r.TZ[j] * l, z = r.Z[j] - r.TX[j] * l; return [x, H(x, z) + y, z]; };
+    const P = (i, l, y = 0) => { const j = giro(i), x = r.X[j] + r.TZ[j] * l, z = r.Z[j] - r.TX[j] * l; return [x, Math.max(0, H(x, z)) + y, z]; /* all'imbocco dei ponti la sponda è storta: l'asfalto resta in piano */ };
     for (let q = 1; q < L.length; q++) {
       const a = L[q - 1], b = L[q], m = giro((a + b) >> 1); if (ponte(r.X[m], r.Z[m])) continue;
       const s0 = a * r.passo, s1 = b * r.passo, ze = ps.some(p => Math.abs((s0 + s1) / 2 - p) < Z0) ? 1 : 0, v = PA.length / 3;
