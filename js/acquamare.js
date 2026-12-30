@@ -51,7 +51,7 @@ vec3 mareC( vec2 p, vec3 V, float D, float sh, vec2 pe, float cr, out float al )
   return c;
 }`;
 // la foschia azzurra all'orizzonte: la stessa nel mare lontano e sotto la linea del cielo
-export const LARGO = `vec3 largo( float n, float tr ) { vec3 c = mix( vec3( .33, .70, .93 ), vec3( .34, .30, .64 ), n ); return mix( c, vec3( .84, .58, .74 ), tr * .85 ); }`;
+export const LARGO = `vec3 largo( float n, float tr ) { vec3 c = mix( vec3( .33, .70, .93 ), vec3( .61, .55, .81 ), n ); return mix( c, vec3( .84, .58, .74 ), tr * .85 ); }`;
 const VAR = `varying vec3 vW; varying vec3 vP; `;
 function materia(tra) {
   return new T.ShaderMaterial({ transparent: !!tra, depthWrite: !tra, fog: false, uniforms: { ...U, ...LUCE, uCosta: TX }, vertexShader: `${VAR} uniform float uTime; ${MARE_VAR} attribute float aC, aF;
@@ -64,7 +64,11 @@ function materia(tra) {
     void main() { vec3 V = cameraPosition - vW; float D = length( V ), al; V /= D; vec3 c = mareC( vW.xz, V, D, costaA( vW.xz ), vP.xy, vP.z, al ); gl_FragColor = vec4( c, ${tra ? 'al' : '1.0'} );
       #include <tonemapping_fragment>
       gl_FragColor = linearToOutputTexel( gl_FragColor );
-      float tr = smoothstep( .02, .36, uNight ) * ( 1.0 - smoothstep( .50, .88, uNight ) ); gl_FragColor.rgb = mix( gl_FragColor.rgb, largo( uNight, tr ), smoothstep( 90.0, 620.0, D ) );
+      float tr = smoothstep( .02, .36, uNight ) * ( 1.0 - smoothstep( .50, .88, uNight ) ); vec3 lg = largo( uNight, tr );
+      #ifndef TONE_MAPPING
+        lg = lg * lg * ( .305306011 * lg + .682171111 ) + .012522878 * lg;
+      #endif
+      gl_FragColor.rgb = mix( gl_FragColor.rgb, lg, smoothstep( 90.0, 620.0, D ) );
       ${RESA}
     }` });
 }
