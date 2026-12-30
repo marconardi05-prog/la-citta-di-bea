@@ -53,7 +53,7 @@ export function setup(g) {
     B.aggiorna(); if (B.chiama()) sfx.fischio?.();
   };
   // sul bordo della strada, se la macchina è lontana, basta un tasto: arriva lei
-  let conto = 0, vicina = 0; const fischia = g.thing({ x: 0, y: 0, z: 0, r: 2, pr: -.8, icon: 'auto', label: 'Chiama la macchina', when: () => vicina && !g.act && !g.ride && !B.pil, fn: () => { vicina = 0; g.chiamaAuto(); } });
+  let conto = 0, vicina = 0; const fischia = g.thing({ x: 0, y: 0, z: 0, r: 2, pr: -.8, sola: 1, icon: 'auto', label: 'Chiama la macchina', when: () => vicina && !g.act && !g.ride && !B.pil, fn: () => { vicina = 0; g.chiamaAuto(); } });
   g.ups.push(dt => { if (g.inside) { vicina = 0; return; } fischia.x = g.p.x; fischia.y = g.p.y; fischia.z = g.p.z; if ((conto -= dt) > 0) return; conto = .5; vicina = !!B.car && !g.ride && !B.pil && Math.hypot(B.x - g.p.x, B.z - g.p.z) > 24 && (sullaStrada(g.p.x, g.p.z, 2)?.d ?? 99) < 6 ? 1 : 0; });
   g.bagagliaio = () => baule(g);
   // ---------------------------------------------------------------- il fiocco sopra: sta sul cofano, o sul muso del sidecar, e salta via quando lei sale
