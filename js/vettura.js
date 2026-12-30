@@ -10,8 +10,8 @@ const OMBRA = 'varying vec2 u; uniform float k; void main() { vec2 q = abs( u - 
 const FASCIO = 'varying vec2 u; uniform float k; void main() { float z = u.y, x = ( u.x - .5 ) * 2.0; float w = .22 + .62 * z, a = exp( - pow( ( x - .20 - .10 * z ) / w, 2.0 ) * 3.2 ) + exp( - pow( ( x + .20 + .10 * z ) / w, 2.0 ) * 3.2 ); a *= smoothstep( 0.0, .10, z ) * pow( 1.0 - z, 1.5 ); gl_FragColor = vec4( vec3( 1.0, .86, .56 ) * a * k, 1.0 ); }';
 const PIANO = 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
 export class Vettura {
-  constructor(g, id, v = 0, num = 1, padre = g.world) {
-    const mo = this.mo = g.W.motore, A = this.A = MACCHINE[id](v, num), o = this.o = new T.Group(), b = this.b = new T.Group(); this.g = g; this.id = id; this.v = v; this.pezzi = []; o.add(b); padre.add(o);
+  constructor(g, id, v = 0, num = 1, padre = g.world, mo = g.W.motore) {
+    this.mo = mo; const A = this.A = MACCHINE[id](v, num), o = this.o = new T.Group(), b = this.b = new T.Group(); this.g = g; this.id = id; this.v = v; this.pezzi = []; o.add(b); padre.add(o);
     const ver = this.ver = vernice(), pz = (G, p, m = ver) => { const x = mo.mobile(G.isBufferGeometry ? G : G.build(), m, p); this.pezzi.push(x); return x; }, cardine = (G, d) => { const p = new T.Group(); p.position.set(...d.p); b.add(p); pz(G, p).position.set(-d.p[0], -d.p[1], -d.p[2]); return p; };
     pz(A.G, b); if (A.Gg?.n) { this.vetro = pz(A.Gg, b, cristallo()); this.vetro.renderOrder = 4; this.vetro.castShadow = false; }
     if (A.Gp) this.sp = cardine(A.Gp, A.porta); if (A.Gb) this.ba = cardine(A.Gb, A.baga);

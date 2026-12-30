@@ -8,6 +8,7 @@ import { CAPPELLO } from './abitanti.js';
 import { FONTANA, PUFMAGGIO, TOELETTA, CIBI, MERCE } from './compra.js';
 import { bottega } from './bottega.js';
 import { salone } from './salone.js';
+import { officina } from './officina.js';
 import { unaAlGiorno, giro, seduta } from './azioni.js';
 import { ware, SIGNS, REPARTI } from './house.js';
 import { quadroTex } from './quadri.js';
@@ -128,6 +129,9 @@ export const BOTTEGHE = [
 BOTTEGHE[17] = { so: 'Si può toccare tutto. Anche saltare sui letti', t: '#19b0a0', sala: [11.6, 6.8, 3.35], car: { carta: 'righe', c1: '#bfeee4', c2: '#fff8ec', c3: '#ffb3cc', bc: '#fff3e2', zoc: '#19b0a0' }, pav: { tipo: 'assi', c1: '#efc894', c2: '#e6b87e' }, cielo: ['#9fe4f0', '#fff0dc'],
   capo: ['orso', 'cuffia', [null, null, null], ['Monsieur Cuscino', 'Madame Trapunta', 'Signor Truciolo']],
   frasi: ['Un divano si sceglie così: ci si siede, si chiudono gli occhi e si aspetta la voglia di alzarsi. Se non arriva, è quello.', 'Le sedie zoppe sono le più simpatiche. Hanno sempre qualcosa da raccontare.', 'Ho dormito in tutti i letti del negozio. Per lavoro, si intende.', 'La lampada giusta non fa luce: fa sera.', 'Un tappeto tiene insieme la stanza. E le briciole.', 'Una casa vuota non è vuota. È una casa che ascolta.'], m: salone };
+BOTTEGHE[18] = { so: 'Gomme, vernici e otto macchine da guidare', t: '#4f7ff5', ic: 'ruota', az: 'Cambia le gomme', gl: 'Cambio gomme', gioco: 'gomme', cieca: 1, sala: [12.8, 7.6, 3.7], car: { carta: 'righe', c1: '#d3e2ff', c2: '#fbf6ff', c3: '#ffc83d', bc: '#fff3e2', zoc: '#4f7ff5' }, pav: { tipo: 'scacchi', c1: '#fff8ee', c2: '#c8d8fb' }, cielo: ['#9fd0ff', '#fff0dc'],
+  capo: ['marmotta', 'fazzoletto', [null, null, null], ['Signora Marmitta', 'Signora Marmitta', 'Signora Marmitta']],
+  frasi: ['Una macchina va lavata, ascoltata e portata al mare.'], m: officina };
 // ================================================================ si apre bottega
 export const TITOLI = SIGNS;
 // di: ci si arriva da dentro, passando dal banco principale
@@ -144,7 +148,7 @@ export function negozio(g, d, k, di = false) {
   // il pezzo forte: si tocca e si gioca
   if (B.pf) { const P = PF[B.pf], px = -2.8 * s, pz = B.pf === 'coda' ? .55 : .30, pr = B.pf === 'coda' ? 2.6 * s : .35 * s; if (B.pf === 'tortona') { const to = r.pezzo(G => P.f(G, r.r), px, 0, pz, 0); r.C.obox(px, pz, 0, 0, 0, ...P.s, -.5, P.h); r.upd.push((dt, t) => { to.rotation.y = t * .35; }); } else r.poggia(P.f, px, pz, pr, P.s, P.h); const f = P.s[1] + .55, gx = B.pf === 'coda' ? px + .2 * s : px + sin(pr) * f, gz = B.pf === 'coda' ? pz + 1.25 : pz + cos(pr) * f; r.cosa({ x: gx, z: gz, r: 1.15, pr: .1, icon: B.ic, label: B.az, gioco: B.gioco, fn: gioca }); const st = r.pezzo(G => G.lit(1, () => G.shape('stella', { oro: '#ffd23f' }, 0, 0, 0, .30)), px, P.h + 1.0, pz, 0, null, false); r.upd.push((dt, t) => { st.rotation.y = t * 1.6; st.position.y = { artiglio: 2.52, forno: 2.45, torre: 2.18, pila: 2.65, piastra: 2.28, tortona: 2.25, caffe: 2.1, leggio: 1.7, alambicco: 1.78 }[B.pf] ?? 1.75; st.position.y += sin(t * 2.4) * .06; st.scale.setScalar(1 + sin(t * 4) * .06); }); }
   // finestre, tappeto, luci
-  r.finestra(1, .75, { t: B.t, w: 1.25, vista: 'parigi' }); r.finestra(2, -.75, { t: B.t, w: 1.25, vista: 'parigi' }); r.tappeto('tondo', 0, .75, 2.1, 2.1, B.t, '#fff3e2'); r.m = s; B.m(r, s, g); const LA = { 9: 'cristallo', 3: 'paralume', 10: 'cristallo', 7: 'cristallo', 4: 'ruota', 6: 'ruota', 0: 'ruota', 8: 'ruota' }[k]; if (k !== 2 && k !== 14 && !B.sala) for (const q of [-1, 1]) r.lampadario(LA || 'paralume', q * 2.35, .95, LA === 'ruota' ? 2.78 : 2.72, .74, LA === 'ruota' ? '#c98a4e' : LA ? GOLD : B.t); if (!B.sala) lati(r, k, B, s, n);
+  r.finestra(1, .75, { t: B.t, w: 1.25, vista: 'parigi' }); if (!B.cieca) r.finestra(2, -.75, { t: B.t, w: 1.25, vista: 'parigi' }); /* in Officina lì c'è il pannello degli attrezzi */ r.tappeto('tondo', 0, .75, 2.1, 2.1, B.t, '#fff3e2'); r.m = s; B.m(r, s, g); const LA = { 9: 'cristallo', 3: 'paralume', 10: 'cristallo', 7: 'cristallo', 4: 'ruota', 6: 'ruota', 0: 'ruota', 8: 'ruota' }[k]; if (k !== 2 && k !== 14 && !B.sala) for (const q of [-1, 1]) r.lampadario(LA || 'paralume', q * 2.35, .95, LA === 'ruota' ? 2.78 : 2.72, .74, LA === 'ruota' ? '#c98a4e' : LA ? GOLD : B.t); if (!B.sala) lati(r, k, B, s, n);
   r.lucine(0, -4.4, 3.0, 4.4, 3.0, 30, .22); r.luce(-2.8, 2.3, .6, .40, 2.6); r.luce(2.8, 2.3, .6, .40, 2.6); r.luce(0, 2.4, -1.6, .40, 2.4); r.portaUscita(3, 0, { c: B.t, ...(di ? { label: 'Torna di là' } : {}) }); if (!di) reparti(r, d, k, s, n, D); r.nuvole(8, notte ? '#8f84d8' : '#ffffff'); r.fatto();
   r.scritta = 1; return r;
 }

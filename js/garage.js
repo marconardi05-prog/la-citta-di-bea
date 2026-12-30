@@ -1,0 +1,63 @@
+// La macchina di Bea in città: dove la trova quando apre il gioco, come arriva quando la chiama, la consegna col fiocco, la tettoia accanto al cancello di casa.
+import * as T from 'three';
+import { Geo, mixc, clamp } from './core.js';
+import { S, save } from './save.js';
+import { AL_RAMO, POSTO } from './tracciato.js';
+import { PARCO, inUso, mie } from './parco.js';
+import { scritta } from './isola.js';
+import { baule } from './baule.js';
+import { fuochino } from './garagefx.js';
+import { sfx, seq } from './audio.js';
+const { sin, cos, PI, max, abs } = Math, TAU = PI * 2, W0 = '#fffaf0', GOLD = '#ffc83d', aspetta = ms => new Promise(r => setTimeout(r, ms));
+// ---------------------------------------------------------------- il fiocco: due nodi gonfi, le code, e il nastro che scende sui fianchi
+function fiocco(G, c = '#ff5f8f') {
+  const d = mixc(c, '#8a1a4a', .22), l = mixc(c, '#ffffff', .22); for (const s of [-1, 1]) { const P = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; P.push([s * (.07 + (1 - cos(a)) * .17), .10 + sin(a) * .115 * (1 + .25 * (1 - cos(a))), sin(a * 2) * .012]); } for (const z of [-.055, 0, .055]) G.pipe(P.map(([x, y, w]) => [x, y, w + z]), .040, z ? c : l, 8); G.at(s * .05, .06, .02, 0, 1, s * -.10, s * .62); G.box(s * .02, -.30, 0, .10, .30, .022, d, { b: .008 }); G.up(); }
+  G.at(0, .10, 0, 0, [1, 1, 1.15]); G.ball(0, 0, 0, .075, l, 16); G.up();
+}
+// ---------------------------------------------------------------- la tettoia: quattro pali bianchi, il tetto viola come quello del castelletto, il glicine
+function tettoia(G, F) {
+  const X = 1.78, Z = 2.62, H = 2.62, VI = '#8f63d6', V2 = '#7a4fc4';
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { G.box(a * X, 0, b * Z, .24, .10, .24, '#efe2f3', { b: .02 }); G.lathe(a * X, .10, b * Z, [[.085, 0], [.085, .05], [.062, .08], [.056, H - .42], [.075, H - .36], [.095, H - .30], [.095, H - .24]], W0, 14); G.pipe([[a * X, H - .75, b * Z], [a * (X - .16), H - .42, b * Z], [a * (X - .50), H - .22, b * Z]], .030, W0, 6); }
+  for (const a of [-1, 1]) G.box(a * X, H - .24, 0, .15, .15, Z * 2 + .46, '#fff3e6', { b: .02 }); for (const b of [-1, 0, 1]) G.box(0, H - .22, b * Z, X * 2 + .2, .13, .13, '#fff3e6', { b: .02 });
+  // le due falde di tegole, sopra e sotto, col bordo d'oro e i cuori sul colmo
+  const e = .34, h1 = .92, xo = X + e, zo = Z + .40, y0 = H - .10 - e * h1 / X, y1 = H - .10 + h1; G.kind(1, () => { G.quad([-xo, y0, zo], [0, y1, zo], [0, y1, -zo], [-xo, y0, -zo], VI, [.92, 1, 1, .92]); G.quad([0, y1, zo], [xo, y0, zo], [xo, y0, -zo], [0, y1, -zo], VI, [1, .92, .92, 1]); }); G.quad([0, y1 - .05, zo], [-xo, y0 - .05, zo], [-xo, y0 - .05, -zo], [0, y1 - .05, -zo], '#ffe9d6', [.8, .9, .9, .8]); G.quad([xo, y0 - .05, zo], [0, y1 - .05, zo], [0, y1 - .05, -zo], [xo, y0 - .05, -zo], '#ffe9d6', [.9, .8, .8, .9]);
+  for (const z of [-zo, zo]) for (const a of [-1, 1]) G.rod([0, y1, z], [a * xo, y0, z], .050, W0, 7); for (const a of [-1, 1]) G.rod([a * xo, y0, -zo], [a * xo, y0, zo], .045, W0, 7); G.rod([0, y1 + .02, -zo], [0, y1 + .02, zo], .055, V2, 8); for (const z of [-zo, zo]) G.ball(0, y1 + .04, z, .085, GOLD, 12); for (const z of [zo - .05]) { const o = [0, H + .10, z]; G.quad([-X * .96, H - .10, z], [X * .96, H - .10, z], [.02, y1 - .10, z], [-.02, y1 - .10, z], '#fff0f6'); G.at(...o); G.shape('cuore', { rosa: '#ff7fa8' }, 0, .22, .03, .34); G.up(); } G.quad([X * .96, H - .10, -zo + .05], [-X * .96, H - .10, -zo + .05], [-.02, y1 - .10, -zo + .05], [.02, y1 - .10, -zo + .05], '#fff0f6');
+  // in fondo: un graticcio basso, la mensola con secchio e spugna, il tubo arrotolato
+  for (let i = 0; i <= 12; i++) G.box(-X + i * X / 6, .05, -Z, .055, .98, .045, i % 2 ? '#fff3e6' : W0, { b: .008 }); for (const y of [.16, .98]) G.box(0, y, -Z, X * 2, .07, .07, W0, { b: .012 }); G.lathe(-1.18, 0, -Z + .36, [[.13, 0], [.17, .26], [.185, .27], [.165, .27], [.15, .23], [.001, .23]], ['#5fb6ff', '#5fb6ff', '#ffffff', '#ffffff', '#dff4ff', '#dff4ff'], 18); G.pipe([[-1.355, .25, -Z + .36], [-1.30, .42, -Z + .36], [-1.06, .42, -Z + .36], [-1.005, .25, -Z + .36]], .010, '#cfd6e6', 5); for (const [x, z, r] of [[-1.22, .32, .045], [-1.12, .40, .055], [-1.24, .42, .035]]) G.ball(x, .25, -Z + z, r, '#ffffff', 8); G.box(-.80, .0, -Z + .34, .17, .09, .12, '#ffd34f', { b: .025 });
+  G.at(1.14, .58, -Z + .07, 0, 1, PI / 2); for (let i = 0; i < 3; i++) G.ring(0, .02 + i * .035, 0, .19 - i * .02, .020, '#46b87a', 26, 7); G.up(); G.pipe([[1.14, .40, -Z + .10], [1.20, .10, -Z + .20], [1.05, .03, -Z + .55], [.86, .03, -Z + .62]], .020, '#46b87a', 6);
+  for (const a of [-1, 1]) { const x = a * (X - .20), y = H - .42, z = Z; G.rod([x, H - .24, z], [x, y, z], .008, GOLD, 4); G.lathe(x, y - .20, z, [[.055, 0], [.075, .02], [.075, .15], [.04, .20], [.012, .22]], GOLD, 8); G.lit(1, () => G.ball(x, y - .11, z, .062, '#fff3c0', 10)); }
+  // il glicine su un fianco: grappoli lilla e foglie
+  let k = 7; const R = () => (k = (k * 16807) % 2147483647) / 2147483647; for (const [sx, n] of [[-1, 34], [1, 16]]) for (let i = 0; i < n; i++) { const z = -Z + (i + .5) / n * Z * 2, x = sx * (X + .10 + R() * .16), y = H - .16 - R() * .05; F.ball(x, y, z, .10 + R() * .06, ['#5fae5a', '#7cc46a', '#4c9a50'][i % 3], 7, .8); if (i % 2) for (let j = 0; j < 4; j++) F.ball(x + (R() - .5) * .04, y - .10 - j * .075, z + (R() - .5) * .04, .062 - j * .011, ['#b79af0', '#cdb6f8', '#a585e6'][(i + j) % 3], 7); }
+}
+export function setup(g) {
+  const B = g.auto, W = g.W, mo = W.motore, C = W.solids, inC = (a, b) => [POSTO.x + a * cos(POSTO.ry) + b * sin(POSTO.ry), POSTO.z - a * sin(POSTO.ry) + b * cos(POSTO.ry)]; let tet = null, fio = null;
+  // il cartello c'è dal primo giorno: un posto vuoto fa venire voglia
+  { const G = new Geo(), [x, z] = inC(-2.35, 2.75), ry = POSTO.ry; G.at(x, 0, z, ry); G.rod([0, 0, 0], [0, 1.18, 0], .040, W0, 8); G.ball(0, 1.22, 0, .062, GOLD, 10); G.kind(4, () => G.box(0, .72, .045, .98, .40, .055, '#f2b872', { b: .03 })); G.up(); mo.mobile(G.build(), 'both', g.world); C.cyl(x, z, .10, -.5, 1.2); scritta({ root: g.world, Q: g.st.Q, scene: g.st.scene }, 'Posto auto', { x: x + sin(ry) * .076, y: .92, z: z + cos(ry) * .076, ry, w: .90, h: .34, px: 250, c: '#6a3550', o: 'rgba(255,250,240,.55)' }); }
+  function monta(fa) {
+    if (tet) return; const G = new Geo(), F = new Geo(); tettoia(G, F); const o = new T.Group(); o.position.set(POSTO.x, 0, POSTO.z); o.rotation.y = POSTO.ry; g.world.add(o); mo.mobile(G.build(), 'both', o); mo.mobile(F.build(), 'both', o); o.updateMatrixWorld(true); tet = o; for (const a of [-1.78, 1.78]) for (const b of [-2.62, 2.62]) { const [x, z] = inC(a, b); C.cyl(x, z, .10, -.5, 2.5); } C.obox(...inC(0, -2.62), POSTO.ry, 0, 0, 1.78, .06, -.5, 1.05); mo.pr = 0; mo.P.x = 1e9;
+    if (fa) { let t = 0; o.scale.setScalar(.01); const f = dt => { t += dt; const k = clamp(t / .7), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; o.scale.setScalar(max(.01, e)); if (k >= 1) { o.scale.setScalar(1); g.ups.splice(g.ups.indexOf(f), 1); } }; g.ups.push(f); fuochino(g, POSTO.x, 1.4, POSTO.z); }
+  }
+  const incasa = () => [...inC(0, -.12), POSTO.ry], libera = (x, z) => !C.hit(x, .7, z, .5) && abs(C.top(x, z, 3, 1, .2).h) < 1.9;
+  // la macchina giusta, del colore giusto, al suo posto. Se cambia modello torna sotto la tettoia
+  B.aggiorna = dove => { const u = inUso(); if (!u) return B.togli(); if (B.id === u.id && B.car?.v === u.v && B.num === u.n && !dove) return; const p = S.auto.p, stessa = B.id === u.id, q = dove || (stessa && B.car ? [B.x, B.z, B.h] : p && libera(p[0], p[1]) ? p : incasa()); togliFiocco(); B.metti(u.id, u.v, u.n, ...q); };
+  B.incasa = () => { const u = inUso(); if (u) B.metti(u.id, u.v, u.n, ...incasa()); };
+  g.chiamaAuto = async () => {
+    const u = inUso(); if (!u) return; if (g.ride?.auto) return; if (g.inside?.id === 'maldive') return g.say('pet', 'Fin qui le macchine non arrivano.'); if (g.inside) { g.esci(); for (let i = 0; i < 90 && (g.inside || g.busy || g.cine); i++) await aspetta(80); if (g.inside) return; }
+    B.aggiorna(); if (B.chiama()) sfx.fischio?.();
+  };
+  g.bagagliaio = () => baule(g);
+  // ---------------------------------------------------------------- il fiocco sopra: sta sul cofano, o sul muso del sidecar, e salta via quando lei sale
+  function mettiFiocco() { togliFiocco(); const A = B.car.A, zf = B.id === 'vespa' ? .42 : B.id === 'carrozza' ? A.lungo[1] * .80 : A.lungo[1] * .56, xf = B.id === 'vespa' ? -.40 : 0, b = B.car.b, P = A.G.P?.a, n = A.G.P?.length / 3 || 0; let y = -1; if (P) for (let i = 0; i < n; i++) if (abs(P[i * 3] - xf) < .20 && abs(P[i * 3 + 2] - zf) < .22) y = max(y, P[i * 3 + 1]); if (y < 0) y = B.y0?.(xf, zf) ?? FIOCCO[B.id]; const G = new Geo(); fiocco(G); fio = mo.mobile(G.build(), 'both', b); fio.position.set(xf, y - .02, zf); fio.scale.setScalar(B.id === 'vespa' ? 1.1 : 1.75); }
+  const FIOCCO = { vespa: .72, cinquecento: .80, maggiolino: .80, fuoristrada: 1.02, pulmino: 1.95, spider: .74, americana: .86, carrozza: .80 };
+  function togliFiocco(festa) { if (!fio) return; if (festa) { const v = new T.Vector3(); fio.getWorldPosition(v); g.fx.burst(v.x, v.y + .2, v.z, 34, ['#ff5f8f', '#ffd76a', '#ffffff', '#ffb3cf'], 3.4, .22, 1.2, 1.4); sfx.pop(); } mo.togli(fio); fio = null; if (S.auto?.fi) { S.auto.fi = 0; save(); } }
+  g.on2(k => { if (k === 'guida' && fio) togliFiocco(1); });
+  // ---------------------------------------------------------------- la consegna: qui fuori, all'inizio della strada
+  g.consegnaAuto = async () => {
+    const u = inUso(); if (!u) return; const i = 9, R = AL_RAMO, x = R.X[i], z = R.Z[i], h = Math.atan2(R.TX[i], R.TZ[i]), s = sin(h), c = cos(h), prima = mie().length === 1, q = (av, di) => [x + s * av + c * di, z + c * av - s * di], [bx, bz] = q(1.2, 2.9);
+    for (let k = 0; k < 60 && (g.busy || g.cine || g.modal > 0); k++) await aspetta(60); const ok = await g.viaggia({ x: bx, y: 0, z: bz, ry: Math.atan2(bx - x, bz - z), pt: .22, poi: () => { } }); if (ok === false) { B.aggiorna([x, z, h]); mettiFiocco(); return; }
+    B.metti(u.id, u.v, u.n, x, z, h); mettiFiocco(); B.ricorda(); const P = PARCO[u.id], y = .7, cam = (a, r, k) => [x + sin(h + a) * r, k, z + cos(h + a) * r]; g.hero.joy = 5; g.pet.joy = 4; g.head = Math.atan2(x - bx, z - bz); seq([60, 64, 67, 72, 76, 79, 84, 88], .11, .16); fuochino(g, x, 1.3, z); setTimeout(() => fuochino(g, x, 1.6, z), 900); g.ui.big(P.n, 'La tua ' + (prima ? 'prima ' : 'nuova ') + 'macchina', 3600);
+    g.film([[0, cam(1.0, 5.6, 1.5), [x, y, z]], [2.4, cam(.35, 5.0, 1.15), [x, y, z]], [4.6, cam(-.55, 5.4, 1.7), [x, y, z]]], () => { g.yaw = Math.atan2(bx - x, bz - z); g.tele = 1; if (prima) { monta(1); g.ui.talk([['pet', 'È nostra! Il posto auto accanto al cancello di casa adesso ha anche la tettoia.'], ['pet', 'Quando la macchina è lontana, apri lo zainetto e scuoti le chiavi: arriva da sola.']], null, null, { salta: 1 }); } });
+  };
+  // quando si apre il gioco
+  if (inUso()) { monta(); B.aggiorna(); if (S.auto.fi) mettiFiocco(); }
+}

@@ -36,6 +36,7 @@ function generi(k) {
 class Coda { constructor(radice) { this.L = []; this.o = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { this.o.unobserve(e.target); this.L.push(e.target); this.va(); } }, { root: radice, rootMargin: '160px' }); } metti(f, fai) { f.fai = fai; this.o.observe(f); } va() { if (this.on) return; this.on = 1; const passo = () => { const t = performance.now(); while (this.L.length && performance.now() - t < 7) { const f = this.L.shift(); if (f.isConnected) f.append(f.fai()); } if (this.L.length) requestAnimationFrame(passo); else this.on = 0; }; requestAnimationFrame(passo); } via() { this.o.disconnect(); this.L.length = 0; } }
 
 export function bottega(g, k, titolo, nota) {
+  if (k === 18) return g.autosalone();
   const ui = g.ui, box = el('div', 'apel'), fil = el('div', 'apfi'), gr = el('div', 'apgr vzgr'), GE = generi(k), P = ui.panel(titolo || SIGNS[k], box, { cls: 'apli', wide: 1, close: () => coda.via() }), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'), carte = []; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo')); const coda = new Coda(P.body); let ge = GE[0][0];
   let voglia = ''; const conta = () => { voglia = S.meta?.startsWith('art:') ? S.meta.split(':')[1] : ''; borsa.querySelector('b').textContent = S.pts; for (const c of carte) c.agg(); }; conta();
   function carta(a) {

@@ -1,5 +1,5 @@
 // La pianta della città: Senna, colline, piazze, strade. Tutto quello che serve a sapere "cosa c'è qui".
-import { dStrada } from './tracciato.js';
+import { dStrada, nelPosto } from './tracciato.js';
 import { clamp, lerp, ss } from './core.js';
 import { Pista, PISTE, POSTI } from './pista.js';
 import { Monte } from './monte.js';
@@ -139,5 +139,5 @@ export const TICTAC = { x: -91.6, z: 75.0 }, daTictac = (x, z) => x > -95.4 && x
 export const TANA = { x: 61.406, z: 134.892, ry: .427 }, inTana = (x, z, m = 1) => { const dx = x - TANA.x, dz = z - TANA.z, c = Math.cos(TANA.ry), s = Math.sin(TANA.ry), a = dx * c - dz * s, b = dx * s + dz * c + 2.6; return (a / 7.4) ** 2 + (b / 4.8) ** 2 < m; };
 // il sentierino che dal prato porta alla tana del capitano
 const VIOTTOLO = [[3.4, -21.5], [1.2, -18], [-.6, -14], [.2, -10], [.9, -5]], viottolo = (x, z) => { const dx = x - TANA.x, dz = z - TANA.z; if (dx * dx + dz * dz > 560) return false; const c = Math.cos(TANA.ry), s = Math.sin(TANA.ry), a = dx * c - dz * s, b = dx * s + dz * c; for (let i = 1; i < VIOTTOLO.length; i++) { const [p, q] = VIOTTOLO[i - 1], [u, v] = VIOTTOLO[i], k = Math.max(0, Math.min(1, ((a - p) * (u - p) + (b - q) * (v - q)) / ((u - p) ** 2 + (v - q) ** 2))); if (Math.hypot(a - p - (u - p) * k, b - q - (v - q) * k) < 1.5) return true; } return false; };
-export const sgombro = (x, z) => dStrada(x, z) < .72 || inTana(x, z) || viottolo(x, z) || inPodere(x, z) || inViale(x, z) || daTictac(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
+export const sgombro = (x, z) => dStrada(x, z) < .72 || nelPosto(x, z, .5) || inTana(x, z) || viottolo(x, z) || inPodere(x, z) || inViale(x, z) || daTictac(x, z) || dMonte(x, z) < (x > -22 ? 2.1 : .6) || Math.abs(x - SEGGIO.x) < 3.4 && Math.abs(z + 92) < 4.6 || Math.hypot(x + 27.2, z + 94.4) < 1.8 || Math.abs(x + 25) < 4.6 && z < -89.8 && z > -97.4; // qui niente alberi, vasi, lampioni
 export const inHill = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1;

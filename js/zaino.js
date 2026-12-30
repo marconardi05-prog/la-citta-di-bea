@@ -13,10 +13,11 @@ import { cucina, cucinaCon } from './cucinare.js';
 import { dona } from './dimore.js';
 import { casa } from './vicini.js';
 import { acqua } from './nuoto.js';
+import { mie } from './parco.js';
 import { IC, el } from './ui.js';
 import { sfx, seq } from './audio.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, max, min, abs, hypot, floor, random } = Math, ss = k => k * k * (3 - 2 * k), V = new T.Vector3(), V2 = new T.Vector3(), W0 = '#fffaf2';
-const GR = { piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, ing: .165, storia: .19, disco: .22 };
+const GR = { chiavi: .22, piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, ing: .165, storia: .19, disco: .22 };
 const LIBRO = c => G => { G.box(0, 0, 0, .34, .46, .09, c, { b: .012 }); G.box(.012, .015, .004, .325, .43, .078, W0); G.box(0, 0, .046, .34, .46, .010, c, { b: .004 }); G.shape('cuore', { rosa: '#ff5f83' }, 0, .25, .07, .20); };
 const DISCO = c => G => { G.at(0, .30, 0, 0, 1, PI / 2); G.lathe(0, -.006, 0, [[.001, 0], [.30, 0], [.30, .012], [.001, .012]], '#3a2f56', 40); for (const q of [.14, .19, .24]) G.ring(0, .007, 0, q, .004, '#5a4d7e', 36, 4); G.lathe(0, .006, 0, [[.10, 0], [.10, .006], [.001, .006]], c, 24); G.up(); };
 const FOGLIO = G => { G.box(0, 0, 0, .26, .32, .008, '#fff3d0', { b: .003 }); for (let i = 0; i < 5; i++) G.box(-.02 + (i % 2) * .01, .055 + i * .045, .006, .17 - (i % 3) * .03, .008, .003, '#c9a36a'); for (const y of [0, .32]) { G.at(0, y, .010, 0, 1, 0, PI / 2); G.lathe(0, -.13, 0, [[.018, 0], [.018, .26]], '#f3dfae', 12); G.up(); } };
@@ -48,6 +49,7 @@ export function apri(g, o = {}) {
   function usi(v) {
     const B = [], add = (t, f, c) => B.length < 3 && B.push(tasto(t, f, B.length ? 'lieve' : c)), isola = In?.id === 'maldive', aCasa = g.mobilia?.casa === In && In, vic = Number.isInteger(In?.j) && In.capo ? casa(In.j) : null, cucina = () => add(aCasa ? 'Cucina' : isola ? 'Torna a casa e cucina' : 'Cucina a casa', () => via(() => cucinaCon(g, v.gen === 'pesce' ? 'pesce' : v.id)));
     if (vic && !['scarpa', 'storia', 'disco', 'ing', 'bottiglia'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
+    if (v.gen === 'chiavi') { if (!isola) add('Chiama la macchina', () => via(() => g.chiamaAuto())); if (mie().length > 1) add('Cambia macchina', () => via(() => g.autosalone())); }
     if (v.gen === 'pesce') { cucina(); const a = riva(g); if (a) add('Rimetti in acqua', () => libera(v, a)); }
     if (v.gen === 'piatto' || v.gen === 'merenda') { add('Mangia', () => mangia(v, 0)); add('Alla tartarughina', () => mangia(v, 1)); if (v.cu) cucina(); }
     if (v.gen === 'fiori') add('Alla tartarughina', () => mangia(v, 1));

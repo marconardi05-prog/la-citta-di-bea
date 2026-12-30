@@ -24,3 +24,7 @@ export function sullaStrada(x, z, raggio = 2) {
   if (e < 0) return null; const r = STRADE[e / 10000 | 0], i = e % 10000; return { r, i, d: Math.sqrt(m), l: (x - r.X[i]) * r.TZ[i] - (z - r.Z[i]) * r.TX[i] };
 }
 export const dStrada = (x, z) => { const q = sullaStrada(x, z, 1); return q ? q.d - MEZZA : 9; }; // <0 sull'asfalto
+
+// il posto auto di Bea, fra la strada e il suo cancello: il muso guarda la strada. Il vialetto lo collega all'asfalto
+export const POSTO = { x: 99.4, z: 52.6, ry: -1.93, w: 1.95, l: 2.95 };
+export const nelPosto = (x, z, m = 0) => { const c = Math.cos(POSTO.ry), s = Math.sin(POSTO.ry), dx = x - POSTO.x, dz = z - POSTO.z, a = dx * c - dz * s, b = dx * s + dz * c; return Math.abs(a) < POSTO.w + m && b > -POSTO.l - m && b < POSTO.l + 3.4; };
