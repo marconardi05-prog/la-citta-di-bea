@@ -16,13 +16,13 @@ import { medaglia } from './gare.js';
 import { el, IC } from './ui.js';
 import { sfx, mood } from './audio.js';
 import { COAT, BASCO, LOOK0 } from './figure.js';
-import { S, save } from './save.js';
+import { S, save, libera } from './save.js';
 import { aperto } from './crescendo.js';
 const { sin, cos, abs, min, max, exp, sign, floor, atan2, random, PI } = Math, TAU = PI * 2, dA = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 // quello che si ricorda: i colori, le preferenze, i tempi migliori e il giro da battere
 const NUOVO = () => ({ col: 'fragola', cat: 0, modo: 'gara', aiuto: 1, sorp: 1, linea: 0, com: 'dito', rec: [0, 0, 0], set: [0, 0, 0], gara: [0, 0, 0], fant: [0, 0, 0], gare: 0, visti: 0 });
 const K = () => { const k = S.kart ||= {}, d = NUOVO(); for (const q in d) if (k[q] === undefined) k[q] = d[q]; return k; };
-const SBLOCCO = { arcobaleno: ['Aprilo con le stelline', () => aperto('arcobaleno')], zucchero: ['Aprilo con le stelline', () => aperto('zucchero')], aurora: ['Aprilo con le stelline', () => aperto('auroraK')], limone: ['Finisci una gara', k => k.gare > 0], lavanda: ['Sali sul podio', k => k.gara.some(p => p && p < 4)], cioccolato: ['Vinci la Tranquilla', k => k.gara[0] === 1], notte: ['Vinci la Veloce', k => k.gara[1] === 1], oro: ['Vinci la Scatenata', k => k.gara[2] === 1] }, aperta = c => !SBLOCCO[c] || SBLOCCO[c][1](K());
+const SBLOCCO = { arcobaleno: ['Aprilo con le stelline', () => aperto('arcobaleno')], zucchero: ['Aprilo con le stelline', () => aperto('zucchero')], aurora: ['Aprilo con le stelline', () => aperto('auroraK')], limone: ['Finisci una gara', k => k.gare > 0], lavanda: ['Sali sul podio', k => k.gara.some(p => p && p < 4)], cioccolato: ['Vinci la Tranquilla', k => k.gara[0] === 1], notte: ['Vinci la Veloce', k => k.gara[1] === 1], oro: ['Vinci la Scatenata', k => k.gara[2] === 1] }, aperta = c => libera() || !SBLOCCO[c] || SBLOCCO[c][1](K());
 // un tempo da pista: 24,3 oppure 1:12,4
 export const tempo = t => { const d = Math.round(t * 10), m = floor(d / 600), s = (d - m * 600) / 10; return m ? `${m}:${s.toFixed(1).padStart(4, '0').replace('.', ',')}` : s.toFixed(1).replace('.', ','); };
 const sv = b => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
