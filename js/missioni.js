@@ -98,7 +98,7 @@ export function setup(g) {
   // ---------------------------------------------------------------- la freccia: sempre durante la guida, poi solo per un po' quando la missione cambia o si guarda il quaderno
   g.ups.push(dt => {
     if ((t -= dt) < 0) { t = .4; passo(); const o = stato(); const q = o.ap && !preso ? ora : null; segno = q ? q.p ? { x: q.p[0], y: q.p[1], z: q.p[2] } : q.va ? dove(q.va) : null : null; lontano = q ? g.inside ? q.va ? dove(q.va) : null : segno : null; forte = inGuida() || !!corrente(g).sf || !!o.k; }
-    const o = stato(), si = segno && o.ap && !preso && (g.inside ? !ora.esci || fr > 0 : forte || fr > 0) && !g.cine && !g.modal && !g.busy && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > (g.inside ? 1.2 : ora.p ? 5 : 26); if (fr > 0 && !g.modal && !g.busy) fr -= dt;
+    const o = stato(), si = segno && o.ap && !preso && (g.inside ? !ora.esci || fr > 0 : forte || fr > 0 || ora.p) && !g.cine && !g.modal && !g.busy && !g.ride && !g.act && !g.gioco && !g.corsa && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > (g.inside ? 1.2 : ora.p ? 5 : 26); if (fr > 0 && !g.modal && !g.busy) fr -= dt;
     if (si && !S.seen.volo && o.tot && !g.ui.next && (segno.x - g.p.x) ** 2 + (segno.z - g.p.z) ** 2 > 3600 && (lon += dt) > 7) { S.seen.volo = 1; save(); g.say('pet', 'È lontano? Tocca la missione: ti ci porto in volo.', 4600); }
     if (si) { g._fm = 1; ui.mira([segno.x, segno.y, segno.z], g.cam); } else if (g._fm) { g._fm = 0; ui.mira(null); }
   });
