@@ -30,7 +30,7 @@ export const adesso = () => { stato().g = Date.now() / 1000; };
 const semi = d => { let h = 11; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 export function richiesta() {
   const B = stato(), d = today(); if (B.ri?.d === d) return B.ri.ok ? null : B.ri; const s = semi(d), C = Object.keys(GENTE).map(Number), j = C[s % C.length], ama = GENTE[j][0];
-  if (ama === 'conch') B.ri = { d, j, t: 'conch', piu: 12 }; else { const L = Object.values(RICETTE).filter(R => sa(R.id)), P = L.filter(R => genere({ t: 'piatto', r: R.id }) === ama), Q = P.length ? P : L, R = Q[(s >> 3) % Q.length]; B.ri = { d, j, t: 'piatto', r: R.id, piu: 8 + 5 * R.g }; } save(); return B.ri;
+  if (ama === 'conch') B.ri = { d, j, t: 'conch', piu: 12 }; else { const L = Object.values(RICETTE).filter(R => sa(R.id) && (!R.pesce || Object.keys(S.fish || {}).length)), P = L.filter(R => genere({ t: 'piatto', r: R.id }) === ama), Q = P.length ? P : L, R = Q[(s >> 3) % Q.length]; B.ri = { d, j, t: 'piatto', r: R.id, piu: 8 + 5 * R.g }; } save(); return B.ri;
 }
 export const chiede = m => { const r = richiesta(); return !!r && m.t === r.t && (r.t === 'conch' || m.r === r.r); };
 export const cercaTesto = r => `${casa(r.j).nome} cerca: ${r.t === 'conch' ? 'Braccialetto di conchiglie' : RICETTE[r.r].n}`;

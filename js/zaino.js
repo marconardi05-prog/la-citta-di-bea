@@ -1,23 +1,22 @@
 // Lo zainetto aperto: Bea dal vivo a sinistra con lo zaino ai piedi, a destra le caselle. Si tocca una cosa, lei la tira fuori e la tiene in mano;
 // sotto ci sono i tasti per usarla: si mangia, si cucina, si regala, si legge, si rimette in acqua.
-import { ricco } from './ricette.js';
+import { ricco, trasloca } from './ricette.js';
 import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
 import { S, save, today } from './save.js';
-import { voci, foto, suola, MESSAGGI, VERDURE } from './roba.js';
+import { voci, foto, suola, MESSAGGI } from './roba.js';
 import { occupate } from './merce.js';
 import { zaino, Addosso, portato, posti, ZAINI } from './zainetto.js';
 import { angolo, nutri, care } from './cura.js';
 import { leggi } from './compra.js';
-import { cucina, cucinaCon } from './cucinare.js';
+import { cucina, cucinaQui, aCasa } from './cucinare.js';
 import { dona } from './dimore.js';
 import { casa } from './vicini.js';
 import { acqua } from './nuoto.js';
-import { mie } from './parco.js';
 import { IC, el } from './ui.js';
 import { sfx, seq } from './audio.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, max, min, abs, hypot, floor, random } = Math, ss = k => k * k * (3 - 2 * k), V = new T.Vector3(), V2 = new T.Vector3(), W0 = '#fffaf2';
-const GR = { chiavi: .22, piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, ing: .165, storia: .19, disco: .22 };
+const GR = { scat: .22, piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, storia: .19, disco: .22 };
 const LIBRO = c => G => { G.box(0, 0, 0, .34, .46, .09, c, { b: .012 }); G.box(.012, .015, .004, .325, .43, .078, W0); G.box(0, 0, .046, .34, .46, .010, c, { b: .004 }); G.shape('cuore', { rosa: '#ff5f83' }, 0, .25, .07, .20); };
 const DISCO = c => G => { G.at(0, .30, 0, 0, 1, PI / 2); G.lathe(0, -.006, 0, [[.001, 0], [.30, 0], [.30, .012], [.001, .012]], '#3a2f56', 40); for (const q of [.14, .19, .24]) G.ring(0, .007, 0, q, .004, '#5a4d7e', 36, 4); G.lathe(0, .006, 0, [[.10, 0], [.10, .006], [.001, .006]], c, 24); G.up(); };
 const FOGLIO = G => { G.box(0, 0, 0, .26, .32, .008, '#fff3d0', { b: .003 }); for (let i = 0; i < 5; i++) G.box(-.02 + (i % 2) * .01, .055 + i * .045, .006, .17 - (i % 3) * .03, .008, .003, '#c9a36a'); for (const y of [0, .32]) { G.at(0, y, .010, 0, 1, 0, PI / 2); G.lathe(0, -.13, 0, [[.018, 0], [.018, .26]], '#f3dfae', 12); G.up(); } };
@@ -47,18 +46,17 @@ export function apri(g, o = {}) {
   function carta(tit, tx, B = []) { ca.replaceChildren(); const d = el('div', 'zait'), r = el('div', 'zair'); if (tit) d.append(el('b', '', tit)); if (tx) d.append(el('p', '', tx)); r.append(...B); ca.append(d); if (B.length) ca.append(r); ca.classList.toggle('sola', !B.length); }
   const vuota = () => { const n = occupate(), N = posti(); if (!LV.length) return carta('È vuoto', 'Riempilo nelle botteghe, in cucina o alle Maldive.'); if (n >= N) { const c = ZAINI.some(z => z.p && z.posti > N) && In?.id !== 'maldive'; return carta('È pieno', 'Mangia, regala o cucina qualcosa.', c ? [tasto('Zainetti più grandi', () => via(() => g.vaiA('b7')), 'lieve')] : []); } carta('', 'Tocca una cosa per tirarla fuori.'); };
   function usi(v) {
-    const B = [], add = (t, f, c) => B.length < 3 && B.push(tasto(t, f, B.length ? 'lieve' : c)), isola = In?.id === 'maldive', aCasa = g.mobilia?.casa === In && In, vic = Number.isInteger(In?.j) && In.capo ? casa(In.j) : null, cucina = () => add(aCasa ? 'Cucina' : isola ? 'Torna a casa e cucina' : 'Cucina a casa', () => via(() => cucinaCon(g, v.gen === 'pesce' ? 'pesce' : v.id)));
-    if (vic && !['scarpa', 'storia', 'disco', 'ing', 'bottiglia'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
-    if (v.gen === 'chiavi') { if (!isola) add('Chiama la macchina', () => via(() => g.chiamaAuto())); if (mie().length > 1) add('Cambia macchina', () => via(() => g.autosalone())); }
-    if (v.gen === 'pesce') { cucina(); const a = riva(g); if (a) add('Rimetti in acqua', () => libera(v, a)); }
-    if (v.gen === 'piatto' || v.gen === 'merenda') { add('Mangia', () => mangia(v, 0)); add('Alla tartarughina', () => mangia(v, 1)); if (v.cu) cucina(); }
+    const B = [], add = (t, f, c) => B.length < 3 && B.push(tasto(t, f, B.length ? 'lieve' : c)), isola = In?.id === 'maldive', qui = aCasa(g), vic = Number.isInteger(In?.j) && In.capo ? casa(In.j) : null;
+    if (vic && !['scarpa', 'storia', 'disco', 'scat', 'bottiglia'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
+    if (v.gen === 'scat' && qui) add('Cucina', () => via(() => cucinaQui(g, v.id)));
+    if (v.gen === 'pesce') { if (qui) add('Cucina', () => via(() => cucinaQui(g))); const a = riva(g); if (a) add('Rimetti in acqua', () => libera(v, a)); }
+    if (v.gen === 'piatto' || v.gen === 'merenda') { add('Mangia', () => mangia(v, 0)); add('Alla tartarughina', () => mangia(v, 1)); }
     if (v.gen === 'fiori') add('Alla tartarughina', () => mangia(v, 1));
-    if (v.gen === 'ing') { cucina(); if (VERDURE.has(v.id)) add('Alla tartarughina', () => mangia(v, 1)); }
     if (v.gen === 'conch') add(S.look?.polso ? 'Togli dal polso' : 'Metti al polso', () => { S.look = { ...(S.look || {}), polso: S.look?.polso ? 0 : 1 }; save(); sfx.pop(); H.joy = 1.4; g.zainoA.polsino(); carta(v.n, v.d, usi(v)); });
     if (v.gen === 'storia') add('Leggi', () => via(() => leggi(g, v.a)));
     if (v.gen === 'disco' && g.dischi) add('Ascolta', () => via(() => g.dischi(v.a)));
     if (v.gen === 'bottiglia') add('Leggi il messaggio', () => messaggio(v));
-    if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); else if (!isola) add('Portami lì', () => via(() => g.vaiA('v' + j))); }
+    if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); }
     return B;
   }
   function scegli(v) { rimetti(); sel = v; for (const b of bs) b.classList.toggle('on', b.k === v?.k); if (!v) return vuota(); tira(v); carta(v.n, v.d ?? ['È venuto bene.', 'È venuto bene.', 'È venuto benissimo!', 'È perfetto!'][v.st || 0], usi(v)); }
@@ -97,6 +95,7 @@ export function apri(g, o = {}) {
   return aperto = { via, scegli: k => { const v = LV.find(q => q.k === k); if (v) scegli(v); }, get voci() { return LV; }, get mano() { return mano; }, get morde() { return morde; } };
 }
 export function setup(g) {
+  if (trasloca()) g.ui.pts(S.pts);
   const A = g.zainoA = new Addosso(g); g.zainoSi = () => !aperto; g.ups.push(dt => A.upd(dt)); const b = document.querySelector('#bzaino'); if (b) b.addEventListener('click', () => apri(g));
   // qualcosa di nuovo è entrato: il tasto saltella e lo dice in due parole
   const salta = () => { if (!b) return; b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta'); };

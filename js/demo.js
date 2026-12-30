@@ -3,7 +3,8 @@ import { S, save, wipe, today } from './save.js';
 import { VOCI } from './crescendo.js';
 import { CAT, DOTE } from './catalogo.js';
 import { nascita, villa } from './mobilia.js';
-import { ING } from './dispensa.js';
+import { RICETTE, trasloca } from './ricette.js';
+import { MONTAGNA } from './montagna.js';
 import { ESCHE } from './esche.js';
 import { DISCHI, SPARTITI } from './compra.js';
 import { GUIDA } from './storia.js';
@@ -11,7 +12,7 @@ import { el, IC } from './ui.js';
 import { sfx } from './audio.js';
 import { rinnova } from './sfide.js';
 const TANTE = 99999, ds = document.documentElement.dataset;
-const scorte = () => { S.disp ||= {}; S.esche ||= {}; S.food ||= {}; for (const k in ING) S.disp[k] = Math.max(S.disp[k] || 0, 20); for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
+const scorte = () => { trasloca(); S.disp ||= {}; S.esche ||= {}; S.food ||= {}; for (const k in RICETTE) if (!RICETTE[k].pesce) S.disp[k] = Math.max(S.disp[k] || 0, 5); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 1; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
 const suo = L => { for (const id of L) if (!S.own.includes(id)) S.own.push(id); };
 // il diario già pieno: la villa con gli scatoloni di tutti i mobili, tutti i posti aperti, tre macchine, zaino grande e dispensa
 export function riempi() {

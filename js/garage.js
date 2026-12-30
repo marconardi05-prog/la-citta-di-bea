@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { Geo, mixc, clamp } from './core.js';
 import { S, save } from './save.js';
-import { AL_RAMO, POSTO } from './tracciato.js';
+import { AL_RAMO, POSTO, sullaStrada } from './tracciato.js';
 import { PARCO, inUso, mie } from './parco.js';
 import { scritta } from './isola.js';
 import { baule } from './baule.js';
@@ -49,6 +49,9 @@ export function setup(g) {
     const u = inUso(); if (!u) return; if (g.ride?.auto) return; if (g.inside?.id === 'maldive') return g.say('pet', 'Fin qui le macchine non arrivano.'); if (g.inside) { g.esci(); for (let i = 0; i < 90 && (g.inside || g.busy || g.cine); i++) await aspetta(80); if (g.inside) return; }
     B.aggiorna(); if (B.chiama()) sfx.fischio?.();
   };
+  // sul bordo della strada, se la macchina è lontana, basta un tasto: arriva lei
+  let conto = 0, vicina = 0; const fischia = g.thing({ x: 0, y: 0, z: 0, r: 2, pr: -.8, icon: 'auto', label: 'Chiama la macchina', when: () => vicina && !g.act && !g.ride && !B.pil, fn: () => { vicina = 0; g.chiamaAuto(); } });
+  g.ups.push(dt => { if (g.inside) { vicina = 0; return; } fischia.x = g.p.x; fischia.y = g.p.y; fischia.z = g.p.z; if ((conto -= dt) > 0) return; conto = .5; vicina = !!B.car && !g.ride && !B.pil && Math.hypot(B.x - g.p.x, B.z - g.p.z) > 24 && (sullaStrada(g.p.x, g.p.z, 2)?.d ?? 99) < 6 ? 1 : 0; });
   g.bagagliaio = () => baule(g);
   // ---------------------------------------------------------------- il fiocco sopra: sta sul cofano, o sul muso del sidecar, e salta via quando lei sale
   function mettiFiocco() { togliFiocco(); const A = B.car.A, zf = B.id === 'vespa' ? .42 : B.id === 'carrozza' ? A.lungo[1] * .80 : A.lungo[1] * .56, xf = B.id === 'vespa' ? -.40 : 0, b = B.car.b, P = A.G.P?.a, n = A.G.P?.length / 3 || 0; let y = -1; if (P) for (let i = 0; i < n; i++) if (abs(P[i * 3] - xf) < .20 && abs(P[i * 3 + 2] - zf) < .22) y = max(y, P[i * 3 + 1]); if (y < 0) y = B.y0?.(xf, zf) ?? FIOCCO[B.id]; const G = new Geo(); fiocco(G); fio = mo.mobile(G.build(), 'both', b); fio.position.set(xf, y - .02, zf); fio.scale.setScalar(B.id === 'vespa' ? 1.1 : 1.75); }

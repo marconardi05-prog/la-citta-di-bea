@@ -5,7 +5,6 @@ import { VOCI, aperto } from './crescendo.js';
 import { diChi, REPARTI } from './house.js';
 import { casa } from './vicini.js';
 import { MERCE } from './compra.js';
-import { ING } from './dispensa.js';
 import * as SF from './sfide.js';
 import { FARE, CORSO } from './sfidetesti.js';
 import { siVende } from './banchetto.js';
@@ -43,7 +42,7 @@ function verso(g, c, fine) {
 }
 const daLui = (g, c) => r => ({ t: c[0] === 'v' ? di(r.capo?.t) || 'Parla ' + con('con', SF.nome(c)) : `Vai ${con('da', SF.nome(c))}, al banco`, p: lui(g, r) });
 // dove si compra una cosa da portare: il banco che la vende
-const banco = id => { let k = MERCE.findIndex((L, i) => i < 16 && L.some(a => a.id === id || a.k === id)); if (k < 0) k = ING[id]?.b ?? -1; return k; };
+const banco = id => { return MERCE.findIndex((L, i) => i < 16 && L.some(a => a.id === id || a.k === id)); };
 // ---------------------------------------------------------------- una sfida accettata
 function sfida(g, x) {
   const d = SF.def(x.c, x.i), r = g.inside, n = d.n || 1; if (x.ok) return { t: 'Fatto!' };
