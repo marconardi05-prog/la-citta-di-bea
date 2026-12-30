@@ -21,6 +21,8 @@ export const speciale = k => !!ING[k]?.mon, sbloccata = k => !speciale(k) || S.o
 export const GRADO = { cucinetta: 1, cucina: 2, forno: 2, campagna: 3, isola: 1, chef: 4, reale: 5, spaziale: 6 }, NOMEG = ['', 'L’angolo cottura', 'La cucina lunga', 'La cucina di campagna', 'L’isola dello chef', 'La cucina reale', 'La cucina spaziale'];
 // la cucina più bella che ha, montata o ancora nella scatola
 export const cucinaF = g => NOMEG[g][0].toLowerCase() + NOMEG[g].slice(1);
+// la cucina che serve ce l'ha già, ma è ancora nella scatola?
+export const nellaScatola = n => Object.keys(S.villa?.box || {}).some(k => S.villa.box[k] > 0 && (GRADO[k.split(':')[0]] || 0) >= n);
 export const mioGrado = () => { let g = 1; for (const [id] of S.villa?.m || []) g = max(g, GRADO[id] || 0); for (const k in S.villa?.box || {}) if (S.villa.box[k] > 0) g = max(g, GRADO[k.split(':')[0]] || 0); return g; };
 // ---------------------------------------------------------------- i gesti con le loro misure
 const T = k => K => taglia(K, k), M = (L, c, cc) => K => mescola(K, { L, c, cc }), De = (tops, glassa) => K => decora(K, { tops: [...tops, ...(DOL.some(q => q !== 'cuori' && tops.includes(q)) && !tops.includes('basilico') ? MON_D : MON_S).filter(q => !tops.includes(q))].filter(q => !DEC[q].da || sbloccata(DEC[q].da)), glassa }), Fo = (f, o = {}) => K => inForno(K, { f: G => f ? f(G, K.D) : piatto(G, K.D), ...o }), Pe = (L, c, acqua) => K => inPentola(K, { L: L.map(q => q === 'pesce' ? 'p:' + K.D.i : q), c, acqua });

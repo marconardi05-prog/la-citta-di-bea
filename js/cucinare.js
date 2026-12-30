@@ -5,7 +5,7 @@ import { S, save } from './save.js';
 import { sfx, seq } from './audio.js';
 import { IC, el } from './ui.js';
 import { cesto, metti } from './merce.js';
-import { RICETTE, GRADO, NOMEG, TANTE, cucinaF, quanti, usa, riponi, bottegaDi, vale, ricco, nome, siDecora } from './ricette.js';
+import { RICETTE, GRADO, NOMEG, TANTE, cucinaF, nellaScatola, quanti, usa, riponi, bottegaDi, vale, ricco, nome, siDecora } from './ricette.js';
 import { scatola } from './scatole.js';
 import { banco, intera, fotina } from './banco.js';
 import { piatto } from './piattibea.js';
@@ -38,7 +38,7 @@ function ricettario(g, gr, parti) {
   // il piatto da vicino: un tasto solo, compra e comincia
   function scheda(R, alta) {
     turno++; const c = el('div', 'rics2'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), w = el('div', 'ricr'), manca = R.p - S.pts, posso = !alta && !R.pesce; f.append(ritrattoR(g, R.id, 300)); t.append(el('h2', '', R.n));
-    t.append(el('p', '', alta ? `Ci vuole ${cucinaF(R.g)}. La vende Madame Trapunta, da ${bottegaDi(17).n}.` : R.pesce ? 'Basta un pesce. Si pescano alle Maldive.' : R.d)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; }));
+    t.append(el('p', '', alta ? nellaScatola(R.g) ? 'La cucina giusta ce l’hai: è negli scatoloni. Mettila in casa con «Arreda».' : `Ci vuole ${cucinaF(R.g)}. La vende Madame Trapunta, da ${bottegaDi(17).n}.` : R.pesce ? 'Basta un pesce. Si pescano alle Maldive.' : R.d)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; }));
     if (posso) w.append(el('button', 'bt' + (manca > 0 ? ' lieve' : ''), manca > 0 ? `Ti mancano ${manca} ${IC.stella}` : `Compra e cucina per ${R.p} ${IC.stella}`, () => { if (via) return; if (!g.spendi(R.p, 'scat:' + R.id)) return sfx.no(); riponi(R.id); g.emit('compra', 'scat:' + R.id); sfx.ok(); vai(R); }));
     t.append(w); c.append(f, t); box.replaceChildren(c); P.body.scrollTop = 0;
   }
