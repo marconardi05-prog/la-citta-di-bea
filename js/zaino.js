@@ -1,5 +1,6 @@
 // Lo zainetto aperto: Bea dal vivo a sinistra con lo zaino ai piedi, a destra le caselle. Si tocca una cosa, lei la tira fuori e la tiene in mano;
 // sotto ci sono i tasti per usarla: si mangia, si cucina, si regala, si legge, si rimette in acqua.
+import { ricco } from './ricette.js';
 import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
 import { S, save, today } from './save.js';
@@ -37,7 +38,7 @@ export function apri(g, o = {}) {
   let LV = [], bs = [];
   function griglia() {
     LV = voci(); const N = posti(), n = occupate(), su = box.scrollTop; box.replaceChildren(); bs = []; nu.textContent = `${n}/${N}`; nu.classList.toggle('pieno', n >= N); let i = 0;
-    for (const v of LV) { const b = el('button', 'zai'), f = el('span'); b.setAttribute('aria-label', v.n + (v.q > 1 ? ', ' + v.q : '')); b.append(f); if (v.q > 1) b.append(el('em', '', '×' + v.q)); if (v.st) b.append(el('i', '', IC.stella.repeat(v.st))); b.k = v.k; b.classList.toggle('on', sel?.k === v.k); b.onclick = () => { if (morde) return; sfx.pop(); scegli(sel?.k === v.k ? null : v); }; box.append(b); bs.push(b); setTimeout(() => { if (f.isConnected) f.append(foto(g, v)); }, 15 + i++ * 14); }
+    for (const v of LV) { const b = el('button', 'zai'), f = el('span'); b.setAttribute('aria-label', v.n + (v.q > 1 ? ', ' + v.q : '')); b.append(f); if (v.q > 1) b.append(el('em', '', '×' + v.q)); b.k = v.k; b.classList.toggle('on', sel?.k === v.k); b.onclick = () => { if (morde) return; sfx.pop(); scegli(sel?.k === v.k ? null : v); }; box.append(b); bs.push(b); setTimeout(() => { if (f.isConnected) f.append(foto(g, v)); }, 15 + i++ * 14); }
     for (let k = n; k < N; k++) box.append(el('div', 'zai vuo')); box.scrollTop = su;
   }
   // ---- la carta di sotto: che cos'è e che cosa ci si può fare
@@ -73,7 +74,7 @@ export function apri(g, o = {}) {
   function mastica(dt) {
     const m = morde, q = m.q; if (!m.ok) return; m.t += dt; const passo = m.chi ? .42 : .74, f = m.t / passo, n = floor(f + (m.chi ? .5 : .5)); if (!m.chi) { const u = sin(clamp(f % 1) * PI) ** .7; q.o.position.set(0, .262 + .150 * u, .262 - .020 * u); q.o.rotation.x = -.25 * u; }
     if (n > m.n && m.n < 4) { m.n = n; sfx.eat(); q.k = [1, .84, .64, .40, 0][min(4, n)]; q.o.scale.setScalar(max(.001, q.s * q.k)); if (!m.chi) H.joy = .5; q.o.updateWorldMatrix(true, false); V.setFromMatrixPosition(q.o.matrixWorld); g.fx.burst(V.x, V.y + q.a * .4, V.z, 7, ['#ffe2b0', '#fff6e0', '#ffc2a0'], .9, .05, .5, 3); }
-    if (m.n >= 4 && f > 4.4) { mo.togli(q.o); g.curata = null; mano = null; H.regge = 0; const v = m.v, gr = v.gen === 'piatto' ? (v.st || 0) + 1 : v.g || 1; morde = null; ca.classList.remove('via'); v.togli(m.m); let tx; if (m.chi) { nutri(g, gr, v.id || v.gen); g.pet.joy = 1.6; sfx.heart(); tx = gr > 3 ? 'Ha chiesto se ce n’è ancora.' : gr > 1 ? 'Le è piaciuto molto.' : 'L’ha mangiato lo stesso.'; } else { const sec = v.gen === 'piatto' ? 30 * (v.st || 0) : 8 + 8 * gr; if (sec) g.sprint = max(g.sprint || 0, sec); S.n.mangiati = (S.n.mangiati || 0) + 1; save(); g.emit('gnam', v.id || 'piatto'); if (gr > 1) { H.joy = 1.6; sfx.heart(); } else sfx.tick(); tx = !sec ? 'Sa di carbone. Con una nota di carbone.' : `${gr > 3 ? 'Buonissimo!' : gr > 1 ? 'Buono!' : 'Commestibile.'} Per ${sec} secondi corri di più.`; } ancora(v, tx); }
+    if (m.n >= 4 && f > 4.4) { mo.togli(q.o); g.curata = null; mano = null; H.regge = 0; const v = m.v, gr = v.gen === 'piatto' ? 3 : v.g || 1; morde = null; ca.classList.remove('via'); v.togli(m.m); let tx; if (m.chi) { nutri(g, gr, v.id || v.gen); g.pet.joy = 1.6; sfx.heart(); tx = gr > 3 ? 'Ha chiesto se ce n’è ancora.' : gr > 1 ? 'Le è piaciuto molto.' : 'L’ha mangiato lo stesso.'; } else { const sec = v.gen === 'piatto' ? 60 + Math.round(30 * ricco(v.m)) : 8 + 8 * gr; if (sec) g.sprint = max(g.sprint || 0, sec); S.n.mangiati = (S.n.mangiati || 0) + 1; save(); g.emit('gnam', v.id || 'piatto'); if (gr > 1) { H.joy = 1.6; sfx.heart(); } else sfx.tick(); tx = !sec ? 'Sa di carbone. Con una nota di carbone.' : `${gr > 3 ? 'Buonissimo!' : gr > 1 ? 'Buono!' : 'Commestibile.'} Per ${sec} secondi corri di più.`; } ancora(v, tx); }
   }
   // dopo aver usato una cosa: se ce n'è ancora una la tira fuori, se no la casella resta vuota
   function ancora(v, tx) { griglia(); const w2 = LV.find(q => q.k === v.k && q.gen === v.gen && v.gen !== 'piatto'); if (w2) { sel = w2; for (const b of bs) b.classList.toggle('on', b.k === w2.k); tira(w2); carta(w2.n, tx || w2.d, usi(w2)); } else { sel = null; for (const b of bs) b.classList.remove('on'); carta('', tx || ''); } }

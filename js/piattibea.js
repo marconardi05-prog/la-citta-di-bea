@@ -3,12 +3,11 @@
 import { mixc, clamp } from './core.js';
 import { forma3 } from './pesci.js';
 import { piattino as piattinoP, sagoma, CUO } from './piatti.js';
-import { rovina, alto } from './difetti.js';
 import { DEC, TAGLI, fetta, foglia } from './dispensa.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, hypot, max, min } = Math, W0 = '#fffaf2', PAN = '#e0a050', ORO = '#ffcf6a', NE = '#3a2a3a';
 const chiaro = (c, k = .3) => mixc(c, '#ffffff', k), scuro = (c, k = .2) => mixc(c, '#3a1f3a', k), giri = (n, f) => { for (let i = 0; i < n; i++) f(i * 2.4, Math.sqrt((i + .5) / n), i); };
 export const GLASSE = ['#ff9fc4', '#fffaf2', '#7a4326', '#a98bff', '#7fd8c4', '#ffd95a', '#7fc0ff'];
-const cibo = G => { G._cibo = G.n; }, piattino = (G, ...a) => { piattinoP(G, ...a); cibo(G); };
+const cibo = G => { }, piattino = (G, ...a) => { piattinoP(G, ...a); cibo(G); };
 const alza = (G, c = W0, bordo = ORO, R = .20) => { G.lathe(0, 0, 0, [[.001, 0], [R * .46, 0], [R * .40, .010], [R * .24, .018], [R * .24, .026], [R, .034], [R * 1.02, .040], [R * .98, .043], [.001, .040]], [c, c, c, c, c, bordo, bordo, c, c], 28); cibo(G); };
 const ciotola = (G, c, dentro, R = .165, h = .088) => { G.lathe(0, 0, 0, [[.001, 0], [R * .46, 0], [R * .50, .008], [R * .88, h * .52], [R, h * .93], [R * .985, h], [R * .93, h * .96], [R * .88, h * .84], [.001, h * .82]], [c, c, c, c, chiaro(c), W0, W0, dentro, dentro], 28); cibo(G); };
 // una glassa che cola: il cerchio di sopra e le gocce sul fianco
@@ -67,8 +66,8 @@ BASI.cometa = { f: BASI.spaghetti.f, su: BASI.spaghetti.su };
 // dora quello che è stato disegnato da n0 in poi: più è cotto, più prende il colore del miele
 export function dora(G, n0, k) { const A = G.C.a, c = [.79, .46, .17]; for (let i = n0; i < G.n; i++) for (let j = 0; j < 3; j++) { const q = i * 3 + j, v = A[q] / 65535; A[q] = min(65535, max(0, (v * (1 - k) + (v * .35 + c[j] * .5) * k) * 65535)); } }
 // a che altezza si posa una cosa in (x, z), contando se il piatto si è sgonfiato
-const POSA = { torta: .042, tortona: .042, castello: .042, galassia: .042, crostata: .042 }; export const quota = (D, x, z) => { const y = BASI[D.r]?.su?.(x, z, D); if (y == null) return y; const b = POSA[D.r] || .014; return y > b ? b + (y - b) * alto(D) : y; };
+export const quota = (D, x, z) => { const y = BASI[D.r]?.su?.(x, z, D); return y; };
 export function piatto(G, D) {
-  const B = BASI[D.r] || BASI.pesce; G._cibo = G.n; B.f(G, D); if (D.dif) { rovina(G, D, G._cibo, POSA[D.r] || .014, D.c || D.r === 'tortona' || D.r === 'torta' || D.r === 'castello'); const g = D.dif.gru || 0; for (let i = 0; i < g * 14; i++) { const a = i * 2.4, r = .115 * Math.sqrt((i + .5) / 14), h = quota(D, sin(a) * r, cos(a) * r); if (h != null) G.ball(sin(a) * r, h, cos(a) * r, .0085 + (i % 3) * .0025, '#fff6e2', 7, .8); } }
+  const B = BASI[D.r] || BASI.pesce; B.f(G, D); 
   for (const [k, x, z, a, y] of D.dec || []) { const h = y ?? quota(D, x, z); if (h == null || !DEC[k]) continue; G.at(x, h, z, a || 0, 1.25); DEC[k].f(G); G.up(); }
 }

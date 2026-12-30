@@ -5,7 +5,6 @@ import { ING, DEC, TAGLI } from './dispensa.js';
 import { CIBI } from './compra.js';
 import { BASI, PANI, GLASSE, biscotto, piatto } from './piattibea.js';
 import { taglia, mescola, stendi, inPadella, inPentola, inForno, forme, impila, frulla, scegli, decora, condisci } from './gesti.js';
-import { peggio, comeDire } from './difetti.js';
 import { diChi, NEGOZI } from './house.js';
 import { PESCI } from './giochi4.js';
 import { forma3 } from './pesci.js';
@@ -55,12 +54,12 @@ export const RICETTE = {
 for (const k in RICETTE) RICETTE[k].id = k;
 export const sa = k => !RICETTE[k].p || !!S.sa?.[k], impara = k => { (S.sa ||= {})[k] = 1; save(); }, TANTE = Object.keys(RICETTE).length;
 export const mancano = k => RICETTE[k].ing.filter(q => !quanti(q));
-// come finisce la parola: la pizza bruciata, il pane bruciato, i biscotti bruciati
-const GE = { panino: 'o', pane: 'o', frullato: 'o', souffle: 'o', luna: 'o', spaghetti: 'i', cometa: 'i', biscotti: 'i', pancake: 'i', ravioli: 'i' }, GP = 'aaooooaoaoao';
-export const genere = D => D.r === 'pesce' ? GP[D.i || 0] : GE[D.r] || 'a', siDecora = r => r !== 'panino' && r !== 'pane';
-// quanto vale un piatto: quello che è costato e il lavoro, moltiplicati per come è venuto. Un disastro non ripaga nemmeno gli ingredienti
+export const siDecora = r => r !== 'panino' && r !== 'pane';
+// quanto vale un piatto: quello che è costato, il lavoro, e quanto lo ha arricchito lei
+// quanto è curato un piatto, da 0 a 1: quante cose ci ha messo sopra e quanto diverse
+export const ricco = D => { const L = D.dec || []; return min(1, min(1, L.length / 8) * .5 + min(1, new Set(L.map(e => e[0])).size / 3) * .5); };
 const montane = D => new Set((D.dec || []).map(e => DEC[e[0]].da).filter(k => ING[k]?.mon)).size;
-export const vale = (D, q) => { const R = RICETTE[D.r], c = R.ing.reduce((a, k) => a + (k === 'pesce' ? D.vp || 2 : prezzo(k)), 0), belli = new Set((D.dec || []).map(e => e[0])).size; return max(1, round((c * 1.25 + 2 + 3 * R.g) * [.15, .55, .95, 1.35][q] + (q > 1 ? min(3, belli) + 7 * min(2, montane(D)) : 0))); };
-// il nome lo decide la cosa che ha messo di più, e se qualcosa è andato storto si dice: «Pizza al basilico, bruciata»
-export const nome = D => { const N = {}; for (const [k] of D.dec || []) N[k] = (N[k] || 0) + 1; const L = Object.entries(N).sort((a, b) => b[1] - a[1]), b = (D.r === 'pesce' ? PESCI[D.i || 0].n : D.r === 'spaghetti' && L.length ? 'Spaghetti' : D.r === 'crostata' && L.length ? 'Crostata' : RICETTE[D.r].n), m = peggio(D); return (L.length ? b + ' ' + DEC[L[0][0]].con : b) + (m ? ', ' + comeDire(m, genere(D), D.dif[m]) : ''); };
+export const vale = D => { const R = RICETTE[D.r], c = R.ing.reduce((a, k) => a + (k === 'pesce' ? D.vp || 2 : prezzo(k)), 0), belli = new Set((D.dec || []).map(e => e[0])).size; return max(1, round((c * 1.25 + 2 + 3 * R.g) * (.95 + .40 * ricco(D)) + min(3, belli) + 7 * min(2, montane(D)))); };
+// il nome lo decide la cosa che ha messo di più: «Pizza al basilico»
+export const nome = D => { const N = {}; for (const [k] of D.dec || []) N[k] = (N[k] || 0) + 1; const L = Object.entries(N).sort((a, b) => b[1] - a[1]), b = (D.r === 'pesce' ? PESCI[D.i || 0].n : D.r === 'spaghetti' && L.length ? 'Spaghetti' : D.r === 'crostata' && L.length ? 'Crostata' : RICETTE[D.r].n); return L.length ? b + ' ' + DEC[L[0][0]].con : b; };
 export { BASI, GLASSE };

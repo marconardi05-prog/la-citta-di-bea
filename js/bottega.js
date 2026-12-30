@@ -67,12 +67,12 @@ function carta2(g) {
   c.append(f, t, x); w.append(c); w.addEventListener('pointerdown', e => { if (e.target === w) off(); }); $('#pannelli').append(w); g.modal++; requestAnimationFrame(() => w.classList.add('on')); sfx.pop(); return { c, f, t, off, gira, no: () => { sfx.no(); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); }, scrivi(n, d) { c.setAttribute('aria-label', n); t.replaceChildren(el('h2'), el('p')); t.firstChild.textContent = n; t.lastChild.textContent = d; }, barra(p) { const b = el('div', 'apba', `<div class="barra"><i></i></div><b>${S.pts}/${p}</b>`); b.querySelector('i').style.width = Math.min(1, S.pts / p) * 100 + '%'; t.append(b); } };
 }
 let aperta = null;
-export function scheda(g, id, v = 0, { fatto, via } = {}) {
-  const a = CAT[id]; if (!a || aperta) return; const C = carta2(g), ui = g.ui, qui = g.inside?.banco != null && diChi(g.inside.banco) === diChi(a.k), off0 = C.off; aperta = C; C.off = poi => { aperta = null; off0(poi); }; C.c.querySelector(':scope>.tondo').onclick = () => C.off();
+export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
+  const a = CAT[id], dove = typeof a?.k === 'string' ? a.k : 'b' + diChi(a?.k); if (!a || aperta) return; const C = carta2(g), ui = g.ui, qui = banco || g.inside?.banco != null && diChi(g.inside.banco) === diChi(a.k), off0 = C.off; aperta = C; C.off = poi => { aperta = null; off0(poi); }; C.c.querySelector(':scope>.tondo').onclick = () => C.off();
   function scrivi() {
     const p = prezzoDi(a), ho = S.pts >= p, k = `art:${id}:${v}`, mia = S.meta?.startsWith(`art:${id}:`); C.c.classList.toggle('sip', ho && qui && ci(a)); C.scrivi(a.n, a.d); colori();
     if (!ci(a)) { C.t.append(el('p', 'apno', `Ci vuole la casa al livello ${a.liv}.`)); if (!mia) C.t.append(voglio(k)); return; }
-    if (!ho) C.barra(p); C.t.append(ho ? qui ? el('button', 'bt apbt', `Compra per ${p} ${IC.stella}`, () => compra(p)) : el('button', 'bt apbt', 'Portami in bottega', () => C.off(() => g.vaiA?.('b' + diChi(a.k)))) : mia ? el('button', 'bt apbt lieve', `Ti mancano ${p - S.pts} ${IC.stella}`, () => C.no()) : voglio(k));
+    if (!ho) C.barra(p); C.t.append(ho ? qui ? el('button', 'bt apbt', `Compra per ${p} ${IC.stella}`, () => compra(p)) : el('button', 'bt apbt', typeof a.k === 'string' ? 'Portami in piazza' : 'Portami in bottega', () => C.off(() => g.vaiA?.(dove))) : mia ? el('button', 'bt apbt lieve', `Ti mancano ${p - S.pts} ${IC.stella}`, () => C.no()) : voglio(k));
   }
   const voglio = k => el('button', 'bt apbt lieve', 'Voglio questo!', () => { S.meta = k; save(); sfx.ok(); fatto?.(); C.off(() => { g.aggVoglia?.(1); const m = prezzoDi(a) - S.pts; ui.toast(m > 0 ? `Ti mancano ${m} stelline` : 'Segnato! Lo trovi in alto', 'stella', 2600); }); });
   // i colori: le stoffe, o le versioni che ha
@@ -81,7 +81,7 @@ export function scheda(g, id, v = 0, { fatto, via } = {}) {
     for (const i of L) { const b = el('button', su(i) ? 'on' : '', '', () => { if (su(i)) return; v = cv(i); if (S.meta?.startsWith(`art:${id}:`)) S.meta = `art:${id}:${v}`; sfx.tick(); C.gira(id, v); for (const q of D.children) q.classList.toggle('on', q === b); }); if (n) b.append(suTela(figura(g, id, i, 90), 40)); else b.style.background = a.t.includes('s') ? STOF[i] : LEGNI[i]; b.setAttribute('aria-label', 'Colore ' + (i + 1)); D.append(b); } C.t.append(D);
   }
   function compra(p) {
-    if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
+    if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); preso?.(); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
     C.c.classList.remove('sip'); C.c.classList.add('presa'); C.f.append(el('i', 'vzbo', IC.scatola)); C.scrivi('È tuo!', a.giard ? 'Ti aspetta negli scatoloni: va in giardino.' : 'Ti aspetta negli scatoloni, a casa.');
     C.t.append(el('button', 'bt apbt', 'Mettilo al suo posto', () => { C.off(() => { via?.(); aCasa(g, id, v); }); }), el('button', 'aplt', 'Resto qui', () => { sfx.pop(); C.off(); }));
   }

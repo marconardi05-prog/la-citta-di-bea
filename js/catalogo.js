@@ -7,6 +7,7 @@ import { MOB2, QUADRI } from './mobili2.js';
 import { MOB3 } from './mobili3.js';
 import { MOB4 } from './mobili4.js';
 import { MOB5 } from './cucine.js';
+import { RARI, VOCIRARE } from './rari.js';
 import { PUFMAGGIO, FONTANA, TORRE } from './compra.js';
 export const CATEG = [['tutto', 'Tutto'], ['notte', 'Camera'], ['salotto', 'Salotto'], ['cucina', 'Cucina'], ['bagno', 'Bagno'], ['studio', 'Studio'], ['giochi', 'Giochi'], ['musica', 'Musica'], ['luci', 'Luci'], ['tappeti', 'Tappeti'], ['muro', 'Alle pareti'], ['piccole', 'Cose piccole'], ['verde', 'Piante'], ['giardino', 'Giardino']];
 const A = 17, Q = {
@@ -224,11 +225,11 @@ const A = 17, Q = {
   g_statua: ['La statua della tartarughina', 200, 1, 'giardino', 'L’ha chiesta lei. Con insistenza.', { t: 's', liv: 4 }],
   g_gazebo: ['Il gazebo', 320, 1, 'giardino', 'Un salotto con le rose al posto dei muri.', { t: '', liv: 3 }],
 };
-delete Q.candelapic;
+delete Q.candelapic; Object.assign(Q, VOCIRARE);
 const AI = ['tulipani rossi', 'tulipani gialli', 'tulipani rosa', 'margherite', 'lavanda', 'girasoli', 'papaveri', 'roselline', 'giacinti', 'tulipani arancioni']; AI.forEach((n, i) => { Q['g_aiuola' + i] = ['L’aiuola di ' + n, 12, 1, 'giardino', 'Da mettere dove manca un colore.', { t: '' }]; });
 const NQ = { torre: ['La Torre', 'Rosa, come la vedi tu.'], tarta: ['Ritratto di tartarughina', 'Ha posato per ore. Quattro minuti.'], mare: ['Il mare al tramonto', 'Se lo guardi a lungo, si muove.'], fiori: ['Vaso di fiori', 'Non appassiscono mai.'], notte: ['Notte sulle nuvole', 'Luna, stelle e silenzio.'], mongolfiera: ['La mongolfiera', 'Dentro c’è qualcuno che saluta.'], gelato: ['Il gelato perfetto', 'Tre gusti e una ciliegina.'], casetta: ['La casetta', 'Tutto è cominciato da qui.'] };
 QUADRI.forEach((k, i) => { Q['q_' + k] = ['Quadro: ' + NQ[k][0], [20, 25, 25, 20, 30, 25, 20, 25][i], 4, 'muro', NQ[k][1], { t: 'c8' }]; });
-export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
+export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
 // ---------------------------------------------------------------- il catalogo vero e proprio
 export const CAT = {};
 for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }

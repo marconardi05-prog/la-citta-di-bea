@@ -71,6 +71,8 @@ export const MERCE = [['baguette', 'croissant', 'brioche'], ['margherita', 'tuli
 MERCE[16] = [...BERRETTI.filter(a => !REGALO(a)), ...LANA, ...cibo('carfogn', 'strudel', 'malga', 'cioccobaita')]; // la baita
 // le stelle adesso contano di più: le cose che durano costano quasi il doppio, da mangiare no
 for (const a of new Set([...BASCHI, ...CAPPOTTI, ...SPILLE, ...PROFUMI, ...BERRETTI, ...LANA, ...PERTARTA, ...Object.values(ARREDI)])) if (a?.p > 15) a.p = Math.round(a.p * 1.8 / 5) * 5;
+// quello che le ha fatto Nonna Lana, con i colori scelti da lei: si ricava dal nome
+export const sumisura = (t, k, n) => ({ t, k, id: t + ':' + k, n: n || (t === 'pom' ? 'Berretto' : 'Sciarpa') + ' su misura', d: 'Fatta da Nonna Lana, solo per te.'.replace('Fatta', t === 'pom' ? 'Fatto' : 'Fatta'), p: 1 }), suoi = () => S.own.filter(q => /^(lana|pom):m-/.test(q)).map(q => sumisura(...q.split(':')));
 export const mio = id => /:(rosso|panna|stella)$/.test(id) && /^(basco:rosso|cappotto:panna|spilla:stella)$/.test(id) || S.own.includes(id);
 
 // ---------------------------------------------------------------- il ritratto di un oggetto, girato nel gioco e ritagliato
