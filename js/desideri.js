@@ -24,7 +24,7 @@ const TUTTI = [
   { k: 'palleggi', a: () => (S.n.trucchi || 0) > 2, t: 'Otto palleggi di fila', d: 'Tocca la faccina e scegli «Palleggi».', ic: 'palla', n: 1, se: v => v >= 8 },
   { k: 'boing', t: 'Sei salti sui funghi', d: 'Quelli rossi a pois, in giro per la città.', ic: 'salto', n: 6 },
   { k: 'nanna', t: 'Un pisolino della tartarughina', d: 'Tocca la faccina in alto a destra.', ic: 'letto', n: 1 },
-  { k: 'compra', t: 'Comprare una cosa buona', d: 'Una merenda, in Via Monte Napoleone.', ic: 'borsa', n: 1 },
+  { k: 'compra', t: 'Comprare qualcosa in un negozio', d: 'Da mangiare, da indossare o per la casa.', ic: 'borsa', n: 1 },
   { k: 'trucco', t: 'Tre trucchi della tartarughina', d: 'Tocca la faccina in alto a destra.', ic: 'stella', n: 3 },
   { k: 'vende', t: 'Vendere due cose', d: 'Alla tua bancarella, con Matteo.', ic: 'zaino', n: 2 },
   { k: 'nascosta', a: unVicino, t: 'Trovare una stellina nascosta', d: 'Ce n’è una in casa di ogni vicino.', ic: 'stella', n: 1 },

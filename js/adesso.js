@@ -30,10 +30,13 @@ const punto = (g, o, h = 1.55) => o ? via(g, [o.vx ?? o.x, (o.y || 0) + h, o.vz 
 const uscita = g => { const L = g.inside?.things || [], o = L.find(o => o.icon === 'porta' && /^(Esci|Torna)/.test(di(o) || '')) || L.find(o => /^(Esci|Torna)/.test(di(o) || '')); return punto(g, o, 1.7); };
 // un tasto detto fra virgolette nella riga: la freccia va lì, se c'è
 const daVirgolette = (g, t, c) => { const m = /«(.+?)»/.exec(t || ''); if (!m) return null; const w = m[1], L = g.inside ? g.inside.things : g.things.filter(o => hy(o.x - (c || g.p).x, o.z - (c || g.p).z) < 16); let b = null, d = 1e9; for (const o of L) { const l = di(o); if (!l || l !== w && !(l.startsWith(w + ' ') && /^ (·|\d)/.test(l.slice(w.length))) || !su(o)) continue; const q = hy(o.x - g.p.x, o.z - g.p.z); if (q < d) { d = q; b = o; } } return punto(g, b); };
+// davanti alla porta giusta si dice il tasto per entrare
+const allaPorta = (g, c) => { const o = g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da |Vola)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0]; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : null; };
+const vicina = (g, v) => { const c = g.missioni.dove(v); return c && hy(c.x - g.p.x, c.z - g.p.z) < 11 ? c : null; };
 // si va da chi ha chiesto (o da chi aspetta): fuori la porta, dentro il reparto giusto, poi la persona
 function verso(g, c, fine) {
   const r = g.inside, v = SF.dovSta(c); if (r?.chi === c) return fine(r);
-  if (!r) return { t: vai(v), va: v }; if (c[0] === 'k' && dentro(g, v)) { const o = trova(r.things, l => l === REPARTI[+c.slice(1)]); return o ? { t: `Entra in «${REPARTI[+c.slice(1)]}»`, p: punto(g, o, 1.7) } : { t: 'Torna nell’altra sala', p: uscita(g) }; }
+  if (!r) { const q = vicina(g, v); return q && allaPorta(g, q) || { t: vai(v), va: v }; } if (c[0] === 'k' && dentro(g, v)) { const o = trova(r.things, l => l === REPARTI[+c.slice(1)]); return o ? { t: `Entra in «${REPARTI[+c.slice(1)]}»`, p: punto(g, o, 1.7) } : { t: 'Torna nell’altra sala', p: uscita(g) }; }
   return { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 };
 }
 const daLui = (g, c) => r => ({ t: c[0] === 'v' ? di(r.capo?.t) || 'Parla con ' + SF.nome(c) : `Vai da ${SF.nome(c)}, al banco`, p: lui(g, r) });
@@ -53,14 +56,14 @@ function qui(g, v, t) {
   v = risolvi(v); if (typeof t === 'function') t = t(); const r = g.inside; if (Array.isArray(t)) t = t.find(q => daVirgolette(g, q)) || t[t.length - 1]; if (!v || v === 'tarta' || v === 'quaderno') return { t }; const D = DENTRO[v];
   if (r) { if (dentro(g, v)) return { t, p: daVirgolette(g, t) }; return { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 }; }
   const c = g.missioni.dove(v); if (!c) return { t }; const vicino = hy(c.x - g.p.x, c.z - g.p.z) < 11; if (!vicino) return { t: vai(v), va: v }; const p = daVirgolette(g, t, c); if (p) return { t, p };
-  // davanti alla porta: si dice il tasto per entrare
-  const o = D || /^[bv]\d/.test(v) ? g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da |Vola)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0] : null; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : { t, va: v };
+  return (D || /^[bv]\d/.test(v)) && allaPorta(g, c) || { t, va: v };
 }
 // ---------------------------------------------------------------- { t: la riga, p: dove punta la freccia (o niente), va: il posto se è lontano, manca: quante stelline mancano }
-export function adesso(g, m, costo) { const q = passo(g, m, costo); if (q.p?.via && /^Tocca «/.test(q.t)) q.t = 'Segui la freccia e t' + q.t.slice(1); return q; }
+const visto = (g, t) => { const n = daVirgo(t); if (n) for (const b of (g.ui.pul || new Map()).values()) if (b.classList.contains('on') && b.textContent.trim().startsWith(n)) return 1; return 0; }, daVirgo = t => /«(.+?)»/.exec(t)?.[1];
+export function adesso(g, m, costo) { const q = passo(g, m, costo); if (q.p?.via && /^Tocca «/.test(q.t) && !visto(g, q.t)) q.t = 'Segui la freccia e t' + q.t.slice(1); return q; }
 function passo(g, m, costo) {
   if (m.sf) return sfida(g, m.sf); if (m.chi) return verso(g, m.chi, daLui(g, m.chi));
-  if (costo) { if (S.pts < costo) return { t: `Ti mancano ${costo - S.pts} stelline`, manca: costo - S.pts }; if (m.fase) return qui(g, 'martello', 'Tocca «Parla con Mastro Martello»'); const t = `${VOCI[m.apri].k === 'vicini' ? 'Fai amicizia' : VOCI[m.apri].n} · ${VOCI[m.apri].p}`, r = qui(g, m.apri, `Tocca «${t}»`); return r; }
+  if (costo) { if (S.pts < costo) return { t: `Ti mancano ${costo - S.pts} stelline`, manca: costo - S.pts }; if (m.fase) return qui(g, 'martello', 'Tocca «Parla con Mastro Martello»'); const t = `${VOCI[m.apri].k === 'vicini' ? 'Fai amicizia' : VOCI[m.apri].n} · ${VOCI[m.apri].p}`, r = qui(g, m.apri, `Tocca «${t}»`); /* davanti a una cosa chiusa il tasto è il suo lucchetto col prezzo, mai «Entra» o «Bussa» */ if (!r.va) r.t = `Tocca «${t}»`; return r; }
   // alla bancarella si va con qualcosa da vendere: se nello zainetto non c'è niente, prima si cucina
   if (m.va === 'bea' && !(S.merce || []).some(siVende)) { if (m.ev === 'vende' && S.banco?.L?.length) return { t: 'Matteo sta vendendo le tue cose', va: 'bea' }; return qui(g, 'dentro', 'Prepara qualcosa da vendere: tocca «Cucina»'); }
   if ((g.ride || g.act) && !g.inside?.chi) return { t: m.d }; return qui(g, m.va, m.ora || m.d);
