@@ -1,4 +1,5 @@
 // I due parchi: il laghetto delle paperelle, col glicine sull'isolotto e il ponticello, e il frutteto con l'orto, le arnie e la lavanda.
+import { dStrada } from './tracciato.js';
 import * as T from 'three';
 import { Geo, lerp, clamp, mixc, rng, U } from './core.js';
 import { P, bordo } from './map.js';
@@ -52,9 +53,9 @@ function laghetto(W, mo, C) {
     for (const e of [-.62, .62]) { const Q = []; for (let i = 0; i <= 14; i++) Q.push(p(i / 14, e, .74)); G.pipe(Q, .034, W0, 7); const q2 = Q.map((q, i) => p(i / 14, e, .40)); G.pipe(q2, .020, W0, 5); for (let i = 0; i <= 7; i++) { const a = p(i / 7, e), b = p(i / 7, e, .78); G.rod(a, b, i % 7 ? .024 : .045, W0, 6); if (!(i % 7)) G.ball(b[0], b[1] + .05, b[2], .075, '#ff5f86', 10); } F(3, () => { for (let i = 0; i < 7; i++) { const q = p((i + .5) / 7, e, .57); cuoreSu(G, [q[0] + cos(PONTE) * Math.sign(e) * .012, q[1], q[2] - sin(PONTE) * Math.sign(e) * .012], [cos(PONTE + PI / 2 * -Math.sign(e)) , 0, -sin(PONTE + PI / 2 * -Math.sign(e))], [0, 1, 0], .13, i % 2 ? '#ff7fa8' : '#ffc83d'); } }); }
     for (let i = 0; i < 11; i++) { const t = (i + .5) / 11, q = p(t, 0); C.obox(X + q[0], Z + q[2], PONTE, 0, 0, .64, (L0 - L1) / 22 + .02, -1, HP(t) + .01); } for (const e of [-.66, .66]) for (let i = 0; i < 6; i++) { const q = p((i + .5) / 6, e); C.obox(X + q[0], Z + q[2], PONTE, 0, 0, .05, (L0 - L1) / 12 + .02, 0, HP((i + .5) / 6) + .72); } }
   // le panchine sul vialetto, i lampioni, i fiori della sponda
-  const posti = W.laghetto = { panche: [] }; for (const [g, c] of [[128, '#7fc8ff'], [232, '#ffc65a'], [322, '#8fe0b4']]) { const a = g * RAD, R = 10.45, x = sin(a) * R, z = cos(a) * R; panca(G, x, z, a + PI, c); C.obox(X + x, Z + z, a + PI, 0, -.06, .84, .30, -1, .47); posti.panche.push({ x: X + x, y: 0, z: Z + z, ry: a + PI, h: .47 }); }
+  const posti = W.laghetto = { panche: [] }; for (const [g, c] of [[128, '#7fc8ff'], [70, '#ffc65a'], [322, '#8fe0b4']]) { const a = g * RAD, R = 10.45, x = sin(a) * R, z = cos(a) * R; panca(G, x, z, a + PI, c); C.obox(X + x, Z + z, a + PI, 0, -.06, .84, .30, -1, .47); posti.panche.push({ x: X + x, y: 0, z: Z + z, ry: a + PI, h: .47 }); }
   { const s = sin(PONTE), c = cos(PONTE), k = .42 - .085; posti.panche.push({ x: X + s * k, y: .30, z: Z + c * k, ry: PONTE, h: .47, isola: 1 }); }
-  for (const g of [92, 180, 276, 356]) { const a = g * RAD; (W.lamps ||= []).push([X + sin(a) * 10.5, 0, Z + cos(a) * 10.5, 1, 1]); C.cyl(X + sin(a) * 10.5, Z + cos(a) * 10.5, .16, 0, 3); }
+  for (const g of [92, 180, 356]) { /* a ovest passa la Panoramica, che ha i suoi */ const a = g * RAD; (W.lamps ||= []).push([X + sin(a) * 10.5, 0, Z + cos(a) * 10.5, 1, 1]); C.cyl(X + sin(a) * 10.5, Z + cos(a) * 10.5, .16, 0, 3); }
   G.up(); mo.fisso(G);
   const B = [[], [], []]; for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + .04; if (Math.abs(((a - PONTE + PI * 3) % TAU) - PI) < .26) continue; const R = rivaL(a) + .92 + r() * .16; B[i % 3].push({ x: X + sin(a) * R, y: .04, z: Z + cos(a) * R, s: .62 + r() * .16, ry: r() * 6, h: .3, r: .9 }); } B.forEach((l, k) => mo.copie(l, aiuola([3, 8, 0][k])));
 }
@@ -75,7 +76,7 @@ function ortaggi(G, r) { // quattro aiuole: zucche, cavoli, carote, pomodori
 function frutteto(W, mo, C) {
   const G = new Geo(), D = new Geo(), FI = new Geo(), r = rng(977), alb = []; // mele rosse, a file, col sentiero nel mezzo
   for (const l of [2.9, 6.3]) for (const a of [-7.4, -3.6, .2, 4.0, 7.8]) alb.push([l, a]); for (const [l, a] of [[-3.1, 4.6], [-3.1, 8.2], [-8.6, -5.4]]) alb.push([l, a]);
-  for (const [l, a] of alb) { const [x, z] = orto(l + (r() - .5) * .3, a + (r() - .5) * .3); if (bordo(x, z) < 3.2) continue; (W.trees ||= []).push({ x, y: 0, z, s: .78 + r() * .10, k: 1, v: (l > 6 && a > 5) ? 1 : 0, ry: r() * 6, mela: 1 }); C.cyl(x, z, .24, -1, 2.2); G.at(x, 0, z); G.fino(3, () => { for (let i = 0; i < 5; i++) { const a2 = r() * TAU, d = .5 + r() * .9; G.kind(10, () => G.ball(sin(a2) * d, .05, cos(a2) * d, .055, i % 3 ? '#ff4a4a' : '#ff7a3a', 9, .95)); } }); G.up(); }
+  for (const [l, a] of alb) { const [x, z] = orto(l + (r() - .5) * .3, a + (r() - .5) * .3); if (bordo(x, z) < 3.2 || dStrada(x, z) < .8) continue; (W.trees ||= []).push({ x, y: 0, z, s: .78 + r() * .10, k: 1, v: (l > 6 && a > 5) ? 1 : 0, ry: r() * 6, mela: 1 }); C.cyl(x, z, .24, -1, 2.2); G.at(x, 0, z); G.fino(3, () => { for (let i = 0; i < 5; i++) { const a2 = r() * TAU, d = .5 + r() * .9; G.kind(10, () => G.ball(sin(a2) * d, .05, cos(a2) * d, .055, i % 3 ? '#ff4a4a' : '#ff7a3a', 9, .95)); } }); G.up(); }
   ortaggi(G, r); for (const [l, a] of [[-3.4, -3.3], [-5.6, -3.3], [-3.4, -.1], [-5.6, -.1]]) { const [x, z] = orto(l, a); C.obox(x, z, 135 * RAD, 0, 0, .90, 1.40, -1, .24); }
   { const [x, z] = orto(-4.5, -5.6); spaventapasseri(G, x, z, 135 * RAD); C.cyl(x, z, .2, 0, 1.9); }
   // arnie in fila, e la lavanda davanti per le api
