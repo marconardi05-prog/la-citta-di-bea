@@ -1,3 +1,4 @@
+// PER IL FUTURO: adesso non è nel gioco (i minigiochi delle auto si aggiungeranno più avanti). Per riaccenderlo: main.js, negozi.js (18), attivita.js, sfidetesti.js, storia.js.
 // Cambio gomme: la chiave gira intorno alla ruota, e si tocca quando passa sul bullone rosa. Cinque bulloni e la macchina riparte.
 // Se si tocca fuori non succede niente di male: la chiave scivola e si riprova al giro dopo.
 import { gioco, vibra } from './gioco.js';
