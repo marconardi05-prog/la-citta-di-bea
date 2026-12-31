@@ -6,7 +6,7 @@ import { CASA, TINTA, PORTA, inMondo, inCasa, casaZone, casaParte, vernicia, E0,
 import { giardino, CORTE, LARGO, FONTANA, XG, ZG, curvaV } from './giardino.js';
 import { giri, stanze, aperture, MURO, Y1, ANGOLO, T3 } from './pianta.js';
 import { vasche, acqua, cascata, lastra } from './acqua.js';
-import { VASCHE, PELO, SUOLO, bordo, dentroV, fondoV, CONCHIGLIA } from './vasca.js';
+import { VASCHE, PELO, bordo, dentroV, fondoV, CONCHIGLIA } from './vasca.js';
 import { orto } from './ortoforme.js';
 import { PODERE, PIAZZA, SCAVO } from './map.js';
 import { S } from './save.js';

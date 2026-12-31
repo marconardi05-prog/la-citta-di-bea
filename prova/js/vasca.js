@@ -6,7 +6,7 @@ import { telo, cuoreSu } from './tetti.js';
 const N = 160, K0 = 2.9 / 16, CU = Array.from({ length: N }, (_, i) => { const t = i / N * TAU; return [16 * sin(t) ** 3 * K0, -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t) + 1.5) * K0 * .94]; });
 // livello: centro, grandezza, larghezza del bordo di pietra
 export const VASCHE = { 4: { x: 0, z: -12.9, s: 1.10, b: .40 }, 5: { x: 0, z: -15.0, s: 1.62, b: .46 }, 6: { x: 0, z: -17.6, s: 2.24, b: .54 } };
-export const PELO = -.12, FONDO = -1.32, SUOLO = -.74; // il pelo dell'acqua, le piastrelle in fondo, e a che altezza sta Bea quando nuota
+export const PELO = -.12, FONDO = -1.32; // il pelo dell'acqua e le piastrelle in fondo
 // un punto del bordo: u da 0 a 1 gira intorno al cuore, d metri verso l'interno (negativo: fuori)
 // la direzione verso l'interno in ogni punto, ammorbidita: così la punta e l'incavo non si accavallano
 const VERSO = (() => { const g = CU.map((_, i) => { const a = CU[(i + N - 1) % N], b = CU[(i + 1) % N], x = -(b[1] - a[1]), z = b[0] - a[0], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }); return g.map((_, i) => { let x = 0, z = 0; for (let k = -5; k <= 5; k++) { const q = g[(i + k + N) % N], w = 6 - Math.abs(k); x += q[0] * w; z += q[1] * w; } const l = Math.hypot(x, z) || 1; return [x / l, z / l]; }); })();
@@ -16,8 +16,8 @@ const raggio = q => { let i = POLO.findIndex(p => p[0] >= q); if (i < 0) i = 0; 
 // quanto si è dentro la vasca (negativo: fuori), e da che parte è il bordo più vicino
 export function dentroV(V, x, z, n) { const X = (x - V.x) / V.s, Z = (z - V.z) / V.s, r = Math.hypot(X, Z), dentro = r < raggio(Math.atan2(X, Z)); let m = 1e9, bx = 0, bz = 0; if (r > 6) return -(r - 4) * V.s; for (let i = 0; i < N; i += 2) { const a = CU[i], b = CU[(i + 2) % N], ux = b[0] - a[0], uz = b[1] - a[1], t = clamp(((X - a[0]) * ux + (Z - a[1]) * uz) / (ux * ux + uz * uz)), px = a[0] + ux * t, pz = a[1] + uz * t, d = (X - px) ** 2 + (Z - pz) ** 2; if (d < m) { m = d; bx = px; bz = pz; } } const d = Math.sqrt(m); if (n) { const l = d || 1, s = dentro ? 1 : -1; n[0] = (bx - X) / l * s; n[1] = (bz - Z) / l * s; } return (dentro ? d : -d) * V.s; }
 // i gradini per entrare camminando, sulla punta del cuore: raggi e altezze
-export const punta = V => [V.x, V.z + CU[N / 2][1] * V.s], GRADI = V => { const k = V.s > 2 ? 1.35 : V.s > 1.4 ? 1.15 : .92; return [[1.05 * k, -.25], [1.62 * k, -.49], [2.20 * k, SUOLO]]; };
-export function fondoV(V, x, z) { const [px, pz] = punta(V), r = Math.hypot(x - px, z - pz); for (const [R, y] of GRADI(V)) if (r < R) return y; return SUOLO; }
+export const punta = V => [V.x, V.z + CU[N / 2][1] * V.s], GRADI = V => { const k = V.s > 2 ? 1.35 : V.s > 1.4 ? 1.15 : .92; return [[1.05 * k, -.25], [1.62 * k, -.49]]; };
+export function fondoV(V, x, z) { const [px, pz] = punta(V), r = Math.hypot(x - px, z - pz); for (const [R, y] of GRADI(V)) if (r < R) return y; return FONDO; }
 
 export function vasca(q, f) {
   const V = VASCHE[f], c = q(V.x, V.z), { G, D, F } = c, m = V.s > 2 ? 128 : 96, P = (u, d, y) => { const p = bordo(V, u, d); return [p[0], y, p[1]]; }, giro = (d0, y0, d1, y1, cl, k = 0) => G.kind(k, () => telo(G, (u, v) => P(u, lerp(d0, d1, v), lerp(y0, y1, v)), m, 1, cl)), b = V.b;
@@ -26,7 +26,7 @@ export function vasca(q, f) {
   G.kind(16, () => { for (let i = 0; i < m; i++) { const a = P(i / m, 0, FONDO), e = P((i + 1) / m, 0, FONDO), o = [V.x, FONDO, V.z]; G.quad(o, a, e, o, '#7fe0f0'); } });
   cuoreSu(D, [V.x, FONDO + .02, V.z + .1 * V.s], [1, 0, 0], [0, 0, -1], .92 * V.s, '#ff8fb8'); cuoreSu(D, [V.x, FONDO + .035, V.z + .1 * V.s], [1, 0, 0], [0, 0, -1], .66 * V.s, '#ffd3e4');
   // i gradini, tondi intorno alla punta
-  { const [px, pz] = punta(V); GRADI(V).slice(0, 2).forEach(([R, y], i) => { G.kind(16, () => G.lathe(px, FONDO, pz, [[R, 0], [R, y - FONDO - .10]], '#58cfe6', 40)); G.kind(2, () => G.lathe(px, y - .10, pz, [[R, 0], [R + .03, .02], [R + .03, .10], [.01, .10]], i ? '#eafafa' : W0, 40)); }); }
+  { const [px, pz] = punta(V); GRADI(V).forEach(([R, y], i) => { G.kind(16, () => G.lathe(px, FONDO, pz, [[R, 0], [R, y - FONDO - .10]], '#58cfe6', 40)); G.kind(2, () => G.lathe(px, y - .10, pz, [[R, 0], [R + .03, .02], [R + .03, .10], [.01, .10]], i ? '#eafafa' : W0, 40)); }); }
   // un filo di mosaico sul bordo, e le lucine sotto il pelo dell'acqua
   for (let i = 0; i < m; i += 2) { const a = bordo(V, (i + .5) / m, -b * .5); cuoreSu(D, [a[0], .078, a[1]], [1, 0, 0], [0, 0, -1], .075, i % 4 ? '#ff8fb8' : TINTA.orlo); }
   { const n = f < 5 ? 6 : f < 6 ? 10 : 14; D.lit(1, () => { for (let i = 0; i < n; i++) { const u = (i + .5) / n, p = bordo(V, u, .035), e = bordo(V, u, .5), ry = Math.atan2(e[0] - p[0], e[1] - p[1]); D.at(p[0], -.62, p[1], ry); for (let k = 0; k < 10; k++) { const t = k / 10 * TAU, w = (k + 1) / 10 * TAU; D.quad([0, 0, .01], [sin(t) * .11, cos(t) * .11, 0], [sin(w) * .11, cos(w) * .11, 0], [0, 0, .01], '#fff2c0'); } D.up(); } }); }
