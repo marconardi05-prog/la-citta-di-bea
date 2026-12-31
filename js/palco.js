@@ -19,7 +19,7 @@ export async function raggiungi(g, k) {
   const d = g.W.doors.find(d => d.i > 10 && (d.spec?.shop === k || d.spec?.rep?.includes(k))); if (!d) return null; const { negozio } = await import('./negozi.js'), s = sin(d.ry), c = cos(d.ry), di = d.spec.shop !== k, fuori = { x: d.x + s * .75, y: d.y, z: d.z + c * .75, head: d.ry, yaw: d.ry };
   await g.entra('b' + d.i + (di ? 'r' + k : ''), async () => negozio(g, d, k, di), fuori); const r = g.inside; if (r?.banco !== k) return null; r.torna = { ...r.torna, ...fuori, room: null }; return r;
 }
-// o: { k reparto, dove(r) → [x, y, z, ry], vista: { o, v } con { c, w, h, gira, alza, f }, bea: { o, v } [x, z, ry], tarta: { o, v } [x, y, z, ry], capo: { o, v } [x, y, z, ry], cappello }
+// o: { k reparto, dove(r) → [x, y, z, ry], vista: { o, v } con { c, w, h, gira, alza, f }, bea: { o, v } [x, z, ry, su] (su: quanto sta in alto, su uno sgabello che non si vede), tarta: { o, v } [x, y, z, ry], capo: { o, v } [x, y, z, ry], cappello }
 export async function palco(g, o) {
   const r = await raggiungi(g, o.k); if (!r) return null; const mo = g.W.motore, H = g.hero, cam = g.cam, MB = r.mats.both, base = new T.Group(), [bx, by, bz, bry] = o.dove(r); base.position.set(bx, by, bz); base.rotation.y = bry; r.root.add(base); base.updateMatrixWorld(true); for (const q of [r.riposo, r.stella]) if (q) q.visible = false;
   const roba = new Set(), forme = new Map(), por = () => cam.aspect < .85, qual = q => q && (por() && 'v' in q ? q.v : q.o), V = new T.Vector3(), nubi = new Nubi(g, base), capo = r.capo; let chiuso = 0, gioia = 0, t = 0, lavora = 0, verso = null, su = .16, giu = .04, meta = null, vista = o.vista;
@@ -62,7 +62,7 @@ export async function palco(g, o) {
   }
   const PL = S.look || {}, vesti = e => g.pet.veste({ basco: PL.basco, testa: e ? '' : PL.testa, pom: PL.pom, extra: e || PL.tarta || (PL.testa === 'corona' ? 'corona' : '') }); g.modal++; g.v.set(0, 0, 0); g.ui.action(null); document.body.classList.add('pescando'); if (o.cappello) vesti(o.cappello); punta();
   g.cine = dt => {
-    dt = min(dt, .05); t += dt; nubi.upd(dt); gioia = max(0, gioia - dt); lavora = max(0, lavora - dt * 1.6); const b = qual(o.bea), p = g.p, q = P.mondo(b[0], 0, b[1]), vx = p.x, vz = p.z; p.x = lerp(p.x, q.x, exp(7, dt)); p.z = lerp(p.z, q.z, exp(7, dt)); p.y = lerp(p.y, by, exp(9, dt)); const sp = hypot(p.x - vx, p.z - vz) / max(dt, .001); g.spd = 0; g.ground = true;
+    dt = min(dt, .05); t += dt; nubi.upd(dt); gioia = max(0, gioia - dt); lavora = max(0, lavora - dt * 1.6); const b = qual(o.bea), p = g.p, q = P.mondo(b[0], 0, b[1]), vx = p.x, vz = p.z; p.x = lerp(p.x, q.x, exp(7, dt)); p.z = lerp(p.z, q.z, exp(7, dt)); p.y = lerp(p.y, by + (b[3] || 0), exp(9, dt)); const sp = hypot(p.x - vx, p.z - vz) / max(dt, .001); g.spd = 0; g.ground = true;
     const z = verso && lavora > .1 ? atan2p(verso, b) : b[2]; g.head += giro(bry + z - g.head) * exp(8, dt); H.joy = gioia; H.regge = min(1, .25 + lavora * 1.4); H.root.position.copy(p); H.root.position.y += .010 * abs(sin(g.t * 2.2)); H.root.rotation.set(0, g.head, 0); H.root.visible = true; H.update(dt, sp > .5 ? sp : 0, 0, 0);
     const c = qual(o.tarta), w = P.mondo(c[0], c[1], c[2]); g.petGo = { x: w.x, y: w.y, z: w.z, ry: bry + c[3] }; const e = qual(o.capo); if (capo && e) { const w2 = P.mondo(e[0], e[1], e[2]); if (t < dt * 1.5) capo.o.position.copy(w2); capo.o.position.lerp(w2, exp(6, dt)); capo.guida = bry + e[3]; } P.passo?.(dt, g.t);
   };
