@@ -1,6 +1,6 @@
 // L'acqua: la Senna, le vasche e le cascate. Palazzi, alberi e lampioni ci si specchiano davvero.
 import * as T from 'three';
-import { U, LIFE, RESA, clamp, ss, rng } from './core.js';
+import { U, VOLTA_R, LIFE, RESA, clamp, ss, rng } from './core.js';
 import { LUCE } from './motore.js';
 import { FOCI, zr, wr, BR, dRiver } from './map.js';
 import { MARE_VAR, MARE_FN, COSTA, ISO } from './acquamare.js';
@@ -41,7 +41,7 @@ const VERT = `attribute vec4 aS; attribute float aZ; varying vec3 vW; varying ve
 // tipo: 'fiume' si specchia, ha la corrente, i petali e le scie delle barchette; 'vasca' è l'acqua ferma delle fontane
 export function acqua(tipo) {
   const F = tipo === 'fiume', P = tipo === 'piscina'; // la piscina è trasparente: si vede il mosaico sul fondo
-  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A, ...(F ? { uCosta: COSTA, uIso: ISO } : {}) }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? MARE_VAR + MARE_FN : ''} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
+  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A, ...(F ? { uCosta: COSTA, uIso: ISO } : {}) }, vertexShader: VERT, fragmentShader: `${TESTA} ${VOLTA_R} ${F ? MARE_VAR + MARE_FN : ''} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
     void main() {
       float ed, L = lifeAt( vW.xz, ed ), t = uTime, al = 1.0; vec3 V = cameraPosition - vW; float D = length( V ); V /= D; vec2 p = vW.xz;
       float sh = ${F ? `texture2D( uRiva, vec2( p.x / ${RX.toFixed(1)} + .5, ( p.y - ${RZ0.toFixed(1)} ) / ${RZ.toFixed(1)} ) ).r * 5.0` : 'min( min( vS.x, vS.y ), min( vS.z, vS.w ) )'};
@@ -57,7 +57,7 @@ export function acqua(tipo) {
       float w = texture2D( uOnde, p * .135 + n * .030 + t * vec2( .010, .013 ) ).b, w2 = texture2D( uOnde, p.yx * .165 - n * .026 - t * vec2( .012, .008 ) ).b, web = w * w2 * 1.25 + .16 * max( w, w2 ), vic = clamp( 1.25 - D * .020, .0, 1.0 ); c += vec3( .42, .95, .86 ) * web * ( .20 + .42 * smoothstep( 3.6, .3, sh ) ) * vic;
       c = mix( c, c * vec3( .26, .30, .62 ), uNight );
       // lo specchio
-      float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 3.6 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .55 );
+      float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 3.6 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .55 ); sk = voltaR( sk, rd );
       ${F ? `vec2 su = gl_FragCoord.xy * uRis.xy; float kd = clamp( 10.0 / D, .14, 1.0 ); vec2 du = ( n - ( d.xy - .5 ) * .40 ) * vec2( .026, .060 ) * kd; vec4 m = ( texture2D( uSpec, su + du + vec2( .0030, .0 ) * kd ) + texture2D( uSpec, su + du * 1.4 + vec2( -.0025, .012 ) * kd ) + texture2D( uSpec, su + du * .65 + vec2( .0010, -.010 ) * kd ) + texture2D( uSpec, su + du * 1.1 + vec2( -.0045, -.004 ) * kd ) ) * .25; float ma = m.a * uRis.z; vec3 mc = m.rgb / max( m.a, .004 ); mc *= mc; mc = max( vec3( 0.0 ), mix( vec3( dot( mc, vec3( .30, .55, .15 ) ) ), mc, 1.25 ) );
       c = mix( c, mix( sk, mc * vec3( 1.02, 1.10, 1.16 ) + vec3( .02, .05, .07 ), ma ), clamp( mix( .06 + fr * .62, .45 + fr * .52, ma ), 0.0, .88 ) );` : 'c = mix( c, sk, clamp( .05 + fr * .60, 0.0, .7 ) );'}
       // il sole che brilla

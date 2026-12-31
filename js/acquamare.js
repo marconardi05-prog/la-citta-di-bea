@@ -1,6 +1,6 @@
 // Il mare intorno alla città: azzurro fino all'orizzonte, onde che arrivano a riva, schiuma, e la Senna che ci finisce dentro senza un gradino.
 import * as T from 'three';
-import { U, LIFE, RESA, clamp, ss } from './core.js';
+import { U, VOLTA_R, LIFE, RESA, clamp, ss } from './core.js';
 import { LUCE } from './motore.js';
 import { bordo, dRiver, SCI, CIO, orlo, FOCI, RIVA0, zr, wr } from './map.js';
 export const MARE = -1.25; // lo stesso livello della Senna
@@ -36,7 +36,7 @@ vec3 mareC( vec2 p, vec3 V, float D, float sh, vec2 pe, float cr, out float al )
   /* la luce attraverso la cresta */
   c = mix( c, vec3( .30, .95, .88 ), clamp( cr * 1.1 + ( h - .62 ) * .7, 0.0, .55 ) * ( 1.0 - lon * .7 ) );
   c = mix( c, c * vec3( .26, .30, .62 ), uNight );
-  float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 4.2 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) * .9 + .06 ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .50 );
+  float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 4.2 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) * .9 + .06 ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .50 ); sk = voltaR( sk, rd );
   c = mix( c, sk, clamp( .04 + fr * .52, 0.0, .40 ) );
   float so = max( dot( rd, uDir ), 0.0 ); c += uSole * ( pow( so, 220.0 ) * .9 + pow( so, 26.0 ) * .045 ) * ( 1.0 - lon * .5 );
   /* linee sottili, come disegnate a mano: le stesse del fiume */
@@ -62,6 +62,7 @@ function materia(tra, di) {
       float fa = t * .80 + .5 * sin( p.x * .09 + p.y * .07 ), r = pow( .5 + .5 * sin( sh * .62 + fa ), 5.0 ) * smoothstep( .2, 3.0, sh ) * ( 1.0 - smoothstep( 8.0, 16.0, sh ) ); r *= aF; w.y += h * l + .15 * r + .055 * sin( fa + .9 ) * ( 1.0 - smoothstep( 1.0, 5.0, sh ) ) * aF - .02 * ( 1.0 - aF ); vW = w.xyz; vP = vec3( - d * l * 1.6, r ); gl_Position = projectionMatrix * ${di ? 'modelViewMatrix' : 'viewMatrix'} * w; }`, fragmentShader: `${VAR} uniform vec3 uSole, uDir, uNebC; uniform vec2 uNeb; uniform sampler2D uOnde; uniform float uAlba; ${LIFE} ${MARE_VAR} ${LARGO}
     float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5 ); }
     vec3 cieloA( float y ) { vec3 a = mix( vec3( .86, .90, .96 ), vec3( .50, .80, 1.0 ), smoothstep( .02, .26, y ) ); a = mix( a, vec3( .12, .46, .95 ), smoothstep( .25, .9, y ) ); vec3 b = mix( vec3( .62, .38, .66 ), vec3( .22, .20, .55 ), smoothstep( .02, .4, y ) ); float tr = smoothstep( .02, .36, uNight ) * ( 1.0 - smoothstep( .50, .88, uNight ) ); a = mix( a, b, uNight ); return mix( a, vec3( 1.0, .55, .38 ), tr * smoothstep( .5, .05, y ) * .8 ); }
+    ${VOLTA_R}
     ${MARE_FN}
     ${di ? 'uniform vec3 uOcc; uniform float uVia;' : ''} void main() { vec3 V = ${di ? 'uOcc' : 'cameraPosition'} - vW; float D = length( V ), al; V /= D; vec3 c = mareC( vW.xz, V, D, costaA( vW.xz ), vP.xy, vP.z, al ); gl_FragColor = vec4( c, ${di ? 'mix( uVia, step( .0005, uVia ), smoothstep( 26.0, 38.0, distance( vW.xz, uIso.xy ) ) * ( 1.0 - smoothstep( 420.0, 800.0, distance( vW.xz, uIso.xy ) ) ) )' /* sotto sta piena: chi sfuma è il mare dell'isola, che le sta sopra. Così in mezzo non si vede mai il fondo */ : tra ? 'al' : '1.0'} );
       #include <tonemapping_fragment>
