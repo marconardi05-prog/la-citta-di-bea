@@ -1,14 +1,14 @@
 // L'interno della casa di Bea, ricavato dalla stessa pianta dell'esterno (pianta.js): muri con lo spessore vero, archi fra le stanze,
 // finestre dove si vedono da fuori, la scala, i pavimenti. Ogni pezzo di muro porta scritto il suo numero, così lo schermo può abbassarlo da solo.
 import { Geo, lerp, mixc, col } from './core.js';
-import { MURO, H0, H1, Y1, SCALA, stanze, muri, anello, giri, scatola } from './pianta.js';
+import { MURO, H0, H1, Y1, SCALA, stanze, muri, anello, giri, scatola, NUOVA } from './pianta.js';
 import { TINTA, tela } from './villa.js';
 import { CARTE, PAVI, NASCE, TENDE, parete, pavimento } from './carte.js';
 import { piatto } from './interni.js';
 import { soffitto } from './soffitti.js';
 const PI = Math.PI, W0 = '#fffaf0', GOLD = '#ffc83d', O = MURO / 2, CIMA = '#fff1df';
 // quota dei due pavimenti, quanto sono alti i muri da lì in su, quanto ne resta quando si abbassano, e il numero da cui cominciano i pezzi sopra le porte
-export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80;
+export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80; PIANO[-1] = 0; ALTO[-1] = NUOVA.h;
 export const stileDi = (s, S) => { const q = S.villa?.st?.[s.id] || {}, n = NASCE[s.id] || ['rosa', 'miele']; return { c: CARTE[q.c] ? q.c : n[0], p: PAVI[q.p] ? q.p : n[1], t: TENDE[q.t] ? q.t : null }; };
 
 // una forma in costruzione che ricorda quali vertici sono di quale muro
@@ -18,7 +18,7 @@ export const fine = ({ G, R }) => { const g = G.build({ k1: 0, tieni: false }), 
 // ---------------------------------------------------------------- le facce di una stanza: ogni parete dritta, vista da dentro.
 // o centro, ry verso, x0..x1 lungo il muro, B i buchi, T i tratti {a, b, i: numero, w: muro}
 export function facce(f, p, s) {
-  const M = muri(f, p), R = [], ugu = (a, b) => a[0] * b[0] + a[1] * b[1] > .999, off = PIANO[p] - (p ? Y1 : 0);
+  const M = muri(f, p), R = [], ugu = (a, b) => a[0] * b[0] + a[1] * b[1] > .999, off = PIANO[p] - (p > 0 ? Y1 : 0);
   for (const q of anello(f, p, s)) { const g = R.at(-1), l = g?.at(-1); if (l && ugu(l.n, q.n)) g.push(q); else R.push([q]); }
   if (R.length > 1 && ugu(R.at(-1).at(-1).n, R[0][0].n)) R[0].unshift(...R.pop());
   return R.map(g => {

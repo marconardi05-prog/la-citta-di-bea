@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { consegna } from './dono.js';
 import { OGGETTI, forma, nomeDi } from './sfideoggetti.js';
 import { Geo } from './core.js';
+import { puo, prossimo, sfidaLavoro, finita } from './lavori.js';
 const { min, max, random, floor } = Math;
 const RIPOSO = 600, SCADE = 900, INCASA = 1, INNEGOZIO = 1; // secondi di gioco, e quante sfide aspettano insieme
 // s: secondi giocati · f: quelle scritte già fatte · n: quante altre · r: fino a quando riposa chi l'ha appena data · o: quelle che aspettano · a: quelle accettate
@@ -22,16 +23,17 @@ export const dovSta = c => inCasa(c) ? c : 'b' + diChi(num(c));
 // ---------------------------------------------------------------- com'è fatta la sfida numero i di qualcuno
 export function def(c, i) {
   const k = num(c), L = inCasa(c) ? TC[k] : CONSEGNE[k];
+  if (i >= 200) return sfidaLavoro(k, i - 200); // una stanza da arredare
   if (L) { if (i < 100) return L[i]; const A = ANCORA[k]; if (!A) return L[(i - 100) % L.length]; const [t, ev, se, n, p] = A[(i - 100) % A.length]; return { t, ev, se: se || null, n, p, via: L.find(q => q.ev === ev)?.via }; }
   const B = BANCHI[k], m = B.L.length, l = i < m ? i : max(0, m - 3) + i * 5 % min(3, m), n = B.L[l]; return { banco: B, t: B.t(n), meta: n, l, p: [10, 20, 20, 24, 28, 32][min(l, 5)] + (m === 1 ? 10 : 0), d: B.d[i], f: B.f[i] };
 }
-function prossima(c) { const F = sf(), k = num(c), L = inCasa(c) ? TC[k] : CONSEGNE[k]; if (!L) return S.ord?.[BANCHI[k].g] || 0; const fa = F.f[c] || [], i = L.findIndex((q, i) => !fa.includes(i) && (!q.se0 || aperto(q.se0))); return i >= 0 ? i : 100 + (F.n[c] || 0); }
+function prossima(c) { const F = sf(), k = num(c); if (inCasa(c) && F.alt && puo(k)) return 200 + prossimo(k); /* una volta una sfida, una volta una stanza da arredare */ const L = inCasa(c) ? TC[k] : CONSEGNE[k]; if (!L) return S.ord?.[BANCHI[k].g] || 0; const fa = F.f[c] || [], i = L.findIndex((q, i) => !fa.includes(i) && (!q.se0 || aperto(q.se0))); return i >= 0 ? i : 100 + (F.n[c] || 0); }
 // ---------------------------------------------------------------- chi ne ha una adesso: poche alla volta, e dopo un po' cambiano da sole
 const TUTTI = [...Object.keys(BANCHI), ...Object.keys(CONSEGNE)].map(k => 'k' + k);
 const quante = c => inCasa(c) || CONSEGNE[num(c)] ? (sf().f[c] || []).length + (sf().n[c] || 0) : S.ord?.[BANCHI[num(c)].g] || 0;
 export function rinnova() {
   const F = sf(), n0 = F.o.length; F.o = F.o.filter(o => { if (o.t > F.s && (!inCasa(o.c) || aperto(o.c))) return true; F.r[o.c] = F.s + RIPOSO / 2; return false; }); let ca = 0, ne = 0; F.o = F.o.filter(o => inCasa(o.c) ? ca++ < INCASA : ne++ < INNEGOZIO); let nuove = n0 !== F.o.length;
-  const riempi = (L, q) => { let h = F.o.filter(o => L.includes(o.c)).length; if (h >= q) return; const V = L.filter(c => !F.o.some(o => o.c === c) && !F.a.some(a => a.c === c) && !(F.r[c] > F.s)).map(c => [quante(c) * 1.5 + random() * 2 - (c === 'k0' && !quante(c) ? 9 : 0), c]).sort((a, b) => a[0] - b[0]); for (const [, c] of V) { if (h >= q) break; if (F.o.some(o => dovSta(o.c) === dovSta(c))) continue; /* due nello stesso negozio no */ h++; F.o.push({ c, i: prossima(c), t: F.s + SCADE * (.7 + random() * .6) }); nuove = true; } };
+  const riempi = (L, q) => { let h = F.o.filter(o => L.includes(o.c)).length; if (h >= q) return; const V = L.filter(c => !F.o.some(o => o.c === c) && !F.a.some(a => a.c === c) && !(F.r[c] > F.s)).map(c => [quante(c) * 1.5 + random() * 2 - (c === 'k0' && !quante(c) ? 9 : 0), c]).sort((a, b) => a[0] - b[0]); for (const [, c] of V) { if (h >= q) break; if (F.o.some(o => dovSta(o.c) === dovSta(c))) continue; /* due nello stesso negozio no */ h++; F.o.push({ c, i: prossima(c), t: F.s + SCADE * (.7 + random() * .6) }); if (inCasa(c)) F.alt = F.alt ? 0 : 1; nuove = true; } };
   riempi(Object.keys(TC).filter(j => CASE[j] && aperto('v' + j)).map(j => 'v' + j), INCASA); riempi(TUTTI, INNEGOZIO); return nuove;
 }
 // ---------------------------------------------------------------- quella che Bea sta facendo, come la vede il quaderno
@@ -70,7 +72,7 @@ export function setup(g) {
   // due parole, poi si comincia
   function accetta(r, a, o) {
     const F = sf(), d = def(o.c, o.i), L = (d.d || []).map(q => q[0] === '*' ? [io(), q.slice(1)] : [a.chi, q]);
-    const via = () => { F.o = F.o.filter(q => q !== o); F.a.unshift({ c: o.c, i: o.i, q: 0 }); save(true); g.aggMissione?.(1); g.emit('segnali'); if (d.banco) setTimeout(() => g.giochi?.[d.banco.g]?.(), 80); else if (d.via === 'fai') r.fai?.fn(); };
+    const via = () => { F.o = F.o.filter(q => q !== o); F.a.unshift({ c: o.c, i: o.i, q: 0 }); save(true); g.aggMissione?.(1); g.emit('segnali'); if (d.banco) setTimeout(() => g.giochi?.[d.banco.g]?.(), 80); else if (d.via === 'fai') r.fai?.fn(); else if (d.lav) g.lavori.comincia(num(o.c), o.i - 200); };
     a.voce?.(); a.salto = 1; L.length ? ui.talk(L, null, via, { salta: 1 }) : via();
   }
   const passa = (r, a, x, d) => consegna(g, r, a, G => forma(G, d.o), OGGETTI[d.o]?.lungo || .32, via => ui.talk([[a.chi, d.r]], null, () => { via(); premia(x, a); }));
@@ -79,7 +81,7 @@ export function setup(g) {
   g.sullaPorta = c => { const x = sf().a.find(x => def(x.c, x.i).a === c); return x && !aperto(c) ? { t: consegnaA(def(x.c, x.i)), fa: chi => ui.talk([[chi, def(x.c, x.i).r]], null, () => premia(x, null)) } : null; };
   // ---------------------------------------------------------------- quando è fatta
   function premia(x, a) {
-    const F = sf(), d = def(x.c, x.i), c = x.c; F.a = F.a.filter(q => q !== x); if (d.banco) (S.ord ||= {})[d.banco.g] = (S.ord[d.banco.g] || 0) + 1; else if (x.i < 100) (F.f[c] ||= []).push(x.i); else F.n[c] = (F.n[c] || 0) + 1;
+    const F = sf(), d = def(x.c, x.i), c = x.c; F.a = F.a.filter(q => q !== x); if (d.banco) (S.ord ||= {})[d.banco.g] = (S.ord[d.banco.g] || 0) + 1; else if (d.lav) finita(num(c)); else if (x.i < 100) (F.f[c] ||= []).push(x.i); else F.n[c] = (F.n[c] || 0) + 1;
     F.r[c] = F.s + RIPOSO * (.8 + random() * .5); S.n.sfide = (S.n.sfide || 0) + 1; for (const q of [c, d.a]) if (q && inCasa(q)) { if (a && g.inside?.chi === q) g.inside.sale?.(); else amicizia(num(q)); } if (a) { a.salto = 1; g.inside?.cuori?.(); } sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6;
     const p = a || g.p; g.gain(d.p, p.x, (p.y || 0) + 1.4, p.z + (a ? .4 : 0)); rinnova(); save(true); g.missioneFatta?.(d.t, d.p); g.emit('sfida', x.c); g.emit('segnali');
   }

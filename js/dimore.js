@@ -36,7 +36,7 @@ export function dimora(g, d, j) {
   if (!S.visti['cs' + j] && o.st) nascosta(r, j, o.st);
   // finestre di fianco, bandierine, bordo fiorito, luci
   if (!o.senza) { r.finestra(1, .75, { t: tinta, w: 1.2, vista: o.vista || 'parigi' }); r.finestra(2, -.75, { t: tinta, w: 1.2, vista: o.vista || 'parigi' }); }
-  davanti(r, tinta, j); r.luce(-2.8, 2.3, .6, .38, 2.6); r.luce(2.8, 2.3, .6, .38, 2.6); r.luce(0, 2.4, -1.6, .40, 2.4); r.portaUscita(3, 0, { c: tinta }); r.nuvole(8, notte ? '#8f84d8' : '#ffffff'); r.fatto();
+  g.lavori?.porta(r, j, tinta); davanti(r, tinta, j); r.luce(-2.8, 2.3, .6, .38, 2.6); r.luce(2.8, 2.3, .6, .38, 2.6); r.luce(0, 2.4, -1.6, .40, 2.4); r.portaUscita(3, 0, { c: tinta }); r.nuvole(8, notte ? '#8f84d8' : '#ffffff'); r.fatto();
   r.prima = () => { for (const f of r.entra) f(); }; r.dopo = n => { S.vic ||= {}; if (n === 1 && o.ciao) g.say('pet', o.ciao); }; return r;
 }
 // ---- un regalo preso dallo zainetto: ognuno risponde per quello che riceve, e la prima volta del giorno ricambia

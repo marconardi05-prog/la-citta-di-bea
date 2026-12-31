@@ -10,7 +10,9 @@ const mezzo = (x0, x1, z, d, n = 6) => { const cx = (x0 + x1) / 2, r = (x1 - x0)
 // le torri: [centro x, centro z, distanza del muro]. ANGOLO è la torretta tonda accanto alla porta
 export const T1 = [-5.45, -4.7, 2.35], T2 = [9.4, -.5, 2.1], T3 = [-13.2, -.1, 2.3], ANGOLO = { x0: .34, x1: 2.94, z: 2.6, d: 1.3 };
 const A = [ANGOLO.x0, ANGOLO.x1, ANGOLO.z, ANGOLO.d];
+export const NUOVA = { w: 6.6, d: 5.0, h: 2.85 }; // p -1: la stanza che Bea arreda in casa degli altri (js/arredatrice.js), una scatola sola
 export const STANZE = [
+  { id: 'nuova', n: 'La stanza nuova', f: 1, p: -1, parti: [ret(-NUOVA.w / 2 - MURO / 2, -NUOVA.d / 2 - MURO / 2, NUOVA.w / 2 + MURO / 2, NUOVA.d / 2 + MURO / 2)] },
   { id: 'casa', n: 'Soggiorno', f: 1, p: 0, parti: [ret(-3.1, -2.6, 3.1, 2.6), mezzo(...A)] },
   { id: 'camera', n: 'Cameretta', f: 2, p: 0, parti: [ret(-7.3, -2.1, -3.1, 1.9)] },
   { id: 'cucina', n: 'Cucina', f: 3, p: 0, parti: [ret(3.1, -2.6, 7.3, 1.6)] },
@@ -34,6 +36,8 @@ export const SCALA = { f: 4, x0: 2.02, x1: -1.76, z0: -6.46, z1: -5.30, n: 14, b
 const G = Math.PI / 180, intorno = ([cx, cz, a], p, f, gradi, w = .62) => gradi.map(g => ({ k: 'fin', x: cx + Math.sin(g * G) * a, z: cz + Math.cos(g * G) * a, p, f, w, h: p ? 1.30 : 1.38, y: p ? .66 : .78, tondo: 1 }));
 const angolo = (p, f) => { const r = ANGOLO.d * Math.cos(15 * G); return [-45, -15, 15, 45].map(g => ({ k: 'fin', x: (ANGOLO.x0 + ANGOLO.x1) / 2 + Math.sin(g * G) * r, z: ANGOLO.z + Math.cos(g * G) * r, p, f, w: .42, h: p ? 1.30 : 1.38, y: p ? .62 : .72, tondo: 1 })); };
 export const APERTURE = [
+  // ---- la stanza da arredare in casa degli altri
+  { k: 'porta', x: 0, z: NUOVA.d / 2 + MURO / 2, p: -1, f: 1, w: 1.16, h: 2.12 }, { k: 'fin', x: 0, z: -NUOVA.d / 2 - MURO / 2, p: -1, f: 1, w: 1.4, h: 1.35, y: 1.0 }, { k: 'fin', x: -NUOVA.w / 2 - MURO / 2, z: 0, p: -1, f: 1, w: 1.2, h: 1.35, y: 1.0 },
   // ---- la casetta
   { k: 'porta', x: -.95, z: 2.6, p: 0, f: 1, w: 1.10, h: 2.02 },
   { k: 'fin', x: -2.36, z: 2.6, p: 0, f: 1, w: .80, h: 1.30, y: .84, tondo: 1, fiori: 1 }, ...angolo(0, 1),
@@ -79,7 +83,7 @@ export const APERTURE = [
   ...intorno(T2, 0, 6, [0, 30, 60, 90, 120, 180], .58), ...intorno(T2, 1, 6, [0, 30, 60, 90, 120, 180, 330], .58),
   { k: 'vetro', x: 7.3, z: -.5, p: 1, f: 6, w: .96, h: 1.96 }
 ];
-export const stanze = (f, p) => STANZE.filter(s => s.f <= f && (p == null || s.p === p));
+export const stanze = (f, p) => STANZE.filter(s => s.f <= f && (p == null ? s.p >= 0 : s.p === p));
 export const aperture = (f, p) => APERTURE.filter(a => a.f <= f && (a.t ?? 9) >= f && a.p === p);
 const ME = new Map();
 // i muri di un piano: ogni spigolo dei poligoni, spezzato dove tocca un'altra stanza.
