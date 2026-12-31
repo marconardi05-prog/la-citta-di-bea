@@ -25,9 +25,16 @@ async function inStrada(g, [x, z, ry]) {
   if (g.ride || g.act || g.busy) { g.ui.toast('Prima finiamo qui', 'cuore'); return null; } g.busy = 1; g.modal++; try { await g.ui.sipario(() => { g.posto(null, x, suolo(x, z), z, ry, ry); g.sfolla(); g.update(.016); }); } finally { g.modal--; g.busy = 0; } const mo = g.W.motore;
   return { root: g.world, mats: { both: mo.M.both }, w: 2e3, d: 2e3, h: 400, capo: null, pitch: g.pitch };
 }
+// si gioca in volo sopra la città: il palco si muove e la camera con lui; Bea resta a terra dov'era. Il cambio si fa dietro al sipario
+async function inVolo(g, casa) {
+  if (g.ride || g.act || g.busy) { g.ui.toast('Prima finiamo qui', 'cuore'); return null; } let apri; g.busy = 1; g.modal++;
+  await new Promise(ok => { g.ui.sipario(() => { if (g.inside) { g.posto(null, casa[0], suolo(casa[0], casa[1]), casa[1], 0, 0); g.sfolla(); } ok(); return new Promise(q => { apri = q; }); }).finally(() => { g.modal--; g.busy = 0; }); });
+  return { root: g.world, mats: { both: g.W.motore.M.both }, w: 2e3, d: 2e3, h: 400, capo: null, pitch: g.pitch, apri: () => apri() };
+}
+// o.vola: () → [x, y, z, ry] del palco in questo momento, con casa: [x, z] dove si torna se si era dentro; gira(q): come sta la tartarughina, a ogni passo
 // o: { k reparto (oppure fuori: [x, z, ry], in strada), dove(r) → [x, y, z, ry], vista: { o, v } con { c, w, h, gira, alza, f }, bea: { o, v } [x, z, ry, su] (su: quanto sta in alto, su uno sgabello che non si vede), tarta: { o, v } [x, y, z, ry], capo: { o, v } [x, y, z, ry], cappello }
 export async function palco(g, o) {
-  const r = await (o.fuori ? inStrada(g, o.fuori) : raggiungi(g, o.k)); if (!r) return null; const mo = g.W.motore, H = g.hero, cam = g.cam, MB = r.mats.both, base = new T.Group(), [bx, by, bz, bry] = o.fuori ? [o.fuori[0], g.p.y, o.fuori[1], o.fuori[2]] : o.dove(r); base.position.set(bx, by, bz); base.rotation.y = bry; r.root.add(base); base.updateMatrixWorld(true); for (const q of [r.riposo, r.stella]) if (q) q.visible = false;
+  const r = await (o.vola ? inVolo(g, o.casa) : o.fuori ? inStrada(g, o.fuori) : raggiungi(g, o.k)); if (!r) return null; const mo = g.W.motore, H = g.hero, cam = g.cam, MB = r.mats.both, base = new T.Group(), POS = o.vola ? o.vola() : o.fuori ? [o.fuori[0], g.p.y, o.fuori[1], o.fuori[2]] : o.dove(r); let [bx, by, bz, bry] = POS; base.position.set(bx, by, bz); base.rotation.y = bry; r.root.add(base); base.updateMatrixWorld(true); for (const q of [r.riposo, r.stella]) if (q) q.visible = false;
   const roba = new Set(), forme = new Map(), por = () => cam.aspect < .85, qual = q => q && (por() && 'v' in q ? q.v : q.o), V = new T.Vector3(), nubi = new Nubi(g, base), capo = r.capo; let chiuso = 0, gioia = 0, t = 0, lavora = 0, verso = null, su = .16, giu = .04, meta = null, vista = o.vista;
   const P = { g, r, base, get por() { return por(); }, mats: r.mats,
     // una forma si disegna una volta sola, anche se serve a dieci pezzi
@@ -64,7 +71,7 @@ export async function palco(g, o) {
     voce(k, x, y, z, s, c = '#fff', px = 26) { const [a, b] = P.schermo(x, y, z); k.voce(clamp(a, 60, k.W - 60), max(k.su + 24, b), s, c, px); },
     gioia(v = .8) { gioia = max(gioia, v); g.pet.joy = max(g.pet.joy || 0, v); }, ride() { if (capo && !(capo.salto > .2)) capo.salto = 1; }, lavora(v = .5, dove = null) { lavora = max(lavora, v); verso = dove; },
     guarda(v) { vista = v || o.vista; punta(); }, misura(k) { P.L = k.L; su = k.su / k.H; giu = k.giu / k.H; punta(); },
-    chiudi() { if (chiuso) return; chiuso = 1; for (const q of [r.riposo, r.stella]) if (q) q.visible = true; P.fine?.(); o.via?.(P); for (const q of [...roba]) P.togli(q); for (const q of forme.values()) q.dispose(); nubi.via(); base.removeFromParent(); vesti(); H.regge = 0; H.joy = 0; g.cine = g.shot = null; g.petGo = null; if (capo) { capo.guida = null; capo.o.position.set(capo.x, capo.y, capo.z); } document.body.classList.remove('pescando'); const q = o.lascia || [0, 1.1], p = P.mondo(q[0], 0, q[1]); g.p.set(p.x, by, p.z); g.v.set(0, 0, 0); g.head = bry + PI; g.yaw = bry; g.pitch = r.pitch; g.modal = max(0, g.modal - 1); mo.P.x = 1e9; } };
+    chiudi() { if (chiuso) return; chiuso = 1; if (o.vola) { P.chiuso = g.ui.sipario(() => { P.fine?.(); for (const q of [...roba]) P.togli(q); for (const q of forme.values()) q.dispose(); nubi.via(); base.removeFromParent(); vesti(); g.cine = g.shot = null; g.petDopo = P.prima; g.petGo = null; g.pet.root.rotation.set(0, g.head, 0); g.pet.root.scale.setScalar(1); g.tele = 1; document.body.classList.remove('pescando'); g.modal = max(0, g.modal - 1); mo.P.x = 1e9; o.via?.(P); }); return; } for (const q of [r.riposo, r.stella]) if (q) q.visible = true; P.fine?.(); o.via?.(P); for (const q of [...roba]) P.togli(q); for (const q of forme.values()) q.dispose(); nubi.via(); base.removeFromParent(); vesti(); H.regge = 0; H.joy = 0; g.cine = g.shot = null; g.petGo = null; if (capo) { capo.guida = null; capo.o.position.set(capo.x, capo.y, capo.z); } document.body.classList.remove('pescando'); const q = o.lascia || [0, 1.1], p = P.mondo(q[0], 0, q[1]); g.p.set(p.x, by, p.z); g.v.set(0, 0, 0); g.head = bry + PI; g.yaw = bry; g.pitch = r.pitch; g.modal = max(0, g.modal - 1); mo.P.x = 1e9; } };
   // quanto lontano deve stare la telecamera perché si veda tutto, su ogni schermo e senza uscire dalla stanza; se non basta, allarga la lente
   function punta() {
     const v = qual(vista), a = cam.aspect, lib = 1 - su - giu, C = P.mondo(...v.c), al = v.alza ?? .12, y0 = bry + (v.gira || 0), D = new T.Vector3(sin(y0) * cos(al), sin(al), cos(y0) * cos(al)), U = new T.Vector3(-sin(y0) * sin(al), cos(al), -cos(y0) * sin(al)); let f = v.f || (por() ? 66 : 48), k = tan(f * PI / 360), d = max(v.h / (2 * k * lib), v.w / (2 * k * a)), m = 1e9;
@@ -80,5 +87,10 @@ export async function palco(g, o) {
   };
   const atan2p = (v, b) => Math.atan2(v[0] - b[0], v[1] - b[1]);
   g.shot = dt => { const k = t < .05 ? 0 : exp(t < 1.4 ? 4.2 : 7, dt); cam.position.lerp(meta.p, k); cam.quaternion.slerp(meta.q, k); if (abs(cam.fov - meta.f) > .02) { cam.fov = lerp(cam.fov, meta.f, k); cam.updateProjectionMatrix(); } cam.updateMatrixWorld(true); H.root.visible = true; };
+  if (o.vola) {
+    const PV = new T.Vector3();
+    g.cine = dt => { dt = min(dt, .05); t += dt; nubi.upd(dt); gioia = max(0, gioia - dt); PV.copy(base.position); [bx, by, bz, bry] = o.vola(dt); base.position.set(bx, by, bz); base.rotation.y = bry; base.updateMatrixWorld(true); cam.position.add(PV.subVectors(base.position, PV)); punta(); g.spd = 0; g.ground = true; H.root.position.copy(g.p); H.root.rotation.set(0, g.head, 0); H.update(dt, 0, 0, 0); P.passo?.(dt, g.t); };
+    P.prima = g.petDopo; g.petDopo = (dt, q) => { const c = qual(o.tarta), w = P.mondo(c[0], c[1], c[2]); g.pp.copy(w); q.root.position.copy(w); q.root.rotation.set(c[4] || 0, bry + c[3], c[5] || 0, 'YXZ'); q.root.scale.setScalar(o.grande || 1); }; g.shot = dt => { const k = t < .5 ? 1 : exp(9, dt); cam.position.lerp(meta.p, k); cam.quaternion.slerp(meta.q, k); if (abs(cam.fov - meta.f) > .02) { cam.fov = meta.f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(true); }; g.cine(.016); g.shot(.016); r.apri();
+  }
   window.__P = P; return P;
 }
