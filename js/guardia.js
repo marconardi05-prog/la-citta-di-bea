@@ -2,7 +2,7 @@
 // Una caduta vera si riconosce perché il telefono riapre subito la pagina da solo; se invece è passato del tempo, di solito è chi gioca che ha chiuso l'app: conta solo se succede due volte di fila.
 const K = globalThis.document?.documentElement?.dataset?.demo != null ? 'bea-prova-scatola' : 'bea-scatola', SUBITO = { apre: 30000, gioca: 20000 }, leggi = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
 const V = document.documentElement.dataset.v || 'claude';
-const GEN = 2; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
+const GEN = 3; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
 let ora = null, orologio = 0;
 const scrivi = () => { ora.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(ora)); } catch { /* pazienza */ } };
 export const guardia = {
@@ -11,11 +11,11 @@ export const guardia = {
   // da chiamare all'inizio: dice se l'ultima volta è finita male
   apri() {
     const p = leggi(), giu = !!p.f && !p.ok, vera = giu && (p.ferma || Date.now() - (p.t || 0) < (SUBITO[p.f] || 0)), forse = giu && !vera ? (p.forse || 0) + 1 : 0, cala = vera || forse > 1, st = (p.st || []).slice(-5), pari = p.g === GEN; let liv = pari ? p.liv || 0 : 0, alto = pari ? p.alto || 0 : 0;
-    if (giu) st.push([p.v, p.f, p.dove || '', p.q || '', p.t || 0, vera ? 1 : 0]);
+    if (giu) st.push([p.v, p.f, p.dove || '', p.q || '', p.t || 0, vera ? 1 : 0, Math.round(p.dur || 0)]);
     // se cade mentre si apre si passa subito alla più leggera: il telefono riprova da solo una volta, poi si arrende
     if (cala && pari) { alto = Math.max(alto, Math.min(2, liv + 1)); liv = p.f === 'apre' && !/^alta/.test(p.q || '') ? 2 : Math.min(2, liv + 1); }
     // ha appena scelto un'altra grafica e non è partita: si rimette quella di prima, e questa caduta non conta
-    const prova = p.prova && (p.prova.k || 0) < 45 ? p.prova : null; this.torna = prova && giu && prova.da !== prova.a ? prova.da : ''; this.tolta = prova?.a; if (this.torna) liv = alto = 0;
+    const prova = p.prova && (p.prova.k || 0) < 45 ? p.prova : null; this.torna = prova && giu && prova.da !== prova.a ? prova.da : ''; this.tolta = prova?.a; this.rientra = vera && !this.torna && p.f === 'gioca'; /* stava giocando: si torna dritti nel gioco, senza la copertina da toccare */ if (this.torna) liv = alto = 0;
     // una partita lunga e finita bene: si risale di un gradino, ma mai fino a quello da cui si è caduti
     else if (liv > alto && p.ok && p.f === 'gioca' && p.dur > 60) liv--;
     this.liv = liv; this.n = vera && !this.torna && p.f === 'apre' ? (p.n || 0) + 1 : 0;

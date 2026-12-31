@@ -38,6 +38,7 @@ export function setup(g) {
     riga('Le sfide sulla mappa', [[1, 'Dammene due nuove']], -1, () => { const F = S.sf; if (F) { F.o = []; F.r = {}; } rinnova(); g.emit('segnali'); save(); g.ui.toast('Due sfide nuove sulla mappa', 'stella'); });
     riga('Zainetto', [[1, 'Riempi piatti ed esche']], -1, () => { scorte(); save(); g.ui.toast('Tre piatti da cucinare e tutte le esche', 'zaino'); });
     riga('Il gioco', [[1, 'Tutto aperto'], ['bea', 'Dall’inizio, come Bea']], S.demo, v => { wipe(); if (v === 'bea') S.demo = 'bea'; else riempi(); riapri(); }, 'Ricomincia la prova. Il gioco di Bea non cambia.');
+    { /* la scatola nera, da fotografare: dove e quando il telefono ha chiuso il gioco da solo */ const L = guardia.storia.slice(-5).reverse(), due = n => String(n).padStart(2, '0'); if (L.length) { const r = el('div', 'sce', '<span></span>'); r.querySelector('span').textContent = 'Quando il gioco si è chiuso da solo'; for (const [v, f, dove, q, t, vera, dur] of L) { const d = new Date(t), p = el('p', 'nota'); p.textContent = `${due(d.getDate())}/${due(d.getMonth() + 1)} alle ${due(d.getHours())}:${due(d.getMinutes())}, ${f === 'apre' ? 'mentre si apriva' : dove}, grafica ${q || '?'}${dur ? `, dopo ${dur < 90 ? dur + ' secondi' : Math.round(dur / 60) + ' minuti'}` : ''}${vera ? '' : ' (forse chiuso a mano)'} · ${v}`; r.append(p); } b.append(r); } }
     b.append(el('p', 'nota', 'Versione di prova' + (ds.demo ? ' del ' + ds.demo : '')));
   };
 }
