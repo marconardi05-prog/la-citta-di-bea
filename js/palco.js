@@ -4,12 +4,15 @@ import * as T from 'three';
 import { Geo, clamp, lerp } from './core.js';
 import { Nubi } from './banco.js';
 import { S } from './save.js';
+import { el, IC } from './ui.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, max, min, tan, atan, hypot, abs } = Math, exp = (k, dt) => 1 - Math.exp(-k * dt), giro = d => { d %= TAU; return d > PI ? d - TAU : d < -PI ? d + TAU : d; };
 // Il cerchietto dei minigiochi: si riempie mentre si aspetta e, quando è il momento, diventa verde con la spunta. Un disegno solo per tutti; ogni cerchietto ne mostra un pezzo.
 const NC = 30, CC = 8, CR = 4; let CERCHI = null; const cerchi = () => {
   if (CERCHI) return CERCHI; const s = 128, c = document.createElement('canvas'); c.width = s * CC; c.height = s * CR; const x = c.getContext('2d'); for (let i = 0; i <= NC; i++) { const X = (i % CC + .5) * s, Y = ((i / CC | 0) + .5) * s, ok = i === NC, q = i / NC, D = (r, f) => { x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = f; x.fill(); }; D(61, 'rgba(74,40,60,.30)'); D(58, ok ? '#ffffff' : '#fffaf0'); if (ok) { D(50, '#35c46a'); x.beginPath(); x.moveTo(X - 23, Y + 2); x.lineTo(X - 7, Y + 19); x.lineTo(X + 25, Y - 18); x.lineWidth = 13; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#ffffff'; x.stroke(); continue; } x.lineWidth = 19; x.beginPath(); x.arc(X, Y, 41, 0, TAU); x.strokeStyle = '#f3dcc0'; x.stroke(); if (i) { x.beginPath(); x.arc(X, Y, 41, -PI / 2, -PI / 2 + q * TAU); x.lineCap = 'round'; x.strokeStyle = q < .55 ? '#ffb03a' : q < .82 ? '#ff9130' : '#ff7a3a'; x.stroke(); } }
   const m = new T.CanvasTexture(c); m.colorSpace = T.SRGBColorSpace; m.anisotropy = 4; const mat = new T.MeshBasicMaterial({ map: m, transparent: true, depthWrite: false }), L = Array.from({ length: NC + 1 }, (_, i) => { const G = new T.PlaneGeometry(1, 1), u = G.attributes.uv; for (let j = 0; j < 4; j++) u.setXY(j, (i % CC + u.getX(j)) / CC, 1 - ((i / CC | 0) + 1 - u.getY(j)) / CR); return G; }); return CERCHI = { mat, L };
 };
+// i cuori rimasti, in alto accanto ai punti
+export const vite = (k, n) => { const c = el('span', 'chip gvite', IC.cuore.repeat(n)); k.xtra.append(c); return v => { [...c.children].forEach((q, i) => q.classList.toggle('no', i >= v)); }; };
 // si gioca dove sta il gioco: se Bea è altrove (sala giochi del menu) la si porta in quella bottega, e quando esce è davanti alla sua porta
 export async function raggiungi(g, k) {
   if (g.inside?.banco === k) return g.inside; if (g.ride || g.act || g.busy) { g.ui.toast('Prima finiamo qui', 'cuore'); return null; }
@@ -18,13 +21,22 @@ export async function raggiungi(g, k) {
 }
 // o: { k reparto, dove(r) → [x, y, z, ry], vista: { o, v } con { c, w, h, gira, alza, f }, bea: { o, v } [x, z, ry], tarta: { o, v } [x, y, z, ry], capo: { o, v } [x, y, z, ry], cappello }
 export async function palco(g, o) {
-  const r = await raggiungi(g, o.k); if (!r) return null; const mo = g.W.motore, H = g.hero, cam = g.cam, MB = r.mats.both, base = new T.Group(), [bx, by, bz, bry] = o.dove(r); base.position.set(bx, by, bz); base.rotation.y = bry; r.root.add(base); base.updateMatrixWorld(true);
+  const r = await raggiungi(g, o.k); if (!r) return null; const mo = g.W.motore, H = g.hero, cam = g.cam, MB = r.mats.both, base = new T.Group(), [bx, by, bz, bry] = o.dove(r); base.position.set(bx, by, bz); base.rotation.y = bry; r.root.add(base); base.updateMatrixWorld(true); for (const q of [r.riposo, r.stella]) if (q) q.visible = false;
   const roba = new Set(), forme = new Map(), por = () => cam.aspect < .85, qual = q => q && (por() && 'v' in q ? q.v : q.o), V = new T.Vector3(), nubi = new Nubi(g, base), capo = r.capo; let chiuso = 0, gioia = 0, t = 0, lavora = 0, verso = null, su = .16, giu = .04, meta = null, vista = o.vista;
   const P = { g, r, base, get por() { return por(); }, mats: r.mats,
     // una forma si disegna una volta sola, anche se serve a dieci pezzi
     forma(k, fn) { let q = forme.get(k); if (!q) { const G = new Geo(); fn(G); forme.set(k, q = G.build()); } return q; },
     metti(f, { m, p = base, om = 1, x = 0, y = 0, z = 0, ry = 0, s = 1 } = {}) { let geo = f, suo = 0; if (typeof f === 'function') { const G = new Geo(); f(G); geo = G.build(); suo = 1; } const q = mo.mobile(geo, m || MB, p); q.userData.suo = suo; q.castShadow = !!om; q.receiveShadow = true; q.position.set(x, y, z); q.rotation.y = ry; q.scale.setScalar(s); roba.add(q); return q; },
     togli(q) { if (!roba.delete(q)) return; const i = mo.mob.indexOf(q); if (i >= 0) mo.mob.splice(i, 1); q.removeFromParent(); if (q.userData.suo) q.geometry.dispose(); },
+    // una partita: tutto quello che si crea qui dentro se ne va da solo quando si ricomincia o si esce
+    scena(k) {
+      P.fine?.(); const tutto = new T.Group(), L = new Set(), D = [], M = [], W = k.xtra.closest('.gioco'); base.add(tutto); const sc = { tutto, mk(f, q = {}) { const o = P.metti(f, { p: tutto, ...q }); L.add(o); return o; }, no(o) { if (o && L.delete(o)) P.togli(o); }, gruppo(x = 0, y = 0, z = 0, p = tutto) { const q = new T.Group(); q.position.set(x, y, z); p.add(q); return q; }, mat(m) { M.push(m); return m; }, chip(c = 'chip') { const q = el('span', c); k.xtra.append(q); return q; },
+        // quello che chiede il cliente, scritto in alto; e il tasto grande in basso
+        cartello() { const q = el('div', 'gchiede'); let v = ''; W.append(q); D.push(q); return h => { if (h !== v) q.innerHTML = v = h; q.classList.toggle('on', !!h); }; }, tasto(t, f) { const q = el('button', 'bt gbott', t, f); W.append(q); D.push(q); return q; },
+        // una targhetta con una scritta che cambia
+        targa(w, h, x, y, z, p = tutto, { fondo = '#4a3040', c = '#8fffb0', px = 44 } = {}) { const cv = document.createElement('canvas'), H2 = 80; cv.height = H2; cv.width = Math.round(H2 * w / h); const m = new T.CanvasTexture(cv); m.colorSpace = T.SRGBColorSpace; const q = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: m })); q.position.set(x, y, z); p.add(q); let v = null; q.scrivi = (s, c2 = c) => { if (s + c2 === v) return; v = s + c2; const a = cv.getContext('2d'); a.fillStyle = fondo; a.fillRect(0, 0, cv.width, H2); a.font = `600 ${px}px Fredoka, sans-serif`; a.textAlign = 'center'; a.textBaseline = 'middle'; a.fillStyle = c2; a.fillText(s, cv.width / 2, H2 / 2 + 3); m.needsUpdate = true; }; q.scrivi(''); M.push(m, q.material, q.geometry); return q; },
+        fine() { if (P.fine !== sc.fine) return; P.fine = null; for (const o of L) P.togli(o); L.clear(); for (const q of D) q.remove(); for (const q of M) q.dispose(); tutto.removeFromParent(); } }; P.fine = sc.fine; return sc;
+    },
     // un cerchietto largo d: mostra(quanto, pronto)
     cerchio(d, x, y, z, p = base) { const C = cerchi(), q = new T.Mesh(C.L[0], C.mat); q.position.set(x, y, z); q.scale.setScalar(d); q.renderOrder = 5; p.add(q); q.mostra = (v, ok, b = 0) => { q.geometry = C.L[ok ? NC : clamp(Math.floor(v * NC), 0, NC - 1)]; q.scale.setScalar(d * (1 + b)); }; return q; },
     mondo: (x, y, z) => base.localToWorld(new T.Vector3(x, y, z)),
@@ -40,7 +52,7 @@ export async function palco(g, o) {
     voce(k, x, y, z, s, c = '#fff', px = 26) { const [a, b] = P.schermo(x, y, z); k.voce(clamp(a, 60, k.W - 60), max(k.su + 24, b), s, c, px); },
     gioia(v = .8) { gioia = max(gioia, v); g.pet.joy = max(g.pet.joy || 0, v); }, ride() { if (capo && !(capo.salto > .2)) capo.salto = 1; }, lavora(v = .5, dove = null) { lavora = max(lavora, v); verso = dove; },
     guarda(v) { vista = v || o.vista; punta(); }, misura(k) { P.L = k.L; su = k.su / k.H; giu = k.giu / k.H; punta(); },
-    chiudi() { if (chiuso) return; chiuso = 1; o.via?.(P); for (const q of [...roba]) P.togli(q); for (const q of forme.values()) q.dispose(); nubi.via(); base.removeFromParent(); vesti(); H.regge = 0; H.joy = 0; g.cine = g.shot = null; g.petGo = null; if (capo) { capo.guida = null; capo.o.position.set(capo.x, capo.y, capo.z); } document.body.classList.remove('pescando'); const q = o.lascia || [0, 1.1], p = P.mondo(q[0], 0, q[1]); g.p.set(p.x, 0, p.z); g.v.set(0, 0, 0); g.head = bry + PI; g.yaw = bry; g.pitch = r.pitch; g.modal = max(0, g.modal - 1); mo.P.x = 1e9; } };
+    chiudi() { if (chiuso) return; chiuso = 1; for (const q of [r.riposo, r.stella]) if (q) q.visible = true; P.fine?.(); o.via?.(P); for (const q of [...roba]) P.togli(q); for (const q of forme.values()) q.dispose(); nubi.via(); base.removeFromParent(); vesti(); H.regge = 0; H.joy = 0; g.cine = g.shot = null; g.petGo = null; if (capo) { capo.guida = null; capo.o.position.set(capo.x, capo.y, capo.z); } document.body.classList.remove('pescando'); const q = o.lascia || [0, 1.1], p = P.mondo(q[0], 0, q[1]); g.p.set(p.x, 0, p.z); g.v.set(0, 0, 0); g.head = bry + PI; g.yaw = bry; g.pitch = r.pitch; g.modal = max(0, g.modal - 1); mo.P.x = 1e9; } };
   // quanto lontano deve stare la telecamera perché si veda tutto, su ogni schermo e senza uscire dalla stanza; se non basta, allarga la lente
   function punta() {
     const v = qual(vista), a = cam.aspect, lib = 1 - su - giu, C = P.mondo(...v.c), al = v.alza ?? .12, y0 = bry + (v.gira || 0), D = new T.Vector3(sin(y0) * cos(al), sin(al), cos(y0) * cos(al)), U = new T.Vector3(-sin(y0) * sin(al), cos(al), -cos(y0) * sin(al)); let f = v.f || (por() ? 66 : 48), k = tan(f * PI / 360), d = max(v.h / (2 * k * lib), v.w / (2 * k * a)), m = 1e9;
