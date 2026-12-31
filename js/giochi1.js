@@ -3,7 +3,7 @@ import { gioco, vibra, num } from './gioco.js';
 import { sfx, note } from './audio.js';
 import { S, save } from './save.js';
 import { dolci } from './pentola.js';
-import { forno } from './forno.js';
+import { forno } from './fornone.js';
 import { PI, TAU, INK, cl, mix, eo, rr, el, lg, rg, line, arc, txt, corsivo, star, heart, nuvola, tarta, macaron, muso, ombra } from './disegno.js';
 import { P2, fondo, strato, tende, tetti, torre as eiffel, viso, fra, lucido, pallina, forno as cotto, petali, COL } from './pitture.js';
 const R = Math.random, PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];

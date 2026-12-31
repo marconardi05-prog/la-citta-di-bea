@@ -29,7 +29,7 @@ export const pezzi = (G, k) => { if (PEZZI[k]) return PEZZI[k](G); if (k[0] === 
 const VETRO = new T.MeshBasicMaterial({ color: '#e6f6ff', transparent: true, opacity: .20, depthWrite: false, side: T.DoubleSide }), RIFL = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .34, depthWrite: false, side: T.DoubleSide });
 const foto = new Map(); export const fotina = (g, k, f, px = 128) => { let c = foto.get(k); if (!c) foto.set(k, c = ritratto(g, f, { px, ry: -.35, su: .62 })); const o = document.createElement('canvas'); o.width = o.height = px; o.getContext('2d').drawImage(c, 0, 0); return o; };
 // nuvolette morbide: vapore, farina, fumo. Un disegno solo per tutte
-class Nubi {
+export class Nubi {
   constructor(g, dove, n = 46) {
     const G = new T.BufferGeometry(); this.g = g; this.n = n; this.k = 0; this.L = Array.from({ length: n }, () => ({ l: 0 })); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n);
     G.setAttribute('position', new T.BufferAttribute(this.p, 3)); G.setAttribute('aC', new T.BufferAttribute(this.c, 4)); G.setAttribute('aS', new T.BufferAttribute(this.s, 1)); G.boundingSphere = new T.Sphere(new T.Vector3(), 3);
