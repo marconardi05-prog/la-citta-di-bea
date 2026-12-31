@@ -10,7 +10,7 @@ import { telo } from './telo.js';
 import { fuochino } from './garagefx.js';
 import { sfx, seq } from './audio.js';
 // dove si mette Bea per tirare il telo: davanti, dalla parte dello sportello. Le misure sono quelle di ogni macchina, mezza larghezza e muso
-const DAVANTI = id => { const [l, m] = { vespa: [.85, .82], cinquecento: [.80, 1.46], maggiolino: [.85, 1.62], fuoristrada: [.92, 1.58], pulmino: [.92, 1.90], spider: [.86, 1.92], americana: [1.0, 2.24], carrozza: [.85, 1.28] }[id] || [.9, 1.9]; return [l + .95, m + .5]; };
+const DAVANTI = id => { const [l, m] = { vespa: [.85, .82], cinquecento: [.80, 1.66], maggiolino: [.85, 1.62], fuoristrada: [.92, 1.58], pulmino: [.92, 1.90], spider: [.86, 1.92], americana: [1.0, 2.24], carrozza: [.85, 1.28] }[id] || [.9, 1.9]; return [l + .95, m + .5]; };
 const { sin, cos, PI, max, abs } = Math, TAU = PI * 2, W0 = '#fffaf0', GOLD = '#ffc83d', aspetta = ms => new Promise(r => setTimeout(r, ms));
 // ---------------------------------------------------------------- il fiocco: due nodi gonfi, le code, e il nastro che scende sui fianchi
 function fiocco(G, c = '#ff4f86') {
@@ -58,7 +58,7 @@ export function setup(g) {
   g.bagagliaio = () => baule(g);
   // ---------------------------------------------------------------- il fiocco sopra: sta sul cofano, o sul muso del sidecar, e salta via quando lei sale
   function mettiFiocco() { togliFiocco(); const A = B.car.A, zf = B.id === 'vespa' ? .42 : B.id === 'carrozza' ? A.lungo[1] * .80 : A.lungo[1] * .56, xf = B.id === 'vespa' ? -.40 : 0, b = B.car.b, P = A.G.P?.a, n = A.G.P?.length / 3 || 0; let y = -1; if (P) for (let i = 0; i < n; i++) if (abs(P[i * 3] - xf) < .20 && abs(P[i * 3 + 2] - zf) < .22) y = max(y, P[i * 3 + 1]); if (y < 0) y = B.y0?.(xf, zf) ?? FIOCCO[B.id]; const G = new Geo(); fiocco(G); fio = mo.mobile(G.build(), 'both', b); fio.position.set(xf, y - .02, zf); fio.scale.setScalar(B.id === 'vespa' ? 1.1 : 1.75); }
-  const FIOCCO = { vespa: .72, cinquecento: .80, maggiolino: .80, fuoristrada: 1.02, pulmino: 1.95, spider: .74, americana: .86, carrozza: .80 };
+  const FIOCCO = { vespa: .72, cinquecento: .89, maggiolino: .80, fuoristrada: 1.02, pulmino: 1.95, spider: .74, americana: .86, carrozza: .80 };
   function togliFiocco(festa) { if (!fio) return; if (festa) { const v = new T.Vector3(); fio.getWorldPosition(v); g.fx.burst(v.x, v.y + .2, v.z, 34, ['#ff5f8f', '#ffd76a', '#ffffff', '#ffb3cf'], 3.4, .22, 1.2, 1.4); sfx.pop(); } mo.togli(fio); fio = null; if (S.auto?.fi) { S.auto.fi = 0; save(); } }
   g.on2(k => { if (k === 'guida' && fio) togliFiocco(1); });
   // ---------------------------------------------------------------- la macchina nuova è un regalo: sta lì sotto il telo, Bea lo tira, i fari si accendono, lei sale e si parte

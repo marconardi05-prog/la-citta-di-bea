@@ -14,8 +14,9 @@ import { Geo } from './core.js';
 const { min, max, random, floor } = Math;
 const RIPOSO = 600, SCADE = 900, INCASA = 1, INNEGOZIO = 1; // secondi di gioco, e quante sfide aspettano insieme
 // s: secondi giocati · f: quelle scritte già fatte · n: quante altre · r: fino a quando riposa chi l'ha appena data · o: quelle che aspettano · a: quelle accettate
-export const sf = () => S.sf ||= { s: 0, f: {}, n: {}, r: {}, o: [], a: [] };
-const num = c => +c.slice(1), inCasa = c => c[0] === 'v';
+const num = c => +c.slice(1), inCasa = c => c[0] === 'v', esiste = o => (inCasa(o.c) ? TC : { ...BANCHI, ...CONSEGNE })[num(o.c)];
+let vista0 = null; // un salvataggio può avere in mano la sfida di un gioco che non c'è più: si lascia andare
+export const sf = () => { const F = S.sf ||= { s: 0, f: {}, n: {}, r: {}, o: [], a: [] }; if (F !== vista0) { vista0 = F; F.o = F.o.filter(esiste); F.a = F.a.filter(esiste); } return F; };
 export const nome = c => inCasa(c) ? casa(num(c)).nome : NOMI[num(c)] || '';
 export const dovSta = c => inCasa(c) ? c : 'b' + diChi(num(c));
 // ---------------------------------------------------------------- com'è fatta la sfida numero i di qualcuno

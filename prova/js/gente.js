@@ -24,7 +24,7 @@ class Gente {
   arriva() {
     const R = this.rete, F = this.liberi(); if (!F.length) return; const a = F[random() * F.length | 0], prima = !this.L.length;
     // qualcuno esce da una bottega con la spesa già fatta, gli altri spuntano da dietro un angolo
-    if (random() < .4 && U.uNight.value < .6) { const D = [...R.porte].filter(([d, n]) => d.spec.neg != null && d.spec.neg !== 9 && n.v.length && this.lontano(n) < 42 && this.lontano(n) > 5 && this.sgombra(d)); if (D.length) { const [d, n] = D[random() * D.length | 0]; this.dentro(a); a.o.visible = false; a.sposta(n.x, n.y, n.z); a.soglia = [d, n]; a.st = 'dentro'; a.att = .5 + random() * 2; return; } }
+    if (random() < .4 && U.uNight.value < .6) { const D = [...R.porte].filter(([d, n]) => d.spec.neg != null && n.v.length && this.lontano(n) < 42 && this.lontano(n) > 5 && this.sgombra(d)); if (D.length) { const [d, n] = D[random() * D.length | 0]; this.dentro(a); a.o.visible = false; a.sposta(n.x, n.y, n.z); a.soglia = [d, n]; a.st = 'dentro'; a.att = .5 + random() * 2; return; } }
     const L = R.N.filter(n => n.v.length && !n.ponte && !n.porta && this.lontano(n) > (prima ? 9 : 16) && this.lontano(n) < 44 && !this.visto(n.x, n.z)); if (!L.length) return; const n = L[random() * L.length | 0]; this.dentro(a); a.sposta(n.x, n.y, n.z); a.o.visible = true; a.qui = n; this.decide(a);
   }
   dentro(a) { a.giro = this; a.via = null; a.att = 0; a.asp = 0; a.hop = 0; a.guida = undefined; a.quiete = 6; a.con = null; this.mano(a, null); this.L.push(a); }
@@ -35,7 +35,7 @@ class Gente {
   // ---------------------------------------------------------------- dove andare
   decide(a) {
     const R = this.rete, L = [], met = (n, p, q) => n && n.v.length && L.push([n, p, q]);
-    for (const [d, n] of R.porte) { const sp = d.spec, e = hypot(n.x - a.x, n.z - a.z); if (sp.neg != null) { if (sp.neg !== 9 && a.sp == null && e < 85 && this.lontano(n) < 60 && a.ultima !== d && U.uNight.value < .7) met(n, 2.2, d); } else if (sp.j === a.j && a.sp != null && e < 120) met(n, 7, d); }
+    for (const [d, n] of R.porte) { const sp = d.spec, e = hypot(n.x - a.x, n.z - a.z); if (sp.neg != null) { if (a.sp == null && e < 85 && this.lontano(n) < 60 && a.ultima !== d && U.uNight.value < .7) met(n, 2.2, d); } else if (sp.j === a.j && a.sp != null && e < 120) met(n, 7, d); }
     for (let i = 0; i < 3; i++) { const n = R.N[random() * R.N.length | 0]; if (!n.porta && !n.ponte && this.lontano(n) < 48 && this.lontano(n) > 6 && hypot(n.x - a.x, n.z - a.z) > 12) met(n, 1.6); }
     for (let q = 0; L.length && q < 3; q++) { let r = random() * L.reduce((s, l) => s + l[1], 0), i = 0; while (i < L.length - 1 && (r -= L[i][1]) > 0) i++; const [n, , d] = L.splice(i, 1)[0]; if (this.verso(a, n, d)) return true; } a.via = null; a.st = 'via'; a.att = 1; return false;
   }

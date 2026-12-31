@@ -59,7 +59,6 @@ export const LIBERE = [
   { id: 'sei', s: 'isola', t: 'Assaggia sei dolci', d: 'Sull’isola di cioccolata.', ora: 'Avvicinati a un dolce e assaggialo', ic: 'torta', va: 'isola', st: fino(() => lun(S.cio?.dolci), 6), p: 20 },
   { id: 'giu', s: 'isola', t: 'Scendi dallo scivolo', d: 'Parte dalla cima della montagna di cioccolata.', ora: 'Sali in cima alla montagna e tocca «Scivola!»', ic: 'scivolo', va: 'isola', st: fino(() => n('scivolo')), p: 15 },
   { id: 'fave', s: 'isola', t: 'Trova le cinque fave d’oro', d: 'Sono nascoste sull’isola di cioccolata.', ora: 'Cercale in giro: brillano', ic: 'gnam', va: 'isola', st: fino(() => lun(S.cio?.fave), 5), p: 50 },
-  { id: 'gomme', t: 'Cambia le gomme', d: 'Alla Signora Marmitta serve una mano, in Officina.', ora: 'Tocca «Cambia le gomme»', ic: 'ruota', va: 'b9', ev: 'gioco', se: v => v.id === 'gomme', p: 10 },
   { id: 'macchina', s: () => conAuto() || S.pts >= 600, t: 'Compra la tua prima macchina', d: 'In Officina, da 600 stelline in su.', ora: 'Tocca «Cosa vendi?»', ic: 'auto', va: 'b9', st: fino(() => mie().length), p: 30 },
   { id: 'panoramica', s: conAuto, t: 'Fai il giro dell’isola', d: 'La Panoramica gira tutto intorno: segui la strada.', ic: 'auto', guida: 1, va: '', ev: 'giro', p: 20 },
   { id: 'palloncini', s: conAuto, t: 'Prendi dodici palloncini', d: 'Guidando, in un giro solo. Si parte dall’arco vicino a casa tua.', ora: 'Tocca «Caccia ai palloncini»', ic: 'cuore', guida: 1, va: 'arco', ev: 'palloncini', se: v => v >= 12, p: 20 },
