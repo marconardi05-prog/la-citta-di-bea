@@ -48,6 +48,9 @@ export async function palco(g, o) {
     mondo: (x, y, z) => base.localToWorld(new T.Vector3(x, y, z)),
     // dov'è sullo schermo un punto del palco, e quanto è grande lì un metro
     schermo(x, y, z) { base.localToWorld(V.set(x, y, z)); const d = V.distanceTo(cam.position); V.project(cam); return [(V.x + 1) / 2 * innerWidth - (P.L || 0), (1 - V.y) / 2 * innerHeight, innerHeight / (2 * d * tan(cam.fov * PI / 360))]; },
+    // al contrario: il punto del palco che si vede in (x, y) a una certa distanza dalla telecamera ferma; m: quanto misura lì un punto dello schermo; q: girato come lo schermo
+    piano(x, y, d) { const k = tan(meta.f * PI / 360), p = new T.Vector3(((x + (P.L || 0)) / innerWidth * 2 - 1) * k * cam.aspect * d, (1 - y / innerHeight * 2) * k * d, -d).applyQuaternion(meta.q).add(meta.p); return { p: base.worldToLocal(p), m: 2 * d * k / innerHeight, q: base.getWorldQuaternion(new T.Quaternion()).invert().multiply(meta.q) }; },
+    distanza: px => innerHeight / (2 * px * tan(meta.f * PI / 360)), occhio: () => base.worldToLocal(meta.p.clone()),
     // quale cosa sta toccando il dito: la più vicina, con un po' di margine perché il pollice è largo
     tocca(x, y, L, lar = 1.25) { let m = -1, b = 1; L.forEach((q, i) => { if (!q) return; const [a, c, m1] = P.schermo(q[0], q[1], q[2]), e = hypot(a - x, c - y) / max(26, (q[3] || .1) * m1 * lar); if (e < b) { b = e; m = i; } }); return m; },
     raggio(x, y) { const q = new T.Raycaster(); q.setFromCamera(new T.Vector2((x + (P.L || 0)) / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return q.ray; },
