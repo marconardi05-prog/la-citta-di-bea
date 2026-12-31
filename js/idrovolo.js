@@ -111,7 +111,7 @@ export function setup(g) {
   }
   // vola finché vuole; dove si ferma al molo, lì scende
   TR.qui = QUI;
-  const vola = g.vola = async (E, o) => { TR.male = 0; QUI.det = 0; const r = await pilota(g, E, o); await r.E.ammara(r); };
+  const vola = g.vola = async (E, o) => { via = 1; TR.male = 0; QUI.det = 0; const r = await pilota(g, E, o); await r.E.ammara(r); };
   // dall'isola si torna in città volando: qui è tutto pronto per riceverla
   TR.torna = () => { B = BASI.casa; via = 1; qui = null; attracco(null); for (const b of moli) b.pas.subito(0); return { ...TR.esce(QUI), freccia: CASA }; };
   // è uscita dall'isola senza l'aereo (dal quaderno, per esempio): lui torna al suo posto sotto casa
