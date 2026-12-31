@@ -131,8 +131,8 @@ export class Stanza {
   // via tutto: forme, disegni e copie. Quello che è in comune con la città o con un'altra stanza pronta resta dov'è
   butta() {
     const g = this.g, D = new Set(), X = new Set(), M = g.W.motore; this.root.traverse(o => D.add(o)); if (this.vivi) g.abitanti = g.abitanti.filter(a => !this.vivi.includes(a)); if (M?.mob?.some(o => D.has(o))) M.mob = M.mob.filter(o => !D.has(o)); this.root.removeFromParent();
-    for (const r of g.stanze?.values() || []) if (r !== this) disegni(r.root, t => X.add(t));
-    for (const o of D) { if (o.geometry && o.geometry !== PQ && !o.geometry.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }
+    const FC = new Set(), forme = r => r.traverse(o => o.geometry && FC.add(o.geometry)); forme(g.world); for (const r of g.stanze?.values() || []) if (r !== this) { disegni(r.root, t => X.add(t)); forme(r.root); }
+    for (const o of D) { if (o.geometry && o.geometry !== PQ && !o.geometry.keep && !o.geometry.userData.tieni && !FC.has(o.geometry) && !o.isSprite) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }
     const via = t => { if (!t?.isTexture || t.keep || X.has(t) || g.diCitta.has(t)) return; t.via?.(); t.via = null; t.dispose(); }; disegni(this.root, via); this.tex.forEach(via); via(this.sfondo);
   }
 }

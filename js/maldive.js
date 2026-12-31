@@ -151,5 +151,5 @@ export async function maldive(g, re, TR) { /* re: ogni tanto si prende fiato, co
   // vista dal mare della città: si vede solo l'isola, col suo cielo e il suo mare spenti
   R.daFuori = on => { for (const o of [volta, M.o, A.o, ...R.branchi.map(b => b.im)]) o.visible = !on; for (const o of LAGGIU.o) o.visible = !on && LAGGIU.pronta; };
   let on = 2; R.update = (dt, t, cam) => { if (Math.abs(U.uNight.value - R.n0) > .02) ora(); for (const f of [...upd]) f(dt, t, cam); on -= dt; if (on < 0) { on = 4.2 + Math.random() * 1.6; sfx.onda?.(clamp(1.2 - Math.abs(dentro(g.p.x, g.p.z)) * 1.1, .25, 1)); if (Math.random() < .28) sfx.gabbiano?.(); } };
-  R.butta = () => { TR.perdi(); root.removeFromParent(); LAGGIU.butta(); root.traverse(o => { if (!o.geometry?.userData?.tieni) o.geometry?.dispose?.(); }); }; return R;
+  R.butta = () => { TR.perdi(); root.removeFromParent(); LAGGIU.butta(); /* l'idrovolante e altri pezzi sono gli stessi della città: quelli restano */ const X = new Set(); g.world.traverse(o => o.geometry && X.add(o.geometry)); root.traverse(o => { const q = o.geometry; if (q && !q.userData.tieni && !X.has(q) && !o.isSprite) q.dispose(); }); }; return R;
 }
