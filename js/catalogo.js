@@ -197,7 +197,7 @@ const A = 17, Q = {
   g_picnic: ['La coperta del picnic', 28, 1, 'giardino', 'Torta, frutta e formiche educate.', { t: 's', az: 'picnic' }],
   g_carriola: ['La carriola fiorita', 30, 1, 'giardino', 'Ha smesso di lavorare e ha messo su i fiori.', { t: '' }],
   g_sdraio: ['La sdraio', 30, 1, 'giardino', 'Occhiali da sole non inclusi.', { t: 's', az: 'sdraio' }],
-  g_cassone: ['Il cassone dell’orto', 30, 1, 'giardino', 'Carote, insalata, pomodori, zucche o fragole.', { t: 'v5' }],
+  g_cassone: ['La cassetta delle verdure', 30, 1, 'giardino', 'Sempre piena e sempre in ordine: è fatta per abbellire.', { t: 'v5' }],
   g_palla: ['La siepe a palla', 30, 1, 'giardino', 'Potata con pazienza infinita.', { t: 's' }],
   g_panca: ['La panchina coi cuori', 35, 1, 'giardino', 'Cinque cuori e due posti.', { t: '', az: 'siedi2' }],
   g_ombrellone: ['L’ombrellone', 35, 1, 'giardino', 'Un cerchio d’ombra tutto tuo.', { t: 's' }],

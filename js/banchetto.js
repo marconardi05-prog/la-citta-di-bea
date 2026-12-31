@@ -4,20 +4,21 @@ import { PESCI } from './giochi4.js';
 import { RICETTE, sa, ricco } from './ricette.js';
 import { casa } from './vicini.js';
 import { FATTI } from './creazioni.js';
+import { SEMI } from './semi.js';
 import { aperto } from './crescendo.js';
 import { Con, con } from './nomi.js';
 export const POSTI_BANCO = 8;
 const { max, min, round, random } = Math, DOLCI = new Set(['macedonia', 'cioccolata', 'biscotti', 'torta', 'frullato', 'pancake', 'crostata', 'tortona', 'souffle', 'castello', 'cometa', 'luna', 'galassia']);
 // L: le cose sul banco · inc: le stelline che Matteo tiene da parte · g: fino a quando si è già contato
 export const stato = () => S.banco ||= { L: [], inc: 0, g: 0 };
-export const siVende = m => m.t === 'piatto' || m.t === 'conch' || m.t === 'fatto' || m.t === 'pesce' && m.i < 12;
-export const nomeDi = m => m.t === 'pesce' ? PESCI[m.i].n : m.t === 'conch' ? 'Braccialetto di conchiglie' : m.t === 'fatto' ? FATTI[m.k].n : m.n;
-export const genere = m => m.t === 'piatto' ? m.r === 'pesce' || m.r === 'zuppapesce' ? 'pesce' : DOLCI.has(m.r) ? 'dolce' : 'salato' : m.t === 'fatto' ? FATTI[m.k].a : m.t;
+export const siVende = m => m.t === 'piatto' || m.t === 'conch' || m.t === 'fatto' || m.t === 'orto' || m.t === 'pesce' && m.i < 12;
+export const nomeDi = m => m.t === 'pesce' ? PESCI[m.i].n : m.t === 'conch' ? 'Braccialetto di conchiglie' : m.t === 'fatto' ? FATTI[m.k].n : m.t === 'orto' ? SEMI[m.k].u : m.n;
+export const genere = m => m.t === 'piatto' ? m.r === 'pesce' || m.r === 'zuppapesce' ? 'pesce' : DOLCI.has(m.r) ? 'dolce' : 'salato' : m.t === 'fatto' ? FATTI[m.k].a : m.t === 'orto' ? SEMI[m.k].a : m.t;
 export const prezzo = m => max(1, m.v || 2);
 // chi passa dal mercato, che cosa gli piace e quanto è difficile da accontentare
 export const GENTE = { 0: ['dolce', 0], 3: ['salato', 0], 4: ['conch', 0], 5: ['fiori', 0], 7: ['salato', 1], 8: ['dolce', 0], 9: ['dolce', 0], 10: ['fiori', 1], 14: ['pesce', 0], 18: ['salato', 0], 19: ['dolce', 0] };
 // quanto attira, da 0 a 1: un piatto quando è ricco e decorato, un pesce quando è grande
-const attira = m => m.t === 'piatto' ? .35 + .65 * ricco(m) : m.t === 'fatto' ? [.3, .4, .6, .9][m.q] : m.t === 'pesce' ? [.05, .15, .55, 1][m.q || 1] : .6;
+const attira = m => m.t === 'piatto' ? .35 + .65 * ricco(m) : m.t === 'fatto' ? [.3, .4, .6, .9][m.q] : m.t === 'orto' ? (SEMI[m.k].raro ? 1 : .62) : m.t === 'pesce' ? [.05, .15, .55, 1][m.q || 1] : .6;
 // quanto gli va: conta quello che gli piace e quanto la cosa è bella
 export const voglia = (m, j) => { const [ama, fine] = GENTE[j]; return min(.98, max(.03, .18 + .62 * attira(m) + (genere(m) === ama ? .24 : -.06) - (fine && attira(m) < .7 ? .22 : 0))); };
 export const bella = m => attira(m) > .7;

@@ -4,7 +4,7 @@ import { S, save } from './save.js';
 import { posti } from './zainetto.js';
 export const cesto = () => S.merce ||= [];
 // le cose uguali stanno in una casella sola: i pesci per specie, i braccialetti insieme; ogni piatto è un pezzo unico
-export const pila = m => m.t === 'pesce' ? 'p' + m.i : m.t === 'conch' ? 'c' : m.t === 'fatto' ? 'o' + m.k : null;
+export const pila = m => m.t === 'pesce' ? 'p' + m.i : m.t === 'conch' ? 'c' : m.t === 'fatto' ? 'o' + m.k : m.t === 'orto' ? 'r' + m.k : null;
 export const occupate = () => { const P = new Set(); let n = 0; for (const m of cesto()) { const k = pila(m); if (k) P.add(k); else n++; } for (const L of [S.disp, S.food, S.esche]) for (const k in L || {}) if (L[k] > 0) n++; return n + P.size; };
 // c'è posto per questa cosa? Sì se ne ha già una uguale, o se resta una casella vuota
 export const cista = m => { const k = m && pila(m); return !!k && cesto().some(q => pila(q) === k) || occupate() < posti(); };
