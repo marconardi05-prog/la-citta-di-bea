@@ -44,6 +44,7 @@ export async function palco(g, o) {
     schermo(x, y, z) { base.localToWorld(V.set(x, y, z)); const d = V.distanceTo(cam.position); V.project(cam); return [(V.x + 1) / 2 * innerWidth - (P.L || 0), (1 - V.y) / 2 * innerHeight, innerHeight / (2 * d * tan(cam.fov * PI / 360))]; },
     // quale cosa sta toccando il dito: la più vicina, con un po' di margine perché il pollice è largo
     tocca(x, y, L, lar = 1.25) { let m = -1, b = 1; L.forEach((q, i) => { if (!q) return; const [a, c, m1] = P.schermo(q[0], q[1], q[2]), e = hypot(a - x, c - y) / max(26, (q[3] || .1) * m1 * lar); if (e < b) { b = e; m = i; } }); return m; },
+    raggio(x, y) { const q = new T.Raycaster(); q.setFromCamera(new T.Vector2((x + (P.L || 0)) / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return q.ray; },
     // il dito su un piano del palco: 'y' orizzontale, 'z' di fronte
     sul(x, y, asse = 'y', h = 0) { const N = new T.Vector3(asse === 'x' ? 1 : 0, asse === 'y' ? 1 : 0, asse === 'z' ? 1 : 0).transformDirection(base.matrixWorld), A = P.mondo(asse === 'x' ? h : 0, asse === 'y' ? h : 0, asse === 'z' ? h : 0), ray = new T.Raycaster(), O = new T.Vector3(); ray.setFromCamera(new T.Vector2((x + (P.L || 0)) / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); if (!ray.ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(N, A), O)) return null; return base.worldToLocal(O); },
     scint(x, y, z, n = 8, c = ['#ffd76a', '#fff3c0', '#ffffff'], v = .9) { const p = P.mondo(x, y, z); g.fx.burst(p.x, p.y, p.z, n, c, v, .06, .6, 2.4); },
