@@ -13,7 +13,7 @@ const SPR = ['#ffffff', '#dff7ff', '#b9ecff'], LONTANO = 34;
 // che acqua c'è in quel punto: lv il pelo, f il fondo. null dove non c'è acqua
 export function acqua(g, x, z) {
   const In = g.inside; if (In) return In.acqua ? In.acqua(x, z) : null;
-  const b = bordo(x, z); if (b > 0) return dRiver(x, z) < 0 ? { lv: MARE, f: -3 } : null; if (suIsola(x, z)) return null;
+  const pi = g.piscina?.acqua(x, z); if (pi) return pi; const b = bordo(x, z); if (b > 0) return dRiver(x, z) < 0 ? { lv: MARE, f: -3 } : null; if (suIsola(x, z)) return null;
   const f = H(x, z), sh = lungoCosta(x, z); if (f > MARE + .16) return null; return { lv: onda(x, z, U.uTime.value, sh), f, sh };
 }
 export const profonda = (g, p) => { const a = acqua(g, p.x, p.z); return a && a.lv - a.f > .74 ? a : null; };
@@ -34,11 +34,11 @@ export class Anelli {
 // il costume: lo indossa da sola quando entra in acqua, e torna ai suoi vestiti quando si allontana dalla riva
 export const costume = () => ({ ...LOOK0, ...(S.look || {}), beret: false, testa: '', dorso: '', sciarpa: '', mare: S.look?.costume || 'corallo' });
 export function vesti(g, mare) { const l = mare ? costume() : { ...LOOK0, ...(S.look || {}) }, h = g.hero; if ((h.abito || 'citta') === (mare ? 'mare' : 'citta') && (mare ? h.firma === JSON.stringify(l) : true)) return; h.cambia(mare ? 'mare' : 'citta', l); const p = g.p; for (let i = 0; i < 16; i++) { const a = Math.random() * TAU; g.fx.add(p.x + sin(a) * .35, p.y + .2 + Math.random() * .8, p.z + cos(a) * .35, sin(a) * .7, .6 + Math.random(), cos(a) * .7, ['#ffd76a', '#ffffff', '#ff9fc0'][i % 3], .16, .7, .6); } }
-export function setup(g) { let via = 0; g.ups.push(dt => { const In = g.inside, h = g.hero; if (g.nuota) { if (h.abito !== 'mare') vesti(g, true); via = 0; } else if (In?.spiaggia) { if (h.abito !== 'mare') vesti(g, true); via = 0; } else if (h.abito === 'mare') { via += dt * (In || g.ride || g.cine ? 99 : bordo(g.p.x, g.p.z) > 3 ? 3 : bordo(g.p.x, g.p.z) > 0 ? 1 : .25); if (via > 3) vesti(g, false); } }); g.vesti = v => vesti(g, v); }
+export function setup(g) { let via = 0; g.ups.push(dt => { const In = g.inside, h = g.hero; if (g.nuota) { if (h.abito !== 'mare') vesti(g, true); via = 0; } else if (In?.spiaggia || !In && g.p.y < -.06 && g.piscina?.vicina(-.2)) { if (h.abito !== 'mare') vesti(g, true); via = 0; } else if (h.abito === 'mare') { via += dt * (!In && g.piscina?.vicina(7) ? 0 : In || g.ride || g.cine ? 99 : bordo(g.p.x, g.p.z) > 3 ? 3 : bordo(g.p.x, g.p.z) > 0 ? 1 : .25); if (via > 3) vesti(g, false); } }); g.vesti = v => vesti(g, v); }
 const spruzzo = (g, x, y, z, n, f = 1) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (.5 + Math.random()) * 1.5 * f; g.fx.add(x + sin(a) * .2, y, z + cos(a) * .2, sin(a) * v, (1.4 + Math.random() * 2.2) * f, cos(a) * v, SPR[Math.random() * 3 | 0], .13 + Math.random() * .12, .5 + Math.random() * .4, 8); } };
 export function entra(g, a) {
   const v = g.v, tuffo = v.y < -5; g.nuota = { t: 0, lv: a.lv, vy: tuffo ? v.y * .34 : v.y * .3, spinta: 0, k: 0, st: 0, m: 0 }; v.y = 0; g.ground = false; g.on = null; g.glide = 0; g.coy = 0; g.jb = 0; const p = g.p; if (tuffo) { sfx.splash(); spruzzo(g, p.x, a.lv, p.z, 26, 1.5); } else { sfx.guazza(); spruzzo(g, p.x, a.lv, p.z, 9, .8); }
-  S.n.nuota = (S.n.nuota || 0) + 1; g.emit('nuota', g.inside?.id || (bordo(p.x, p.z) > 0 ? 'senna' : 'mare')); if (tuffo) g.emit('tuffo'); g.bagnata?.(true);
+  const pis = !g.inside && !!g.piscina?.acqua(p.x, p.z); if (pis) S.n.piscina = (S.n.piscina || 0) + 1; else S.n.nuota = (S.n.nuota || 0) + 1; g.emit('nuota', g.inside?.id || (pis ? 'piscina' : bordo(p.x, p.z) > 0 ? 'senna' : 'mare')); if (tuffo) g.emit('tuffo'); g.bagnata?.(true);
 }
 export function esci(g) { if (!g.nuota) return; g.nuota = null; g.anelli?.posa(0, 0, 0, 0, 0, 0); g.hero.nuota = 0; g.bagnata?.(false); }
 // dove si può nuotare: non dentro la riva, non nell'isola di cioccolata se è ancora chiusa, non oltre il largo
