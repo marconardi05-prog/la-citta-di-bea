@@ -9,6 +9,7 @@ import { MAGICI, figurina, indossa, addosso, ritratto } from './compra.js';
 import { vesti, ruotaGeo, RUOTE } from './kartmodello.js';
 import { MINI, statua, STATUA } from './doni.js';
 import { VOCI, mancano, aperto as preso } from './crescendo.js';
+import { CIELI } from './cieli.js';
 const sv = b => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`, dentro = k => (IC[k] || '').replace(/^<svg[^>]*>|<\/svg>$/g, '');
 const ICO = {
   bacchetta: sv('<path stroke="#8a6ad0" stroke-width="2.800" d="M4.500 20L13.500 11"/><path fill="#ffc94d" stroke="#e59f1e" d="M16 3.200l1.500 3.100 3.400.5-2.500 2.400.6 3.400-3-1.600-3 1.600.6-3.400-2.500-2.400 3.400-.5z"/><path stroke="#ff7f9d" d="M5.500 5v3M4 6.500h3M19.500 16v3M18 17.500h3"/>'),
@@ -44,8 +45,7 @@ export const DONI = [
   { id: 'auroraK', t: 'kart', k: 'aurora' },
   { id: 'statua', t: 'posto', k: 'statua' },
   { id: 'mantello', t: 'veste', k: 'dorso:mantello' },
-  { id: 'aurora', t: 'magia', k: 'aurora' },
-  { id: 'notte', t: 'magia', k: 'notte' }];
+  ...CIELI.map(k => ({ id: k, t: 'magia', k, cielo: 1 }))];
 for (const d of DONI) { d.n = VOCI[d.id].n; d.d = VOCI[d.id].d; }
 const capo = d => MAGICI.find(a => a.id === d.k), icona = d => d.t === 'kart' ? IC.kart : d.t === 'veste' ? IC.abito : ICO[d.k] || IC[d.ic] || IC.stella, STELLA = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l5.300 10.900 12 1.700-8.700 8.400 2.100 11.900L20 29.800 9.300 35.400l2.100-11.900-8.700-8.400 12-1.700z" fill="#ffc94d" stroke="#e59f1e" stroke-width="2.500" stroke-linejoin="round"/></svg>`;
 
@@ -61,8 +61,8 @@ export function setup(g) {
   const QU = new Map(), modella = (d, px) => d.t === 'veste' ? figurina(g, capo(d)) : d.t === 'kart' ? ritratto(g, G => { vesti(G, d.k); const r = ruotaGeo(); for (const [x, y, z, k, w] of RUOTE) G.aggiungi(r, mat(x, y, z, 0, [w, k, k]), 0); }, { px, ry: -.62, su: .30 }) : MINI[d.k] ? ritratto(g, MINI[d.k][0], { px, ry: MINI[d.k][1], su: MINI[d.k][2] }) : null;
   const quadro = d => { let q = QU.get(d.id); if (!q) QU.set(d.id, q = modella(d, 200)); if (!q) return null; const c = el('canvas'); c.width = q.width; c.height = q.height; c.getContext('2d').drawImage(q, 0, 0); return c; };
   // le figurine piccole arrivano una alla volta, così il pannello si apre subito
-  const coda = []; let gira = 0; const pros = () => { const q = coda.shift(); if (!q) { gira = 0; return; } if (q[0].isConnected) { const c = quadro(q[1]); if (c) { q[0].textContent = ''; q[0].append(c); } } setTimeout(pros, 24); }, piccola = (d, e) => { if (QU.has(d.id)) { const c = quadro(d); if (c) { e.textContent = ''; e.append(c); return; } } coda.push([e, d]); if (!gira) { gira = 1; setTimeout(pros, 260); } };
-  function figura(d) { const b = el('span', 'lfig'), c = d.t === 'veste' ? quadro(d) : modella(d, 420); if (c) b.append(c); else b.innerHTML = icona(d); return b; }
+  const coda = []; let gira = 0; const pros = () => { const q = coda.shift(); if (!q) { gira = 0; return; } if (q[0].isConnected) { const c = quadro(q[1]); if (c) { q[0].textContent = ''; q[0].append(c); } } setTimeout(pros, 24); }, foto = d => { const m = new Image(); m.alt = ''; m.decoding = 'async'; m.src = `apri/cielo-${d.id}.webp`; return m; }, piccola = (d, e) => { if (d.cielo) { e.replaceChildren(foto(d)); e.classList.add('cielo'); return; } if (QU.has(d.id)) { const c = quadro(d); if (c) { e.textContent = ''; e.append(c); return; } } coda.push([e, d]); if (!gira) { gira = 1; setTimeout(pros, 260); } };
+  function figura(d) { if (d.cielo) { const b = el('span', 'lfig cielo'); b.append(foto(d)); return b; } const b = el('span', 'lfig'), c = d.t === 'veste' ? quadro(d) : modella(d, 420); if (c) b.append(c); else b.innerHTML = icona(d); return b; }
   g.figuraMagia = (id, grande) => { const d = DONI.find(d => d.id === id); if (!d) return null; if (grande) return figura(d); const b = el('span', 'lfig', icona(d)); piccola(d, b); return b; };
   const parola = d => d.t === 'magia' ? 'Provala' : d.t === 'veste' ? 'Indossa' : d.t === 'kart' ? 'Portami in pista' : d.t === 'posto' ? 'Portami a vederla' : '';
   // le magie si fanno all'aperto: se è in casa, prima si esce
