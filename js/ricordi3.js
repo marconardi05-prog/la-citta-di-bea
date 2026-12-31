@@ -15,7 +15,7 @@ function largo(g, q) {
   const C = g.C, y0 = g.p.y, L = g.cam.aspect > 1.15 ? 1.28 : .44, F = g.cam.aspect > 1.15 ? 1.65 : 1.55; let best = null; for (let i = 0; i < 16; i++) { const a = q.ry + (i % 2 ? 1 : -1) * ceil(i / 2) * TAU / 16, s = sin(a), c = cos(a); for (const [x, z] of [[q.x + s * .3, q.z + c * .3], ...[0, .5, 1, 1.5].flatMap(d => [-.6, 0, .6].map(e => [g.p.x - s * d + c * e, g.p.z - c * d - s * e]))]) { let n = abs(i) * .06 + hypot(x - q.x, z - q.z) * .25; for (let d = 0; d <= 1.001; d += .0833) for (let e = -1; e <= 1; e += .25) { const w = e * L * (1 - d * .9), X = x + s * d * F + c * w, Z = z + c * d * F - s * w; if (C.hit(X, y0 + 1.75, Z, .06, true)) n += 1; if (C.hit(X, y0 + 1.0, Z, .06, true)) n += .7; } if (!best || n < best[4]) best = [x, y0, z, a, n]; } } return best;
 }
 // dove si gioca: al tavolo del museo (se Bea è altrove ci entra), oppure al cavalletto che ha davanti
-async function posto(g, k, qui) {
+export async function posto(g, k, qui) {
   if (g.ride || g.act || g.busy) { g.ui.toast('Prima finiamo qui', 'cuore'); return null; } if (!qui && !g.inside?.sala) await g.museo?.(); /* se la tartarughina sta parlando prima si ascolta: poi il tavolo è lì davanti */ if (document.body.classList.contains('dial')) return null; const m = g.inside, p = qui ? largo(g, qui) : m?.sala?.[k]; if (!p) return null;
   return { root: qui ? g.scene : m.root, mats: m ? m.mats : { both: g.W.motore.M.both }, w: 2e3, d: 2e3, h: 400, capo: null, pitch: g.pitch, pos: p };
 }
