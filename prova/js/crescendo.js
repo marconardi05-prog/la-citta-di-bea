@@ -48,10 +48,20 @@ export const VOCI = {
   nuvola: v('magie', 230, 'La tua nuvoletta', 'salto', '#9fb8ff', 'Sali, e vola dove vuoi sopra tutta la città.'),
   auroraK: v('magie', 240, 'Kart Aurora', 'kart', '#4fd8b0', 'I colori del cielo del Nord, a tutta velocità.'),
   pioggia: v('magie', 260, 'Pioggia di stelle', 'stella', '#ffd23f', 'Una volta al giorno cadono stelle vere, da prendere al volo.'),
-  aurora: v('magie', 280, 'Aurora boreale', 'stella', '#3fc8a8', 'Scende la notte, e il cielo si mette a ballare.'),
+  lanterne: v('magie', 300, 'Mille lanterne', 'stella', '#ff9a5a', 'Partono in tre, poi sono centinaia. Salgono piano, tutte accese.'),
   balena: v('magie', 320, 'Volo sulla balena', 'balena', '#5f8cff', 'Un giro intorno a tutta la città, seduta sulla sua schiena.'),
   statua: v('magie', 400, 'La tua statua d’oro', 'stella', '#ffb52e', 'Tu e la tartarughina, in piazza. Per sempre.'),
-  notte: v('magie', 450, 'La notte delle stelle', 'stella', '#6f5fd8', 'Guarda in su. Non si dice altro.'),
+  aurora: v('magie', 480, 'Aurora boreale', 'stella', '#3fc8a8', 'Tende di luce alte come montagne. Ogni volta di un colore diverso.'),
+  cometa: v('magie', 650, 'La cometa', 'stella', '#5fb0ff', 'Passa una volta ogni mille anni. Tu la chiami quando vuoi.'),
+  vialattea: v('magie', 900, 'La Via Lattea', 'stella', '#8a90ff', 'Duecento miliardi di stelle, da un orizzonte all’altro.'),
+  pianeta: v('magie', 1400, 'Il pianeta con gli anelli', 'stella', '#c79aff', 'Sorge dal mare, enorme, con le sue lune che gli girano intorno.'),
+  cuorestelle: v('magie', 2000, 'La nebulosa a cuore', 'stella', '#ff7fb8', 'Una nuvola dove nascono le stelle. Ha la forma giusta.'),
+  galassia: v('magie', 2800, 'Una galassia intera', 'stella', '#7f9cff', 'Così vicina che la vedi girare.'),
+  balenaluce: v('magie', 3600, 'La balena di stelle', 'balena', '#6fa8ff', 'Nuota nel cielo sopra la città, e canta.'),
+  eclissi: v('magie', 5000, 'L’eclissi', 'stella', '#ffb84a', 'La luna copre il sole. Per un momento si vede la sua corona.'),
+  supernova: v('magie', 7000, 'La supernova', 'stella', '#ff7f9a', 'Una stella esplode davanti a te. Quello che lascia è ancora più bello.'),
+  buconero: v('magie', 9500, 'Il buco nero', 'stella', '#ff9a4a', 'Piega la luce, le stelle e tutto il cielo intorno.'),
+  notte: v('magie', 15000, 'La notte di Bea', 'stella', '#6f5fd8', 'Le stelle si spostano, una per una. Guarda che cosa scrivono.'),
 };
 // i sedici vicini: un dolcetto alla porta, e da quel giorno è sempre aperta. I più lontani costano un po' di più
 const VICINI = { 1: 8, 9: 8, 7: 10, 19: 10, 10: 12, 8: 12, 14: 14, 18: 15, 20: 16, 3: 18, 5: 20, 4: 22, 12: 25, 17: 28, 0: 35, 6: 40 };
