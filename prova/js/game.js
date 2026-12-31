@@ -114,9 +114,13 @@ export class Game {
   }
   say(who, text, ms = 3600) { this.ui.say(who, text, ms, this); }
   // cambia posto: dentro una stanza (room) o fuori in città (null)
-  posto(room, x, y, z, head, yaw) { this.fuso = 0;
+  posto(room, x, y, z, head, yaw) { this.fuso = 0; this.scena(room); this.ui.action(null);
+    this.p.set(x, y, z); this.v.set(0, 0, 0); this.head = head; this.yaw = yaw; this.pitch = room ? room.pitch : VISTA; this.camT = 0; this.glide = 0; this.wind = 0; this.on = null; this.ground = true; this.air = 0; this.tele = 1; this.dk = 1; this.petGo = null; this.tgt.set(x, y + 1, z); if (!room) this.safe.copy(this.p); this.i.x = this.i.y = 0;
+  }
+  // quello che si vede e quello che si può toccare: la città (null) o una stanza. Chi ci passa in volo continua a volare
+  scena(room, volo) {
     const old = this.inside, chiusa = room && !room.fuori; if (old && old !== room) { old.root.visible = false; old.via?.(); } if (chiusa && !this._l0) { this._l0 = U.uLit.value[0].clone(); U.uLit.value[0].set(0, 0, 9000); } else if (!chiusa && this._l0) { U.uLit.value[0].copy(this._l0); this._l0 = null; } this.inside = room; this.world.visible = !chiusa; if (room) { room.root.visible = true; if (!room.root.parent) this.scene.add(room.root); room.mostra?.(); }
-    this.C = room ? room.C : this.W.solids; this.things = room ? room.things : this.fuori; this.near = null; this.ui.action(null); this.st.dentro(room); document.body.classList.toggle('dentro', !!room); this.p.set(x, y, z); this.v.set(0, 0, 0); this.head = head; this.yaw = yaw; this.pitch = room ? room.pitch : VISTA; this.camT = 0; this.glide = 0; this.wind = 0; this.on = null; this.ground = true; this.air = 0; this.tele = 1; this.dk = 1; this.petGo = null; this.tgt.set(x, y + 1, z); if (!room) this.safe.copy(this.p); this.i.x = this.i.y = 0;
+    this.C = room ? room.C : this.W.solids; this.things = room ? room.things : this.fuori; this.near = null; this.st.dentro(room, volo); document.body.classList.toggle('dentro', !!room); document.body.classList.toggle('sul-mare', room?.id === 'maldive');
   }
   // entra in una stanza: id per ritrovarla, fare() la costruisce, torna = dove si riesce
   async entra(id, fare, torna, porta) {

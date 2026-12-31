@@ -5,7 +5,7 @@ import { modello, elica, coperchio, MOZZO, POSTO, CERNIERA } from './idrovolante
 import { aperto } from './crescendo.js';
 import { moloCasa, CASAMOLO } from './molocasa.js';
 import { MARE, onda, ISOLA } from './acquamare.js';
-import { isoletta, cittaPronta } from './lontano.js';
+import { Traversata, ENTRA, largo } from './traversata.js';
 import { Solco } from './solco.js';
 import * as Q from './spiaggia.js';
 import { scritta } from './isola.js';
@@ -43,8 +43,6 @@ export class Aereo {
   }
   libera() { const g = this.g; g.hero.siede = 0; g.hero.root.rotation.set(0, g.head, 0); g.pet.root.rotation.set(0, g.head, 0, 'XYZ'); }
 }
-// la nuvola che copre lo schermo nel cambio di posto
-export const nuvola = (() => { let o = null; return v => { o ||= document.querySelector('.nube') || document.body.appendChild(el('div', 'nube')); o.style.transition = 'none'; o.style.opacity = v; }; })();
 // scende sul molo: un saltello, e si riparte a camminare
 export function scendi(g, A, a, ry) { return new Promise(fine => { const da = g.p.clone(), h0 = g.head, pa = g.pp.clone(); let t = 0; g.modal++; g.petMove = () => { }; const u0 = g._mira?.clone(); g.cine = dt => { t += dt; const k = clamp(t / .75), e = ss(0, 1, k); A.gira(dt); g.p.set(lerp(da.x, a.x, e), lerp(da.y, a.y, e) + sin(k * PI) * .8, lerp(da.z, a.z, e)); g.head = h0 + dAng(h0, ry) * e; g.hero.siede = clamp(1 - k * 2.4); const R = g.hero.root; R.position.copy(g.p); R.rotation.set(0, g.head, 0); g.hero.update(dt, 0, k < 1 ? .5 : 0, 0); g.v.set(0, 0, 0); const q = g.pet.root; g.pp.lerp(V.set(a.x + cos(ry) * .6, a.y + .55, a.z - sin(ry) * .6), min(1, dt * 5)); q.position.copy(g.pp); q.rotation.set(0, g.head, 0, 'XYZ'); g.pet.update(dt, 0, 1); if (k >= 1) { A.libera(); g.cine = null; delete g.petMove; g.modal--; g.ground = true; g.yaw = ry + PI; g.pitch = .26; g.tgt.set(g.p.x, g.p.y + 1, g.p.z); fine(); } }; }); }
 
@@ -95,29 +93,33 @@ export function setup(g) {
   const lato = b => cos(b.ry) * -b.out[0] - sin(b.ry) * -b.out[1] > 0 ? 1 : -1;
   const gira = b => { b.giu = fianco(b.esce || [-sin(b.ry), -cos(b.ry)], b.out, b.esce ? .24 : .52) - PI; return b; };
   const BASI = {
-    citta: gira(base({ scendi: 'Atterra in piazza', ax: ZX - M.lz, az: M.z, mete: [0, PI], dritto: 9, qui: { x: ZX - 1.15, y: MARE + .41, z: M.z }, assi: ASSI, c: '#ff5f8a' }, PI / 2)),
-    casa: gira(base({ esce: [-1, 0], scendi: 'Atterra a casa', ax: K.px, az: K.pz, mete: [PI / 2], dritto: 1.8, qui: K.qui, assi: K.assi, c: '#ff8fb4' }, 0)) };
+    citta: gira(base({ ax: ZX - M.lz, az: M.z, mete: [0, PI], dritto: 9, qui: { x: ZX - 1.15, y: MARE + .41, z: M.z }, assi: ASSI, c: '#ff5f8a' }, PI / 2)),
+    casa: gira(base({ esce: [-1, 0], ax: K.px, az: K.pz, mete: [PI / 2], dritto: 1.8, qui: K.qui, assi: K.assi, c: '#ff8fb4' }, 0)) };
   // quando l'aereo non è lì, al suo posto c'è solo acqua
   const attracco = b => { for (const q of Object.values(BASI)) for (const o of q.corpo) o.y1 = q === b ? o.su : -4; }; attracco(null); const ponte = b => { for (const q of Object.values(BASI)) q.pas.giu = q === b ? 1 : 0; };
   let via = 0, B = BASI.citta, qui = null; const dist = b => Math.hypot(g.p.x - b.ax, g.p.z - b.az);
   g.ups.push((dt, t) => { if (g.inside) return; for (const q of Object.values(BASI)) if (q.pas.k !== q.pas.giu) q.pas.va(dt); if (!via) { const V1 = aperto('maldive') && dist(BASI.casa) < dist(BASI.citta) ? BASI.casa : BASI.citta; if (V1 !== B && dist(B) > 60) B = V1; if (qui !== B) { attracco(qui = B); ponte(B); } A.galleggia(B.ax, B.az, B.ry, onde, t); A.vuole = 0; A.gira(dt); if (dist(B) < 80) A.ferma(dt, B.ax, B.az, B.ry, onde); else if (A.scia.tappeti.visible) A.scia.spegni(); } man.forEach((q, i) => { if (!i) q.rotation.set(-.25 + .10 * sin(t * .8), 2.2 + .35 * sin(t * .23), 0, 'YXZ'); else q.rotation.set(.10 + .10 * sin(t * 3.1 - i * .9), .12 * sin(t * 2.3 - i * .8), 0); }); });
-  // l'ultimo tratto lo fa da solo: ammara, si accosta, e Bea scende
   const moli = Object.values(BASI);
-  // le Maldive si vedono in fondo al mare: dalla spiaggia, e soprattutto in volo
-  { const o = mo.mobile(isoletta(), 'both', g.world); o.position.set(ISOLA.x, MARE, ISOLA.z); o.scale.setScalar(ISOLA.k); }
-  const VOLO = { cielo: null, onde, isola: { x: ISOLA.x, z: ISOLA.z, r: 74 }, moli, suono: rumore, nube: nuvola, padre: g.world }, ISO = { p: [ISOLA.x, 12, ISOLA.z], nome: 'Maldive Ampezzane' }; (g.segnali ||= []).push(() => via && !g.inside ? [{ x: ISOLA.x, z: ISOLA.z, c: '#ffc83d', far: 1, r: 8 }] : []);
+  // le Maldive stanno in fondo al mare, a sud: ci si arriva volando, e il volo è uno solo
+  const TR = g.traversata = new Traversata(g, () => ({ x: BASI.casa.qui.x, y: BASI.casa.qui.y, z: BASI.casa.qui.z, head: BASI.casa.giu, yaw: BASI.casa.giu + PI })), ISO = { p: [ISOLA.x, 12, ISOLA.z], nome: 'Maldive Ampezzane' }, CASA = { p: [BASI.casa.ax, 5, BASI.casa.az], nome: 'Casa' }; (g.segnali ||= []).push(() => via && !g.inside ? [{ x: ISOLA.x, z: ISOLA.z, c: '#ffc83d', far: 1, r: 8 }] : []);
+  g.ups.push(dt => { TR.vivi(dt); if (via || g.st.scene.fog.near !== 130) TR.aria(); });
+  const lontana = (x, z) => Math.hypot(ISOLA.x - x, ISOLA.z - z), QUI = { A, onde, moli: [BASI.citta, BASI.casa], centro: [0, 20], suono: rumore, largo: (x, z) => largo(Math.hypot(x, z - 20), lontana(x, z)), get cielo() { return this.ci ||= cielo(g, moli, [{ x: ISOLA.x, z: ISOLA.z, r: 40 }]); }, ammara,
+    oltre: { prova(x, z) { const d = lontana(x, z); if (d < 480 && !TR.male) TR.prepara(); if (TR.R) return d < ENTRA; if (d < 110 && !QUI.det) { QUI.det = 1; g.say('pet', TR.male ? 'Oggi le Maldive dormono. Torniamo più tardi!' : 'Le Maldive si stanno svegliando. Un giro e ci siamo!', 4200); } return 0; }, passa: () => ({ ...TR.entra(), freccia: { p: [0, 7, 0], nome: 'Maldive Ampezzane', r: 132 } }) } };
   async function ammara(r) {
     const b = B = r.molo;
     b.ry = r.meta; gira(b); attracco(qui = b); ponte(b); await sosta(g, A, [b.ax, b.az, b.ry], onde, b.giu + PI); await scarica(g, A, lato(b), b.y, b.qui, b.giu); via = 0;
   }
-  async function laggiu(b, k) { nuvola(1); const Mal = await (g._maldive ||= import('./maldive.js')), F = await Promise.race([cittaPronta(), new Promise(f => setTimeout(f, 3500))]); F?.forEach(q => g.st.r.initTexture(q)); /* la città lontana è già pronta quando le nuvole si aprono */ A.libera(); S.n.voli = (S.n.voli || 0) + 1; g.emit('volo'); g._atterra = k; await g.entra('maldive', () => Mal.maldive(g), { ...b.qui, head: b.giu, yaw: b.giu + PI }); if (!g.inside) { g.cine = null; nuvola(0); via = 0; } }
+  // vola finché vuole; dove si ferma al molo, lì scende
+  TR.qui = QUI;
+  const vola = g.vola = async (E, o) => { via = 1; TR.male = 0; QUI.det = 0; const r = await pilota(g, E, o); await r.E.ammara(r); };
+  // dall'isola si torna in città volando: qui è tutto pronto per riceverla
+  TR.torna = () => { B = BASI.casa; via = 1; qui = null; attracco(null); for (const b of moli) b.pas.subito(0); return { ...TR.esce(QUI), freccia: CASA }; };
+  // è uscita dall'isola senza l'aereo (dal quaderno, per esempio): lui torna al suo posto sotto casa
+  TR.riporta = () => { B = BASI.casa; qui = null; via = 0; };
   async function parti(b = B) {
-    if (via || g.busy) return; via = 1; B = b; g.nuota = null; const prima = !S.seen.volo; S.seen.volo = 1; save(); A.galleggia(b.ax, b.az, b.ry, onde, g.t); A.o.updateMatrixWorld(true); await carica(g, A, lato(b), b.y); setTimeout(() => ponte(null), 420); qui = null;
-    attracco(null); g._maldive ||= import('./maldive.js'); cittaPronta(); const r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), sale: [g.p, g.head], freccia: ISO, spiega: 1 }); if (r.molo) return ammara(r); nuvola(1);
-    await laggiu(b, prima ? 2 : 1);
+    if (via || g.busy) return; via = 1; B = b; g.nuota = null; S.seen.volo = 1; save(); A.galleggia(b.ax, b.az, b.ry, onde, g.t); A.o.updateMatrixWorld(true); await carica(g, A, lato(b), b.y); setTimeout(() => ponte(null), 420); qui = null;
+    attracco(null); await vola(QUI, { sale: [g.p, g.head], freccia: ISO, spiega: 1 });
   }
-  // il ritorno: chi è già sull'aereo, sopra le nuvole, arriva in città o sotto casa
-  g.tornaDalMare = async () => { B = BASI.casa; via = 1; qui = null; nuvola(1); await g.esci(); attracco(null); for (const b of moli) b.pas.subito(0); const x = ISOLA.x - 18, z = ISOLA.z - 90, r = await pilota(g, A, { ...VOLO, cielo: cielo(g, moli), posa: [x, 44, z, Math.atan2(-20 - x, 0 - z)], moli: [BASI.casa, BASI.citta], freccia: { p: [BASI.casa.ax, 5, BASI.casa.az], nome: 'Casa' } }); if (r.molo) return ammara(r); /* ha cambiato idea ed è tornata verso l'isola */ await laggiu(BASI.casa, 1); };
   for (const b of Object.values(BASI)) g.thing({ x: b.qui.x, z: b.qui.z, y: b.qui.y, vx: b.ax, vz: b.az, r: 2.1, pr: 1, icon: 'aereo', label: 'Guida l’idrovolante', serra: 'maldive', when: () => !via && B === b, fn: () => parti(b) });
   // da qualunque posto, anche da dentro casa: al molo più vicino, e si parte
 }

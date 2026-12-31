@@ -3,7 +3,7 @@ import * as T from 'three';
 import { U, LIFE, RESA, clamp, ss, rng } from './core.js';
 import { LUCE } from './motore.js';
 import { FOCI, zr, wr, BR, dRiver } from './map.js';
-import { MARE_VAR, MARE_FN, COSTA } from './acquamare.js';
+import { MARE_VAR, MARE_FN, COSTA, ISO } from './acquamare.js';
 const PI = Math.PI, TAU = PI * 2;
 export const LIV = -1.25; // il livello del fiume
 
@@ -41,7 +41,7 @@ const VERT = `attribute vec4 aS; attribute float aZ; varying vec3 vW; varying ve
 // tipo: 'fiume' si specchia, ha la corrente, i petali e le scie delle barchette; 'vasca' è l'acqua ferma delle fontane
 export function acqua(tipo) {
   const F = tipo === 'fiume', P = tipo === 'piscina'; // la piscina è trasparente: si vede il mosaico sul fondo
-  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A, ...(F ? { uCosta: COSTA } : {}) }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? MARE_VAR + MARE_FN : ''} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
+  return new T.ShaderMaterial({ side: T.DoubleSide, ...(P ? { transparent: true, depthWrite: false } : {}), uniforms: { ...U, ...LUCE, ...A, ...(F ? { uCosta: COSTA, uIso: ISO } : {}) }, vertexShader: VERT, fragmentShader: `${TESTA} ${F ? MARE_VAR + MARE_FN : ''} ${F ? 'uniform sampler2D uRiva, uSpec; uniform vec3 uRis; uniform vec4 uGal[ 8 ];' : ''}
     void main() {
       float ed, L = lifeAt( vW.xz, ed ), t = uTime, al = 1.0; vec3 V = cameraPosition - vW; float D = length( V ); V /= D; vec2 p = vW.xz;
       float sh = ${F ? `texture2D( uRiva, vec2( p.x / ${RX.toFixed(1)} + .5, ( p.y - ${RZ0.toFixed(1)} ) / ${RZ.toFixed(1)} ) ).r * 5.0` : 'min( min( vS.x, vS.y ), min( vS.z, vS.w ) )'};

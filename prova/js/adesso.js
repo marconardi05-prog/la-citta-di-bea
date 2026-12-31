@@ -29,6 +29,8 @@ const via = (g, p, o) => { if (p && o) p.via = hy(o.x - g.p.x, o.z - g.p.z) > (o
 const punto = (g, o, h = 1.55) => o ? via(g, [o.vx ?? o.x, (o.y || 0) + h, o.vz ?? o.z], o) : null, lui = (g, r) => r.capo ? via(g, [r.capo.x, (r.capo.y || 0) + 2.15, r.capo.z], r.capo.t) : null;
 // la porta per uscire da dove si è
 const uscita = g => { const L = g.inside?.things || [], o = L.find(o => o.icon === 'porta' && /^(Esci|Torna)/.test(di(o) || '')) || L.find(o => /^(Esci|Torna)/.test(di(o) || '')); return punto(g, o, g.inside?.id === 'casa' ? 1.7 : .42); }; // nelle stanze l'uscita è lo zerbino davanti: la freccia ci sta bassa, se no sembra in mezzo al pavimento
+// dall'isola si torna volando, da tutto il resto si esce dalla porta
+const esciE = (g, v) => g.inside?.id === 'maldive' ? { t: 'Torna in città con l’idrovolante', p: punto(g, trova(g.inside.things, l => l.startsWith('Guida l')), 2.0), va: v, esci: 1 } : { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 };
 // un tasto detto fra virgolette nella riga: la freccia va lì, se c'è
 const daVirgolette = (g, t, c) => { const m = /«(.+?)»/.exec(t || ''); if (!m) return null; const w = m[1], L = g.inside ? g.inside.things : g.things.filter(o => hy(o.x - (c || g.p).x, o.z - (c || g.p).z) < 16); let b = null, d = 1e9; for (const o of L) { const l = di(o); if (!l || l !== w && !(l.startsWith(w + ' ') && /^ (·|\d)/.test(l.slice(w.length))) || !su(o)) continue; const q = hy(o.x - g.p.x, o.z - g.p.z); if (q < d) { d = q; b = o; } } return punto(g, b); };
 // davanti alla porta giusta si dice il tasto per entrare
@@ -38,7 +40,7 @@ const vicina = (g, v) => { const c = g.missioni.dove(v); return c && hy(c.x - g.
 function verso(g, c, fine) {
   const r = g.inside, v = SF.dovSta(c); if (r?.chi === c) return fine(r);
   if (!r) { const q = vicina(g, v); return q && allaPorta(g, q) || { t: vai(v), va: v }; } if (c[0] === 'k' && dentro(g, v)) { const o = trova(r.things, l => l === REPARTI[+c.slice(1)]); return o ? { t: `Entra in «${REPARTI[+c.slice(1)]}»`, p: punto(g, o, 1.7) } : { t: 'Torna nell’altra sala', p: uscita(g) }; }
-  return { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 };
+  return esciE(g, v);
 }
 const daLui = (g, c) => r => ({ t: c[0] === 'v' ? di(r.capo?.t) || 'Parla ' + con('con', SF.nome(c)) : `Vai ${con('da', SF.nome(c))}, al banco`, p: lui(g, r) });
 // dove si compra una cosa da portare: il banco che la vende
@@ -55,7 +57,7 @@ function sfida(g, x) {
 // arrivati nel posto, che cosa si fa
 function qui(g, v, t) {
   v = risolvi(v); if (typeof t === 'function') t = t(); const r = g.inside; if (Array.isArray(t)) t = t.find(q => daVirgolette(g, q)) || t[t.length - 1]; if (!v || v === 'tarta' || v === 'quaderno') return { t }; const D = DENTRO[v];
-  if (r) { if (dentro(g, v)) return { t, p: daVirgolette(g, t) }; return { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 }; }
+  if (r) { if (dentro(g, v)) return { t, p: daVirgolette(g, t) }; return esciE(g, v); }
   const c = g.missioni.dove(v); if (!c) return { t }; const vicino = hy(c.x - g.p.x, c.z - g.p.z) < 11; if (!vicino) return { t: vai(v), va: v }; const p = daVirgolette(g, t, c); if (p) return { t, p };
   return (D || /^[bv]\d/.test(v)) && allaPorta(g, c) || { t, va: v };
 }
@@ -68,7 +70,7 @@ function passo(g, m, costo) {
   // alla bancarella si va con qualcosa da vendere: se nello zainetto non c'è niente, prima si cucina
   if (m.va === 'bea' && !(S.merce || []).some(siVende)) { if (m.ev === 'vende' && S.banco?.L?.length) return { t: 'Matteo sta vendendo le tue cose', va: 'bea' }; return qui(g, 'dentro', 'Prepara qualcosa da vendere: tocca «Cucina»'); }
   // in macchina: prima si sale, poi si va
-  if (m.guida && !g.act) { if (g.inside) return { t: 'Esci e vai alla tua macchina', p: uscita(g), va: 'auto', esci: 1 }; if (!g.ride?.auto) { if (g.ride) return { t: m.d }; const c = g.missioni.dove('auto'), o = c && hy(c.x - g.p.x, c.z - g.p.z) < 9 && trova(g.things, l => l.startsWith('Sali: ')); return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 1.9) } : { t: vai('auto'), va: 'auto' }; }
+  if (m.guida && !g.act) { if (g.inside) return { ...esciE(g, 'auto'), ...g.inside.id === 'maldive' ? {} : { t: 'Esci e vai alla tua macchina' } }; if (!g.ride?.auto) { if (g.ride) return { t: m.d }; const c = g.missioni.dove('auto'), o = c && hy(c.x - g.p.x, c.z - g.p.z) < 9 && trova(g.things, l => l.startsWith('Sali: ')); return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 1.9) } : { t: vai('auto'), va: 'auto' }; }
     const c = m.va && g.missioni.dove(m.va), k = /«(.+?)»/.exec(m.ora || '')?.[1], T = g.auto?.altro?.(); if (!c) return { t: m.d }; if (T && k && di(T).startsWith(k)) return { t: `Tocca «${di(T)}»`, p: [c.x, c.y, c.z] }; return { t: vai(m.va), va: m.va }; }
   if ((g.ride || g.act) && !g.inside?.chi) return { t: m.d }; return qui(g, m.va, m.ora || m.d);
 }
