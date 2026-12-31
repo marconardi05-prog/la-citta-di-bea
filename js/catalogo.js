@@ -87,7 +87,7 @@ const A = 17, Q = {
   libreria: ['La libreria a muro', 75, 4, 'studio', 'Con dentro tutti i libri che non esistono.', { t: 'l' }],
   lavagna: ['La lavagna', 30, 4, 'studio', 'Cambia idea ogni giorno.', { t: 'l' }],
   mappamondo: ['Il mappamondo', 45, 11, 'studio', 'Gira, gira, e dove ti fermi andiamo.', { t: '' }],
-  telescopio: ['Il telescopio', 90, 11, 'studio', 'Le stelle, da vicino, hanno le lentiggini.', { t: '' }],
+  telescopio: ['Il telescopio', 90, 11, 'studio', 'Le stelle, da vicino, hanno le lentiggini.', { t: '', az: 'telescopio' }],
   cavalletto: ['Il cavalletto', 40, 4, 'studio', 'Oggi ti senti artista? Allora lo sei.', { t: '' }],
   cucire: ['La macchina da cucire', 60, 7, 'studio', 'Fa ta-ta-ta-ta e viene fuori un vestito.', { t: 'l' }],
   manichino: ['Il manichino', 40, 7, 'studio', 'Sta fermo benissimo. È il suo mestiere.', { t: 's' }],
