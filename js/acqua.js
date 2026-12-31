@@ -55,7 +55,7 @@ export function acqua(tipo) {
       float pr = sh + ( h - .5 ) * 1.5; vec3 c = mix( vec3( .17, .88, .74 ), vec3( .015, .52, .88 ), smoothstep( .0, ${F ? '1.9' : '2.6'}, pr ) ); c = mix( c, vec3( .010, .27, .80 ), smoothstep( 1.6, 5.0, pr ) * ${F ? '.85' : '.45'} ); c *= .84 + .34 * h;
       // la rete di luce che balla sul fondo
       float w = texture2D( uOnde, p * .135 + n * .030 + t * vec2( .010, .013 ) ).b, w2 = texture2D( uOnde, p.yx * .165 - n * .026 - t * vec2( .012, .008 ) ).b, web = w * w2 * 1.25 + .16 * max( w, w2 ), vic = clamp( 1.25 - D * .020, .0, 1.0 ); c += vec3( .42, .95, .86 ) * web * ( .20 + .42 * smoothstep( 3.6, .3, sh ) ) * vic;
-      c = mix( c, c * vec3( .26, .30, .62 ), uNight );
+      c = mix( c, c * vec3( .26, .30, .62 ), uNight ); c *= 1.0 - .60 * uVoltaK.y;
       // lo specchio
       float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 3.6 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .55 ); sk = voltaR( sk, rd );
       ${F ? `vec2 su = gl_FragCoord.xy * uRis.xy; float kd = clamp( 10.0 / D, .14, 1.0 ); vec2 du = ( n - ( d.xy - .5 ) * .40 ) * vec2( .026, .060 ) * kd; vec4 m = ( texture2D( uSpec, su + du + vec2( .0030, .0 ) * kd ) + texture2D( uSpec, su + du * 1.4 + vec2( -.0025, .012 ) * kd ) + texture2D( uSpec, su + du * .65 + vec2( .0010, -.010 ) * kd ) + texture2D( uSpec, su + du * 1.1 + vec2( -.0045, -.004 ) * kd ) ) * .25; float ma = m.a * uRis.z; vec3 mc = m.rgb / max( m.a, .004 ); mc *= mc; mc = max( vec3( 0.0 ), mix( vec3( dot( mc, vec3( .30, .55, .15 ) ) ), mc, 1.25 ) );

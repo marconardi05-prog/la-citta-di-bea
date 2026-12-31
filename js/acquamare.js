@@ -35,7 +35,7 @@ vec3 mareC( vec2 p, vec3 V, float D, float sh, vec2 pe, float cr, out float al )
   float w = texture2D( uOnde, p * .135 + n * .030 + t * vec2( .010, .013 ) ).b, w2 = texture2D( uOnde, p.yx * .165 - n * .026 - t * vec2( .012, .008 ) ).b, web = w * w2 * 1.25 + .16 * max( w, w2 ); c += vec3( .42, .95, .86 ) * web * ( .10 + .50 * smoothstep( 10.0, .5, sh ) ) * clamp( 1.25 - D * .018, 0.0, 1.0 );
   /* la luce attraverso la cresta */
   c = mix( c, vec3( .30, .95, .88 ), clamp( cr * 1.1 + ( h - .62 ) * .7, 0.0, .55 ) * ( 1.0 - lon * .7 ) );
-  c = mix( c, c * vec3( .26, .30, .62 ), uNight );
+  c = mix( c, c * vec3( .26, .30, .62 ), uNight ); c *= 1.0 - .60 * uVoltaK.y;
   float nv = max( dot( N, V ), 0.0 ), fr = pow( 1.0 - nv, 4.2 ); vec3 rd = reflect( - V, N ); vec3 sk = cieloA( abs( rd.y ) * .9 + .06 ); float cl = texture2D( uNoise, rd.xz / ( .35 + abs( rd.y ) ) * .16 + t * .0016 ).r; sk = mix( sk, mix( vec3( 1.0, .97, .97 ), vec3( .52, .42, .78 ), uNight ), smoothstep( .50, .68, cl ) * .50 ); sk = voltaR( sk, rd );
   c = mix( c, sk, clamp( .04 + fr * .52, 0.0, .40 ) );
   float so = max( dot( rd, uDir ), 0.0 ); c += uSole * ( pow( so, 220.0 ) * .9 + pow( so, 26.0 ) * .045 ) * ( 1.0 - lon * .5 );
@@ -67,7 +67,7 @@ function materia(tra, di) {
     ${di ? 'uniform vec3 uOcc; uniform float uVia;' : ''} void main() { vec3 V = ${di ? 'uOcc' : 'cameraPosition'} - vW; float D = length( V ), al; V /= D; vec3 c = mareC( vW.xz, V, D, costaA( vW.xz ), vP.xy, vP.z, al ); gl_FragColor = vec4( c, ${di ? 'mix( uVia, step( .0005, uVia ), smoothstep( 26.0, 38.0, distance( vW.xz, uIso.xy ) ) * ( 1.0 - smoothstep( 420.0, 800.0, distance( vW.xz, uIso.xy ) ) ) )' /* sotto sta piena: chi sfuma è il mare dell'isola, che le sta sopra. Così in mezzo non si vede mai il fondo */ : tra ? 'al' : '1.0'} );
       #include <tonemapping_fragment>
       gl_FragColor = linearToOutputTexel( gl_FragColor );
-      float tr = smoothstep( .02, .36, uNight ) * ( 1.0 - smoothstep( .50, .88, uNight ) ); vec3 lg = largo( uNight, tr );
+      float tr = smoothstep( .02, .36, uNight ) * ( 1.0 - smoothstep( .50, .88, uNight ) ); vec3 lg = largo( uNight, tr ) * ( 1.0 - vec3( .72, .74, .60 ) * uVoltaK.y );
       #ifndef TONE_MAPPING
         lg = lg * lg * ( .305306011 * lg + .682171111 ) + .012522878 * lg;
       #endif

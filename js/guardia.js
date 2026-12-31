@@ -2,7 +2,7 @@
 // Una caduta vera si riconosce perché il telefono riapre subito la pagina da solo; se invece è passato del tempo, di solito è chi gioca che ha chiuso l'app: conta solo se succede due volte di fila.
 const K = globalThis.document?.documentElement?.dataset?.demo != null ? 'bea-prova-scatola' : 'bea-scatola', SUBITO = { apre: 30000, gioca: 20000 }, leggi = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
 const V = document.documentElement.dataset.v || 'claude';
-const GEN = 3; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
+const GEN = 4; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
 let ora = null, orologio = 0;
 const scrivi = () => { ora.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(ora)); } catch { /* pazienza */ } };
 export const guardia = {
