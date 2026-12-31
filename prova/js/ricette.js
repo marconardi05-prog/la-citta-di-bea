@@ -7,13 +7,16 @@ import { taglia, mescola, stendi, inPadella, inPentola, inForno, forme, impila, 
 import { diChi, NEGOZI } from './house.js';
 import { PESCI } from './giochi4.js';
 import { forma3 } from './pesci.js';
-import { cesto } from './merce.js';
+import { cesto, togli } from './merce.js';
 const PI = Math.PI, { max, min, round } = Math;
 // ---------------------------------------------------------------- quello che ha con sé
 export const buoni = () => cesto().filter(m => m.t === 'pesce' && m.i !== 12 && m.i !== 13);
-export const quanti = k => RICETTE[k].pesce ? buoni().length : S.disp?.[k] || 0;
+// quello che cresce nell'orto vale quanto la scatola della bottega: con questi raccolti il piatto si cucina senza comprare niente
+export const DALLORTO = { zuppa: ['carota', 'patata'], spaghetti: ['pomodoro', 'pomodoro'], panino: ['insalata', 'pomodoro'], macedonia: ['fragola', 'fragola'], pizza: ['pomodoro', 'peperone'], frullato: ['fragola', 'anguria'], galassia: ['caramella', 'lunaria'] };
+const raccolti = k => cesto().filter(m => m.t === 'orto' && m.k === k), daOrto = k => { const L = DALLORTO[k]; if (!L) return 0; const N = {}; for (const q of L) N[q] = (N[q] || 0) + 1; return min(...Object.keys(N).map(q => Math.floor(raccolti(q).length / N[q]))); };
+export const quanti = k => RICETTE[k].pesce ? buoni().length : (S.disp?.[k] || 0) + daOrto(k);
 export const riponi = (k, n = 1) => { const L = S.disp ||= {}; L[k] = (L[k] || 0) + n; save(); };
-export const usa = k => { if (!RICETTE[k].pesce && S.disp?.[k]) S.disp[k]--; };
+export const usa = k => { if (RICETTE[k].pesce) return; if (S.disp?.[k]) S.disp[k]--; else if (daOrto(k)) for (const q of DALLORTO[k]) togli(raccolti(q)[0]); };
 export const bottegaDi = k => { const b = diChi(k); return { v: 'b' + b, n: NEGOZI[b]?.n || '' }; };
 // le decorazioni di montagna si comprano una volta sola, da Nonno Vischio, e restano
 export const speciale = k => !!ING[k]?.mon, sbloccata = k => !speciale(k) || S.own.includes('deco:' + k);

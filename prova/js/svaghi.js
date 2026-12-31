@@ -63,5 +63,5 @@ function volo(g) {
   function atterra(k, n0) {
     let t = 0; g.petGo = { x, y: 3.4, z, ry }; g.pp.set(x, 3.6, z); g.tele = 0; g.head = Math.atan2(x - g.p.x, z - g.p.z); const n = S.gst?.vola || 0, f = dt => { t += dt; g.petGo && (g.petGo.y = lerp(3.4, .34, clamp(t / 1.7) ** .7)); if (t < 1.8) return; g.ups.splice(g.ups.indexOf(f), 1); sta = null; g.petGo = null; sfx.land(); g.fx.burst(x, .5, z, 14, ['#ffd76a', '#ffb3cf', '#ffffff'], 1.8, .2, .7, 4); g.pet.joy = 1.6; g.say('pet', !k?.finito ? 'Ho fatto un giretto. L’aria sa di zucchero.' : n > n0 ? 'Hai visto? Hai visto?! Dillo alla Comandante!' : scelta(['Di sotto sembrate tutti biscotti.', 'Atterraggio morbidissimo. Voto: undici.', 'Ho salutato tre nuvole. Una ha risposto.']), 3400); }; g.ups.push(f);
   }
-  { const [a, b] = L(.1, 1.95); g.thing({ x: a, z: b, vx: x, vz: z, r: 1.15, pr: .2, icon: 'pallone', serra: 'volante', label: 'Fai volare la tartarughina', when: () => !sta, fn: decolla }); } g.pista = { decolla, com, get sta() { return sta; } };
+  { const [a, b] = L(.1, 1.95); g.thing({ x: a, z: b, vx: x, vz: z, r: 1.15, pr: .2, icon: 'pallone', serra: 'volante', label: 'Fai volare la tartarughina', when: () => !sta, fn: decolla }); } g.pista = { decolla, com, pal, get sta() { return sta; } };
 }

@@ -12,8 +12,9 @@ import { el, IC } from './ui.js';
 import { guardia } from './guardia.js';
 import { sfx } from './audio.js';
 import { rinnova } from './sfide.js';
+import { SEMI } from './semi.js';
 const TANTE = 99999, ds = document.documentElement.dataset;
-const scorte = () => { trasloca(); S.disp ||= {}; S.esche ||= {}; S.food ||= {}; for (const [k, n] of [['frittata', 2], ['pizza', 1], ['torta', 1]]) S.disp[k] = Math.max(S.disp[k] || 0, n); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 1; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
+const scorte = () => { trasloca(); S.disp ||= {}; S.semi ||= {}; for (const k in SEMI) S.semi[k] = Math.max(S.semi[k] || 0, 6); S.esche ||= {}; S.food ||= {}; for (const [k, n] of [['frittata', 2], ['pizza', 1], ['torta', 1]]) S.disp[k] = Math.max(S.disp[k] || 0, n); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 2; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
 const suo = L => { for (const id of L) if (!S.own.includes(id)) S.own.push(id); };
 // la cucina più bella, già montata nella stanza della cucina: così si provano tutti i piatti
 const fornelli = () => { const V = S.villa; if (V?.lv !== 6 || !(V.box?.['spaziale:0'] > 0) || V.m.some(o => Math.abs(o[2] - 5.2) < 2.2 && Math.abs(o[3] + 1.9) < 1.4 && !o[5])) return; V.m.push(['spaziale', 0, 5.2, -1.95, 0, 0]); V.box['spaziale:0']--; };
@@ -26,7 +27,7 @@ export function riempi() {
   S.auto = { own: { cinquecento: { v: 0, n: 1 }, vespa: { v: 0, n: 2 }, fuoristrada: { v: 0, n: 3 } }, on: 'cinquecento', p: null, bag: null, cl: 'sua', tr: [] };
 }
 // all'apertura: la prima volta riempie il diario, poi rabbocca soltanto
-export function apri() { if (S.demo === 'bea') return; if (!S.demo) riempi(); else { for (const k in VOCI) S.ap[k] ||= 1; if (!S.scat) scorte(); fornelli(); } save(true); }
+export function apri() { if (S.demo === 'bea') return; if (!S.demo) riempi(); else { for (const k in VOCI) S.ap[k] ||= 1; if (!(S.scat > 1)) scorte(); fornelli(); } save(true); }
 export function setup(g) {
   g.on2(k => { if (k === 'spesa' && S.demo === 1 && S.pts < TANTE / 2) { S.pts = TANTE; g.ui.pts(S.pts); } });
   const riapri = () => { save(true); setTimeout(() => guardia.riapri(g.st.r), 600); };
@@ -35,6 +36,8 @@ export function setup(g) {
     const riga = (n, V, sel, f, nota) => { const r = el('div', 'sce', '<span></span><div></div>'), d = r.querySelector('div'); r.querySelector('span').textContent = n; for (const [v, t] of V) { const q = el('button', v === sel ? 'sel' : '', t, () => { sfx.pop(); f(v, q, d); }); d.append(q); } if (nota) r.append(el('p', 'nota', nota)); b.append(r); }, scelto = (q, d) => { for (const o of d.children) o.classList.toggle('sel', o === q); };
     { /* la scatola nera, da fotografare: dove e quando il telefono ha chiuso il gioco da solo */ const L = guardia.storia.slice(-5).reverse(), due = n => String(n).padStart(2, '0'); if (L.length) { const r = el('div', 'sce', '<span></span>'); r.querySelector('span').textContent = 'Quando il gioco si è chiuso da solo'; for (const [v, f, dove, q, t, vera, dur] of L) { const d = new Date(t), p = el('p', 'nota'); p.textContent = `${due(d.getDate())}/${due(d.getMonth() + 1)} alle ${due(d.getHours())}:${due(d.getMinutes())}, ${f === 'apre' ? 'mentre si apriva' : dove}, grafica ${q || '?'}${dur ? `, dopo ${dur < 90 ? dur + ' secondi' : Math.round(dur / 60) + ' minuti'}` : ''}${vera ? '' : ' (forse chiuso a mano)'} · ${v}`; r.append(p); } b.append(r); } }
     riga('La casa di Bea', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), villa().lv, (n, q, d) => { if (g.ride || g.act) return g.ui.toast('Prima finiamo qui', 'cuore'); if (n === villa().lv) return; scelto(q, d); villa().lv = n; if (g.inside) S.dove = 0; riapri(); g.ui.toast('Cambio la casa e riapro il gioco', 'casa'); }, 'Scegli la grandezza. Per vedere il cantiere, parti da una piccola e parla con Mastro Martello.');
+    riga('L’orto', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), g.orto?.stato.v || 1, (n, q, d) => { if (g.ride || g.act || !g.orto) return g.ui.toast('Prima finiamo qui', 'cuore'); scelto(q, d); g.orto.stato.v = n; save(); riapri(); g.ui.toast('Cambio l’orto e riapro il gioco', 'fiore'); }, 'Il 6 è la grande serra. Sta in giardino, a destra della casa.');
+    riga('Le piante', [[1, 'Fai crescere tutto subito'], [2, 'Riempi l’orto']], -1, v => { const O = g.orto; if (!O) return; const t = Date.now() - 6e8, K = Object.keys(SEMI); for (const a of O.aiuole()) a.P.forEach((_, k) => { const i = a.da + k; if (v === 2 && !O.stato.p[i]) O.stato.p[i] = { s: K[(i * 7 + 3) % K.length], t: Date.now() }; if (O.stato.p[i]) O.stato.p[i].t = t; }); save(); O.pianta3(); g.ui.toast(v === 2 ? 'Orto pieno: vai a vederlo' : 'Tutto pronto da raccogliere', 'fiore'); });
     riga('Che ora è', [[230, 'Giorno'], [640, 'Tramonto'], [860, 'Notte'], [1130, 'Alba']], -1, (o, q, d) => { scelto(q, d); S.set.sky = ''; S.ora = o; g.lights?.(); save(); });
     riga('Le sfide sulla mappa', [[1, 'Dammene due nuove']], -1, () => { const F = S.sf; if (F) { F.o = []; F.r = {}; } rinnova(); g.emit('segnali'); save(); g.ui.toast('Due sfide nuove sulla mappa', 'stella'); });
     riga('Zainetto', [[1, 'Riempi piatti ed esche']], -1, () => { scorte(); save(); g.ui.toast('Tre piatti da cucinare e tutte le esche', 'zaino'); });
