@@ -4,7 +4,8 @@ import * as T from 'three';
 import { Geo, U, clamp, lerp, ss } from './core.js';
 import { S, save } from './save.js';
 import { CRE, passo, dopo } from './crescono.js';
-import { LAGO, CUSC, CASINA, SCIV, discesa } from './angoliforme.js';
+import { fotina } from './banco.js';
+import { figurina, LAGO, CUSC, CASINA, SCIV, discesa } from './angoliforme.js';
 import { inMondo } from './villa.js';
 import { XG, ZG, VT, TERRA_T } from './giardino.js';
 import { sfx, seq, note } from './audio.js';
@@ -41,7 +42,8 @@ export function setup(g) {
     };
   }
   // ---------------------------------------------------------------- andare avanti di un passo
-  const carta = k => { const q = dopo(k); if (!q || g.progetti?.(k, q.lv)) return; const isola = k === 'capanna'; g.carta(q, { no: isola && g.inside?.id !== 'maldive' ? 'Si ingrandisce sull’isola, alle Maldive.' : '', verbo: 'Costruisci', compra: () => cresce(k, q.lv) }); };
+  const figure = {}, figura = async (k, n) => { figure[k + n] ||= k === 'capanna' ? (C => G => C.capanna(G, n, .3))(await import('./capanna.js')) : G => figurina(G, k, n); }, conFigura = (q, k) => { const f = figure[k + q.lv]; return f ? { ...q, tela: () => fotina(g, 'cre:' + k + q.lv, f, 200) } : q; };
+  const carta = async k => { let q = dopo(k); if (!q || g.progetti?.(k, q.lv)) return; const isola = k === 'capanna'; await figura(k, q.lv); q = conFigura(q, k); g.carta(q, { no: isola && g.inside?.id !== 'maldive' ? 'Si ingrandisce sull’isola, alle Maldive.' : '', verbo: 'Costruisci', compra: () => cresce(k, q.lv) }); };
   function paga(k, n) { const q = dopo(k); if (occupato || !q || q.lv !== n || !g.spendi(q.p, q.id)) return null; S.cre[k] = n; if (S.meta === q.id) S.meta = ''; save(1); return q; }
   function cresce(k, n) {
     const q = paga(k, n); if (!q) return; const isola = g.inside?.id === 'maldive';
@@ -71,5 +73,5 @@ export function setup(g) {
   pod.dopoAngoli = monta; monta();
   // chi ha già la villa: se dove ora c'è la tartaruga aveva messo qualcosa, la cosa si sposta lì accanto
   if (!S.cre.visto) { S.cre.visto = 1; setTimeout(() => { if (g.mobilia?.controlla().length) g.ui.toast('Qualcosa del giardino è tornato negli scatoloni', 'scatola', 3600); g.mobilia?.fuori(); save(); }, 0); }
-  g.angoli = { CRE, prova, rifai, carta, cresce, gioca, prossimo: k => { const q = dopo(k); return q && { ...q, fn: () => carta(k) }; } };
+  g.angoli = { CRE, prova, rifai, carta, cresce, gioca, prossimo: k => { const q = dopo(k); if (q) figura(k, q.lv); return q && { ...conFigura(q, k), fn: () => carta(k) }; } };
 }

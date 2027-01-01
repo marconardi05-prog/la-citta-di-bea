@@ -24,4 +24,4 @@ export const CRE = {
 export const passo = k => { const s = S.cre ||= {}; return s[k] = clamp(s[k] || 1, 1, CRE[k].L.length - 1); };
 export const ultimo = k => CRE[k].L.length - 1;
 // quello che viene dopo, pronto da mettere su una carta
-export const dopo = k => { const n = passo(k) + 1, q = CRE[k].L[n]; return q ? { id: k + ':' + n, lv: n, n: q.n, p: q.p, d: q.d, ic: CRE[k].ic, c: CRE[k].c, foto: k + n } : null; };
+export const dopo = k => { const n = passo(k) + 1, q = CRE[k].L[n]; return q ? { id: k + ':' + n, lv: n, n: q.n, p: q.p, d: q.d, ic: CRE[k].ic, c: CRE[k].c, foto: '' } : null; };
