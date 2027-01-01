@@ -7,6 +7,7 @@ import { MOB2, QUADRI } from './mobili2.js';
 import { MOB3 } from './mobili3.js';
 import { MOB4 } from './mobili4.js';
 import { MOB5 } from './cucine.js';
+import { sale } from './crescendo.js';
 import { RARI, VOCIRARE } from './rari.js';
 import { PUFMAGGIO, FONTANA, TORRE } from './compra.js';
 export const CATEG = [['tutto', 'Tutto'], ['notte', 'Camera'], ['salotto', 'Salotto'], ['cucina', 'Cucina'], ['bagno', 'Bagno'], ['studio', 'Studio'], ['giochi', 'Giochi'], ['musica', 'Musica'], ['luci', 'Luci'], ['tappeti', 'Tappeti'], ['muro', 'Alle pareti'], ['piccole', 'Cose piccole'], ['verde', 'Piante'], ['giardino', 'Giardino']];
@@ -237,7 +238,7 @@ QUADRI.forEach((k, i) => { Q['q_' + k] = ['Quadro: ' + NQ[k][0], [20, 25, 25, 20
 export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
 // ---------------------------------------------------------------- il catalogo vero e proprio
 export const CAT = {};
-for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
+for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p: sale(p), k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
 // quello che Bea possiede dal primo giorno: l'indispensabile per vivere, già negli scatoloni
 export const DOTE = [['lettino', 0], ['armadietto', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
 // ---------------------------------------------------------------- i colori: quante varianti ha un oggetto e come si scelgono

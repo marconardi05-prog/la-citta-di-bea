@@ -16,27 +16,27 @@ export const SEMI = {
   mais: { n: 'Mais', u: 'Pannocchia', d: 'Alto, con i chicchi d’oro.', m: 240, p: 10, v: 9, q: 2, a: 'salato', lv: 3 },
   papavero: { n: 'Papaveri', u: 'Papavero', d: 'Rossi e leggeri.', m: 200, p: 9, v: 18, q: 1, a: 'fiori', lv: 3, fi: ['papavero', '#ff4030'] },
   melanzana: { n: 'Melanzane', u: 'Melanzana', d: 'Viola e lucidissime.', m: 300, p: 12, v: 11, q: 2, a: 'salato', lv: 3 },
-  rosa: { n: 'Rose', u: 'Rosa', d: 'Ci vuole pazienza, e poi si apre.', m: 480, p: 15, v: 28, q: 1, a: 'fiori', lv: 4, fi: ['rosa', '#ff4f6f'] },
-  zucca: { n: 'Zucche', u: 'Zucca', d: 'Una sola, enorme.', m: 600, p: 18, v: 34, q: 1, a: 'salato', lv: 4 },
-  anguria: { n: 'Angurie', u: 'Anguria', d: 'Una sola, e basta per tutti.', m: 720, p: 20, v: 38, q: 1, a: 'dolce', lv: 4 },
-  peonia: { n: 'Peonie', u: 'Peonia', d: 'Cento petali, uno sull’altro.', m: 900, p: 24, v: 46, q: 1, a: 'fiori', lv: 4, fi: ['peonia', '#ff9fc4'] },
-  uva: { n: 'Uva', u: 'Grappolo d’uva', d: 'Due grappoli sul loro archetto.', m: 1080, p: 28, v: 26, q: 2, a: 'dolce', lv: 5 },
-  ananas: { n: 'Ananas', u: 'Ananas', d: 'Vuole il caldo della serra.', m: 1440, p: 34, v: 62, q: 1, a: 'dolce', lv: 5 },
-  lunaria: { n: 'Fiori di luna', u: 'Fiore di luna', d: 'Di notte fanno luce.', m: 1800, p: 45, v: 82, q: 1, a: 'fiori', lv: 5, raro: 1 },
-  caramella: { n: 'Albero di caramelle', u: 'Caramella gigante', d: 'Nessuno sa come faccia. Tre a pianta.', m: 2160, p: 60, v: 36, q: 3, a: 'dolce', lv: 6, raro: 1 },
-  arcobaleno: { n: 'Rose arcobaleno', u: 'Rosa arcobaleno', d: 'Ogni petalo è di un colore.', m: 2880, p: 80, v: 145, q: 1, a: 'fiori', lv: 6, raro: 1 },
-  stella: { n: 'Pianta stella', u: 'Stella dell’orto', d: 'Tre giorni. Poi spunta una stella vera.', m: 4320, p: 120, v: 220, q: 1, a: 'fiori', lv: 6, raro: 1 },
+  rosa: { n: 'Rose', u: 'Rosa', d: 'Ci vuole pazienza, e poi si apre.', m: 480, p: 15, v: 24, q: 1, a: 'fiori', lv: 4, fi: ['rosa', '#ff4f6f'] },
+  zucca: { n: 'Zucche', u: 'Zucca', d: 'Una sola, enorme.', m: 600, p: 18, v: 29, q: 1, a: 'salato', lv: 4 },
+  anguria: { n: 'Angurie', u: 'Anguria', d: 'Una sola, e basta per tutti.', m: 720, p: 20, v: 32, q: 1, a: 'dolce', lv: 4 },
+  peonia: { n: 'Peonie', u: 'Peonia', d: 'Cento petali, uno sull’altro.', m: 900, p: 24, v: 39, q: 1, a: 'fiori', lv: 4, fi: ['peonia', '#ff9fc4'] },
+  uva: { n: 'Uva', u: 'Grappolo d’uva', d: 'Due grappoli sul loro archetto.', m: 1080, p: 28, v: 22, q: 2, a: 'dolce', lv: 5 },
+  ananas: { n: 'Ananas', u: 'Ananas', d: 'Vuole il caldo della serra.', m: 1440, p: 34, v: 52, q: 1, a: 'dolce', lv: 5 },
+  lunaria: { n: 'Fiori di luna', u: 'Fiore di luna', d: 'Di notte fanno luce.', m: 1800, p: 45, v: 70, q: 1, a: 'fiori', lv: 5, raro: 1 },
+  caramella: { n: 'Albero di caramelle', u: 'Caramella gigante', d: 'Nessuno sa come faccia. Tre a pianta.', m: 2160, p: 60, v: 31, q: 3, a: 'dolce', lv: 6, raro: 1 },
+  arcobaleno: { n: 'Rose arcobaleno', u: 'Rosa arcobaleno', d: 'Ogni petalo è di un colore.', m: 2880, p: 80, v: 125, q: 1, a: 'fiori', lv: 6, raro: 1 },
+  stella: { n: 'Pianta stella', u: 'Stella dell’orto', d: 'Tre giorni. Poi spunta una stella vera.', m: 4320, p: 120, v: 190, q: 1, a: 'fiori', lv: 6, raro: 1 },
 };
 for (const k in SEMI) SEMI[k].k = k;
 export const FASI = ['Appena seminata', 'Germoglio', 'Piantina', 'Quasi pronta', 'Pronta'];
 // le sei versioni: quanti posti, quanto costa, come si chiama
 export const ORTI = [null,
   { n: 'Orticello', posti: 4, p: 0 },
-  { n: 'Due aiuole', posti: 8, p: 90, d: 'Otto posti, il cancelletto con l’arco e semi nuovi dal Fioraio.' },
-  { n: 'Orto grande', posti: 14, p: 260, d: 'Quattordici posti, la botte dell’acqua e lo spaventapasseri.' },
-  { n: 'Orto con pergola', posti: 20, p: 700, d: 'Venti posti, la pergola fiorita e il pozzo.' },
-  { n: 'Serra di vetro', posti: 26, p: 1800, d: 'Ventisei posti e la prima serra: dentro cresce anche l’ananas.' },
-  { n: 'Grande serra', posti: 36, p: 5000, d: 'Tutta di vetro, con la cupola. Trentasei posti, le luci, le farfalle e i semi più rari.' },
+  { n: 'Due aiuole', posti: 8, p: 120, d: 'Otto posti, il cancelletto con l’arco e semi nuovi dal Fioraio.' },
+  { n: 'Orto grande', posti: 14, p: 420, d: 'Quattordici posti, la botte dell’acqua e lo spaventapasseri.' },
+  { n: 'Orto con pergola', posti: 20, p: 1200, d: 'Venti posti, la pergola fiorita e il pozzo.' },
+  { n: 'Serra di vetro', posti: 26, p: 2800, d: 'Ventisei posti e la prima serra: dentro cresce anche l’ananas.' },
+  { n: 'Grande serra', posti: 36, p: 7000, d: 'Tutta di vetro, con la cupola. Trentasei posti, le luci, le farfalle e i semi più rari.' },
 ];
 // quanto dura il tempo scritto bene
 export const tempo = s => { s = Math.max(0, Math.ceil(s)); if (s < 60) return 'meno di un minuto'; const m = Math.ceil(s / 60); if (m < 60) return m === 1 ? '1 minuto' : m + ' minuti'; const h = Math.floor(m / 60), r = m % 60; if (h < 24) return h + (h === 1 ? ' ora' : ' ore') + (h < 4 && r ? ' e ' + r + ' min' : ''); const g = Math.floor(h / 24), o = h % 24; return g + (g === 1 ? ' giorno' : ' giorni') + (o ? ' e ' + o + (o === 1 ? ' ora' : ' ore') : ''); };
