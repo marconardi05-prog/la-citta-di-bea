@@ -13,7 +13,7 @@ import { nelBox } from './mobilia.js';
 import { CAT } from './catalogo.js';
 import * as SF from './sfide.js';
 import { adesso, luogoDi } from './adesso.js';
-const { sin, cos, min, max, round } = Math, $ = q => document.querySelector(q);
+const { sin, cos, min, max, round, hypot } = Math, $ = q => document.querySelector(q);
 const PRIMA = ['pet', 'Bea! Hanno rifatto tutta la città. Si ricomincia da capo, io e te.']; // per chi giocava già prima
 conStoria(GUIDA.length + LIBERE.length);
 // g: a che passo è la guida · ap: è cominciata · tot: quante ne ha fatte · f: quelle libere già fatte · d, a: quella per divertirsi e quella da aprire di adesso · k: quale delle due ha scelto · n, u: i conti di quella in corso
@@ -57,11 +57,13 @@ export function setup(g) {
   // dove manda la missione adesso: se c'è un nastro da pagare e non bastano le stelline, non manda da nessuna parte
   const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(m.va);
   const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase)?.p || 0 : 0;
+  // si arriva davanti al tasto, non un passo più in là: la porta prima di tutto, poi la cosa più vicina al posto
+  const davanti = d => { if (d.qui != null) return { x: d.x, z: d.z, y: d.qui, ry: d.ry }; const L = g.fuori.filter(o => o.label && !o.off && o.icon !== 'panca' && Math.abs((o.y || 0) - d.y) < 4 && hypot(o.x - d.x, o.z - d.z) < 6 && (!o.when || o.when())).map(o => { const t = (typeof o.label === 'function' ? o.label() : o.label) || ''; return /^Siediti|^Pesca/.test(t) || !t ? null : [hypot(o.x - d.x, o.z - d.z) - (/^(Entra|Bussa|Da[l ])/.test(t) || o.icon === 'porta' ? 9 : 0), o]; }).filter(Boolean).sort((a, b) => a[0] - b[0]), o = L[0]?.[1], C = g.W.solids; if (o) for (const k of [.5, .25, 0, .9, (o.r || 1.2) - .2]) for (let i = 0; i < (k > .5 ? 15 : 1); i++) { const a = d.ry + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .4, x = o.x + sin(a) * k, z = o.z + cos(a) * k, t = C.top(x, z, (o.y || 0) + .7, .5, .3).h; if (Math.abs(t - (o.y || 0)) < .5 && !C.hit(x, t + .6, z, .32)) return { x, z, y: t, ry: d.ry }; } const k = o ? .5 : 1.9, q = o || d; return { x: q.x + sin(d.ry) * k, z: q.z + cos(d.ry) * k, ry: d.ry }; };
   async function portami(m) {
-    const d = dove(adesso(g, m, costo(m)).va) || meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza || d.qui != null ? 0 : 1.9;
-    await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, y: d.qui, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
+    const d = dove(adesso(g, m, costo(m)).va) || meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, q = d.casa || d.piazza ? { x: d.x, z: d.z, ry: d.ry } : davanti(d);
+    await g.viaggia({ ...q, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
   }
-  g.vaiA = v => { const d = dove(v); const n = d?.qui != null ? 0 : 1.9; return d ? g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, y: d.qui, ry: d.ry }) : null; };
+  g.vaiA = v => { const d = dove(v); return d ? g.viaggia(davanti(d)) : null; };
   // ---------------------------------------------------------------- la missione, in alto
   function agg(salta) {
     const o = stato(), m = corrente(g), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = m.id;
