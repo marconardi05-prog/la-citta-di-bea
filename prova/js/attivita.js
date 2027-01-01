@@ -115,7 +115,8 @@ A('coccole', 'tarta', 'cuore', 'Una coccola', '# coccole', n('coccole'), [1, 10,
 A('abbracci', 'tarta', 'cuore', 'Un abbraccio', '# abbracci', n('abbracci'), [1, 10, 30, 60, 100], 2);
 A('trucchi', 'tarta', 'stella', 'Un trucco della tartarughina', '# trucchi della tartarughina', n('trucchi'), [1, 5, 15, 30], 2);
 A('palleggi', 'tarta', 'palla', '', '# palleggi di fila', () => S.best.palleggi || 0, [5, 10, 15, 20, 30], 3);
-A('cappellini', 'tarta', 'tarta', 'Un cappellino per la tartarughina', '# cappellini per la tartarughina', () => roba('tarta:')() + roba('lana:')(), [1, 3, 5, 8], 2);
+A('cappellini', 'tarta', 'tarta', 'Un accessorio per la tartarughina', '# accessori per la tartarughina', roba('tarta:'), [1, 3, 5, 8, 12], 2);
+A('gusci', 'tarta', 'tarta', 'Un guscio nuovo per la tartarughina', '# gusci nuovi per la tartarughina', roba('guscio:'), [1, 3, 5, 8], 3);
 // ---------------------------------------------------------------- imprese
 A('baschi', 'imprese', 'abito', 'Un cappello nuovo per Bea', '# cappelli per Bea', () => roba('basco:')() + roba('pom:')(), [1, 3, 6, 10], 2);
 A('cappotti', 'imprese', 'abito', 'Un cappotto nuovo', '# cappotti', roba('cappotto:'), [1, 3, 5, 8, 11], 2);

@@ -54,7 +54,7 @@ export function ostacoli(f, p) {
     const ry = Math.atan2(-m.u[1], m.u[0]); if (m.aria && m.st[1]) continue; M.push(rett(m.m[0], m.m[1], m.L / 2, m.aria ? .10 : MURO / 2, ry));
     for (const a of m.ap) if (a.k !== 'fin') { const x = m.m[0] + m.u[0] * a.u, z = m.m[1] + m.u[1] * a.u; if (a.k === 'porta') V.push(rett(x - m.n[0] * .72, z - m.n[1] * .72, a.w / 2 - .06, .66, ry)); else V.push(rett(x, z, a.w / 2 - .08, MURO / 2 + .52, ry)); }
   }
-  if (f >= SCALA.f) { const { x0, x1, z0, z1, buco: b } = SCALA, R = (a, c, d, e) => rett((a + d) / 2, (c + e) / 2, (d - a) / 2, (e - c) / 2); if (!p) { V.push(R(x1, z0, b[2], z1)); V.push(R(x0 + .1, z0, b[2], z1 + .5)); } else { V.push(R(b[0], b[1], b[2], b[3])); V.push(R(x1 - .8, z0, x1, z1 + .5)); } }
+  if (f >= SCALA.f && p >= 0) { const { x0, x1, z0, z1, buco: b } = SCALA, R = (a, c, d, e) => rett((a + d) / 2, (c + e) / 2, (d - a) / 2, (e - c) / 2); if (!p) { V.push(R(x1, z0, b[2], z1)); V.push(R(x0 + .1, z0, b[2], z1 + .5)); } else { V.push(R(b[0], b[1], b[2], b[3])); V.push(R(x1 - .8, z0, x1, z1 + .5)); } }
   const o = { M, V }; OS.set(id, o); return o;
 }
 const FA = new Map(); export const pareti = (f, p, s) => { const k = f + '/' + s.id; let q = FA.get(k); if (!q) FA.set(k, q = facce(f, p, s)); return q; };

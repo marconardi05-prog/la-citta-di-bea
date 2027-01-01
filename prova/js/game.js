@@ -7,6 +7,7 @@ import { dStrada } from './tracciato.js';
 import { nuota, entra as entraInAcqua, esci as esciDallAcqua, profonda, acqua } from './nuoto.js';
 import { Porta } from './porte.js';
 import { Hero, Pet, LOOK0 } from './figure.js';
+import * as GU from './gusci.js';
 import { S, save } from './save.js';
 import { VOCI, aperto } from './crescendo.js';
 import { sfx, mood } from './audio.js';
@@ -26,7 +27,7 @@ export const VISTA = .20; // quanto guarda in basso la telecamera quando segue B
 export class Game {
   constructor(st, W, ui, Q) {
     Object.assign(this, { st, W, ui, Q, S, t: 0, things: [], ups: [], drops: [], modal: 0, act: null, ride: null, cine: null }); const sc = this.scene = st.scene; this.world = W.root; this.inside = null; this.fuori = this.things; this.C = W.solids; this.fx = new Sparks(sc); this.sfx = sfx;
-    this.hero = new Hero({ fur: Q.fur }); this.hero.dress({ ...LOOK0, ...(S.look || {}) }); sc.add(this.hero.root); this.pet = new Pet({ fur: Math.max(6, Q.fur - 2) }); this.pet.veste({ basco: S.look?.basco, testa: S.look?.testa, pom: S.look?.pom, extra: S.look?.tarta || (S.look?.testa === 'corona' ? 'corona' : '') }); sc.add(this.pet.root);
+    this.hero = new Hero({ fur: Q.fur }); this.hero.dress({ ...LOOK0, ...(S.look || {}) }); sc.add(this.hero.root); this.pet = new Pet({ fur: Math.max(6, Q.fur - 2) }); this.pet.veste({ basco: S.look?.basco, testa: S.look?.testa, pom: S.look?.pom, extra: S.look?.tarta || (S.look?.testa === 'corona' ? 'corona' : '') }); this.pet.vestiGuscio(S.look?.guscio || 'corallo', GU); sc.add(this.pet.root);
     this.p = new T.Vector3(P.troc.x, 0, P.troc.z + 2); this.v = new T.Vector3(); this.pp = new T.Vector3(); this.pv = new T.Vector3(); this.head = 0; this.safe = this.p.clone(); this.ground = true; this.coy = 0; this.jb = 0; this.air = 0; this.glide = 0; this.stamina = 1; this.yaw = PI; this.pitch = VISTA; this.alza = 0; this.dist = 5.4; this.dk = 1; this.camT = 0; this.shake = 0; if (S.pos) { this.p.set(S.pos[0], S.pos[1] + .1, S.pos[2]); this.yaw = S.pos[3] || 0; } this.pp.copy(this.p).add(V.set(.7, .7, 0)); this.i = { x: 0, y: 0, jump: false, jp: false, act: false, lx: 0, ly: 0 }; this.keys = {}; this.blob(); this.input(); this.winds(); this.cam = st.cam; this.eye = new T.Vector3(); this.fuP = new T.Vector3(); this.fuQ = new T.Quaternion(); this.fuso = 0; this.tgt = this.p.clone();
   }
   blob() { const k = document.createElement('canvas'); k.width = k.height = 64; const g = k.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(70,40,70,.42)'); q.addColorStop(1, 'rgba(70,40,70,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(k), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); this.sh = [.95, .8].map(s => { const o = new T.Mesh(new T.PlaneGeometry(s, s), m); o.rotation.x = -PI / 2; o.renderOrder = 1; this.scene.add(o); return o; }); }

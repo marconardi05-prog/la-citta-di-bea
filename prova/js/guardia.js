@@ -2,7 +2,7 @@
 // Una caduta vera si riconosce perché il telefono riapre subito la pagina da solo; se invece è passato del tempo, di solito è chi gioca che ha chiuso l'app: conta solo se succede due volte di fila.
 const K = globalThis.document?.documentElement?.dataset?.demo != null ? 'bea-prova-scatola' : 'bea-scatola', SUBITO = { apre: 30000, gioca: 20000 }, leggi = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
 const V = document.documentElement.dataset.v || 'claude';
-const GEN = 4; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
+const GEN = 5; // da far crescere quando il gioco dimagrisce: allora tutti riprovano con la grafica piena
 let ora = null, orologio = 0;
 const scrivi = () => { ora.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(ora)); } catch { /* pazienza */ } };
 export const guardia = {
@@ -31,6 +31,8 @@ export const guardia = {
   gioca(dove, info) { if (!ora) return; ora.f = 'gioca'; ora.dove = 'città'; scrivi(); clearInterval(orologio); let k = 0; orologio = setInterval(() => { if (document.hidden || ora.ferma) return; ora.dur += 1.5; if (ora.prova && (ora.prova.k = ora.dur) >= 45) { delete ora.prova; scrivi(); } const d = String(dove() || 'città').slice(0, 40), cambia = d !== ora.dove; if (cambia || ++k > 3) { k = 0; ora.dove = d; try { if (info) ora.info = String(info()).slice(0, 120); } catch { /* pazienza */ } if (cambia) this.segna(d); scrivi(); } }, 1500); },
   // la scheda grafica si è arresa: conta come una caduta, anche se poi la pagina si chiude per bene
   caduta(dove, perche) { if (!ora) return; if (perche) this.segna(perche); ora.dove = dove; ora.ok = 0; ora.ferma = 1; scrivi(); },
+  // da qui in poi, se il gioco si chiude, lo abbiamo voluto noi
+  pace() { if (!ora) return; ora.ok = 1; ora.ferma = 1; scrivi(); clearInterval(orologio); },
   // chi sceglie da sé la qualità riparte da zero
   azzera() { if (!ora) return; ora.liv = ora.alto = this.liv = 0; scrivi(); },
   // riaprire il gioco: prima si restituisce la memoria della scheda grafica, se no per un momento il telefono si trova con due città aperte insieme e chiude tutto

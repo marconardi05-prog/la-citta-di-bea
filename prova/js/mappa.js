@@ -2,7 +2,7 @@
 import { IC, el } from './ui.js';
 import { S } from './save.js';
 import { MOLO } from './idrovolo.js';
-import { P, PONTILI, CIO, VENEZIA, SLURP, riva } from './map.js';
+import { P, PONTILI, CIO, VENEZIA, SLURP, GUSCIONE, riva } from './map.js';
 import { sagrato } from './bilbo.js';
 import { POSTI } from './pista.js';
 import { PLACES } from './acts.js';
@@ -33,6 +33,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'arc', n: 'Arco delle Stelle', i: 4, ic: 'stella', c: '#f0a52e', p: [P.arc.x, P.arc.z, 7], x: -73.2, z: -53.8, ry: Math.atan2(-73.2 - P.arc.x, -53.8 - P.arc.z), pt: .10, g: 1 },
   { k: 'cafe', n: 'Piazza del Dolce', i: 5, ic: 'tazza', c: '#ff8a5a', p: [P.cafe.x, P.cafe.z, 1], x: 90, z: -34.5, ry: 0, g: 1 },
   { k: 'lux', n: 'Giardino delle Lucciole', i: 6, ic: 'fiore', c: '#3fb86a', p: [P.lux.x, P.lux.z, 1], x: 56, z: 72.5, ry: PI, g: 1 },
+  { k: 'guscio', n: 'La Bottega della Tartarughina', d: 'Gusci nuovi, cappellini e uno scivolo tutto suo', ic: 'tarta', c: '#ff8f7a', p: [GUSCIONE.x, GUSCIONE.z, 3], x: GUSCIONE.x + 6.8, z: GUSCIONE.z, ry: PI / 2, g: 1 },
   { k: 'caro', n: 'La giostra', d: 'I cavalli volano sopra i tetti', ic: 'giostra', c: '#ff6f9a', p: [P.caro.x, P.caro.z, 5], x: P.caro.x + 1, z: P.caro.z - 9.5, ry: PI, g: 1 },
   { k: 'kart', n: 'Kartodromo di Bea', d: 'Tredici curve, un ponte e cinque avversari', ic: 'kart', c: '#7a5cf0', p: [POSTI.cancello[0] + 1, POSTI.cancello[1] + 1.5, 3], x: -41.4, z: 60.2, ry: PI, pt: .16, g: 1 },
   { k: 'chianti', n: 'Al Chianti', d: 'La sala di Anna Rita, i piatti di Enzo e una gondola', ic: 'posate', c: '#c9264e', p: [VENEZIA.x, VENEZIA.z - 4.5, 7], x: VENEZIA.x + .9, z: VENEZIA.z + 7.3, y: .48, ry: 0, pt: .12, g: 1 },
