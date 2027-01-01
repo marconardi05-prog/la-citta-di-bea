@@ -439,7 +439,7 @@ html.app{height:100vh}html.corto{height:var(--alto)}html.corto body{position:abs
 .ar-apri svg,.ar-fatto svg{width:22px;height:22px}
 .ar-apri.chiama.on{animation:archiama 1.5s ease-in-out infinite}@keyframes archiama{0%,100%{transform:none;box-shadow:var(--ombra),0 0 0 0 rgba(255,95,143,.55)}50%{transform:scale(1.07);box-shadow:var(--ombra),0 0 0 15px rgba(255,95,143,0)}}
 /* i comandi, la prima volta: uno alla volta */
-.impara .ar-apri,.impara #azioni,.impara #salto{opacity:0!important;visibility:hidden!important}
+.film .ar-apri,.impara .ar-apri,.impara #azioni,.impara #salto{opacity:0!important;visibility:hidden!important}
 .cmd{position:fixed;bottom:calc(30px + var(--sb));z-index:13;display:flex;flex-direction:column;align-items:center;gap:13px;width:230px;pointer-events:none;opacity:0;transform:translateY(16px);transition:.32s}.cmd.on{opacity:1;transform:none}.cmd.sx{left:calc(14px + var(--sl))}.cmd.dx{right:calc(14px + var(--sr))}
 .cmd i{position:relative;box-sizing:border-box;width:112px;height:112px;border-radius:60px;border:3px solid #fff;background:rgba(255,255,255,.26);box-shadow:0 4px 18px rgba(74,53,99,.28);transition:.25s}.cmd.dx i{width:172px;height:64px}
 .cmd i>b{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(74,53,99,.35),inset 0 -5px 0 #ffd3e2;animation:cmd1 2.6s ease-in-out infinite}.cmd.dx i>b{animation-name:cmd2}
