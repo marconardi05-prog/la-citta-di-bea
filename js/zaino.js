@@ -17,7 +17,7 @@ import { IC, el } from './ui.js';
 import { sfx, seq } from './audio.js';
 import { setup as canna } from './cannabea.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, max, min, abs, hypot, floor, random } = Math, ss = k => k * k * (3 - 2 * k), V = new T.Vector3(), V2 = new T.Vector3(), W0 = '#fffaf2';
-const GR = { canna: .34, esca: .17, scat: .22, piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, semi: .20 };
+const GR = { foto: .21, canna: .34, esca: .17, scat: .22, piatto: .23, pesce: .27, scarpa: .19, bottiglia: .20, conch: .17, merenda: .185, fiori: .20, semi: .20 };
 const FOGLIO = G => { G.box(0, 0, 0, .26, .32, .008, '#fff3d0', { b: .003 }); for (let i = 0; i < 5; i++) G.box(-.02 + (i % 2) * .01, .055 + i * .045, .006, .17 - (i % 3) * .03, .008, .003, '#c9a36a'); for (const y of [0, .32]) { G.at(0, y, .010, 0, 1, 0, PI / 2); G.lathe(0, -.13, 0, [[.018, 0], [.018, .26]], '#f3dfae', 12); G.up(); } };
 const forma = v => v.f;
 // l'acqua più vicina, per rimetterci un pesce
@@ -46,13 +46,14 @@ export function apri(g, o = {}) {
   const vuota = () => { const n = occupate(), N = posti(); if (!LV.length) return carta('È vuoto', 'Riempilo nelle botteghe, in cucina o alle Maldive.'); if (n >= N) { return carta('È pieno', 'Mangia, regala o cucina qualcosa.'); } carta('', 'Tocca una cosa per tirarla fuori.'); };
   function usi(v) {
     const B = [], add = (t, f, c) => B.length < 3 && B.push(tasto(t, f, B.length ? 'lieve' : c)), isola = In?.id === 'maldive', qui = aCasa(g), vic = Number.isInteger(In?.j) && In.capo ? casa(In.j) : null;
-    if (vic && !['scarpa', 'scat', 'bottiglia', 'canna'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
+    if (vic && !['scarpa', 'scat', 'bottiglia', 'canna', 'foto', 'semi'].includes(v.gen)) add('Regala a ' + vic.nome, () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); }));
     if (v.gen === 'scat' && qui && !v.alta) add('Cucina', () => via(() => cucinaQui(g, v.id)));
     if (v.gen === 'pesce') { if (qui) add('Cucina', () => via(() => cucinaQui(g))); const a = riva(g); if (a) add('Rimetti in acqua', () => libera(v, a)); }
     if (v.gen === 'piatto' || v.gen === 'merenda') { add('Mangia', () => mangia(v, 0)); add('Alla tartarughina', () => mangia(v, 1)); }
     if (v.gen === 'fiori') add('Alla tartarughina', () => mangia(v, 1));
     if (v.gen === 'conch') add(S.look?.polso ? 'Togli dal polso' : 'Metti al polso', () => { S.look = { ...(S.look || {}), polso: S.look?.polso ? 0 : 1 }; save(); sfx.pop(); H.joy = 1.4; g.zainoA.polsino(); carta(v.n, v.d, usi(v)); });
     if (v.gen === 'canna' && isola) { const C = g.canna; if (C.riva()) add('Pesca qui', () => via(() => { C.tira(); C.pesca(); })); else if (!C.fuori) add('Prendila in mano', () => via(C.tira)); if (C.fuori) add('Mettila via', () => via(C.via)); }
+    if (v.gen === 'foto') { add('Scatta una foto', () => via(() => g.macchina.apri())); add('Le tue foto', () => via(() => g.macchina.album())); }
     if (v.gen === 'bottiglia') add('Leggi il messaggio', () => messaggio(v));
     if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); }
     return B;

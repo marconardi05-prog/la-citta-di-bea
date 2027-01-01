@@ -14,12 +14,13 @@ import { XG, ZG, dentroG } from './giardino.js';
 import { ritratto } from './compra.js';
 import { S, save } from './save.js';
 import { sfx } from './audio.js';
+import { quadretto } from './album.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, R = new T.Raycaster(), V2 = new T.Vector2(), V3 = new T.Vector3(), Q0 = new T.Quaternion();
 // ---------------------------------------------------------------- figurine: il ritratto di un oggetto, tenuto da parte finché c'è posto
 const FI = new Map(); let FP = 0;
 export const modello = (id, v = 0) => { const a = CAT[id]; return (G, r) => { if (a.fg) { const Z = new Geo(1); a.fg(Z, v, r); G.innesta(Z, 0, 0, 0); } else a.f(G, v, r); }; };
 export const occhiata = a => a.muro ? { ry: -.22, su: .05 } : a.tap ? { ry: -.5, su: .62 } : { ry: -.5, su: .30 };
-export function figura(g, id, v = 0, px = 150) { const k = id + ':' + v + ':' + px; let c = FI.get(k); if (c) return c; c = ritratto(g, modello(id, v), { px, ...occhiata(CAT[id]) }); FI.set(k, c); FP += px * px; while (FP > 8e6) { const [k0, c0] = FI.entries().next().value; FI.delete(k0); FP -= c0.width * c0.height; } return c; }
+export function figura(g, id, v = 0, px = 150) { if (id === 'cornice') return quadretto(v, px); const k = id + ':' + v + ':' + px; let c = FI.get(k); if (c) return c; c = ritratto(g, modello(id, v), { px, ...occhiata(CAT[id]) }); FI.set(k, c); FP += px * px; while (FP > 8e6) { const [k0, c0] = FI.entries().next().value; FI.delete(k0); FP -= c0.width * c0.height; } return c; }
 // un campione di carta, di pavimento o di tenda
 export function campione(g, tipo, k, px = 150) {
   const id = tipo + ':' + k + ':' + px; let c = FI.get(id); if (c) return c; if (tipo === 'c') c = ritratto(g, G => parete(G, { x0: -.62, x1: .62, h: 1.24, B: [], st: CARTE[k], bois: .22, ang: [0, 0], T: [{ a: -.62, b: .62, i: 0, w: 0 }], segna: (i, fn) => fn() }), { px, ry: 0, su: 0 });
