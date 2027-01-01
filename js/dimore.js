@@ -12,6 +12,7 @@ import { PI, TAU, W0, GOLD, LEAF, FL, sin, cos, anima, tra, scoppio, bagliore, d
 import { casa, CASE, amico, amicizia, cuoricini } from './vicini.js';
 import { S, save } from './save.js';
 import { consegna } from './dono.js';
+import { regalato } from './ricordi.js';
 import { viso } from './abitanti.js';
 import { manto } from './animals.js';
 import { sfx, seq } from './audio.js';
@@ -29,7 +30,7 @@ export function dimora(g, d, j) {
   Object.assign(r, attrezzi(r), { j, entra: [], casa: A, tinta, notte }); r.guscio({ carta: B.carta, c1, c2, c3, bc, zoc, mod: B.mod, ...(B.muro || {}) }, { tipo: B.pav, c1: p1, c2: p2, c3: p3 || undefined, seed: j });
   const o = B.m(r, s, g, { v, tinta, notte, A }) || {};
   // chi ci abita
-  const [k, cap, manti] = B.chi, mt = manti[v % manti.length], fai = o.fai, sp = o.sta || {}, nome = A.nome; const a = r.capo = r.abita({ id: 'casa' + j, k, cap, nome, x: 1.4 * s, z: -1.0, ry: 0, s: 1.7, seme: [1, 3, 5, 7, 2, 4][v], ...sp, opt: { hat: false, ...(mt ? { coat: mt } : {}), scarf: true, scarfC: tinta, hatC: tinta, ...(sp.opt || {}) }, r: sp.r || 1.35, fn: a => g.tastoSfida('v' + j)?.fa(r, a) }); r.chi = 'v' + j; r.fai = fai; r.cuori = () => cuori(g, r, a); r.sale = () => sale(g, r, a); unaVolta(a); Object.defineProperty(a.t, 'label', { get: () => { const q = g.tastoSfida?.('v' + j); return q ? q.parla && a.verbo ? a.verbo + nome : q.t : ''; } }); a.t.when = () => !!g.tastoSfida?.('v' + j); const chi0 = a.chi.name; r.entra.push(() => { a.chi.name = chi0 + (amico(j) ? ' ' + cuoricini(j) : ''); }); a.chi.name = chi0 + (amico(j) ? ' ' + cuoricini(j) : ''); o.capo?.(a);
+  const [k, cap, manti] = B.chi, mt = manti[v % manti.length], fai = o.fai, sp = o.sta || {}, nome = A.nome; const a = r.capo = r.abita({ id: 'casa' + j, k, cap, nome, x: 1.4 * s, z: -1.0, ry: 0, s: 1.7, seme: [1, 3, 5, 7, 2, 4][v], ...sp, opt: { hat: false, ...(mt ? { coat: mt } : {}), scarf: true, scarfC: tinta, hatC: tinta, ...(sp.opt || {}) }, r: sp.r || 1.35, fn: a => g.tastoVicino(j, r)?.fa(r, a) }); r.chi = 'v' + j; r.fai = fai; r.cuori = () => cuori(g, r, a); r.sale = () => sale(g, r, a); unaVolta(a); Object.defineProperty(a.t, 'label', { get: () => { const q = g.tastoVicino(j, r); return q ? q.parla && a.verbo ? a.verbo + nome : q.t : ''; } }); a.t.when = () => !!g.tastoVicino(j, r); const chi0 = a.chi.name; r.entra.push(() => { a.chi.name = chi0 + (amico(j) ? ' ' + cuoricini(j) : ''); }); a.chi.name = chi0 + (amico(j) ? ' ' + cuoricini(j) : ''); o.capo?.(a);
   // la cosa da fare, sotto la stella
   if (fai) { const q = r.cosa({ x: fai.x, z: fai.z, r: fai.r || 1.15, pr: fai.pr ?? .12, icon: fai.icon, label: fai.label, when: () => (!fai.when || !!fai.when()) && !g.sfidaCasa?.('v' + j), fn: () => fai.fn() }); fai.t = q; if (fai.sy) { const st = r.pezzo(G => G.lit(1, () => G.shape('stella', { oro: '#ffd23f' }, 0, 0, 0, .38)), fai.sx ?? fai.x, fai.sy, fai.sz ?? fai.z, 0, null, false); r.stella = st; const al = bagliore(), ax = new T.Mesh(new T.PlaneGeometry(1.05, 1.05), al); ax.position.set(st.position.x, fai.sy, st.position.z - .06); ax.renderOrder = 1; r.root.add(ax); st.alone = ax; r.upd.push((dt, t) => { st.rotation.y = t * 1.6; st.position.y = fai.sy + sin(t * 2.4) * .06; st.scale.setScalar(1 + sin(t * 4) * .06); ax.visible = st.visible; ax.position.copy(st.position); ax.position.z -= .06; ax.quaternion.copy(g.cam.quaternion); }); } }
   // la stellina nascosta: una sola per casa, per sempre
@@ -37,7 +38,7 @@ export function dimora(g, d, j) {
   // finestre di fianco, bandierine, bordo fiorito, luci
   if (!o.senza) { r.finestra(1, .75, { t: tinta, w: 1.2, vista: o.vista || 'parigi' }); r.finestra(2, -.75, { t: tinta, w: 1.2, vista: o.vista || 'parigi' }); }
   g.lavori?.porta(r, j, tinta); davanti(r, tinta, j); r.luce(-2.8, 2.3, .6, .38, 2.6); r.luce(2.8, 2.3, .6, .38, 2.6); r.luce(0, 2.4, -1.6, .40, 2.4); r.portaUscita(3, 0, { c: tinta }); r.nuvole(8, notte ? '#8f84d8' : '#ffffff'); r.fatto();
-  r.prima = () => { for (const f of r.entra) f(); }; r.dopo = n => { S.vic ||= {}; if (n === 1 && o.ciao) g.say('pet', o.ciao); }; return r;
+  r.prima = () => { r.detto = r.parla = 0; r.nuova = undefined; for (const f of r.entra) f(); }; r.dopo = n => { S.vic ||= {}; if (n === 1 && o.ciao) g.say('pet', o.ciao); }; return r;
 }
 // ---- un regalo preso dallo zainetto: ognuno risponde per quello che riceve, e la prima volta del giorno ricambia
 const GRAZIE = {
@@ -51,7 +52,7 @@ const GRAZIE = {
   merenda: ['Per me? Arrivi proprio all’ora giusta: quella della merenda.', 'Ne mangio metà adesso. L’altra metà tra un minuto.', 'Come facevi a saperlo? Ce l’ho scritto in faccia, vero?'],
 };
 export function dona(g, r, v, m, forma, lungo) {
-  const j = r.j, a = r.capo; if (!a) return; S.n.regali = (S.n.regali || 0) + 1; save(); g.emit('regala');
+  const j = r.j, a = r.capo; if (!a) return; regalato(j, v.gen, r); S.n.regali = (S.n.regali || 0) + 1; save(); g.emit('regala');
   const premio = (n, L) => consegna(g, r, a, forma, lungo, via => a.dici(L, null, () => { via(); cuori(g, r, a); if (n) { g.gain(n, a.x, 1.5, a.z + .5); sale(g, r, a); } }));
   if (v.gen === 'scarpa') return premio(12, ['La mia scarpetta! La cercavo da una vita. Da martedì.', 'E pensare che stavo imparando a saltellare.']);
   const p = g.cercato?.(m, j); if (p) return premio(p, ['È proprio quello che cercavo!']);
