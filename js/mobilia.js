@@ -67,7 +67,7 @@ const SEDIE = new Set(['sedia', 'sgabello', 'puf']), stretta = (a, b) => (SEDIE.
 
 export class Mobilia {
   constructor(g) { this.g = g; this.L = []; this.U = []; this.pz = []; this.cambiate = new Set(); K0 = g.W.motore.k0 || 0; this.leggi(); }
-  get f() { return villa().lv; }
+  get f() { return this.finto || villa().lv; } /* finto: il progetto che si sta solo guardando (js/progetti.js) */
   leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0 })); return this; }
   scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y) q.push(r3(o.y)); return q; }); save(ora); }
   qui(p) { return this.L.filter(o => o.p === p); }

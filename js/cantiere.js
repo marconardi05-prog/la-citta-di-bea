@@ -56,8 +56,9 @@ export function setup(g) {
   const QUI = f => { const x = XG + (f < 4 ? .45 : 2.05); return { x, z: 9.0, mx: x - 1.0, mz: 7.4 }; };
   // ---------------------------------------------------------------- il prossimo progetto: uno solo alla volta. n: quello che si aspetta la missione
   g.progetto = n => { const lv = villa().lv, q = lv + 1, c = CASE[q]; return !c || n && n <= lv ? null : { id: 'casa:' + q, lv: q, n: c.n, p: c.p, d: c.d, ic: 'giraCasa', c: '#b48cf5', foto: 'casa' + q, fn: () => carta() }; };
-  const carta = () => { const q = g.progetto(); if (q) g.carta(q, { verbo: 'Costruisci', compra: () => costruisci(q.lv) }); };
-  g.cantiere = carta;
+  const carta = () => { const q = g.progetto(); if (q && !g.progetti?.('casa', q.lv)) g.carta(q, { verbo: 'Costruisci', compra: () => costruisci(q.lv) }); };
+  // il banco e lui si fanno da parte mentre si guardano i progetti
+  g.costruisci = n => costruisci(n); g.cantiere = { via: si => { tav.visible = !si; via0 = si; M.o.visible = !si; mo.pr = 0; } }; let via0 = 0; g.ups.push(() => { if (via0) M.o.visible = false; });
   function parla(a, n) { const q = g.progetto(), L = FRASI[villa().lv]; a.dici(n ? L[n % L.length] : PRIMA, null, q ? carta : undefined); }
   // ---------------------------------------------------------------- si paga e si comincia. «paga» resta scritto finché la casa non è su: se si chiude il gioco a metà, si ritrova finita
   async function costruisci(n) {

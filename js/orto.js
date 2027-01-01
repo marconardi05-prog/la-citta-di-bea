@@ -86,7 +86,7 @@ export function setup(g) {
   }
   // ---------------------------------------------------------------- ingrandire
   const prossimo = () => { const n = st.v + 1, o = ORTI[n]; return o ? { id: 'orto:' + n, lv: n, n: o.n, p: o.p, d: o.d, ic: 'fiore', c: '#8fd46a', foto: 'orto' + n, fn: () => carta() } : null; }; g.ortoNuovo = prossimo;
-  const carta = () => { const q = prossimo(); if (q) g.carta(q, { no: g.inside || vicina() > 16 ? 'Si ingrandisce dal cartello dell’orto, a casa tua.' : '', verbo: 'Costruisci', compra: () => cresce(q.lv) }); };
+  const carta = () => { const q = prossimo(); if (q && !g.progetti?.('orto', q.lv)) g.carta(q, { no: g.inside || vicina() > 16 ? 'Si ingrandisce dal cartello dell’orto, a casa tua.' : '', verbo: 'Costruisci', compra: () => cresce(q.lv) }); };
   function rifai() { pod.lOrto(st.v, 1); g.mobilia?.fuori(); g.st.citta(mo, [...W.ruota, W.caroG, ...(W.ombrosi || [])]); }
   // cinque secondi: la nuvola di terra e foglie, e l'orto nuovo che salta su
   function cresce(n) {
