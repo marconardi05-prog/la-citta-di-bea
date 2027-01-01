@@ -8,6 +8,7 @@ import { MERCE } from './compra.js';
 import * as SF from './sfide.js';
 import { FARE, CORSO } from './sfidetesti.js';
 import { siVende } from './banchetto.js';
+import { RICETTE, quanti, mioGrado } from './ricette.js';
 const hy = Math.hypot;
 // ---------------------------------------------------------------- come si chiama un posto, e come si dice che ci si va
 const NOMI = { b0: 'al Panificio', b1: 'all’Alimentari', b2: 'in Pasticceria', b3: 'da Caffè e Gelati', b4: 'dal Fioraio', b5: 'da Arredamenti', b6: 'al negozio di Musica', b7: 'in Boutique', b8: 'in Libreria', b9: 'in Officina',
@@ -33,8 +34,11 @@ const uscita = g => { const L = g.inside?.things || [], o = L.find(o => o.icon =
 const esciE = (g, v) => g.inside?.id === 'maldive' ? { t: 'Torna in città con l’idrovolante', p: punto(g, trova(g.inside.things, l => l.startsWith('Guida l')), 2.0), va: v, esci: 1 } : { t: 'Esci e ' + vai(v).replace(/^V/, 'v'), p: uscita(g), va: v, esci: 1 };
 // un tasto detto fra virgolette nella riga: la freccia va lì, se c'è
 const daVirgolette = (g, t, c) => { const m = /«(.+?)»/.exec(t || ''); if (!m) return null; const w = m[1], L = g.inside ? g.inside.things : g.things.filter(o => hy(o.x - (c || g.p).x, o.z - (c || g.p).z) < 16); let b = null, d = 1e9; for (const o of L) { const l = di(o); if (!l || l !== w && !(l.startsWith(w + ' ') && /^ (·|\d)/.test(l.slice(w.length))) || !su(o)) continue; const q = hy(o.x - g.p.x, o.z - g.p.z); if (q < d) { d = q; b = o; } } return punto(g, b); };
+// i piatti si comprano nei negozi: se non ha niente da cucinare, prima si va a prenderne uno (il più facile)
+const haPiatti = () => Object.values(RICETTE).some(R => R.g <= mioGrado() && quanti(R.id) > 0);
+const spesa = g => { const R = Object.values(RICETTE).filter(R => R.p && R.g <= mioGrado()).sort((a, b) => a.p - b.p)[0]; return S.pts < R.p ? { t: `Ti mancano ${R.p - S.pts} stelline per un piatto`, manca: R.p - S.pts } : verso(g, 'k' + R.b, () => ({ t: 'Compra un piatto da cucinare: tocca «Cosa vendi?»', p: daVirgolette(g, '«Cosa vendi?»') })); };
 // davanti alla porta giusta si dice il tasto per entrare
-const allaPorta = (g, c) => { const o = g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da[l ]|Vola)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0]; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : null; };
+const allaPorta = (g, c) => { const o = g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da[l ]|Vola|Guida l’idro)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0]; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : null; };
 const vicina = (g, v) => { const c = g.missioni.dove(v); return c && hy(c.x - g.p.x, c.z - g.p.z) < 11 ? c : null; };
 // si va da chi ha chiesto (o da chi aspetta): fuori la porta, dentro il reparto giusto, poi la persona
 function verso(g, c, fine) {
@@ -50,7 +54,7 @@ function sfida(g, x) {
   const d = SF.def(x.c, x.i), r = g.inside, n = d.n || 1; if (x.ok) return { t: 'Fatto!' };
   if (d.a) { const t = SF.consegnaA(d), v = SF.dovSta(d.a); if (!r && d.a[0] === 'v' && !aperto(d.a)) { const o = trova(g.things, l => l === t); if (o && hy(o.x - g.p.x, o.z - g.p.z) < 9) return { t: `Tocca «${t}»`, p: punto(g, o, 2.0) }; return { t: vai(v), va: v }; } return verso(g, d.a, r => ({ t: `Tocca «${t}»`, p: lui(g, r) })); }
   if (d.ch) { const [id, che] = d.ch; if (SF.ce(id)) return verso(g, x.c, r => ({ t: `Tocca «Consegna ${che}»`, p: lui(g, r) }));
-    if (d.va === 'pesca') return qui(g, 'pesca', id === 'pesce3' ? 'Pesca un Limoncino: tocca «Pesca»' : 'Tocca «Pesca», in fondo al pontile'); const k = banco(id), q = k >= 0 ? 'k' + k : null; return q ? verso(g, q, r => ({ t: `Compra ${che}: tocca «Cosa vendi?»`, p: daVirgolette(g, '«Cosa vendi?»') })) : qui(g, d.va, `Compra ${che}: tocca «Cosa vendi?»`); }
+    if (d.va === 'pesca') return qui(g, 'pesca', id === 'pesce3' ? 'Pesca un Limoncino: tocca «Pesca»' : S.own.some(k => k.startsWith('canna:')) ? 'Canna in mano, dallo zainetto, e avvicinati all’acqua' : 'Tocca «Pesca», in fondo al pontile'); const k = banco(id), q = k >= 0 ? 'k' + k : null; return q ? verso(g, q, r => ({ t: `Compra ${che}: tocca «Cosa vendi?»`, p: daVirgolette(g, '«Cosa vendi?»') })) : qui(g, d.va, `Compra ${che}: tocca «Cosa vendi?»`); }
   if (d.banco) return verso(g, x.c, r => { const o = r.things.find(o => o.gioco === d.banco.g); return { t: o ? `Tocca «${di(o)}»` : daLui(g, x.c)(r).t, p: punto(g, o) || daLui(g, x.c)(r).p }; });
   return verso(g, x.c, r => { for (const q of [].concat(FARE[d.ev] || (r.fai?.t ? di(r.fai.t) : []))) { if (/ /.test(q) && q.startsWith('=')) return { t: q.slice(1), p: typeof r.punti?.[d.ev] === 'function' ? r.punti[d.ev]() : r.punti?.[d.ev] || null }; const o = trova(r.things, l => l === q || l.startsWith(q + ' ')); if (o) return { t: `Tocca «${di(o)}»`, p: punto(g, o) }; } return { t: d.t, p: null }; });
 }
@@ -68,9 +72,9 @@ function passo(g, m, costo) {
   if (m.sf) return sfida(g, m.sf); if (m.chi) return verso(g, m.chi, daLui(g, m.chi));
   if (costo) { if (S.pts < costo) return { t: `Ti mancano ${costo - S.pts} stelline`, manca: costo - S.pts }; if (m.fase) return qui(g, 'martello', 'Tocca «Parla con Mastro Martello»'); const t = `${VOCI[m.apri].k === 'vicini' ? 'Fai amicizia' : VOCI[m.apri].n} · ${VOCI[m.apri].p}`, r = qui(g, m.apri, `Tocca «${t}»`); /* davanti a una cosa chiusa il tasto è il suo lucchetto col prezzo, mai «Entra» o «Bussa» */ if (!r.va) r.t = `Tocca «${t}»`; return r; }
   // alla bancarella si va con qualcosa da vendere: se nello zainetto non c'è niente, prima si cucina
-  if (m.va === 'bea' && !(S.merce || []).some(siVende)) { if (m.ev === 'vende' && S.banco?.L?.length) return { t: 'Matteo sta vendendo le tue cose', va: 'bea' }; return qui(g, 'dentro', 'Prepara qualcosa da vendere: tocca «Cucina»'); }
+  if (m.va === 'bea' && !(S.merce || []).some(siVende)) { if (m.ev === 'vende' && S.banco?.L?.length) return { t: 'Matteo sta vendendo le tue cose', va: 'bea' }; return !haPiatti() ? spesa(g) : qui(g, 'dentro', 'Prepara qualcosa da vendere: tocca «Cucina»'); }
   // in macchina: prima si sale, poi si va
   if (m.guida && !g.act) { if (g.inside) return { ...esciE(g, 'auto'), ...g.inside.id === 'maldive' ? {} : { t: 'Esci e vai alla tua macchina' } }; if (!g.ride?.auto) { if (g.ride) return { t: m.d }; const c = g.missioni.dove('auto'), o = c && hy(c.x - g.p.x, c.z - g.p.z) < 9 && trova(g.things, l => l.startsWith('Sali: ')); return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 1.9) } : { t: vai('auto'), va: 'auto' }; }
     const c = m.va && g.missioni.dove(m.va), k = /«(.+?)»/.exec(m.ora || '')?.[1], T = g.auto?.altro?.(); if (!c) return { t: m.d }; if (T && k && di(T).startsWith(k)) return { t: `Tocca «${di(T)}»`, p: [c.x, c.y, c.z] }; return { t: vai(m.va), va: m.va }; }
-  if ((g.ride || g.act) && !g.inside?.chi) return { t: m.d }; return qui(g, m.va, m.ora || m.d);
+  if ((g.ride || g.act) && !g.inside?.chi) return { t: m.d }; if (m.ev === 'cucina' && !haPiatti()) return spesa(g); return qui(g, m.va, m.ora || m.d);
 }

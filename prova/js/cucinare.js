@@ -22,27 +22,24 @@ export const fotoScatola = (g, k, px = 220) => fotina(g, 'scat:' + k + px, G => 
 // ---------------------------------------------------------------- «Che cosa cuciniamo?»: si tocca un piatto. Se ha già la scatola si comincia subito; se no la compra qui, con un tasto, e si comincia lo stesso
 const cucinaN = g => NOMEG[g].replace(/^(La|L’) ?/, '').replace(/^./, c => c.toUpperCase());
 function ricettario(g, gr, parti) {
-  const box = el('div', 'ricb'), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'), P = g.ui.panel('Cosa cuciniamo?', box, { cls: 'ricp', wide: 1 }), L = Object.values(RICETTE), ho = R => quanti(R.id) > 0, ri = richiesta(), suo = R => ri?.t === 'piatto' && ri.r === R.id, peso = R => suo(R) ? -1 : (ho(R) ? 0 : R.pesce ? 1000 : 100) + R.p, si = L.filter(R => R.g <= gr).sort((a, b) => peso(a) - peso(b)), no = L.filter(R => R.g > gr).sort((a, b) => a.g - b.g);
-  borsa.querySelector('b').textContent = S.pts; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo')); let turno = 0, via = 0;
+  const box = el('div', 'ricb'), P = g.ui.panel('Cosa cuciniamo?', box, { cls: 'ricp', wide: 1 }), L = Object.values(RICETTE), ho = R => quanti(R.id) > 0, ri = richiesta(), suo = R => ri?.t === 'piatto' && ri.r === R.id, peso = R => suo(R) ? -1 : R.p || 0, si = L.filter(ho).sort((a, b) => (a.g > gr) - (b.g > gr) || peso(a) - peso(b));
+  let turno = 0, via = 0;
   const vai = R => { if (via) return; via = 1; P.off(); parti(R.id); };
   function lista() {
     box.replaceChildren(); const mio = ++turno, coda = [], sezione = (t, Q) => { if (!Q.length) return; if (t) box.append(el('h3', 'rict', t)); const w = el('div', 'apgr ricg'); box.append(w); for (const R of Q) coda.push(() => w.append(carta(R))); };
     if (S.scat === 2) { box.append(el('p', 'vznota', 'Ora ogni piatto comprende già i suoi ingredienti. Quelli che avevi sono tornati stelline.')); S.scat = 1; save(); }
     if (ri?.t === 'piatto') { const c = el('div', 'bqr bqce', '<span></span><b></b>'); c.firstChild.textContent = cercaTesto(ri); c.lastChild.innerHTML = '+' + ri.piu + IC.stella; box.append(c); }
-    sezione('', si); sezione('Con una cucina più bella', no);
+    if (!si.length) { const v = el('div', 'ricn'); v.append(el('b', '', 'Non hai niente da cucinare'), el('p', '', 'I piatti si comprano nei negozi. I pesci si pescano alle Maldive.')); box.append(v); } sezione('', si);
     const dai = () => { if (mio !== turno) return; const t = performance.now(); let n = 0; while (coda.length && (n++ < 4 || performance.now() - t < 8)) coda.shift()(); if (coda.length) requestAnimationFrame(dai); }; dai();
   }
   function carta(R) {
     const alta = R.g > gr, q = alta ? 0 : quanti(R.id), b = el('button', 'apvo ricc' + (alta ? ' chiu' : q ? ' sip' : '') + (suo(R) ? ' vuole' : '')), f = el('div', 'apfo mag'), n = el('b'), s = el('span'); f.append(ritrattoR(g, R.id)); n.textContent = R.n; b.append(f, n, s);
-    if (S.ric?.[R.id]) f.append(el('em', 'vzn', IC.ok)); if (alta) { s.className = 'rica'; s.textContent = cucinaN(R.g); } else if (q) { s.className = 'ricf'; s.textContent = 'Cucina'; } else if (R.pesce) { s.className = 'rica'; s.textContent = 'Serve un pesce'; } else s.innerHTML = IC.stella + R.p;
-    b.onclick = () => { sfx.pop(); q ? vai(R) : scheda(R, alta); }; return b;
+    if (S.ric?.[R.id]) f.append(el('em', 'vzn', IC.ok)); if (alta) { s.className = 'rica'; s.textContent = cucinaN(R.g); } else { s.className = 'ricf'; s.textContent = q > 1 ? 'Cucina · ' + q : 'Cucina'; }
+    b.onclick = () => { sfx.pop(); q ? vai(R) : scheda(R); }; return b;
   }
-  // il piatto da vicino: un tasto solo, compra e comincia
-  function scheda(R, alta) {
-    turno++; const c = el('div', 'rics2'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), w = el('div', 'ricr'), manca = R.p - S.pts, posso = !alta && !R.pesce; f.append(ritrattoR(g, R.id, 300)); t.append(el('h2', '', R.n));
-    t.append(el('p', '', alta ? nellaScatola(R.g) ? 'La cucina giusta ce l’hai: è negli scatoloni. Mettila in casa con «Arreda».' : `Ci vuole ${cucinaF(R.g)}. La vende Madame Trapunta, da ${bottegaDi(17).n}.` : R.pesce ? 'Basta un pesce. Si pescano alle Maldive.' : R.d)); if (suo(R)) t.append(el('p', 'vzco', `${PerChi(ri)} vale ${ri.piu} stelline in più.`)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; }));
-    if (posso) w.append(el('button', 'bt' + (manca > 0 ? ' lieve' : ''), manca > 0 ? `Ti mancano ${manca} ${IC.stella}` : `Compra e cucina per ${R.p} ${IC.stella}`, () => { if (via) return; if (!g.spendi(R.p, 'scat:' + R.id)) return sfx.no(); riponi(R.id); g.emit('compra', 'scat:' + R.id); sfx.ok(); vai(R); }));
-    t.append(w); c.append(f, t); box.replaceChildren(c); P.body.scrollTop = 0;
+  // ce l'ha, ma questa cucina non basta
+  function scheda(R) {
+    turno++; const c = el('div', 'rics2'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), w = el('div', 'ricr'); f.append(ritrattoR(g, R.id, 300)); t.append(el('h2', '', R.n)); t.append(el('p', '', nellaScatola(R.g) ? 'La cucina giusta ce l’hai: è negli scatoloni. Mettila in casa con «Arreda».' : `Ci vuole ${cucinaF(R.g)}.`)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; })); t.append(w); c.append(f, t); box.replaceChildren(c); P.body.scrollTop = 0;
   }
   lista(); return P;
 }

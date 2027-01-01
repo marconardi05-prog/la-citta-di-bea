@@ -21,7 +21,7 @@ const cuore = i => S.hearts[i] ? 'Sfida vinta' : 'Sfida: ' + PLACES[i].game;
 const CHIAVI = { museo: 'museo', cine: 'cinema', caro: 'giostra', wheel: 'ruota', mill: 'bilbo', cima: 'monte', canale: 'baita', barca: 'barca', troc: 'cannocchiale', kart: 'kart', chianti: 'chianti', slurp: 'slurp', isola: 'isola', maldive: 'maldive' }, chiusa = id => id && VOCI[id] && !aperto(id) ? VOCI[id] : null, chiuso1 = o => chiusa(o.i ? PLACES[o.i].k : o.k ? CHIAVI[o.k] : o.v);
 // i posti della città: dove si atterra, e da che parte si guarda
 export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doors.find(d => d.spec?.seed === 77), k = g.W.canale, da = (d, n = 2.2) => ({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry }); return [
-  { k: 'casa', n: 'Casa di Bea', d: 'La tua casa e il giardino', ic: 'casa', c: '#ff7fb0', p: [h.x - 2.4, h.z, 3], ...da(h), g: 1 },
+  { k: 'casa', n: 'Casa di Bea', d: 'La tua casa e il giardino', ic: 'casa', c: '#ff7fb0', p: [h.x - 2.4, h.z, 3], ...da(h, 1.75), g: 1 },
   { k: 'via', n: 'Via Monte Napoleone', d: 'Le dieci botteghe, una di fronte all’altra', ic: 'borsa', c: '#c9264e', p: [-66, 86.4, 3], x: -66, z: 70.4, ry: PI, pt: .10, g: 1 },
   { k: 'piazza', n: 'Piazza della Fontana', d: 'La fontana della tartarughina, i fiori e le panchine', ic: 'tarta', c: '#19b8a0', p: [P.piazza.x, P.piazza.z, 3], x: P.piazza.x - 8.2, z: P.piazza.z, ry: -PI / 2, pt: .10, g: 1 },
   { k: 'museo', n: 'Museo dei Ricordi', d: 'Tutte le foto, sotto la piramide di vetro', ic: 'foto', c: '#e0455f', p: [P.louvre.x, P.louvre.z, 3], ...da(m, 2.6), g: 1 },

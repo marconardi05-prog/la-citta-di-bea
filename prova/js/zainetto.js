@@ -69,9 +69,9 @@ export class Addosso {
   // il braccialetto di conchiglie, sopra il polsino della mano sinistra
   polsino() { const H = this.g.hero, su = S.look?.polso && (S.merce || []).some(m => m.t === 'conch'); if (this.p && (!su || this.p.parent !== H.arm?.[1])) { this.g.W.motore.togli(this.p); this.p = null; } if (!su || this.p || !H.arm) return; const G = new Geo(), C = ['#ff8fae', '#ffb45a', '#a98bff', '#5fd0c0']; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = sin(a), z = cos(a); if (i % 4) G.ball(x * .046, 0, z * .046, .0068, W0, 7); else { G.at(x * .049, 0, z * .049, a, [1, 1, .55]); G.ball(0, 0, 0, .0125, C[i / 4], 9); G.up(); } } this.p = this.g.W.motore.mobile(G.build(), 'both', H.arm[1]); this.p.position.set(...POLSO); this.p.rotation.z = .12; }
   // in costume, con le ali, il mantello o quando si siede, lo zainetto si toglie
-  si() { const g = this.g, H = g.hero, l = S.look || {}; return !(this.via || l.dorso || H.look?.mare || g.act || g.nuota || H.nuota > .05 || H.siede > .35 || S.senza?.zaino || !g.zainoSi?.()); }
+  si() { const g = this.g, H = g.hero, l = S.look || {}; if (this.prova) return true; return !(this.via || l.dorso || H.look?.mare || g.act || g.nuota || H.nuota > .05 || H.siede > .35 || S.senza?.zaino || !g.zainoSi?.()); }
   upd(dt) {
-    if ((this.f -= dt) < 0) { this.f = .5; this.polsino(); } const H = this.g.hero, k = portato(); if (!H?.body) return; const si = this.si(); this.o.visible = si; if (!si) return; if (this.k !== k) this.fa(k); if (this.o.parent !== H.body) H.body.add(this.o);
+    if ((this.f -= dt) < 0) { this.f = .5; this.polsino(); } const H = this.g.hero, k = this.prova || portato(); if (!H?.body) return; const si = this.si(); this.o.visible = si; if (!si) return; if (this.k !== k) this.fa(k); if (this.o.parent !== H.body) H.body.add(this.o);
     /* rimbalza un pochino a ogni passo */ const s = this.g.spd || 0, a = -Math.abs(sin(H.ph || 0)) * .010 * clamp(s / 3) + (this.g.ground ? 0 : .008); this.v += ((a - this.d) * 260 - this.v * 18) * Math.min(dt, .033); this.d += this.v * Math.min(dt, .033); this.d = clamp(this.d, -.02, .02); this.z.position.y = Y0 + this.d; this.z.rotation.x = -this.d * 2.2;
   }
 }

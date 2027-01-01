@@ -13,8 +13,10 @@ import { VASCHE, dentroV } from './vasca.js';
 import { S, save } from './save.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, r3 = n => Math.round(n * 1000) / 1000;
 // ---------------------------------------------------------------- quello che si ricorda
-export const nascita = () => ({ v: 1, lv: 1, col: {}, st: {}, m: [], box: DOTE.reduce((b, [id, v]) => { const k = id + ':' + v; b[k] = (b[k] || 0) + 1; return b; }, {}), carte: [], pavi: [], tende: [], vernici: [] });
-export const villa = () => { const n = nascita(); if (!S.villa || typeof S.villa !== 'object') S.villa = n; else for (const k in n) S.villa[k] ??= Array.isArray(n[k]) ? [] : k === 'box' ? {} : n[k]; return S.villa; };
+export const nascita = () => ({ v: 1, arm: 1, lv: 1, col: {}, st: {}, m: [], box: DOTE.reduce((b, [id, v]) => { const k = id + ':' + v; b[k] = (b[k] || 0) + 1; return b; }, {}), carte: [], pavi: [], tende: [], vernici: [] });
+// chi aveva già cominciato trova l'armadietto fra gli scatoloni, se in casa non ha niente dove tenere i vestiti
+const armadi = V => { V.arm = 1; const L = [...(V.m || []).map(q => q[0]), ...Object.keys(V.box || {}).map(k => k.split(':')[0])]; if (!L.some(id => id === 'armadio' || CAT[id]?.az === 'guardaroba')) { V.box ||= {}; V.box['armadietto:0'] = 1; } };
+export const villa = () => { const n = nascita(); if (!S.villa || typeof S.villa !== 'object') S.villa = n; else { if (!S.villa.arm) armadi(S.villa); for (const k in n) S.villa[k] ??= Array.isArray(n[k]) ? [] : k === 'box' ? {} : n[k]; } return S.villa; };
 export const nelBox = (id, v = 0, n = 1) => { const b = villa().box, k = id + ':' + v; b[k] = (b[k] || 0) + n; if (b[k] <= 0) delete b[k]; };
 export const scatoloni = () => Object.entries(villa().box).map(([k, n]) => { const [id, v] = k.split(':'); return { id, v: +v || 0, n, a: CAT[id] }; }).filter(q => q.a && q.n > 0);
 // quante ne ha in tutto, fra casa, giardino e scatoloni
@@ -65,7 +67,7 @@ const SEDIE = new Set(['sedia', 'sgabello', 'puf']), stretta = (a, b) => (SEDIE.
 
 export class Mobilia {
   constructor(g) { this.g = g; this.L = []; this.U = []; this.pz = []; this.cambiate = new Set(); K0 = g.W.motore.k0 || 0; this.leggi(); }
-  get f() { return villa().lv; }
+  get f() { return this.finto || villa().lv; } /* finto: il progetto che si sta solo guardando (js/progetti.js) */
   leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0 })); return this; }
   scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y) q.push(r3(o.y)); return q; }); save(ora); }
   qui(p) { return this.L.filter(o => o.p === p); }

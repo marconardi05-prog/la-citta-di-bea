@@ -5,6 +5,7 @@ import { seduta, dormi, giro, unaAlGiorno, disco } from './azioni.js';
 import { posto } from './sedute.js';
 import { forma } from './mobilia.js';
 import { S, save } from './save.js';
+import { STORIE, leggi, mio } from './compra.js';
 import { cistaCibo } from './merce.js';
 import { richiesta, cercaTesto } from './banchetto.js';
 import { sfx, seq, note } from './audio.js';
@@ -91,6 +92,8 @@ export function setup(g) {
   A.tartapeluche = A.peluche; A.g_tartasiepe = A.g_cuoresiepe = A.g_spirale = A.g_palla = A.g_coniglio; A.g_arco = { icon: 'fiore', label: 'Annusa le rose', pr: -.1, fn: A.rosa.fn }; for (let i = 0; i < 10; i++) A['g_aiuola' + i] = { icon: 'goccia', label: 'Innaffia', pr: -.2, fn: inn };
   // in casa di Bea certe cose aprono davvero quello che promettono: l'armadio i vestiti, la scrivania le lettere
   for (const k of ['armadio', 'specchio']) { const v = A[k], f = v.fn; A[k] = { ...v, fn: (g, r, q) => { if (r.id !== 'casa' || !g.guardaroba) return f(g, r, q); if (k === 'armadio') sfx.cigola(1); else { gioia(g, 2); sfx.star(); } g.guardaroba({}); } }; }
+  // le storie comprate stanno fra i libri di casa: si sceglie quale leggere
+  { const f = A.libreria.fn; A.libreria = { ...A.libreria, fn: (g, r, q) => { const L = r.id === 'casa' ? STORIE.filter(a => mio(a.id)) : []; if (!L.length) return f(g, r, q); sfx.petal(); g.ui.talk([['pet', 'Quale leggiamo? Io mi metto comoda.']], [...L.map(a => ({ label: a.n, fn: () => setTimeout(() => { g.emit('libro'); S.n.libri = (S.n.libri || 0) + 1; leggi(g, a); }, 90) })), { label: 'Un libro a caso', fn: () => setTimeout(() => f(g, r, q), 90) }]); } }; }
   { const f = A.scrittoio.fn; A.scrittoio = { ...A.scrittoio, fn: (g, r, q) => (r.id === 'casa' ? (sfx.maniglia(), menu('lettere')) : f(g, r, q)) }; }
   { const f = A.cavallino.fn; A.cavallino = { ...A.cavallino, fn: (g, r, q) => (q.o ? dondolo(g, r, q, giro('cavallo', ['Al galoppo! Cioè, avanti e indietro. Ma al galoppo!', 'Questo cavallo non si stanca mai. Io sì, guardandolo.', 'Yuhuu! Piano con le curve!']), .17, 3.4, .31, 1) : f(g, r, q)) }; }
 }

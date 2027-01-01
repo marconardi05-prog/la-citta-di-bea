@@ -7,30 +7,30 @@ import { casa } from './vicini.js';
 const v = (k, p, n, ic, c, d) => ({ k, p, n, ic, c, d });
 export const VOCI = {
   // ------------------------------ i posti della città
-  cannocchiale: v('citta', 22, 'I cannocchiali', 'cannocchiale', '#5f7fd0', 'Guarda lontano e scopri che cosa c’è in giro.'),
-  giostra: v('citta', 25, 'La giostra', 'giostra', '#ff7fb0', 'I cavalli che volano, e gli anelli da prendere al volo.'),
-  volante: v('citta', 50, 'La pista di volo', 'pallone', '#ff8a5a', 'La tartarughina decolla con tre palloncini, e la guidi tu.'),
-  cinema: v('citta', 60, 'Il Cinema', 'film', '#ff4f86', 'Una poltrona in fila due, i popcorn e si spengono le luci.'),
-  museo: v('citta', 75, 'Il Museo', 'foto', '#2f6fd0', 'Quadri da guardare, da ricomporre e da ricordare.'),
-  ruota: v('citta', 85, 'La ruota panoramica', 'ruotona', '#8f6fd8', 'Fino in cima, dove si vede tutta la città.'),
-  barca: v('citta', 110, 'La barchetta', 'barca', '#2f9fff', 'Giri sul fiume, regate, e cinque paperini da ritrovare.'),
-  maldive: v('citta', 115, 'L’idrovolante', 'aereo', '#1fb8d0', 'Vola alle Maldive Ampezzane: sabbia bianca, bagno e pesca.'),
-  baita: v('citta', 120, 'La baita', 'neve', '#a8703a', 'La polenta, la stufa accesa e la neve quando la vuoi tu.'),
-  bilbo: v('citta', 150, 'Il Bilbò', 'nota', '#c23af0', 'Luci, musica e una pista da ballo tutta per te.'),
-  slurp: v('citta', 170, 'Slurp', 'tazza', '#e8663a', 'Cioccolata calda, il falò, e un turno dietro il bancone.'),
-  chianti: v('citta', 180, 'Al Chianti', 'gnam', '#c2263f', 'I tavoli da servire, il menu da provare e la gondola.'),
-  kart: v('citta', 210, 'Il Kartodromo', 'kart', '#ff5a4f', 'Due piste, sei gare e il tuo giro migliore da battere.'),
-  monte: v('citta', 260, 'Il Monte Faloria', 'scia', '#6fb6ff', 'La seggiovia, tre piste e un paio di sci.'),
-  isola: v('citta', 300, 'L’isola di cioccolata', 'scivolo', '#7a4326', 'Oltre il ponte di cialda: lo scivolo, la fontana e i dolci da assaggiare.'),
+  cannocchiale: v('citta', 20, 'I cannocchiali', 'cannocchiale', '#5f7fd0', 'Guarda lontano e scopri che cosa c’è in giro.'),
+  giostra: v('citta', 30, 'La giostra', 'giostra', '#ff7fb0', 'I cavalli che volano, e gli anelli da prendere al volo.'),
+  volante: v('citta', 70, 'La pista di volo', 'pallone', '#ff8a5a', 'La tartarughina decolla con tre palloncini, e la guidi tu.'),
+  cinema: v('citta', 95, 'Il Cinema', 'film', '#ff4f86', 'Una poltrona in fila due, i popcorn e si spengono le luci.'),
+  museo: v('citta', 130, 'Il Museo', 'foto', '#2f6fd0', 'Quadri da guardare, da ricomporre e da ricordare.'),
+  ruota: v('citta', 150, 'La ruota panoramica', 'ruotona', '#8f6fd8', 'Fino in cima, dove si vede tutta la città.'),
+  barca: v('citta', 200, 'La barchetta', 'barca', '#2f9fff', 'Giri sul fiume, regate, e cinque paperini da ritrovare.'),
+  maldive: v('citta', 230, 'L’idrovolante', 'aereo', '#1fb8d0', 'Vola alle Maldive Ampezzane: sabbia bianca, bagno e pesca.'),
+  baita: v('citta', 260, 'La baita', 'neve', '#a8703a', 'La polenta, la stufa accesa e la neve quando la vuoi tu.'),
+  bilbo: v('citta', 310, 'Il Bilbò', 'nota', '#c23af0', 'Luci, musica e una pista da ballo tutta per te.'),
+  slurp: v('citta', 350, 'Slurp', 'tazza', '#e8663a', 'Cioccolata calda, il falò, e un turno dietro il bancone.'),
+  chianti: v('citta', 390, 'Al Chianti', 'gnam', '#c2263f', 'I tavoli da servire, il menu da provare e la gondola.'),
+  kart: v('citta', 460, 'Il Kartodromo', 'kart', '#ff5a4f', 'Due piste, sei gare e il tuo giro migliore da battere.'),
+  monte: v('citta', 580, 'Il Monte Faloria', 'scia', '#6fb6ff', 'La seggiovia, tre piste e un paio di sci.'),
+  isola: v('citta', 720, 'L’isola di cioccolata', 'scivolo', '#7a4326', 'Oltre il ponte di cialda: lo scivolo, la fontana e i dolci da assaggiare.'),
   // ------------------------------ le sfide dei quartieri
-  louvre: v('sfide', 40, 'Il raggio di luna', 'stella', '#5fa8ff', 'Gira gli specchi e porta il raggio fino alla piramide.'),
-  caro: v('sfide', 55, 'Le lanterne sulla Senna', 'stella', '#ff9a3f', 'Salta di ninfea in ninfea e raccogli le lanterne.'),
-  lux: v('sfide', 70, 'Il labirinto delle lucciole', 'stella', '#5fbf5f', 'Otto lucciole si sono perse fra le siepi.'),
-  arc: v('sfide', 80, 'La stella birichina', 'stella', '#ffb52e', 'Prendila tre volte. Quando si ferma, scatta!'),
-  notre: v('sfide', 95, 'La melodia delle campane', 'stella', '#8f7fe8', 'Ascolta, e poi suonala tu con i fiori.'),
-  cafe: v('sfide', 100, 'Colazione al volo', 'stella', '#ff7fa8', 'A ogni gattino il dolce che ha in testa.'),
-  mont: v('sfide', 140, 'Il volo della collina', 'stella', '#6fc6ff', 'Plana dentro gli anelli, giù dalla collina.'),
-  tower: v('sfide', 220, 'In cima al mondo', 'stella', '#ffc83d', 'Di macaron in macaron, fino alla lanterna più alta.'),
+  louvre: v('sfide', 60, 'Il raggio di luna', 'stella', '#5fa8ff', 'Gira gli specchi e porta il raggio fino alla piramide.'),
+  caro: v('sfide', 90, 'Le lanterne sulla Senna', 'stella', '#ff9a3f', 'Salta di ninfea in ninfea e raccogli le lanterne.'),
+  lux: v('sfide', 125, 'Il labirinto delle lucciole', 'stella', '#5fbf5f', 'Otto lucciole si sono perse fra le siepi.'),
+  arc: v('sfide', 160, 'La stella birichina', 'stella', '#ffb52e', 'Prendila tre volte. Quando si ferma, scatta!'),
+  notre: v('sfide', 190, 'La melodia delle campane', 'stella', '#8f7fe8', 'Ascolta, e poi suonala tu con i fiori.'),
+  cafe: v('sfide', 220, 'Colazione al volo', 'stella', '#ff7fa8', 'A ogni gattino il dolce che ha in testa.'),
+  mont: v('sfide', 320, 'Il volo della collina', 'stella', '#6fc6ff', 'Plana dentro gli anelli, giù dalla collina.'),
+  tower: v('sfide', 520, 'In cima al mondo', 'stella', '#ffc83d', 'Di macaron in macaron, fino alla lanterna più alta.'),
   // ------------------------------ le magie della bacchetta
   fuochi: v('magie', 60, 'Fuochi d’artificio', 'stella', '#ff5f8f', 'Accendi il cielo quando vuoi tu, anche di giorno.'),
   cappotto: v('magie', 70, 'Cappottino di stelle', 'abito', '#3f4fb0', 'Blu come la sera, con le stelline cucite a mano.'),
@@ -87,17 +87,17 @@ export const traguardo = () => { const m = S.meta && VOCI[S.meta]; if (m && !ape
 // più un posto costa, più fa guadagnare: è il crescendo
 const GIOCHI = { forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'maldive', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
 export const postoDi = gioco => GIOCHI[gioco];
-export const grado = id => 1 + Math.min(2, prezzo(id) / 110);
+export const grado = id => 1 + Math.min(2, prezzo(id) / 230);
 const VOLTE = [1, .6, .35, .15];
 // quanto vale una partita: b stelline di base, per il grado del posto, meno se oggi l'ha già rifatta tante volte
 export function vale(b, gioco, volte = 0) { return b <= 0 ? 0 : Math.max(1, Math.round(b * grado(GIOCHI[gioco] ?? gioco) * VOLTE[Math.min(VOLTE.length - 1, volte)])); }
 // PREMI: una partita con zero, una, due, tre stelle · OGGI: ognuna delle tre cose del giorno, e in più se si fanno tutte · ATTIVITA: facile, media, difficile, difficilissima
-export const PREMI = [3, 7, 12, 20], OGGI = [10, 20], ATTIVITA = [5, 10, 25, 60];
+export const PREMI = [3, 7, 12, 20], OGGI = [10, 20], ATTIVITA = [3, 8, 20, 50];
 // ---------------------------------------------------------------- la casa: cinque progetti già pronti, uno dopo l'altro. Li costruisce Mastro Martello (cantiere.js)
 // n nome, p stelline, d che cosa arriva, doni: quello che compare in giardino, già al suo posto e da spostare quando si vuole [id, colore, x, z, ry]
 export const CASE = [null, null,
-  { n: 'Una camera tutta tua', p: 140, d: 'Una stanza in più, solo per dormire. E il giardino si allarga: arriva l’altalena.', doni: [['g_altalena', 0, -8.4, 8.8, .55]] },
-  { n: 'La cucina grande', p: 320, d: 'Una cucina vera, con la finestra sui fiori. Fuori, un melo e il tavolino per la merenda.', doni: [['g_melo', 0, 9.2, 9.6, 0], ['g_tavolino', 0, 8.4, 5.8, .4]] },
-  { n: 'Il piano di sopra', p: 600, d: 'La scala, il balcone sopra la porta e la fontana davanti. Dietro casa, una piscina a forma di cuore.', doni: [['g_sdraio', 1, -4.6, -13.6, 1.35], ['g_ombrellone', 1, -5.8, -12.0, 0], ['g_sdraio', 3, -4.6, -11.2, 1.75]] },
-  { n: 'La torre e la veranda', p: 950, d: 'Una torre rotonda, la veranda tutta di vetro, e una piscina più grande con la ciambella.', doni: [['g_gazebo', 0, 11.4, 11.0, -.6], ['g_amaca', 0, -11.8, 7.4, .5]] },
-  { n: 'La villa', p: 1500, d: 'Tre torri, la galleria e la terrazza sul cielo. La piscina ha lo scivolo e il trampolino.', doni: [['g_statua', 0, 9.4, 9.0, -.5], ['g_pozzo', 0, -12.2, 9.8, .5]] }];
+  { n: 'Una camera tutta tua', p: 250, d: 'Una stanza in più, solo per dormire. E il giardino si allarga: arriva l’altalena.', doni: [['g_altalena', 0, -8.4, 8.8, .55]] },
+  { n: 'La cucina grande', p: 600, d: 'Una cucina vera, con la finestra sui fiori. Fuori, un melo e il tavolino per la merenda.', doni: [['g_melo', 0, 9.2, 9.6, 0], ['g_tavolino', 0, 8.4, 5.8, .4]] },
+  { n: 'Il piano di sopra', p: 1050, d: 'La scala, il balcone sopra la porta e la fontana davanti. Dietro casa, una piscina a forma di cuore.', doni: [['g_sdraio', 1, -4.6, -13.6, 1.35], ['g_ombrellone', 1, -5.8, -12.0, 0], ['g_sdraio', 3, -4.6, -11.2, 1.75]] },
+  { n: 'La torre e la veranda', p: 1800, d: 'Una torre rotonda, la veranda tutta di vetro, e una piscina più grande con la ciambella.', doni: [['g_gazebo', 0, 11.4, 11.0, -.6], ['g_amaca', 0, -11.8, 7.4, .5]] },
+  { n: 'La villa', p: 2900, d: 'Tre torri, la galleria e la terrazza sul cielo. La piscina ha lo scivolo e il trampolino.', doni: [['g_statua', 0, 9.4, 9.0, -.5], ['g_pozzo', 0, -12.2, 9.8, .5]] }];
