@@ -20,7 +20,7 @@ const orlo = (m = 1.5) => contorno(2.4, m).map(([X, Z]) => inCasa(X, Z)); // il 
 // davanti al molo di Bea si passa: la spezzata si interrompe per un paio di metri
 // e davanti all'orto la recinzione a destra si apre
 export const VO = { z: 9, w: .85 };
-const colOrto = P => { const [A, B] = P; return [[A, [A[0], VO.z + VO.w]], [[B[0], VO.z - VO.w], ...P.slice(1)]]; };
+const colOrto = P => { const [A, B] = P; const F = P.at(-1), E = P.at(-2); return [[A, [A[0], VO.z + VO.w]], [[B[0], VO.z - VO.w], ...P.slice(1, -1), [E[0], VT.z - VT.w]], [[F[0], VT.z + VT.w], F]]; }; /* e a sinistra, davanti all'angolo della tartaruga */
 function colVarco(P) { const lato = p => inMondo(...p)[0] - CASAMOLO.x, sul = p => inMondo(...p)[1] < 26, out = [[]]; for (let i = 0; i < P.length; i++) { const b = P[i], a = P[i - 1]; if (a && sul(a) && sul(b)) { const da = lato(a), db = lato(b), m = 1.2, su = v => { const k = (v - da) / (db - da); return k > 0 && k < 1 ? [lerp(a[0], b[0], k), lerp(a[1], b[1], k)] : null; }, s = da > db ? 1 : -1, p1 = su(m * s), p2 = su(-m * s); if (p1) out.at(-1).push(p1); if (p2) out.push([p2]); } if (!(sul(b) && Math.abs(lato(b)) < 1.2)) out.at(-1).push(b); } return out.filter(L => L.length > 1); }
 // il recinto: due tratti davanti, dal cancello agli angoli, e uno che gira tutto intorno
 export function recinto(f) {
@@ -30,8 +30,11 @@ export function recinto(f) {
 }
 // il pezzo di terra dell'orto: a destra del giardino, attaccato alla recinzione. x0: il bordo, dalla parte della casa
 export const TERRA_O = { x: [0, 8.05, 8.65, 13.05, 15.2, 19.0, 15.4], w: 5.2, l: 5.55 };
+// dalla parte opposta, a sinistra, il pezzo di terra della tartaruga (js/angoliforme.js): x è la recinzione del giardino
+export const VT = { z: 7, w: .72 }, TERRA_T = { x: [0, -9.05, -12.45, -13.25, -15.45, -18.45, -17.0], w: 4.4, l: 2.75 };
+export const nelTarta = (f, x, z, m = 0) => x < TERRA_T.x[f] + m && x > TERRA_T.x[f] - TERRA_T.w - m && Math.abs(z - VT.z) < TERRA_T.l + m;
 export const nelOrto = (f, x, z, m = 0) => x > TERRA_O.x[f] - m && x < TERRA_O.x[f] + TERRA_O.w + m && Math.abs(z - VO.z) < TERRA_O.l + m;
-export const dentroG = (f, x, z, m = 0) => { if (nelOrto(f, x, z, .15 + m)) return false; if (f === 6) { const [X, Z] = inMondo(x, z); return z < ZG - m && capo(X, Z) > 1.5 + m && !(x < -22 + m && z > 3); } const [sx, dx, b] = CONFINI[f]; return x < dx - m && x > sx + m && z > b + m && z < ZG - m; };
+export const dentroG = (f, x, z, m = 0) => { if (nelOrto(f, x, z, .15 + m) || f === 6 && nelTarta(f, x, z, .15 + m)) return false; if (f === 6) { const [X, Z] = inMondo(x, z); return z < ZG - m && capo(X, Z) > 1.5 + m && !(x < -22 + m && z > 3); } const [sx, dx, b] = CONFINI[f]; return x < dx - m && x > sx + m && z > b + m && z < ZG - m; };
 
 // ---------------------------------------------------------------- piante già pronte, da posare dove serve: [qualità, dal livello di dettaglio, al livello]
 const VERS = { albero: [[0, 0, 2], [1, 3, 3], [2, 4, 4], [3, 5, 15]], siepe: [[true, 0, 2], [false, 3, 15]], cespuglio: [[true, 0, 2], [false, 3, 5], [2, 6, 15]], aiuola: [[0, 0, 2], [1, 3, 3], [2, 4, 4], [3, 5, 15]], siepina: [[0, 0, 1], [1, 2, 4], [2, 5, 15]] };
@@ -114,12 +117,12 @@ export function giardino(f, { k0 = 0 } = {}) {
   // ---- la stradina fuori dal cancello, coi ciliegi e i lampioncini
   for (const [x, z, v] of [[-7.4, 18.7, 0], [10.4, 19.7, 1], [-7.2, 24.6, 1]] /* fra i due c'è il posto auto: js/tracciato.js */) { pianta('albero', [0, v], x, z, .84, x + z); tondo(x, z, .22, 2.0); } for (const [x, z] of [[-3.9, 21.0], [2.0, 23.6]]) { posa(x, z, 0, (G, D) => { G.at(0, 0, 0, 0, 1.35); lume(G, D, TINTA.tetto); G.up(); }); tondo(x, z, .13, 1.5); luci.push([x, 0, z, 3.4, .8]); }
   // ---- alberi: crescono anche loro
-  const TA = [0, .74, .82, .88, .95, 1.0, 1.06][f]; for (const [x, z, v, s, t = 9] of ALBERI) { if (f > t || !libero(x, z, 1.0) || nelOrto(f, x, z, 1.3) || x > TERRA_O.x[f] - 6 && x < TERRA_O.x[f] && Math.abs(z - VO.z) < 7.5) continue; const n = Math.abs(x) < 11 && z > 10 || t < 9 ? TA : 1; pianta('albero', [0, v], x, z, s * n, x * 1.7 + z); tondo(x, z, .24 * s * n, 2.3 * s * n); }
+  const TA = [0, .74, .82, .88, .95, 1.0, 1.06][f]; for (const [x, z, v, s, t = 9] of ALBERI) { if (f > t || !libero(x, z, 1.0) || nelOrto(f, x, z, 1.3) || nelTarta(f, x, z, 1.5) || x < TERRA_T.x[f] + 3.4 && x > TERRA_T.x[f] && Math.abs(z - VT.z) < 2.4 || x > TERRA_O.x[f] - 6 && x < TERRA_O.x[f] && Math.abs(z - VO.z) < 7.5) continue; const n = Math.abs(x) < 11 && z > 10 || t < 9 ? TA : 1; pianta('albero', [0, v], x, z, s * n, x * 1.7 + z); tondo(x, z, .24 * s * n, 2.3 * s * n); }
   // ---- cespugli: vicino a casa, e nel prato
   const VE = [[], [[-4.9, 2.4, 0, .85], [4.8, -.6, 1, .85], [-4.4, -4.6, 2, .8], [3.2, -4.9, 5, .8]], [[-8.6, 1.2, 0, .9], [4.8, -.6, 1, .85], [-8.4, -3.2, 2, .9]], [[-8.6, 1.2, 0, .9], [8.7, .9, 1, .9], [-8.4, -3.2, 2, .9], [8.6, -3.6, 5, .9]], [[-8.7, 1.2, 0, .95], [8.8, .9, 1, .95], [-8.4, -3.2, 2, .9], [8.6, -3.6, 5, .9], [-4.4, -8.0, 4, .9]], [[-9.2, 1.2, 0, 1], [9.0, .9, 1, 1], [-9.4, -8.0, 2, 1], [8.9, -5.6, 5, 1]], [[-10.2, 4.2, 0, 1], [12.6, 3.0, 1, 1], [-17.4, 2.6, 2, 1], [13.0, -4.0, 5, 1], [-9.6, -8.4, 4, 1]]][f]; for (const [x, z, k, s] of VE) pianta('cespuglio', [k], x, z, s);
   if (f === 6) for (const [x, z, k] of [[-7.6, 8.6, 0], [5.6, 8.6, 0], [-6.2, 4.6, 1], [4.6, 4.9, 1]]) { pianta('siepe', [k], x, z, .60, 0); tondo(x, z, .32, 2.1); }
   // ---- il prato selvatico, fuori dal recinto: un giorno sarà tutto suo
-  { const w = rng(77); let n = 0; for (let i = 0; i < 420 && f < 6 && n < 52; i++) { const x = lerp(-26, 31, w()), z = lerp(-33, 14.6, w()), t = w(), k = w() * 6 | 0, s = .75 + w() * .45, [X, Zz] = inMondo(x, z); if (capo(X, Zz) < 3 || dentroG(f, x, z, -1.4) || nelOrto(f, x, z, 1.1) || x < -20 && z > 2 || ALBERI.some(a => Math.hypot(a[0] - x, a[1] - z) < 1.8)) continue; if (t < .24) pianta('cespuglio', [k], x, z, s); else ciuffo(q(x, z).D, w, x, z, SELVA[k % 5]); n++; } }
+  { const w = rng(77); let n = 0; for (let i = 0; i < 420 && f < 6 && n < 52; i++) { const x = lerp(-26, 31, w()), z = lerp(-33, 14.6, w()), t = w(), k = w() * 6 | 0, s = .75 + w() * .45, [X, Zz] = inMondo(x, z); if (capo(X, Zz) < 3 || dentroG(f, x, z, -1.4) || nelOrto(f, x, z, 1.1) || nelTarta(f, x, z, 1.0) || x < -20 && z > 2 || ALBERI.some(a => Math.hypot(a[0] - x, a[1] - z) < 1.8)) continue; if (t < .24) pianta('cespuglio', [k], x, z, s); else ciuffo(q(x, z).D, w, x, z, SELVA[k % 5]); n++; } }
   const out = []; for (const [k, c] of Z) { const G = c.G.unisci(c.D).unisci(c.F); out.push({ k, g: G.n ? G.build({ k0, tieni: false, prestito: true }) : null, l: c.L.n ? c.L.build({ k0, tieni: false, prestito: true }) : null }); }
   SERRA = new Map(); return { zone: out, urti, posti, luci };
 }

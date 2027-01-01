@@ -85,7 +85,7 @@ export const traguardo = () => { const m = S.meta && VOCI[S.meta]; if (m && !ape
 
 // ---------------------------------------------------------------- i guadagni
 // più un posto costa, più fa guadagnare: è il crescendo
-const GIOCHI = { forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'maldive', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
+const GIOCHI = { coppa: 'kart', forno: '', crepe: 'crepe', fiori: 'fioraio', formaggio: 'alimentari', cappuccino: 'caffe', te: 'te', gelati: 'gelati', torta: 'pasticceria', torre: 'macaron', dolci: 'dolci', parole: 'libreria', artiglio: 'artiglio', cappelli: 'boutique', gemme: 'gemme', profumi: 'profumi', piano: 'musica', vola: 'volante', pesca: 'maldive', puzzle: 'museo', memory: 'museo', mosaico: 'museo', bolle: '', stelle: '', film: 'cinema', kart: 'kart', sci: 'monte', chianti: 'chianti', slurp: 'slurp' };
 export const postoDi = gioco => GIOCHI[gioco];
 export const grado = id => 1 + Math.min(2, prezzo(id) / 230);
 const VOLTE = [1, .6, .35, .15];

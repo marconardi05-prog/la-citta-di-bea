@@ -12,15 +12,15 @@ const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, hypot } = Math, W0 = '#f
 export const BX = -27.6, BZ = 1.2, DY = .62, HX = 4.3, HZ = 3.6; // il centro della pedana, la sua altezza, le mezze misure
 
 // il tetto di paglia: quattro falde, a strati, con le frange
-function paglia(G, x, z, y0, y1, A, B, r) {
+export function paglia(G, x, z, y0, y1, A, B, r) {
   const n = 5, C = ['#dcae5c', '#ecc87e', '#d2a04c', '#f0d08a', '#dcae5c'], q = rng(5), pt = (s, u, t, su = 0) => { const a = lerp(A, r, t), b = lerp(B, .06, t), y = lerp(y0, y1, t) + .16 * sin(t * PI) + su; return s === 0 ? [x + u * a, y, z + b] : s === 1 ? [x + a, y, z - u * b] : s === 2 ? [x - u * a, y, z - b] : [x - a, y, z + u * b]; };
   for (let k = 0; k < n; k++) { const t0 = k / n, t1 = min(1, (k + 1.25) / n), h = .13 - k * .012; for (let s = 0; s < 4; s++) { const m = 7; for (let i = 0; i < m; i++) { const u0 = i / m * 2 - 1, u1 = (i + 1) / m * 2 - 1, c = mixc(C[k], '#c08f3e', q() * .35); G.quad(pt(s, u0, t0, h), pt(s, u1, t0, h), pt(s, u1, t1, .02), pt(s, u0, t1, .02), c); }
     const L = (s % 2 ? B : A) * (1 - t0) * 2, f = Math.round(L / .14); for (let i = 0; i < f; i++) { const u0 = i / f * 2 - 1, u1 = (i + 1.25) / f * 2 - 1, a = pt(s, u0, t0, h + .01), b = pt(s, min(1, u1), t0, h + .01), d = .17 + q() * .13, e = pt(s, (u0 + u1) / 2, max(-.02, t0 - .035), h - d), c = mixc('#e8c070', '#b98a3a', q()); G.quad(a, e, e, b, c); G.quad(b, e, e, a, c); } } }
   for (let i = 0; i < 4; i++) { const s = i, a = pt(s, 1, 0, .16), b = pt(s, 1, .92, .06); G.rod(a, b, .055, '#c9973f', 6); } G.rod([x - r - .1, y1 + .10, z], [x + r + .1, y1 + .10, z], .085, '#b98a3a', 8);
   /* il sotto del tetto, di canne */ for (let s = 0; s < 4; s++) G.quad(pt(s, 1, .02, -.03), pt(s, -1, .02, -.03), pt(s, -1, 1, -.08), pt(s, 1, 1, -.08), '#c79a55');
 }
-const tenda = (G, x, z, y0, y1, dx, dz, c) => { const n = 6, P = (u, v) => { const g = 1 - .62 * exp2((v - .42) / .16); return [x + dx * u * g + dz * .05 * sin(u * 16), lerp(y0, y1, v), z + dz * u * g + dx * .05 * sin(u * 16)]; }; for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const a = i / n, b = (i + 1) / n, v = j / 8, w = (j + 1) / 8, k = i % 2 ? c : W0; G.quad(P(a, v), P(b, v), P(b, w), P(a, w), k); G.quad(P(b, v), P(a, v), P(a, w), P(b, w), k); } }, exp2 = v => Math.exp(-v * v);
-const cuscino = (G, x, y, z, c, s = 1, ry = 0, rx = 0) => { G.at(x, y, z, ry, s, rx); G.ball(0, 0, 0, .19, c, 14, .62); G.ring(0, 0, 0, .185, .012, W0, 18, 4); G.up(); };
+export const tenda = (G, x, z, y0, y1, dx, dz, c) => { const n = 6, P = (u, v) => { const g = 1 - .62 * exp2((v - .42) / .16); return [x + dx * u * g + dz * .05 * sin(u * 16), lerp(y0, y1, v), z + dz * u * g + dx * .05 * sin(u * 16)]; }; for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const a = i / n, b = (i + 1) / n, v = j / 8, w = (j + 1) / 8, k = i % 2 ? c : W0; G.quad(P(a, v), P(b, v), P(b, w), P(a, w), k); G.quad(P(b, v), P(a, v), P(a, w), P(b, w), k); } }, exp2 = v => Math.exp(-v * v);
+export const cuscino = (G, x, y, z, c, s = 1, ry = 0, rx = 0) => { G.at(x, y, z, ry, s, rx); G.ball(0, 0, 0, .19, c, 14, .62); G.ring(0, 0, 0, .185, .012, W0, 18, 4); G.up(); };
 
 // ---------------------------------------------------------------- coralli
 const CORA = ['#ff6f8f', '#ff9a4f', '#ffd24a', '#b07fff', '#ff5f7a', '#5fd8c0', '#ff8fd0'];
