@@ -78,7 +78,7 @@ function frutteto(W, mo, C) {
   for (const l of [2.9, 6.3]) for (const a of [-7.4, -3.6, .2, 4.0, 7.8]) alb.push([l, a]); for (const [l, a] of [[-3.1, 4.6], [-3.1, 8.2], [-8.6, -5.4]]) alb.push([l, a]);
   for (const [l, a] of alb) { const [x, z] = orto(l + (r() - .5) * .3, a + (r() - .5) * .3); if (bordo(x, z) < 3.2 || dStrada(x, z) < .8) continue; (W.trees ||= []).push({ x, y: 0, z, s: .78 + r() * .10, k: 1, v: (l > 6 && a > 5) ? 1 : 0, ry: r() * 6, mela: 1 }); C.cyl(x, z, .24, -1, 2.2); G.at(x, 0, z); G.fino(3, () => { for (let i = 0; i < 5; i++) { const a2 = r() * TAU, d = .5 + r() * .9; G.kind(10, () => G.ball(sin(a2) * d, .05, cos(a2) * d, .055, i % 3 ? '#ff4a4a' : '#ff7a3a', 9, .95)); } }); G.up(); }
   ortaggi(G, r); for (const [l, a] of [[-3.4, -3.3], [-5.6, -3.3], [-3.4, -.1], [-5.6, -.1]]) { const [x, z] = orto(l, a); C.obox(x, z, 135 * RAD, 0, 0, .90, 1.40, -1, .24); }
-  { const [x, z] = orto(-4.5, -5.6); spaventapasseri(G, x, z, 135 * RAD); C.cyl(x, z, .2, 0, 1.9); }
+  { const [x, z] = orto(-4.5, -5.6); spaventapasseri(G, x, z, 135 * RAD); (W.tocchi ||= []).push(['spaventa', x, z, 1.2]); C.cyl(x, z, .2, 0, 1.9); }
   // arnie in fila, e la lavanda davanti per le api
   W.arnie = []; ['#ffd45a', '#8fd4ff', '#ffa8c4', '#a8e6a0'].forEach((c, i) => { const [x, z] = orto(-8.3, 2.0 + i * 1.7); if (bordo(x, z) < 1.6) return; arnia(G, x, z, (135 + 90) * RAD + PI, c, i); C.cyl(x, z, .42, -1, 1.0); W.arnie.push([x, .62, z]); });
   // cassette di mele, scala, carretto
