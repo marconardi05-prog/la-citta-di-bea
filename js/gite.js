@@ -9,7 +9,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, random, round } = Math, TAU =
 export function setup(g) {
   const B = g.auto, { ui, W } = g, mo = W.motore, C = W.solids, N = 24; let festa = null;
   g.arcoPalloncini = { x: R.X[1352], y: 4.4, z: R.Z[1352], ry: 0 };
-  (g.segnali ||= []).push(() => B.car && !g.ride?.auto ? [{ x: B.x, z: B.z, c: '#f5689a', r: 5, ic: 'auto', n: 'La tua macchina', d: 'È parcheggiata qui' }] : []);
+  (g.segnali ||= []).push(() => B.car && !g.ride?.auto ? [{ x: B.x, z: B.z, c: '#f5689a', r: 5, ic: 'auto', n: 'La tua macchina', d: 'È dove l’hai lasciata' }] : []);
   // ---------------------------------------------------------------- la caccia ai palloncini: un giro intero, un po' a destra e un po' a sinistra
   const ARCO = 1352, COL = ['#ff5f8a', '#ffc83d', '#4fb0ff', '#8b6fe0', '#3fc48f', '#ff8a4f'];
   const palla = c => { const G = new Geo(); G.at(0, 1.04, 0, 0, [1, 1.16, 1]); G.kind(10, () => G.ball(0, 0, 0, .46, c, 24)); G.up(); G.lathe(0, .50, 0, [[.045, 0], [.012, .05]], c, 8); G.pipe([[0, .50, 0], [.03, .34, .01], [-.02, .18, 0], [.01, .04, 0]], .007, '#fff3e6', 4); return G.build(); };

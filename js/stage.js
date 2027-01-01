@@ -63,7 +63,9 @@ export class Stage {
   scegli(c) { if (c === this.ctx) return; this.ctx = c; this.gradino(this.grs[c]); }
   gradino(i) { const S = this.Q.scala; i = Math.max(0, Math.min(S.length - 1, i)); this.grs[this.ctx] = i; if (i === this.gr) return false; const px = Math.min(devicePixelRatio || 1, S[i][0]), ug = px === this.px && S[i][1] === S[this.gr][1]; this.gr = i; if (this.acqua) this.acqua.h = i > 5 ? 0 : this.Q.specchio || 0; if (px !== this.px) this.setPx(px); else if (this.mo) this.mo.peso = this.peso(); return !ug; }
   // quanto semplificare le cose lontane: dipende da quanto si vedono grandi sullo schermo, non da quanti puntini ha la tela in quel momento. Così, se la tela si restringe, i dettagli restano al loro posto
-  peso(i = this.gr) { return this.Q.det * this.Q.scala[i][1] * this.px * Math.max(1, Math.min(2.5, Math.min(innerWidth, innerHeight) / 402)); }
+  peso(i = this.gr) { return (this.svelta ? 2 : 1) * this.Q.det * this.Q.scala[i][1] * this.px * Math.max(1, Math.min(2.5, Math.min(innerWidth, innerHeight) / 402)); }
+  // in gara: la città si disegna più semplice, perché passa in fretta e conta solo che scorra liscia
+  gara(si) { if (!!this.svelta === !!si) return; this.svelta = si ? 1 : 0; this.mo.peso = this.peso(); this.mo.corri(si ? 30 : 0); }
   px2() { return this.r.domElement.height / 2 / Math.tan(this.cam.fov * Math.PI / 360); }
   // dentro una stanza si sta a due passi da tutto: il dettaglio si calcola lì, fine, senza badare a quanto la città stava risparmiando
   vicino() { OCCHIO.i = 1; OCCHIO.k = OCCHIO.n = 1.2 * Math.tan(this.cam.fov * Math.PI / 360) / Math.max(900, this.r.domElement.height); }

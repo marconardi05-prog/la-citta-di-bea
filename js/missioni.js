@@ -47,7 +47,7 @@ export function setup(g) {
   function dove(v) {
     if (typeof v === 'function') v = v(stato()); if (!v || v === 'quaderno' || v === 'tarta') return null; if (Array.isArray(v)) return { x: v[0], y: v[1], z: v[2], ry: 0 }; const In = g.inside?.id;
     if (v === 'casa' || v === 'dentro') { if (In === 'casa' || g.inside && g.inside === g.casa) return null; const h = g.casaBea(); return { x: h.x, y: 1.9, z: h.z, ry: h.ry, casa: 1 }; }
-    if (v === 'auto') { const B = g.auto; return B?.car ? { x: B.x, y: 1.9, z: B.z, ry: B.h + Math.PI / 2 } : null; } if (v === 'arco') return g.arcoPalloncini || null;
+    if (v === 'auto') { const B = g.auto; return B?.car ? B.accanto() : null; } if (v === 'arco') return g.arcoPalloncini || null;
     const st = BANCHI.find(b => b.k === v); if (st) return { x: st.x, y: 2.6, z: st.z, ry: st.ry };
     let m; if (m = /^b(\d)$/.exec(v)) { const d = g.W.doors.find(d => d.spec?.shop != null && d.spec.neg === +m[1]); return !d || In === 'b' + d.i ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }
     if (m = /^v(\d+)$/.exec(v)) { const d = g.W.doors.find(d => d.j === +m[1]); return !d || In === 'c' + d.j ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }

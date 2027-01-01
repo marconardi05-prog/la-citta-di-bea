@@ -1,8 +1,8 @@
-// La macchina di Bea in città: dove la trova quando apre il gioco, come arriva quando la chiama, la consegna col fiocco, la tettoia accanto al cancello di casa.
+// La macchina di Bea in città: dove la trova quando apre il gioco, la consegna col fiocco, la tettoia accanto al cancello di casa.
 import * as T from 'three';
 import { Geo, mixc, clamp } from './core.js';
 import { S, save } from './save.js';
-import { AL_RAMO, POSTO, sullaStrada } from './tracciato.js';
+import { AL_RAMO, POSTO } from './tracciato.js';
 import { PARCO, inUso, mie } from './parco.js';
 import { scritta } from './isola.js';
 import { baule } from './baule.js';
@@ -44,17 +44,14 @@ export function setup(g) {
     if (tet) return; const G = new Geo(), F = new Geo(); tettoia(G, F); const o = new T.Group(); o.position.set(POSTO.x, 0, POSTO.z); o.rotation.y = POSTO.ry; g.world.add(o); mo.mobile(G.build(), 'both', o); mo.mobile(F.build(), 'both', o); o.updateMatrixWorld(true); tet = o; for (const a of [-1.78, 1.78]) for (const b of [-2.62, 2.62]) { const [x, z] = inC(a, b); C.cyl(x, z, .10, -.5, 2.5); } mo.pr = 0; mo.P.x = 1e9;
     if (fa) { let t = 0; o.scale.setScalar(.01); const f = dt => { t += dt; const k = clamp(t / .7), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; o.scale.setScalar(max(.01, e)); if (k >= 1) { o.scale.setScalar(1); g.ups.splice(g.ups.indexOf(f), 1); } }; g.ups.push(f); fuochino(g, POSTO.x, 1.4, POSTO.z); }
   }
-  const incasa = () => [...inC(0, -.12), POSTO.ry], libera = (x, z) => !C.hit(x, .7, z, .5) && abs(C.top(x, z, 3, 1, .2).h) < 1.9;
+  const incasa = () => [...inC(0, -.12), POSTO.ry], terra = (x, z, y) => C.top(x, z, y == null ? 3 : y + .1, .6, .2).h, libera = (x, z, y) => !C.hit(x, terra(x, z, y) + .8, z, .35);
+  // dove l'ha lasciata lei, anche in salita o su un ponte; se intanto lì è nato qualcosa, appena più in là
+  const lasciata = p => { const [x, z, h, y] = p; for (let r = 0; r < 9; r += 1.5) for (let i = 0; i < (r ? 10 : 1); i++) { const a = i / 10 * TAU, X = x + sin(a) * r, Z = z + cos(a) * r, Y = terra(X, Z, y); if (libera(X, Z, y) && (!r || abs(Y - terra(x, z, y)) < .6)) return [X, Z, h, Y]; } return null; };
   // la macchina giusta, del colore giusto, al suo posto. Se cambia modello torna sotto la tettoia
-  B.aggiorna = dove => { const u = inUso(); if (!u) return B.togli(); if (B.id === u.id && B.car?.v === u.v && B.num === u.n && !dove) return; const p = S.auto.p, stessa = B.id === u.id, q = dove || (stessa && B.car ? [B.x, B.z, B.h] : p && libera(p[0], p[1]) ? p : incasa()); togliFiocco(); B.metti(u.id, u.v, u.n, ...q); };
+  B.aggiorna = dove => { const u = inUso(); if (!u) return B.togli(); if (B.id === u.id && B.car?.v === u.v && B.num === u.n && !dove) return; const p = S.auto.p, stessa = B.id === u.id, q = dove || (stessa && B.car ? [B.x, B.z, B.h, B.y] : p && lasciata(p) || incasa()); togliFiocco(); B.metti(u.id, u.v, u.n, ...q); };
+  // scelta in Officina, la trova lì fuori; altrimenti a casa, al suo posto
+  B.prendi = qui => { if (qui) { const R = AL_RAMO, i = 9; B.aggiorna([R.X[i], R.Z[i], Math.atan2(R.TX[i], R.TZ[i])]); } else B.incasa(); B.ricorda(); };
   B.incasa = () => { const u = inUso(); if (u) B.metti(u.id, u.v, u.n, ...incasa()); };
-  g.chiamaAuto = async () => {
-    const u = inUso(); if (!u) return; if (g.ride?.auto) return; if (g.inside?.id === 'maldive') return g.say('pet', 'Fin qui le macchine non arrivano.'); if (g.inside) { g.esci(); for (let i = 0; i < 90 && (g.inside || g.busy || g.cine); i++) await aspetta(80); if (g.inside) return; }
-    B.aggiorna(); if (B.chiama()) sfx.fischio?.();
-  };
-  // sul bordo della strada, se la macchina è lontana, basta un tasto: arriva lei
-  let conto = 0, vicina = 0; const fischia = g.thing({ x: 0, y: 0, z: 0, r: 2, pr: -.8, sola: 1, icon: 'auto', label: 'Chiama la macchina', when: () => vicina && !g.act && !g.ride && !B.pil, fn: () => { vicina = 0; g.chiamaAuto(); } });
-  g.ups.push(dt => { if (g.inside) { vicina = 0; return; } fischia.x = g.p.x; fischia.y = g.p.y; fischia.z = g.p.z; if ((conto -= dt) > 0) return; conto = .5; vicina = !!B.car && !g.ride && !B.pil && Math.hypot(B.x - g.p.x, B.z - g.p.z) > 24 && (sullaStrada(g.p.x, g.p.z, 2)?.d ?? 99) < 6 ? 1 : 0; });
   g.bagagliaio = () => baule(g);
   // ---------------------------------------------------------------- il fiocco sopra: sta sul cofano, o sul muso del sidecar, e salta via quando lei sale
   function mettiFiocco() { togliFiocco(); const A = B.car.A, zf = B.id === 'vespa' ? .42 : B.id === 'carrozza' ? A.lungo[1] * .80 : A.lungo[1] * .56, xf = B.id === 'vespa' ? -.40 : 0, b = B.car.b, P = A.G.P?.a, n = A.G.P?.length / 3 || 0; let y = -1; if (P) for (let i = 0; i < n; i++) if (abs(P[i * 3] - xf) < .20 && abs(P[i * 3 + 2] - zf) < .22) y = max(y, P[i * 3 + 1]); if (y < 0) y = B.y0?.(xf, zf) ?? FIOCCO[B.id]; const G = new Geo(); fiocco(G); fio = mo.mobile(G.build(), 'both', b); fio.position.set(xf, y - .02, zf); fio.scale.setScalar(B.id === 'vespa' ? 1.1 : 1.75); }
