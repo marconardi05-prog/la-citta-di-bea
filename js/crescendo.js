@@ -67,7 +67,6 @@ export const VOCI = {
 const VICINI = { 1: 8, 9: 8, 7: 10, 19: 10, 10: 12, 8: 12, 14: 14, 18: 15, 20: 16, 3: 18, 5: 20, 4: 22, 12: 25, 17: 28, 0: 35, 6: 40 };
 for (const j in VICINI) VOCI['v' + j] = v('vicini', VICINI[j], casa(+j).nome, 'porta', '#ffd3a8', casa(+j).so + '. Con un dolcetto in regalo, la sua porta resta aperta per sempre.');
 for (const id in VOCI) VOCI[id].id = id;
-export const GRUPPI = [['tutto', 'Tutto'], ['citta', 'Città'], ['sfide', 'Sfide'], ['vicini', 'Vicini']];
 // quello che si può aprire solo dopo un'altra cosa: la torre dopo le altre sfide, i kart speciali dopo la pista
 export const DOPO = { tower: ['louvre', 'caro', 'lux', 'arc', 'notre', 'cafe', 'mont'], arcobaleno: ['kart'], zucchero: ['kart'], auroraK: ['kart'] };
 

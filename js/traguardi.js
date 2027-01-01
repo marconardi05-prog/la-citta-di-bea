@@ -1,8 +1,8 @@
-// Quello che c'è da aprire: la carta con la foto e il prezzo, la voglia che ha scelto lei accanto alle stelline, e l'elenco di tutto il resto.
+// Quello che c'è da aprire: la carta con la foto e il prezzo, e la voglia che ha scelto lei accanto alle stelline.
 import { S, save } from './save.js';
 import { el, IC } from './ui.js';
 import { sfx, note } from './audio.js';
-import { VOCI, GRUPPI, DOPO, aperto, pronta, mancano, segnaAperto } from './crescendo.js';
+import { VOCI, DOPO, aperto, pronta, segnaAperto } from './crescendo.js';
 import { Fiocchi } from './fiocchi.js';
 import { CAT } from './catalogo.js';
 import { prezzoDi } from './bottega.js';
@@ -48,11 +48,6 @@ export function setup(g) {
   function agg(salta) { const o = g.voglia(); if (!o && S.meta) { S.meta = ''; } vo.hidden = !o; bl.classList.toggle('con', !!o); if (!o) { bl.classList.remove('pronto'); pr = null; return; } const k = Math.min(1, S.pts / o.p), su = k >= 1; vo.querySelector('i').innerHTML = IC[o.ic] || IC.stella; vo.style.setProperty('--c', o.c); vo.querySelector('.barra i').style.width = k * 100 + '%'; bl.setAttribute('aria-label', `Le tue stelline. Voglia: ${o.n}, ${S.pts} su ${o.p}`); bl.classList.toggle('pronto', su); if (su && pr === false) { sfx.ok(); ui.toast(`Adesso si può: ${o.n}`, o.ic, 3200); } pr = su; }
   const pts0 = ui.pts.bind(ui); ui.pts = (n, plus) => { pts0(n, plus); agg(); }; g.aggVoglia = agg; agg();
 
-  // ---------------------------------------------------------------- l'elenco: tutto quello che si può ancora aprire, dal meno caro
-  function elenco(k0 = 'tutto') {
-    let k = k0; const box = el('div', 'apel'), fil = el('div', 'apfi'), gr = el('div', 'apgr'), P = ui.panel('Da aprire', box, { cls: 'apli', wide: 1 }), borsa = el('span', 'chip borsa', IC.stella + '<b></b>'); borsa.querySelector('b').textContent = S.pts; P.el.querySelector('header').insertBefore(borsa, P.el.querySelector('header .tondo'));
-    const riempi = () => { for (const q of fil.children) q.classList.toggle('sel', q.k === k); gr.replaceChildren(); let v1 = 0; const L = mancano(k).filter(o => k !== 'tutto' || o.k !== 'vicini' || !v1++); /* di porte chiuse, nell'elenco generale, basta la prima */ const cima = k === 'tutto' ? [g.voglia()?.art && g.voglia(), g.progetto?.(), g.ortoNuovo?.()].filter(Boolean) : []; const nuovo = (o, i) => i < cima.length ? 'Per la tua casa' : { citta: 'In città', sfide: 'Sfide', vicini: 'Vicini' }[o.k]; if (k === 'tutto') L.sort((a, b) => ['citta', 'sfide', 'vicini'].indexOf(a.k) - ['citta', 'sfide', 'vicini'].indexOf(b.k)); L.unshift(...cima); let tit = ''; if (!L.length) { gr.append(el('p', 'nota', k === 'tutto' ? 'Tutta la città è tua!' : 'Qui hai già aperto tutto.')); return; } for (const [i, o] of L.slice(0, 60).entries()) { if (k === 'tutto' && nuovo(o, i) !== tit) gr.append(el('h3', 'rict', tit = nuovo(o, i))); const q = el('button', 'apvo' + (S.pts >= o.p ? ' sip' : '') + (S.meta === o.id ? ' me' : ''), '', () => { P.off(); setTimeout(() => o.fn ? o.fn() : g.serra(o.id), 90); }), t = el('b'), p = el('span', '', IC.stella + '<em></em>'); t.textContent = o.n; p.querySelector('em').textContent = o.p; q.append(figura(o, g), t, p); gr.append(q); } gr.scrollTop = 0; };
-    for (const [id, n] of GRUPPI) { if (id !== 'tutto' && !mancano(id).length) continue; const q = el('button', '', n, () => { sfx.tick(); k = id; riempi(); }); q.k = id; fil.append(q); } box.append(fil, gr); riempi();
-  }
-  g.daAprire = elenco; bl.addEventListener('click', () => { if (g.modal || g.busy || g.cine) return; sfx.pop(); elenco(); });
+  // toccandole si apre il piano delle sfide: è da lì che arrivano
+  bl.addEventListener('click', () => { if (g.modal || g.busy || g.cine || !S.sto?.ap) return; sfx.pop(); g.quaderno(); });
 }
