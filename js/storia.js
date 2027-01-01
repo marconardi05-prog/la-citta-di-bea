@@ -22,6 +22,8 @@ export const GUIDA = [
   { id: 'toctoc', t: 'Conosci Nonna Lana', d: 'Abita vicino alla piazza.', ic: 'porta', apri: 'v1', p: 5 },
   { id: 'gomitolo', t: 'Dai una mano a Nonna Lana', d: 'Parla con lei, a casa sua.', chi: 'v1', ic: 'stella', va: 'v1', st: fino(() => (S.sf?.f?.v1 || []).length + (S.sf?.n?.v1 || 0)), p: 0 },
 ];
+// con la canna sua si pesca dove si vuole; senza, dal pontile
+export const diPesca = () => S.own.some(k => k.startsWith('canna:')) ? 'Canna in mano, dallo zainetto, e avvicinati all’acqua' : 'Tocca «Pesca», in fondo al pontile';
 const conAuto = () => mie().length > 0;
 // una volta sola ciascuna: compaiono quando il posto è aperto
 export const LIBERE = [
@@ -44,7 +46,7 @@ export const LIBERE = [
   { id: 'cima2', s: 'ruota', t: 'Sali sulla ruota', d: 'Da lassù si vede il mare tutto intorno.', ora: 'Tocca «Sali sulla ruota»', ic: 'ruotona', va: 'ruota', ev: 'ruota', p: 15 },
   { id: 'sfida', s: unaSfida, t: 'Vinci la sfida di un quartiere', d: 'Ce n’è una in ogni quartiere.', ora: () => `Tocca «${VOCI[unaSfida()]?.n}»`, ic: 'stella', va: unaSfida, ev: 'vinta', p: 25 },
   { id: 'papere', s: 'barca', t: 'Salva cinque anatroccoli', d: 'Passa vicino a loro in barca: ti seguono.', ora: ['Tocca «Sali in barca»', 'Tocca «Chiama la barchetta»'], ic: 'papera', va: 'barca', st: fino(() => lun(S.papere?.t), 5), p: 25 },
-  { id: 'tre', s: 'maldive', t: 'Pesca tre pesci diversi', d: 'Dal pontile delle Maldive Ampezzane.', ora: 'Tocca «Pesca», in fondo al pontile', ic: 'pesce', va: 'pesca', st: fino(() => lun(S.fish), 3), p: 20 },
+  { id: 'tre', s: 'maldive', t: 'Pesca tre pesci diversi', d: 'Alle Maldive Ampezzane.', ora: diPesca, ic: 'pesce', va: 'pesca', st: fino(() => lun(S.fish), 3), p: 20 },
   { id: 'cioccolata', s: 'baita', t: 'Prepara una cioccolata', d: 'Al fornello della baita.', ora: ['Chiedi una «Cioccolata calda»', 'Tocca «Entra nella baita»'], ic: 'tazza', va: 'baita', st: fino(() => n('ciocc')), p: 15 },
   { id: 'pupazzo', s: 'v12', t: 'Fai un pupazzo di neve', d: 'A casa di Nonno Vischio.', ora: 'Tocca «Fai un pupazzo di neve»', ic: 'neve', va: 'v12', ev: 'pupazzo', p: 15 },
   { id: 'pista', s: 'bilbo', t: 'Balla da Bilbò', d: 'In mezzo alla pista.', ic: 'nota', va: 'bilbo', st: fino(() => n('pista')), p: 20 },
@@ -70,7 +72,7 @@ export const LIBERE = [
 export const SEMPRE = [
   { id: 'r1', t: 'Prendi tre stelle in un gioco', d: 'Uno qualsiasi, nei negozi.', ora: 'Tocca «Inforna!»', ic: 'stella', va: 'b0', ev: 'gioco', se: v => v.stelle >= 3, p: 20 },
   { id: 'r2', t: 'Cucina due piatti', d: 'Compralo in un negozio, poi vai al fornello di casa.', ora: 'Tocca «Cucina», al fornello', ic: 'gnam', va: 'dentro', ev: 'cucina', n: 2, p: 15 },
-  { id: 'r3', s: 'maldive', t: 'Pesca quattro pesci', d: 'Dal pontile delle Maldive Ampezzane.', ora: 'Tocca «Pesca», in fondo al pontile', ic: 'pesce', va: 'pesca', ev: 'pesca', n: 4, p: 20 },
+  { id: 'r3', s: 'maldive', t: 'Pesca quattro pesci', d: 'Alle Maldive Ampezzane.', ora: diPesca, ic: 'pesce', va: 'pesca', ev: 'pesca', n: 4, p: 20 },
   { id: 'r4', t: 'Vendi tre cose', d: 'Alla tua bancarella, con Matteo.', ora: 'Tocca «Porta a Matteo»', ic: 'zaino', va: 'bea', ev: 'vende', n: 3, p: 15 },
   { id: 'r5', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', ev: 'gara', p: 20 },
   { id: 'r6', t: 'Compra una cosa per la casa', d: 'Nel negozio che vuoi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', ev: 'mobile', p: 15 },
