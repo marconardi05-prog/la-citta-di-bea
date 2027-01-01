@@ -9,12 +9,12 @@ import { OmbreVive, OmbraVicina } from './ombreviva.js';
 export const TIERS = {
   alta: { specchio: 640, name: 'alta', fini: 110e6, stanze: 160e6, aniso: 8, trees: 400, bush: 340, petals: 420, flies: 240, clouds: 80, grass: 9000, hi: true, bloom: true, viva: true, raggio: 19, fur: 14, ombra: 4096, stanza: 2048, det: .17, sfuma: .5, scala: [[3, 1], [2.6, 1], [2.25, 1], [2, 1], [1.75, 1], [1.5, 1.1], [1.3, 1.3]], da: 2, cima: [1, 0, 1] },
   media: { specchio: 320, name: 'media', fini: 60e6, stanze: 36e6, aniso: 4, trees: 400, bush: 340, petals: 240, flies: 140, clouds: 60, grass: 1900, hi: false, bloom: false, fur: 8, ombra: 4096, stanza: 1536, det: .42, sfuma: .35, scala: [[3, 1], [2.6, 1], [2.25, 1], [1.95, 1], [1.7, 1.1], [1.5, 1.25], [1.3, 1.45], [1.1, 1.7]], da: 2, cima: [2, 1, 2] },
-  leggera: { name: 'leggera', fini: 30e6, corta: true, stanze: 14e6, aniso: 2, trees: 400, bush: 340, petals: 120, flies: 70, clouds: 40, grass: 700, hi: false, bloom: false, fur: 6, ombra: 2048, stanza: 1024, det: .60, scala: [[2, 1], [1.75, 1], [1.5, 1.05], [1.3, 1.2], [1.15, 1.35]], da: 1 },
+  leggera: { name: 'leggera', fini: 44e6, corta: true, stanze: 14e6, aniso: 2, trees: 400, bush: 340, petals: 120, flies: 70, clouds: 40, grass: 700, hi: false, bloom: false, fur: 6, ombra: 2048, stanza: 1024, det: .60, scala: [[2, 1], [1.75, 1], [1.5, 1.05], [1.3, 1.2], [1.15, 1.35]], da: 1 },
 };
 // sugli schermi dei computer la tela è già fine così: per alleggerire si accorcia la distanza dei dettagli
 const TAVOLO = [[1.5, 1], [1.25, 1], [1, 1], [1, 1.35], [1, 1.8], [.85, 2.2], [.7, 2.6]];
 const MELA = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
-export function pickTier() { const touch = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 6, c = navigator.hardwareConcurrency || 6; return MELA ? 'media' : touch ? (mem <= 3 || c <= 4 ? 'leggera' : 'media') : c <= 4 ? 'media' : 'alta'; }
+export function pickTier() { const touch = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 6, c = navigator.hardwareConcurrency || 6; return MELA ? 'media' : touch ? (mem <= 4 || c <= 4 ? 'leggera' : 'media') : c <= 4 ? 'media' : 'alta'; }
 const A = s => new T.Color(s), CALDA = new T.Color('#ffb067'), SOLE = new T.Vector3(-66, 82, 50);
 export class Stage {
   constructor(Q, host, da) {
