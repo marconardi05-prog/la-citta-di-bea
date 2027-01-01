@@ -436,6 +436,10 @@ html.app{height:100vh}html.corto{height:var(--alto)}html.corto body{position:abs
 .arredo #grande{display:none}.arredo .hud,.arredo #salto{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .ar-apri{position:fixed;right:calc(70px + var(--sr));top:calc(13px + var(--st));z-index:12;opacity:0;visibility:hidden;transform:translateX(12px);transition:.22s;box-shadow:var(--ombra);padding:7px 16px 7px 11px}@media (max-height:460px){.ar-apri{right:calc(62px + var(--sr));top:calc(12px + var(--st));min-height:42px}}
 .ar-apri.on{opacity:1;visibility:visible;transform:none}
+/* in giardino c'è anche la mappa: il tasto sta alla sua sinistra */
+body:not(.dentro) .ar-apri{right:calc(138px + var(--sr))}
+@media (max-width:560px){body:not(.dentro) .ar-apri{right:calc(118px + var(--sr))}}
+@media (max-height:460px){body:not(.dentro) .ar-apri{right:calc(108px + var(--sr))}}
 .ar-apri svg,.ar-fatto svg{width:22px;height:22px}
 .ar-apri.chiama.on{animation:archiama 1.5s ease-in-out infinite}@keyframes archiama{0%,100%{transform:none;box-shadow:var(--ombra),0 0 0 0 rgba(255,95,143,.55)}50%{transform:scale(1.07);box-shadow:var(--ombra),0 0 0 15px rgba(255,95,143,0)}}
 /* i comandi, la prima volta: uno alla volta */

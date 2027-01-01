@@ -24,7 +24,7 @@ export function setup(g) {
 // ---------------------------------------------------------------- la porta di Bea, e la sua cassetta delle lettere
 function casaBea(g, d, torna, porta) {
   const s = sin(d.ry), c = cos(d.ry), entra = () => g.entra('casa', () => g.miaCasa(), torna, porta);
-  g.thing({ x: d.x + s * .7, z: d.z + c * .7, y: d.y, r: 1.3, icon: 'casa', label: 'Entra in casa', fn: entra }); g.casaBea = () => ({ x: torna.x + s * 1.3, z: torna.z + c * 1.3, ry: d.ry, poi: entra, torna, porta });
+  g.thing({ x: d.x + s * .7, z: d.z + c * .7, y: d.y, r: 1.3, icon: 'casa', label: 'Entra in casa', fn: entra }); g.casaBea = () => ({ /* si atterra dove il tasto c'è già */ x: d.x + s * 1.75, z: d.z + c * 1.75, ry: d.ry, poi: entra, torna, porta });
   // la cassetta sta nel giardino (podere.js): qui la bandierina si alza quando c'è posta nuova
   const Po = g.W.podere, dove = () => { const [x, z] = Po.posti.posta; return inMondo(x, z); }, b = Po.bandiera; let su = 0, k = 0, tt = 0; g.cassetta = n => { su = n > 0 ? 1 : 0; }; g.ups.push(dt => { Po.passo(g.p); k += (su - k) * Math.min(1, dt * 5); b.rotation.x = PI / 2 * (1 - k); const [cx, cz] = dove(); if (su && !g.inside && (tt -= dt) < 0 && Math.hypot(g.p.x - cx, g.p.z - cz) < 26) { tt = 1.1; g.fx.add(cx, d.y + 1.3, cz, 0, .5, 0, '#ff7f9d', .20, 1.4, -.05); } });
   { const [cx, cz] = dove(); g.thing({ x: cx + s * .5, z: cz + c * .5, y: 0, vx: cx, vz: cz, r: 1.0, pr: .1, icon: 'posta', label: () => su ? 'C’è posta per te!' : 'Guarda nella cassetta', fn: () => { sfx.maniglia(); g.menu('lettere'); } }); }
