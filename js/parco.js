@@ -3,14 +3,14 @@
 import { S, save } from './save.js';
 // p: stelline · vel, erba: da 1 a 5, per la scheda · posti: caselle del bagagliaio
 export const PARCO = {
-  vespa: { n: 'Vespa col sidecar', p: 600, d: 'Due ruote per te, il sidecar per la tartarughina.', vel: 2, erba: 2, posti: 4 },
-  cinquecento: { n: '500 d’epoca', p: 900, d: 'Piccola, tonda e col tettuccio aperto. Ci si parcheggia dappertutto.', vel: 2, erba: 2, posti: 6 },
-  maggiolino: { n: 'Maggiolino decappottabile', p: 1200, d: 'La capote si abbassa e il bagagliaio sta davanti.', vel: 3, erba: 3, posti: 8 },
-  fuoristrada: { n: 'Fuoristrada', p: 1500, d: 'Gli sci sul tetto e le gomme alte: sul prato va come sulla strada.', vel: 3, erba: 5, posti: 12 },
-  pulmino: { n: 'Pulmino delle vacanze', p: 1900, d: 'Tendine, tavola da surf e il bagagliaio più grande di tutti.', vel: 2, erba: 3, posti: 20 },
-  spider: { n: 'Spider', p: 2600, d: 'Bassa, lucida e senza tetto. È la più veloce.', vel: 5, erba: 1, posti: 4 },
-  americana: { n: 'Cabrio americana', p: 3400, d: 'Pinne, cromature e un divano al posto dei sedili.', vel: 4, erba: 2, posti: 14 },
-  carrozza: { n: 'Carrozza di zucca', p: 5000, d: 'Va senza cavalli e lascia una scia di stelline.', vel: 3, erba: 5, posti: 10 },
+  vespa: { n: 'Vespa col sidecar', p: 900, d: 'Due ruote per te, il sidecar per la tartarughina.', vel: 2, erba: 2, posti: 4 },
+  cinquecento: { n: '500 d’epoca', p: 1300, d: 'Piccola, tonda e col tettuccio aperto. Ci si parcheggia dappertutto.', vel: 2, erba: 2, posti: 6 },
+  maggiolino: { n: 'Maggiolino decappottabile', p: 1700, d: 'La capote si abbassa e il bagagliaio sta davanti.', vel: 3, erba: 3, posti: 8 },
+  fuoristrada: { n: 'Fuoristrada', p: 2200, d: 'Gli sci sul tetto e le gomme alte: sul prato va come sulla strada.', vel: 3, erba: 5, posti: 12 },
+  pulmino: { n: 'Pulmino delle vacanze', p: 2800, d: 'Tendine, tavola da surf e il bagagliaio più grande di tutti.', vel: 2, erba: 3, posti: 20 },
+  spider: { n: 'Spider', p: 3800, d: 'Bassa, lucida e senza tetto. È la più veloce.', vel: 5, erba: 1, posti: 4 },
+  americana: { n: 'Cabrio americana', p: 5000, d: 'Pinne, cromature e un divano al posto dei sedili.', vel: 4, erba: 2, posti: 14 },
+  carrozza: { n: 'Carrozza di zucca', p: 8000, d: 'Va senza cavalli e lascia una scia di stelline.', vel: 3, erba: 5, posti: 10 },
 };
 export const ORDINE = Object.keys(PARCO);
 // le trombe: ogni macchina ha la sua, le altre si montano in Officina
