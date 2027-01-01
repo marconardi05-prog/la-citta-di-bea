@@ -7,6 +7,7 @@ import { MOB2, QUADRI } from './mobili2.js';
 import { MOB3 } from './mobili3.js';
 import { MOB4 } from './mobili4.js';
 import { MOB5 } from './cucine.js';
+import { sale } from './crescendo.js';
 import { RARI, VOCIRARE } from './rari.js';
 import { PUFMAGGIO, FONTANA, TORRE } from './compra.js';
 export const CATEG = [['tutto', 'Tutto'], ['notte', 'Camera'], ['salotto', 'Salotto'], ['cucina', 'Cucina'], ['bagno', 'Bagno'], ['studio', 'Studio'], ['giochi', 'Giochi'], ['musica', 'Musica'], ['luci', 'Luci'], ['tappeti', 'Tappeti'], ['muro', 'Alle pareti'], ['piccole', 'Cose piccole'], ['verde', 'Piante'], ['giardino', 'Giardino']];
@@ -33,7 +34,10 @@ const A = 17, Q = {
   comodino: ['Il comodino', 25, A, 'notte', 'Con la sua lucina e un cassetto pieno di niente. Per ora.', { t: 'l', piano: 0, luce: [.62, .6, 1.8] }],
   como: ['Il comò coi cuori', 45, A, 'notte', 'Tre cassetti e tre cuori.', { t: 'l', piano: .81, az: 'cassetti' }],
   armadio: ['L’armadio', 80, 7, 'notte', 'Ci stanno tutti i tuoi vestiti. E anche quelli della tartarughina.', { t: 'l', az: 'guardaroba' }],
+  fiorito: ['L’armadio di campagna', 160, 7, 'notte', 'I fiori sulle ante li ha dipinti qualcuno che era molto felice.', { t: 'c3', az: 'guardaroba' }],
+  parigino: ['L’armadio parigino', 270, 7, 'notte', 'Riccioli d’oro, gambe curve e due vetri a specchio. Si dà un sacco di arie.', { t: 'c3', az: 'guardaroba', liv: 2 }],
   armadione: ['Il guardaroba da sogno', 420, 7, 'notte', 'Tre ante, lo specchio in mezzo e le lucine per scegliere con calma.', { t: 'c3', az: 'guardaroba', liv: 2, luce: [1.1, .9, 2.0] }],
+  cabina: ['La cabina armadio', 850, 7, 'notte', 'Vestiti, scarpe, cappelli e lo specchio grande. Uscire di casa sarà lunghissimo.', { t: 'c3', az: 'guardaroba', liv: 3, luce: [1.3, 1.1, 2.2] }],
   toletta: ['La toeletta delle luci', 75, 7, 'notte', 'Dice sempre la verità: sei bellissima.', { az: 'specchio', piano: 0 }],
   specchio: ['Lo specchio in piedi', 40, 7, 'notte', 'Per vedersi dalla testa ai piedi.', { t: '' }],
   appendi: ['L’appendiabiti', 35, 7, 'notte', 'Cappotti sempre in vista.', { t: 'l', az: 'guardaroba' }],
@@ -234,7 +238,7 @@ QUADRI.forEach((k, i) => { Q['q_' + k] = ['Quadro: ' + NQ[k][0], [20, 25, 25, 20
 export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
 // ---------------------------------------------------------------- il catalogo vero e proprio
 export const CAT = {};
-for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
+for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p: sale(p), k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
 // quello che Bea possiede dal primo giorno: l'indispensabile per vivere, già negli scatoloni
 export const DOTE = [['lettino', 0], ['armadietto', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
 // ---------------------------------------------------------------- i colori: quante varianti ha un oggetto e come si scelgono

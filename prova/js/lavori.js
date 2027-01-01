@@ -2,6 +2,7 @@
 // La stanza resta come l'ha fatta lei, e dopo un po' chi ci abita chiede qualcosa di nuovo.
 import { S, save } from './save.js';
 import { con } from './nomi.js';
+import { sale } from './crescendo.js';
 import { casa } from './vicini.js';
 const LETTI = 'lettino|letto|castelletto|baldacchino|nuvoletto|conchiglia', SEDUTE = 'puf|panca|pufmaggio|poltrona|divano|chaise|uovo|divanocuore|sediadondolo|poltronatoppe|sedia|sgabello|sgabellozoppo', TAVOLI = 'tavolino|tondo|tavolo|isola|scrittoio';
 // v: [che cosa, quale, quante]  quale: una lista di pezzi, @reparto, 'carta' o 'pav'
@@ -39,7 +40,7 @@ export const RICHIESTE = {
     { b: 80, p: 20, v: [v('Tre posti a sedere', SEDUTE, 3)], d: ['Gli amici sono tornati. Con altri amici.'], f: 'Ora ci stiamo tutti. Quasi.' }] },
   10: { s: 'L’atelier', c: ['righe', 'betulla'], L: [
     { b: 420, p: 45, v: [v('La macchina da cucire', 'cucire'), v('Uno specchio', 'specchio|specchiomuro|toletta'), v('Un manichino', 'manichino')], d: ['Le clienti si provano gli abiti in corridoio. Non è elegante.', '*Le serve un atelier vero.', 'Con uno specchio che dica la verità, ma con gentilezza.'], f: 'Che stile. Hai mai pensato di vestire le stanze di mestiere?' },
-    { b: 110, p: 22, v: [v('Un armadio o un appendiabiti', 'armadio|appendi|baule|como'), v('Un paravento', 'paravento')], d: ['Ho sette abiti nuovi e nemmeno un gancio.'], f: 'Tutti in ordine di colore. Mi commuovo.' },
+    { b: 110, p: 22, v: [v('Un armadio o un appendiabiti', 'armadio|fiorito|parigino|armadione|appendi|baule|como'), v('Un paravento', 'paravento')], d: ['Ho sette abiti nuovi e nemmeno un gancio.'], f: 'Tutti in ordine di colore. Mi commuovo.' },
     { b: 120, p: 22, v: [v('Un divano', 'divano|chaise|divanocuore')], d: ['Chi aspetta fuori dal camerino si annoia. Di solito è un marito.'], f: 'Il marito si è addormentato. Perfetto.' }] },
   12: { s: 'La stanza di Natale', c: ['legno', 'noce'], L: [
     { b: 420, p: 45, v: [v('L’albero di Natale', 'natale'), v('Il caminetto o la stufa', 'camino|stube'), v('Le lucine o la ghirlanda', 'lucine|ghirlanda|bandierine')], d: ['Mancano solo pochi mesi a Natale. Sono in ritardissimo.', '*Allora la arrediamo subito.', 'Con l’albero, il fuoco e le luci. Il resto è contorno.'], f: 'Ho già sentito un campanello. Tu no?' },
@@ -81,7 +82,7 @@ const ANCORA = [
 ];
 const L0 = () => S.lav ||= {};
 export const haStanza = j => L0()[j], puo = j => !!RICHIESTE[j];
-export const stanza = j => L0()[j] ||= { i: 0, b: -1, m: [], c: RICHIESTE[j].c[0], p: RICHIESTE[j].c[1], bg: 0, q: null };
+export const stanza = j => { const l = L0()[j] ||= { i: 0, b: -1, m: [], c: RICHIESTE[j].c[0], p: RICHIESTE[j].c[1], bg: 0, q: null, x: 1 }; if (!l.x) { l.x = 1; l.bg = Math.round(l.bg * .14) * 10; } /* stanze cominciate con i prezzi di prima */ return l; };
 export const quale = (j, i) => { const L = RICHIESTE[j].L; return i < L.length ? L[i] : ANCORA[(i - L.length + j) % ANCORA.length]; };
 export const prossimo = j => L0()[j]?.i || 0;
 // come la vedono le sfide
@@ -90,6 +91,6 @@ export function sfidaLavoro(j, i) { const q = quale(j, i), n = casa(j).nome; ret
 export const conta = (l, w, CAT) => w.q === 'carta' ? +(l.c !== l.q?.c) : w.q === 'pav' ? +(l.p !== l.q?.p) : l.m.filter(o => w.q[0] === '@' ? CAT[o[0]]?.r === w.q.slice(1) : w.q.split('|').includes(o[0])).length;
 export const piace = (w, id, a) => w.q[0] === '@' ? a.r === w.q.slice(1) : w.q.split('|').includes(id);
 // si comincia: da qui in poi si contano le cose nuove, e chi ci abita tira fuori altre stelline
-export function comincia(j, i, CAT) { const l = stanza(j); if (l.b === i) return l; l.b = i; const q = quale(j, i); l.bg += q.b; l.q = { c: l.c, p: l.p, n: i ? q.v.map(w => conta({ ...l, q: null }, w, CAT)) : [] }; for (const [k, w] of q.v.entries()) if (w.q === 'carta' || w.q === 'pav') l.q.n[k] = 0; save(true); return l; }
+export function comincia(j, i, CAT) { const l = stanza(j); if (l.b === i) return l; l.b = i; const q = quale(j, i); l.bg += q.b > 200 ? Math.round(q.b * .14) * 10 : sale(q.b); l.q = { c: l.c, p: l.p, n: i ? q.v.map(w => conta({ ...l, q: null }, w, CAT)) : [] }; for (const [k, w] of q.v.entries()) if (w.q === 'carta' || w.q === 'pav') l.q.n[k] = 0; save(true); return l; }
 export function voglie(j, CAT) { const l = stanza(j); if (l.b < 0) return []; return quale(j, l.b).v.map((w, k) => { const n = conta(l, w, CAT) - (l.q?.n?.[k] || 0); return { ...w, ora: Math.max(0, Math.min(w.n, n)), ok: n >= w.n }; }); }
 export function finita(j) { const l = stanza(j); l.i = Math.max(l.i, l.b + 1); l.b = -1; l.q = null; S.n.stanzefatte = (S.n.stanzefatte || 0) + 1; save(true); }

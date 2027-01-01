@@ -91,6 +91,8 @@ export const grado = id => 1 + Math.min(2, prezzo(id) / 230);
 const VOLTE = [1, .6, .35, .15];
 // quanto vale una partita: b stelline di base, per il grado del posto, meno se oggi l'ha già rifatta tante volte
 export function vale(b, gioco, volte = 0) { return b <= 0 ? 0 : Math.max(1, Math.round(b * grado(GIOCHI[gioco] ?? gioco) * VOLTE[Math.min(VOLTE.length - 1, volte)])); }
+// le cose da poco restano da poco; più una cosa è bella, più ci vuole. Vale anche per quanto danno i vicini per le loro stanze (lavori.js)
+export const sale = p => { const v = p <= 45 ? p : 45 + (p - 45) * 1.6, d = v <= 45 ? 1 : v < 300 ? 5 : 10; return Math.round(v / d) * d; };
 // PREMI: una partita con zero, una, due, tre stelle · OGGI: ognuna delle tre cose del giorno, e in più se si fanno tutte · ATTIVITA: facile, media, difficile, difficilissima
 export const PREMI = [3, 7, 12, 20], OGGI = [10, 20], ATTIVITA = [3, 8, 20, 50];
 // ---------------------------------------------------------------- la casa: cinque progetti già pronti, uno dopo l'altro. Li costruisce Mastro Martello (cantiere.js)

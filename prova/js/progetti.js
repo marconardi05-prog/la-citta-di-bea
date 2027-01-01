@@ -1,4 +1,4 @@
-// I progetti: tutto quello che cresce col tempo sta qui, in un posto solo: casa, cucina, orto, armadio, zainetto e canna da pesca. Se ne tocca uno e la casa vera diventa così, fuori e dentro, senza pagare niente.
+// I progetti: tutto quello che cresce col tempo sta qui, in un posto solo: casa, cucina, orto, zainetto e canna da pesca. Se ne tocca uno e la casa vera diventa così, fuori e dentro, senza pagare niente.
 // Si paga solo con il suo tasto, e solo il primo che viene dopo. Chiudendo, torna tutto com'era: qui non si scrive niente nella partita, tranne la voglia.
 import * as T from 'three';
 import { clamp, lerp } from './core.js';
@@ -22,15 +22,12 @@ import { fotina } from './banco.js';
 const PI = Math.PI, { sin, cos, max, min, hypot, abs } = Math, ALTE = [0, 7.5, 7.5, 7.5, 11, 14.7, 14.7], V = new T.Vector3();
 // le cucine, dalla più semplice alla più bella. Che piatti porta ognuna non si dice: è una sorpresa
 const CUCINE = [null, 'cucinetta', 'cucina', 'campagna', 'chef', 'reale', 'spaziale'].map(id => id && { id, n: CAT[id].n, d: CAT[id].d, p: CAT[id].p, liv: CAT[id].liv || 1 });
-const ARMADI = [null, 'armadietto', 'armadio', 'armadione'].map(id => id && { id, n: CAT[id].n, d: CAT[id].d, p: CAT[id].p, liv: CAT[id].liv || 1 }), PRESE = { armadietto: 1, armadio: 2, armadione: 3 };
-const avuto = T => { let m = 0; for (const [id] of S.villa?.m || []) m = max(m, T[id] || 0); for (const k in S.villa?.box || {}) if (S.villa.box[k] > 0) m = max(m, T[k.split(':')[0]] || 0); return m; };
 const ZAI = [null, ...ZAINI], CAN = [null, ...Object.entries(CANNE).map(([k, a]) => ({ k, s: k === 'mare' ? 'Da mare' : 'Da ammiraglio', n: a.n, d: a.d, p: a.p, c: a.c }))];
 // t: la linguetta · L: i gradini · ora: a che punto è Bea · G: un mobile, e quanto vale ognuno · in: la stanza dove sta bene · bea: lo porta lei · dove: chi lo vende
 const COSE = {
   casa: { t: 'Casa', L: CASE, ora: () => villa().lv, adesso: 'La tua casa adesso' },
   cucina: { t: 'Cucina', L: CUCINE, ora: mioGrado, G: GRADO, in: 'cucina', adesso: 'La tua cucina adesso' },
   orto: { t: 'Orto', L: ORTI, ora: () => S.orto?.v || 1, adesso: 'Il tuo orto adesso' },
-  armadio: { t: 'Armadio', L: ARMADI, ora: () => avuto(PRESE), G: PRESE, in: 'camera', adesso: 'Il tuo armadio adesso' },
   zaino: { t: 'Zainetto', L: ZAI, ora: () => ZAI.reduce((m, z, i) => z && (!z.p || S.own.includes(z.id)) ? i : m, 1), bea: 1, dove: 'b' + diChi(7), adesso: 'Il tuo zainetto adesso' },
   canna: { t: 'Canna', L: CAN, ora: () => max(0, CAN.findIndex(c => c && CANNE[c.k] === laCanna())), bea: 1, dove: 'tempesta', adesso: 'La tua canna adesso' },
 };
@@ -50,7 +47,7 @@ export function setup(g) {
   function semina(v) { pod.lOrto(v, 1); g.mobilia.fuori(); ombre(); P.orto = v; }
   // dentro si guarda dall'alto, come quando si arreda, un piano per volta
   function dentro(f, p) { const c = g.miaCasa(); if (g.inside !== c) { const [x, y, z, a, b] = c.ingresso || [g.p.x, PIANO[0], g.p.z, 0, 0]; g.posto(c, x, y, z, a, b); } if (c.f !== f) c.metti(f); c.vedi(p, 1); c.apre(1); g.st.dentro(c); P.p = p; }
-  // una cucina (o un armadio) al posto di quella che ha; se vuole una casa più grande, la si vede nella casa giusta
+  // una cucina al posto di quella che ha; se vuole una casa più grande, la si vede nella casa giusta
   function cuoca(n) {
     const K = COSE[P.k], G = K.G, m = g.mobilia, q = K.L[n], f = max(villa().lv, q.liv), L0 = m.L, mia = L0.filter(o => o.p < 2 && G[o.id]).sort((a, b) => G[b.id] - G[a.id])[0]; m.finto = f === villa().lv ? 0 : f; if (P.casa !== f) veste(f); P.sporca = 1; let o = mia;
     if (!mia || n !== ora()) { const via = new Set(mia ? [mia, ...m.sopra(mia)] : []), s = stanze(f, 0).find(s => s.id === K.in), b = scatola(s || stanze(f, 0)[0]), c = mia && !(s && q.liv > villa().lv) ? { x: mia.x, z: mia.z } : { x: b.cx, z: b.cz }, p = mia && !(s && q.liv > villa().lv) ? mia.p : 0; o = { id: q.id, a: CAT[q.id], v: 0, x: c.x, z: c.z, ry: mia?.ry || 0, p, y: 0 }; m.L = L0.filter(w => !via.has(w)); const k = (p === mia?.p && (w => w && { x: w[0], z: w[1], ry: o.ry })(m.vicino(o, c.x, c.z, o.ry, p, 0, .9))) || m.ideale(o, c); if (k) { Object.assign(o, { x: k.x, z: k.z, ry: k.ry }); m.L.push(o); } else o = mia; }
