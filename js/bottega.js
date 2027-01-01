@@ -80,7 +80,7 @@ export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
   const a = CAT[id], dove = typeof a?.k === 'string' ? a.k : 'b' + diChi(a?.k); if (!a || aperta) return; const C = carta2(g), ui = g.ui, qui = banco || g.inside?.banco != null && diChi(g.inside.banco) === diChi(a.k), off0 = C.off; aperta = C; C.off = poi => { aperta = null; off0(poi); };
   function scrivi() {
     const p = prezzoDi(a), ho = S.pts >= p, k = `art:${id}:${v}`, mia = S.meta?.startsWith(`art:${id}:`); C.c.classList.toggle('sip', ho && qui && ci(a)); C.scrivi(a.n, a.d); if (SIPROVA.has(id) && qui) C.t.append(tastierina(id)); colori();
-    if (!ci(a)) { C.t.append(el('p', 'apno', `Ci vuole la casa al livello ${a.liv}.`)); if (!mia) C.t.append(voglio(k)); return; }
+    if (!ci(a)) { C.t.append(el('p', 'apno', 'Ci vuole una casa più grande.')); if (g.progetti) C.t.append(el('button', 'bt apbt', 'Guarda i progetti', () => C.off(() => g.progetti('casa', a.liv)))); if (!mia) C.t.append(voglio(k)); return; }
     if (!ho) C.barra(p); C.t.append(ho ? qui ? el('button', 'bt apbt', `Compra per ${p} ${IC.stella}`, () => compra(p)) : el('button', 'bt apbt', typeof a.k === 'string' ? 'Portami in piazza' : 'Portami in bottega', () => C.off(() => g.vaiA?.(dove))) : mia ? el('button', 'bt apbt lieve', `Ti mancano ${p - S.pts} ${IC.stella}`, () => C.no()) : voglio(k));
   }
   const voglio = k => el('button', 'bt apbt lieve', 'Voglio questo!', () => { S.meta = k; save(); sfx.ok(); fatto?.(); C.off(() => { g.aggVoglia?.(1); const m = prezzoDi(a) - S.pts; ui.toast(m > 0 ? `Ti mancano ${m} stelline` : 'Segnato! Lo trovi in alto', 'stella', 2600); }); });
