@@ -83,6 +83,6 @@ export function setup(g) {
   g.ups.push(dt => {
     if (!desta || (t0 -= dt) > 0) return; /* prima che Bea si svegli non si tocca: dice ancora dov'era ieri */ t0 = .3; const c = g.casa, qui = c && g.inside === c ? 1 : 0; if ((S.dove || 0) !== qui) { S.dove = qui; save(); }
     if (c && !g.cine) scatole(!villa().m.length && scatoloni().length > 0 && !g.arredo?.on);
-    document.querySelector('.ar-apri')?.classList.toggle('chiama', !!qui && S.sto?.ap === 1 && !S.sto.g);
+    if (!g.lavori?.qui()) document.querySelector('.ar-apri')?.classList.toggle('chiama', !!qui && S.sto?.ap === 1 && !S.sto.g);
   });
 }

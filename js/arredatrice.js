@@ -76,8 +76,8 @@ class Mani extends Arreda {
   apri() {
     const g = this.G, r = g.inside; if (this.on || !r?.mob || g.busy || g.ride || g.act || g.cine || g.modal) return; this.on = 1; this.p = P0; this.r = r; this.l = r.lavoro; r.via();
     const c = Object.create(r); c.qui = SALA; c.piani = { [P0]: { g: r.nasc, gr: r.root, stanze: [SALA] } }; this.g = Object.create(g, { mobilia: { value: r.mob }, casa: { value: c } });
-    g.modal++; document.body.classList.add('arredo'); g.v.set(0, 0, 0); g.nascosta = 1; g.hero.root.visible = g.pet.root.visible = false; g.mani = []; g.ui.scelte?.([]); g.ui.action(null); sfx.velluto(); g.ui.fade();
-    this.c = { x: 0, z: 0, yaw: 0, pitch: .98, dist: 9 }; this.giu = 0; this.te = 1; this.passi = []; this.sel = this.mano = null; this.P = new Map(); this.coda = []; this.scheda = this.l.b >= 0 ? 'voglie' : 'mobili'; this.st = SALA; r.alto(1); r.mob.sciogli(); this.ring(); this.pagina(); this.c.dist = this.giusta(SALA); this.a = { ...this.c }; g.shot = dt => this.tic(dt); g.st.ombre(r);
+    g.modal++; document.body.classList.add('arredo'); g.v.set(0, 0, 0); g.nascosta = 1; g.hero.root.visible = g.pet.root.visible = false; g.ui.zitto(); g.ui.tq = []; g.ui.tvia(); g.mani = []; g.ui.scelte?.([]); g.ui.action(null); sfx.velluto(); g.ui.fade();
+    this.c = { x: 0, z: 0, yaw: 0, pitch: innerHeight > innerWidth ? 1.13 : .98, dist: 9 }; this.giu = 0; this.te = 1; this.passi = []; this.sel = this.mano = null; this.P = new Map(); this.coda = []; this.scheda = this.l.b >= 0 ? 'voglie' : 'mobili'; this.st = SALA; r.alto(1); r.mob.sciogli(); this.ring(); this.avviso = 0; this.pagina(); this.c.dist = this.giusta(SALA); this.a = { ...this.c }; g.shot = dt => this.tic(dt); g.st.ombre(r);
   }
   chiudi() {
     if (!this.on) return; const g = this.G, r = this.r; this.molla(); this.scegli(null); this.on = 0; g.shot = null; g.cam.clearViewOffset(); document.body.classList.remove('arredo'); this.ui.remove(); this.ui = null; this.vista?.disconnect(); this.vista = null; this.an?.removeFromParent(); r.mob.raccogli(); r.mob.scrivi(true); r.alto(0); this.g = g; g.nascosta = 0; g.hero.root.visible = g.pet.root.visible = true; g.fuso = 0; g.tele = 1; g.dk = 1; g.stretto = 0; this.posto(); const V = voglie(r.j, CAT), fatta = V.length && V.every(q => q.ok);
@@ -92,16 +92,21 @@ class Mani extends Arreda {
   foto() { this.g.mobilia.scrivi(); const l = this.l; this.passi.push(JSON.stringify([l.m, l.c, l.p])); if (this.passi.length > 30) this.passi.shift(); this.ui?.querySelector('.ar-indietro')?.classList.remove('spento'); }
   annulla() { const q = this.passi.pop(); if (!q) return; const l = this.l, M = this.g.mobilia, [m, c, p] = JSON.parse(q), carta = c !== l.c || p !== l.p; Object.assign(l, { m, c, p }); this.scegli(null); for (const o of M.L) o.m?.removeFromParent(); M.leggi(); for (const o of M.L) M.disegna(o); if (carta) this.r.veste(); this.dopo(); this.lista(); sfx.whoosh(); if (!this.passi.length) this.ui.querySelector('.ar-indietro').classList.add('spento'); }
   incassa(gia) { const o = this.sel, M = this.g.mobilia; if (!o) return; if (!gia) this.foto(); for (const q of [o, ...M.sopra(o)]) this.togli(q); this.sel = null; this.G.fx.burst(o.x, .5, o.z, 14, ['#ffe0b0', '#ffffff', '#ffd0e0'], 1.6, .16, .6, 2); sfx.petal(); this.dopo(); this.lista(); }
-  tira(id, v, punto) { const c = prezzo(id), q = resta(this.l); if (c > q) { sfx.no?.(); return this.dice(q > 0 ? `Costa ${c}, e ne restano ${q}.` : 'Le stelline da spendere sono finite.'); } super.tira(id, v, punto); }
+  tira(id, v, punto) { const c = prezzo(id), q = resta(this.l); if (c > q) { sfx.no?.(); return this.dice(this.l.m.length ? `Costa ${c}, ne restano ${q}. Tocca una cosa e mettila via.` : `Costa ${c}, e ne restano ${q}.`, 3600); } super.tira(id, v, punto); }
   dopo(o) { super.dopo(o); this.conto(); }
   // ================================================================ lo schermo
+  // col telefono dritto le richieste stanno in alto e gli avvisi sopra la striscia: la stanza resta libera in mezzo
+  get testa() { const b = this.ui?.querySelector('.ar-voglie'); return b && innerHeight > innerWidth ? max(64, b.offsetTop + b.offsetHeight) : 64; }
+  dice(t, ms) { super.dice(t, ms); const b = this.ui?.querySelector('.ar-dice'), s = this.ui?.querySelector('.ar-giu'); if (!b || !s) return; const su = innerHeight > innerWidth; b.style.top = su ? 'auto' : ''; b.style.bottom = su ? innerHeight - s.offsetTop + 10 + 'px' : ''; }
   schede() { return [...(this.l.b >= 0 ? [['voglie', 'Richieste', IC.stella]] : []), ['mobili', 'Mobili', IC.divano || IC.casa], ['dettagli', 'Dettagli', IC.fiore || IC.stella], ['colori', 'Colori', IC.pennello]]; }
-  pagina() { super.pagina(); this.conto(1); }
+  pagina() { super.pagina(); this.ui.classList.add('vicino'); this.conto(1); }
   nome() { const n = this.ui?.querySelector('.ar-nome'); if (n) n.textContent = RICHIESTE[this.r.j].s; }
   // le voglie di chi ci abita, con la spunta, e le stelline che può ancora spendere
   conto(zitto) {
     if (!this.ui) return; let b = this.ui.querySelector('.ar-voglie'); if (!b) this.ui.append(b = el('div', 'ar-voglie')); const V = voglie(this.r.j, CAT), q = resta(this.l), k = JSON.stringify([V.map(w => w.ora + '' + w.ok), q]); if (b.dataset.k === k) return; const eran = b.dataset.f === '1', ok = V.length > 0 && V.every(w => w.ok); b.dataset.k = k; b.dataset.f = +ok; b.innerHTML = '';
     for (const w of V) { const r = el('p', w.ok ? 'si' : ''); r.append(el('i', '', w.ok ? IC.ok : '')); r.append(w.t + (w.n > 1 && !w.ok ? ` ${w.ora}/${w.n}` : '')); b.append(r); } b.append(el('p', 'soldi', IC.stella + '<span>Da spendere ' + max(0, q) + '</span>')); this.ui.querySelector('.ar-fatto')?.classList.toggle('chiama', ok); if (ok && !eran && !zitto) { sfx.star(); this.dice('È tutto come voleva. Quando ti piace, tocca «Fatto».', 4200); }
+    // se per quello che manca non bastano più, si dice come si rimedia: una volta sola finché non cambia qualcosa
+    const corto = V.some(w => !w.ok && w.q !== 'carta' && w.q !== 'pav' && min(...VENDE.filter(n => piace(w, n, CAT[n])).map(prezzo)) > q); if (corto && !this.avviso) setTimeout(() => this.on && this.dice('Per quello che manca non bastano: tocca una cosa e mettila via.', 4600), zitto ? 700 : 300); this.avviso = corto;
     for (const c of this.ui.querySelectorAll('.ar-c[data-p]')) c.classList.toggle('no', +c.dataset.p > q);
   }
   lista() {
