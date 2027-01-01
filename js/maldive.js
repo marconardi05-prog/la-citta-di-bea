@@ -15,6 +15,7 @@ import { scrivi } from './sorprese.js';
 import { metti } from './merce.js';
 import { molo as moloAmo } from './moloamo.js';
 import { laguna } from './laguna.js';
+import { monta as capanna } from './capanna.js';
 import { Aereo, sosta, carica, scarica, rumore } from './idrovolo.js';
 import { CITTA, ESCE, largo } from './traversata.js';
 import { zattera, Passerella, ALLARGO, fianco } from './parcheggio.js';
@@ -126,6 +127,9 @@ export async function maldive(g, re, TR) { /* re: ogni tanto si prende fiato, co
   // scrivere sulla sabbia
   await re();
   R.scritta = scrivi(g, R, { x: -4.9, z: 10.0, w: 4.8, h: 2.7, alt, norma, cosa });
+
+  // la capanna di Bea, che cresce un passo alla volta
+  await re(); capanna(g, R, { alt, root });
 
   // oltre la barriera la corrente riporta verso l'isola
   await re();
