@@ -1,4 +1,4 @@
-// Che cosa deve fare Bea adesso: la riga sotto il nome della missione, e il punto dove la freccia la porta. In città, dentro le case e nei negozi, sempre un passo alla volta.
+// Che cosa deve fare Bea adesso: la riga sotto il nome della missione, e il punto di cui parla. In città, dentro le case e nei negozi, sempre un passo alla volta.
 import { con } from './nomi.js';
 import { S } from './save.js';
 import { VOCI, aperto } from './crescendo.js';
@@ -67,7 +67,7 @@ function qui(g, v, t) {
 }
 // ---------------------------------------------------------------- { t: la riga, p: dove punta la freccia (o niente), va: il posto se è lontano, manca: quante stelline mancano }
 const visto = (g, t) => { const n = daVirgo(t); if (n) for (const b of (g.ui.pul || new Map()).values()) if (b.classList.contains('on') && b.textContent.trim().startsWith(n)) return 1; return 0; }, daVirgo = t => /«(.+?)»/.exec(t)?.[1];
-export function adesso(g, m, costo) { /* un gioco in corso nella stanza: la riga dice a che punto è, o tace se c'è già il suo contatore */ if (g.inside && m.sf) { if (g.ui.co) return { t: '' }; if (g.inside.chi === m.sf.c) { const ev = SF.def(m.sf.c, m.sf.i).ev, q = g.inside.passi?.[ev]?.(); if (q) return q; const e = CORSO[ev]; if (e && !m.sf.ok && (g.ride || g.act)) return { t: e }; } } const q = passo(g, m, costo); if (q.p?.via && /^Tocca «/.test(q.t) && !visto(g, q.t)) q.t = 'Segui la freccia e t' + q.t.slice(1); return q; }
+export function adesso(g, m, costo) { /* un gioco in corso nella stanza: la riga dice a che punto è, o tace se c'è già il suo contatore */ if (g.inside && m.sf) { if (g.ui.co) return { t: '' }; if (g.inside.chi === m.sf.c) { const ev = SF.def(m.sf.c, m.sf.i).ev, q = g.inside.passi?.[ev]?.(); if (q) return q; const e = CORSO[ev]; if (e && !m.sf.ok && (g.ride || g.act)) return { t: e }; } } const q = passo(g, m, costo); if (q.p?.via && /^Tocca «/.test(q.t) && !visto(g, q.t)) q.t = 'Avvicinati e t' + q.t.slice(1); return q; }
 function passo(g, m, costo) {
   if (m.sf) return sfida(g, m.sf); if (m.chi) return verso(g, m.chi, daLui(g, m.chi));
   if (costo) { if (S.pts < costo) return { t: `Ti mancano ${costo - S.pts} stelline`, manca: costo - S.pts }; if (m.fase) return qui(g, 'martello', 'Tocca «Parla con Mastro Martello»'); const t = `${VOCI[m.apri].k === 'vicini' ? 'Fai amicizia' : VOCI[m.apri].n} · ${VOCI[m.apri].p}`, r = qui(g, m.apri, `Tocca «${t}»`); /* davanti a una cosa chiusa il tasto è il suo lucchetto col prezzo, mai «Entra» o «Bussa» */ if (!r.va) r.t = `Tocca «${t}»`; return r; }

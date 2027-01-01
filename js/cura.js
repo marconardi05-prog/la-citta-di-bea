@@ -22,7 +22,7 @@ const nome = () => S.pet || 'Tartarughina';
 export function setup(g) {
   const c = care(); if (c.t) passa(c, Math.min(72, (Date.now() - c.t) / 36e5), true); c.t = Date.now();
   const bt = document.querySelector('#bpet'); if (bt) { bt.append(el('i', 'pallino')); bt.addEventListener('click', () => apri(g)); }
-  let a = 0, det = 90; const segna = () => { const c = care(), k = NOMI4.some(([n]) => c[n] < .30) || g.missioni?.stato().ap && g.missioni.corrente().va === 'tarta'; bt?.classList.toggle('chiama', !!k); }; segna();
+  let a = 0, det = 90; const segna = () => { const c = care(), k = NOMI4.some(([n]) => c[n] < .30) || g.missioni?.iniziata()?.va === 'tarta'; bt?.classList.toggle('chiama', !!k); }; segna();
   g.ups.push(dt => { if ((a += dt) > 5) { passa(c, a / 3600, false); c.t = Date.now(); a = 0; segna(); } if (!g.modal && !g.cine && !g.act && !g.ride && (det -= dt) < 0) { det = 240 + Math.random() * 120; const w = NOMI4.map(([n]) => [c[n], n]).sort((x, y) => x[0] - y[0])[0]; if (w[0] < .32) g.say('pet', giro('bis' + w[1], CHIEDE[w[1]]), 4200); } });
   // quando ci si ferma un attimo, ogni tanto fa un trucco da sola
   let fermo = 0, tr = null; g.petDopo = (dt, q) => { if (g.curata) { g.curata(dt, q); return; } if (tr) { tr.t += dt; if (muovi(tr.k, tr.t, q, g)) tr = null; return; } if (g.spd < .2 && !g.modal && !g.petGo && !g.ride && !g.act && !g.cine && q.sleep < .5) { if ((fermo += dt) > 11) { fermo = -14 - Math.random() * 16; const L = TRUCCHI.filter(x => x[2] <= livello()); tr = { k: L[Math.random() * L.length | 0][0], t: 0 }; } } else fermo = Math.min(fermo, 3); };
