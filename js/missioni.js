@@ -52,16 +52,16 @@ export function setup(g) {
     let m; if (m = /^b(\d)$/.exec(v)) { const d = g.W.doors.find(d => d.spec?.shop != null && d.spec.neg === +m[1]); return !d || In === 'b' + d.i ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }
     if (m = /^v(\d+)$/.exec(v)) { const d = g.W.doors.find(d => d.j === +m[1]); return !d || In === 'c' + d.j ? null : { x: d.x, y: d.y + 2.3, z: d.z, ry: d.ry }; }
     if (v === 'amo' || v === 'pesca') { if (In !== 'maldive') v = 'maldive'; else if (v === 'pesca') return { x: .1, y: 2.4, z: 18.4, ry: 0 }; }
-    const a = (g.abitanti || []).find(a => a.id === v && (!a.mondo || a.mondo === g.inside?.root)); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
+    const a = (g.abitanti || []).find(a => a.id === v && (!a.mondo || a.mondo === g.inside?.root)); if (a) return { x: a.x, y: a.y + 1.7, z: a.z, ry: a.ry }; if (v === 'maldive' && In !== v && aperto(v)) { /* col nastro tolto si va proprio all’aereo, in fondo al molo */ const o = g.fuori.find(o => o.icon === 'aereo' && o.serra === v && o.when()); if (o) return { x: o.x, y: o.y + 2, z: o.z, ry: Math.atan2(o.x - o.vx, o.z - o.vz), qui: o.y }; } const l = vicinoA(posti().filter(l => l.id === v)); return l ? { x: l.x, y: l.y + min(2.4, l.h + .5), z: l.z, ry: l.ry } : null;
   }
   // dove manda la missione adesso: se c'è un nastro da pagare e non bastano le stelline, non manda da nessuna parte
   const meta = m => m.apri ? S.pts >= VOCI[m.apri].p && pronta(m.apri) ? dove(m.apri) : null : m.fase ? S.pts >= (g.progetto?.(m.fase)?.p ?? 1e9) ? dove('martello') : null : dove(m.va);
   const costo = m => m.apri ? VOCI[m.apri].p : m.fase ? g.progetto?.(m.fase)?.p || 0 : 0;
   async function portami(m) {
-    const d = dove(adesso(g, m, costo(m)).va) || meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza ? 0 : 1.9;
-    await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
+    const d = dove(adesso(g, m, costo(m)).va) || meta(m) || (m.apri || m.fase ? { x: -66, z: 71.6, ry: Math.PI, piazza: 1 } : null); if (!d) return; const c = d.casa ? g.casaBea() : null, n = d.casa || d.piazza || d.qui != null ? 0 : 1.9;
+    await g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, y: d.qui, ry: d.ry, pt: d.piazza ? .10 : undefined, poi: c && (m.va === 'dentro') ? () => c.poi() : undefined });
   }
-  g.vaiA = v => { const d = dove(v); return d ? g.viaggia({ x: d.x + sin(d.ry) * 1.9, z: d.z + cos(d.ry) * 1.9, ry: d.ry }) : null; };
+  g.vaiA = v => { const d = dove(v); const n = d?.qui != null ? 0 : 1.9; return d ? g.viaggia({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, y: d.qui, ry: d.ry }) : null; };
   // ---------------------------------------------------------------- la missione, in alto
   function agg(salta) {
     const o = stato(), m = corrente(g), fine = preso === 2; b.hidden = !o.ap && !fine; if (b.hidden || fine) return; b.classList.remove('fatta'); const p = costo(m), [q, n] = p ? [min(S.pts, p), p] : quanto(m), su = p ? S.pts >= p && (!m.apri || pronta(m.apri)) : q >= n, id = m.id;

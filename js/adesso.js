@@ -38,7 +38,7 @@ const daVirgolette = (g, t, c) => { const m = /«(.+?)»/.exec(t || ''); if (!m)
 const haPiatti = () => Object.values(RICETTE).some(R => R.g <= mioGrado() && quanti(R.id) > 0);
 const spesa = g => { const R = Object.values(RICETTE).filter(R => R.p && R.g <= mioGrado()).sort((a, b) => a.p - b.p)[0]; return S.pts < R.p ? { t: `Ti mancano ${R.p - S.pts} stelline per un piatto`, manca: R.p - S.pts } : verso(g, 'k' + R.b, () => ({ t: 'Compra un piatto da cucinare: tocca «Cosa vendi?»', p: daVirgolette(g, '«Cosa vendi?»') })); };
 // davanti alla porta giusta si dice il tasto per entrare
-const allaPorta = (g, c) => { const o = g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da[l ]|Vola)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0]; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : null; };
+const allaPorta = (g, c) => { const o = g.things.filter(o => su(o) && di(o) && o.icon !== 'panca' && hy(o.x - c.x, o.z - c.z) < 12 && (/^(Entra|Bussa|Da[l ]|Vola|Guida l’idro)/.test(di(o)) || o.icon === 'porta')).sort((a, b) => hy(a.x - c.x, a.z - c.z) - hy(b.x - c.x, b.z - c.z))[0]; return o ? { t: `Tocca «${di(o)}»`, p: punto(g, o, 2.0) } : null; };
 const vicina = (g, v) => { const c = g.missioni.dove(v); return c && hy(c.x - g.p.x, c.z - g.p.z) < 11 ? c : null; };
 // si va da chi ha chiesto (o da chi aspetta): fuori la porta, dentro il reparto giusto, poi la persona
 function verso(g, c, fine) {
