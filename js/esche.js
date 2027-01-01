@@ -11,8 +11,8 @@ export const ESCHE = {
   lucciola: { n: 'Esca lucciola', d: 'Chiama i pesci della notte.', p: 18, q: 5, f: G => { amo(G, .150); G.lathe(0, .010, 0, [[.001, 0], [.044, 0], [.052, .012], [.052, .086], [.036, .104], [.036, .114], [.001, .116]], '#bfe8ff', 18); G.lathe(0, .114, 0, [[.040, 0], [.040, .018], [.001, .020]], '#5a4a8a', 14); G.lit(1, () => { for (const [x, y, z] of [[.050, .040, .010], [-.030, .062, .042], [.012, .080, .050], [-.050, .034, -.004], [.026, .034, .046]]) G.ball(x, y, z, .009, '#fff08a', 7); }); } },
 };
 export const CANNE = {
-  mare: { n: 'Canna da mare', d: 'Il filo regge molto di più.', p: 70, k: .74, c: ['#2f7fd0', '#5fc8e8', '#dff4ff'] },
-  ammiraglio: { n: 'Canna dell’ammiraglio', d: 'Con questa il filo non si spezza quasi mai.', p: 190, k: .50, c: ['#6a3fc0', '#ffc83d', '#fff0b0'] },
+  mare: { n: 'Canna da mare', d: 'Il filo regge molto di più. Si pesca alle Maldive.', p: 70, k: .74, c: ['#2f7fd0', '#5fc8e8', '#dff4ff'] },
+  ammiraglio: { n: 'Canna dell’ammiraglio', d: 'Il filo non si spezza quasi mai. Si pesca alle Maldive.', p: 190, k: .50, c: ['#6a3fc0', '#ffc83d', '#fff0b0'] },
 };
 // quella che usa: la migliore che ha
 export const laCanna = () => S.own.includes('canna:ammiraglio') ? CANNE.ammiraglio : S.own.includes('canna:mare') ? CANNE.mare : null;

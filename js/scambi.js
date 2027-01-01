@@ -12,7 +12,7 @@ import { ritrattoR } from './cucinare.js';
 import { fotina } from './banco.js';
 import { bea } from './disegno.js';
 import { BASCO, COAT, LOOK0, POM, SCIARPE } from './figure.js';
-import { indossa, addosso, mio, sumisura } from './compra.js';
+import { mio, sumisura } from './compra.js';
 import { fumetto } from './fumetti.js';
 import { IC, el } from './ui.js';
 import { sfx, seq } from './audio.js';
@@ -38,7 +38,7 @@ export function bullone(g, a) {
   const w = el('div'); w.append(box, piede); const P = g.ui.panel('Il baratto di oggi', w, { wide: 1, cls: 'scw' });
   b.onclick = () => { if (b.disabled) return; b.disabled = true; H.forEach(togli); B.ok = 1; S.n.baratti = (S.n.baratti || 0) + 1; if (B.k) { nelBox(B.k, 0, 1); S.n.mobili = (S.n.mobili || 0) + 1; avuti().push(B.k); g.emit('mobile', B.k); } save(true); seq([67, 72, 76, 79, 84], .08, .18); g.hero.joy = 2; g.pet.joy = 1.6; P.off(); a.salto = 1; if (B.k) g.ui.toast('È a casa, negli scatoloni', 'scatola', 3000); else g.gain(PREMIO, g.p.x, g.p.y + 1, g.p.z); g.emit('baratto', B.k); setTimeout(() => fumetto(g, a, B.k ? 'Affare fatto. Domani cerco altro.' : 'Il magazzino è vuoto. Ti pago in stelline.', 4), 400); };
 }
-// ================================================================ NONNA LANA: si sceglie che cosa e di che colori, e lei lo fa. Finisce nell'armadio, addosso a Bea
+// ================================================================ NONNA LANA: si sceglie che cosa e di che colori, e lei lo fa. Finisce nell'armadio di casa
 const FILATI = [['Fragola', 'e8404c'], ['Pesca', 'ff8a5a'], ['Limone', 'ffd23f'], ['Prato', '5fbf5a'], ['Bosco', '2f8f68'], ['Laguna', '2fb8b8'], ['Cielo', '6fb8f5'], ['Notte', '3a4fb0'], ['Glicine', 'a98af0'], ['Rosa', 'ff8fb4'], ['Panna', 'fff4e2'], ['Cioccolato', '8a5238']], COSTO = { lana: 40, pom: 45 };
 export function lana(g, a) {
   let t = 'lana', c = [9, 10]; const l = { ...LOOK0, ...(S.look || {}) }, q = COAT[l.coat] || COAT.panna, box = el('div', 'lan'), k = document.createElement('canvas'), D = el('div', 'lad'), F = el('nav', 'apfi'); k.width = 480; k.height = 480; k.className = 'lak'; box.append(k, D); const P = g.ui.panel('Lana fatta a mano', box, { wide: 1, cls: 'law' });
@@ -46,8 +46,8 @@ export function lana(g, a) {
   const ritrai = () => { const x = k.getContext('2d'), v = { coat: q[0], coat2: q[1] }; x.clearRect(0, 0, 480, 480); if (t === 'pom') bea(x, 240, 700, 284, { ...v, pom: POM[id()], sciarpona: SCIARPE[l.sciarpa] }); else bea(x, 240, 700, 340, { ...v, hat: (BASCO[l.basco] || BASCO.rosso)[0], pom: l.testa === 'pom' ? POM[l.pom] : null, sciarpona: SCIARPE[id()] }); };
   function scrivi() {
     D.replaceChildren(F); F.replaceChildren(...[['lana', 'Sciarpa'], ['pom', 'Berretto']].map(([n, s]) => el('button', n === t ? 'sel' : '', s, () => { t = n; sfx.tick(); scrivi(); }))); [t === 'pom' ? 'Berretto' : 'Colore', t === 'pom' ? 'Risvolto e pompon' : 'Righe'].forEach((s, i) => { const r = el('div', 'vzco'); FILATI.forEach(([n, h], j) => { const b = el('button', j === c[i] ? 'on' : '', '', () => { c[i] = j; sfx.pop(); scrivi(); }); b.style.background = '#' + h; b.setAttribute('aria-label', `${s}: ${n}`); r.append(b); }); D.append(el('h3', '', s), r); });
-    const A = art(), ho = mio(A.id), su = ho && addosso(A), b = el('button', 'bt', su ? 'L’hai addosso' : ho ? 'Indossa' : `Falla così per ${COSTO[t]} ${IC.stella}`.replace('Falla', t === 'pom' ? 'Fallo' : 'Falla')); b.disabled = su; b.onclick = () => {
-      if (!ho && !g.spendi(COSTO[t], A.id)) { sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return g.ui.toast(`Ti mancano ${COSTO[t] - S.pts} stelline`, 'stella'); } if (!ho) { S.own.push(A.id); S.n.sumisura = (S.n.sumisura || 0) + 1; g.emit('compra', A.id); } if (!addosso(A)) indossa(g, A); save(true); seq([72, 76, 79, 84], .08, .16); g.hero.joy = 2; P.off(); a.salto = 1; if (!ho) setTimeout(() => fumetto(g, a, ['Ti sta d’incanto.', 'Ecco qua. Tiene caldo anche ai pensieri.', 'Così, fatta così, ce l’hai solo tu.'][(S.n.sumisura - 1) % 3], 4), 500);
+    const A = art(), ho = mio(A.id), b = el('button', 'bt', ho ? 'È nel tuo armadio' : `Falla così per ${COSTO[t]} ${IC.stella}`.replace('Falla', t === 'pom' ? 'Fallo' : 'Falla')); b.disabled = ho; b.onclick = () => {
+      if (!ho && !g.spendi(COSTO[t], A.id)) { sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return g.ui.toast(`Ti mancano ${COSTO[t] - S.pts} stelline`, 'stella'); } if (!ho) { S.own.push(A.id); S.n.sumisura = (S.n.sumisura || 0) + 1; g.emit('compra', A.id); } save(true); seq([72, 76, 79, 84], .08, .16); g.hero.joy = 2; P.off(); a.salto = 1; g.ui.toast('È già nel tuo armadio, a casa', 'abito', 2600); if (!ho) setTimeout(() => fumetto(g, a, ['Ti starà d’incanto.', 'Ecco qua. Tiene caldo anche ai pensieri.', 'Così, fatta così, ce l’hai solo tu.'][(S.n.sumisura - 1) % 3], 4), 500);
     }; D.append(b); ritrai();
   }
   scrivi();

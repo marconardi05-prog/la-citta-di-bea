@@ -13,11 +13,11 @@ const costa = L => L.sort((a, b) => VOCI[a].p - VOCI[b].p), porte = si => costa(
 const ha = L => L.filter(id => (V().m || []).some(q => q[0] === id) || Object.keys(V().box || {}).some(k => k.split(':')[0] === id && V().box[k] > 0)).length, STRU = ['xilofono', 'microfono', 'chitarra', 'violino', 'sax', 'tastiera', 'piano', 'arpa', 'batteria', 'coda'], GIRA = ['giradischi', 'radio', 'jukebox'], montato = L => (V().m || []).some(q => L.includes(q[0]));
 export const APRE = [['pet', 'Eccoci a casa, Bea. È piccola, ma crescerà.']];
 export const GUIDA = [
-  { id: 'scatole', t: 'Apri gli scatoloni', d: 'Metti le tue prime cose dove vuoi. Potrai sempre spostarle.', ora: () => posati() ? 'Tocca «Arreda» e metti le altre cose' : 'Tocca «Apri gli scatoloni»', ic: 'scatola', va: 'dentro', st: fino(posati, 7), p: 10 },
+  { id: 'scatole', t: 'Apri gli scatoloni', d: 'Metti le tue prime cose dove vuoi. Potrai sempre spostarle.', ora: () => posati() ? 'Tocca «Arreda» e metti le altre cose' : 'Tocca «Apri gli scatoloni»', ic: 'scatola', va: 'dentro', st: fino(posati, 8), p: 10 },
   { id: 'forno', t: 'Scopri il Panificio', d: 'È in Via Monte Napoleone. Segui la freccia.', ora: 'Tocca «Panificio»', ic: 'gnam', va: 'b0', ev: 'stanza', se: v => v === 'b0', p: 5 },
   { id: 'prima', t: 'Dai una mano a Zia Michetta', d: 'È dietro al banco del Panificio.', chi: 'k0', ic: 'stella', va: 'b0', st: fino(() => n('sfide')), p: 0, poi: [['pet', 'Con le stelline si compra tutto: mobili, posti nuovi, anche una casa più grande.']] },
   { id: 'mobile', t: 'Compra un mobile', d: 'Da Arredamenti, in Via Monte Napoleone.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', st: fino(() => n('mobili')), p: 10 },
-  { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ora: 'Tocca «Arreda», in alto a destra', ic: 'scatola', va: 'casa', st: fino(posati, 8), p: 10 },
+  { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ora: 'Tocca «Arreda», in alto a destra', ic: 'scatola', va: 'casa', st: fino(posati, 9), p: 10 },
   { id: 'notte', t: 'Vai a dormire', d: 'Avvicinati al letto.', ora: 'Tocca «Dormi», vicino al letto', ic: 'letto', va: 'dentro', ev: 'dormi', p: 5 },
   { id: 'toctoc', t: 'Conosci Nonna Lana', d: 'Abita vicino alla piazza.', ic: 'porta', apri: 'v1', p: 5 },
   { id: 'gomitolo', t: 'Dai una mano a Nonna Lana', d: 'Parla con lei, a casa sua.', chi: 'v1', ic: 'stella', va: 'v1', st: fino(() => (S.sf?.f?.v1 || []).length + (S.sf?.n?.v1 || 0)), p: 0 },
@@ -28,7 +28,7 @@ export const LIBERE = [
   { id: 'colori', t: 'Cambia colore a una stanza', d: 'In «Arreda»: pareti, pavimento o tende.', ic: 'pennello', va: 'dentro', st: fino(tinte), p: 10 },
   { id: 'cavalli', s: 'giostra', t: 'Fai un giro in giostra', d: 'Prendi al volo tutto quello che luccica.', ora: 'Tocca «Sali sul cavallino»', ic: 'giostra', va: 'giostra', ev: 'giostra', p: 10 },
   { id: 'due', s: 'cannocchiale', t: 'Guarda lontano', d: 'Trova due cose con il cannocchiale.', ora: 'Tocca «Guarda lontano»', ic: 'cannocchiale', va: 'cannocchiale', st: fino(() => lun(S.avv), 2), p: 10 },
-  { id: 'cuoca', t: 'Cucina il tuo primo piatto', d: 'Al fornello, a casa tua.', ora: 'Tocca «Cucina», al fornello', ic: 'gnam', va: 'dentro', ev: 'cucina', p: 15 },
+  { id: 'cuoca', t: 'Cucina il tuo primo piatto', d: 'Compralo in un negozio, poi vai al fornello di casa.', ora: 'Tocca «Cucina», al fornello', ic: 'gnam', va: 'dentro', ev: 'cucina', p: 15 },
   { id: 'banco', t: 'Metti in vendita tre cose', d: 'Portale a Matteo, alla tua bancarella.', ora: 'Tocca «Porta a Matteo»', ic: 'zaino', va: 'bea', st: fino(() => n('portate'), 3), p: 15 },
   { id: 'dieci', t: 'Dieci cose in casa', d: 'I mobili si comprano nei negozi.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', st: fino(cose, 10), p: 15 },
   { id: 'costume', t: 'Compra un vestito', d: 'Un cappello, un cappotto o una spilla, in Boutique.', ora: 'Tocca «Cosa vendi?»', ic: 'abito', va: 'b7', st: fino(mieC), p: 10 },
@@ -69,7 +69,7 @@ export const LIBERE = [
 // quando non c'è niente di nuovo: si possono rifare quante volte si vuole
 export const SEMPRE = [
   { id: 'r1', t: 'Prendi tre stelle in un gioco', d: 'Uno qualsiasi, nei negozi.', ora: 'Tocca «Inforna!»', ic: 'stella', va: 'b0', ev: 'gioco', se: v => v.stelle >= 3, p: 20 },
-  { id: 'r2', t: 'Cucina due piatti', d: 'Al fornello, a casa tua.', ora: 'Tocca «Cucina», al fornello', ic: 'gnam', va: 'dentro', ev: 'cucina', n: 2, p: 15 },
+  { id: 'r2', t: 'Cucina due piatti', d: 'Compralo in un negozio, poi vai al fornello di casa.', ora: 'Tocca «Cucina», al fornello', ic: 'gnam', va: 'dentro', ev: 'cucina', n: 2, p: 15 },
   { id: 'r3', s: 'maldive', t: 'Pesca quattro pesci', d: 'Dal pontile delle Maldive Ampezzane.', ora: 'Tocca «Pesca», in fondo al pontile', ic: 'pesce', va: 'pesca', ev: 'pesca', n: 4, p: 20 },
   { id: 'r4', t: 'Vendi tre cose', d: 'Alla tua bancarella, con Matteo.', ora: 'Tocca «Porta a Matteo»', ic: 'zaino', va: 'bea', ev: 'vende', n: 3, p: 15 },
   { id: 'r5', s: 'kart', t: 'Corri una gara', d: 'Al Kartodromo.', ora: 'Tocca «Sali sul kart»', ic: 'bandiera', va: 'kart', ev: 'gara', p: 20 },

@@ -21,7 +21,8 @@ const A = 17, Q = {
   vasocrepato: ['Il vaso crepato', 4, 1, 'piccole', 'Ha un cerotto. Il fiore dice che va benissimo così.', { t: '' }],
   cassetta: ['La cassetta della frutta', 5, 6, 'notte', 'A testa in giù è un comodino. Profuma di mele.', { t: '' }],
   bottiglia: ['La bottiglia con la candela', 5, 6, 'piccole', 'Ha visto tante cene e se le ricorda tutte.', { t: '' }],
-  pilalibri: ['La pila di libri', 8, 4, 'notte', 'Un comodino da leggere, partendo da sopra.', { t: '' }],
+  pilalibri: ['La pila di libri', 8, 4, 'notte', 'Un comodino da leggere, partendo da sopra.', { t: '', az: 'libreria' }],
+  armadietto: ['L’armadietto storto', 15, 7, 'notte', 'Ha un’anta sola, ma i vestiti ci stanno tutti.', { t: '', az: 'guardaroba' }],
   // ---- camera
   lettino: ['Il lettino', 30, A, 'notte', 'Coperta a stelle e un cuscino tutto per te.', { az: 'letto' }],
   letto: ['Il letto grande', 90, A, 'notte', 'Largo abbastanza per te, la tartarughina e tre sogni.', { az: 'letto' }],
@@ -32,6 +33,7 @@ const A = 17, Q = {
   comodino: ['Il comodino', 25, A, 'notte', 'Con la sua lucina e un cassetto pieno di niente. Per ora.', { t: 'l', piano: 0, luce: [.62, .6, 1.8] }],
   como: ['Il comò coi cuori', 45, A, 'notte', 'Tre cassetti e tre cuori.', { t: 'l', piano: .81, az: 'cassetti' }],
   armadio: ['L’armadio', 80, 7, 'notte', 'Ci stanno tutti i tuoi vestiti. E anche quelli della tartarughina.', { t: 'l', az: 'guardaroba' }],
+  armadione: ['Il guardaroba da sogno', 420, 7, 'notte', 'Tre ante, lo specchio in mezzo e le lucine per scegliere con calma.', { t: 'c3', az: 'guardaroba', liv: 2, luce: [1.1, .9, 2.0] }],
   toletta: ['La toeletta delle luci', 75, 7, 'notte', 'Dice sempre la verità: sei bellissima.', { az: 'specchio', piano: 0 }],
   specchio: ['Lo specchio in piedi', 40, 7, 'notte', 'Per vedersi dalla testa ai piedi.', { t: '' }],
   appendi: ['L’appendiabiti', 35, 7, 'notte', 'Cappotti sempre in vista.', { t: 'l', az: 'guardaroba' }],
@@ -56,11 +58,11 @@ const A = 17, Q = {
   natale: ['L’albero di Natale', 70, A, 'salotto', 'Tutto l’anno, se vuoi. Decidi tu.', { t: '', luce: [1.0, .7, 2.6] }],
   // ---- cucina
   cucinetta: ['L’angolo cottura', 60, A, 'cucina', 'Due fuochi, un forno e il lavello: c’è tutto.', { az: 'cucina', t: 's', piano: 0 }],
-  cucina: ['La cucina lunga', 130, A, 'cucina', 'Pentole, mestoli e un forno che capisce i dolci.', { t: 's', liv: 2 }],
-  campagna: ['La cucina di campagna', 260, A, 'cucina', 'Rame, piastrelle, l’impastatrice e il frullatore.', { az: 'cucina', t: 's', liv: 2 }],
-  chef: ['L’isola dello chef', 520, A, 'cucina', 'Marmo, quattro fuochi e una fila di pentole appese.', { az: 'cucina', t: 's', liv: 3 }],
-  reale: ['La cucina reale', 950, A, 'cucina', 'Marmo e oro. La cappa porta la corona.', { az: 'cucina', t: 's', liv: 4, luce: [1.3, .6, 2.4] }],
-  spaziale: ['La cucina spaziale', 1800, A, 'cucina', 'Le pentole volano e il forno viene da un altro pianeta.', { az: 'cucina', t: 's', liv: 5, luce: [1.2, .6, 2.6, '#bfe0ff'] }],
+  cucina: ['La cucina lunga', 130, A, 'cucina', 'Con il forno arrivano piatti nuovi.', { t: 's', liv: 2 }],
+  campagna: ['La cucina di campagna', 260, A, 'cucina', 'Rame e piastrelle. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 2 }],
+  chef: ['L’isola dello chef', 520, A, 'cucina', 'Marmo e quattro fuochi. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 3 }],
+  reale: ['La cucina reale', 950, A, 'cucina', 'Marmo, oro e una corona. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 4, luce: [1.3, .6, 2.4] }],
+  spaziale: ['La cucina spaziale', 1800, A, 'cucina', 'Viene da un altro pianeta. Anche i piatti che ci si cucinano.', { az: 'cucina', t: 's', liv: 5, luce: [1.2, .6, 2.6, '#bfe0ff'] }],
   lavello: ['Il lavello', 50, A, 'cucina', 'Schiuma sì, piatti da lavare no.', { t: 's', az: 'acqua' }],
   isola: ['L’isola della cucina', 110, A, 'cucina', 'Un’isola dove si impasta.', { piano: .74, az: 'cucina', liv: 3 }],
   credenza: ['La credenza', 95, A, 'cucina', 'Piatti col cuore e barattoli di ogni colore.', { az: 'niente' }],
@@ -166,7 +168,7 @@ const A = 17, Q = {
   candelapic: null,
   vasetto: ['Il vasetto di fiori', 8, 1, 'piccole', 'Otto fiori che vanno d’accordo.', { t: 's' }],
   rosa: ['La rosa', 10, 1, 'piccole', 'Una sola, ma quella giusta.', { t: 's' }],
-  librini: ['La pila di libri', 8, 4, 'piccole', 'Il terzo è il più bello.', { t: 's' }],
+  librini: ['La pila di libri', 8, 4, 'piccole', 'Il terzo è il più bello.', { t: 's', az: 'libreria' }],
   tortina: ['La torta di porcellana', 10, 15, 'piccole', 'Non si mangia. Quasi mai.', { t: 's' }],
   fruttiera: ['La fruttiera', 10, 6, 'piccole', 'Mela, arancia, banana e buone intenzioni.', { t: '' }],
   biscotti: ['Il barattolo dei biscotti', 10, 0, 'piccole', 'Ne mancano due. Chissà chi è stato.', { t: 's' }],
@@ -234,7 +236,7 @@ export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cu
 export const CAT = {};
 for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
 // quello che Bea possiede dal primo giorno: l'indispensabile per vivere, già negli scatoloni
-export const DOTE = [['lettino', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
+export const DOTE = [['lettino', 0], ['armadietto', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
 // ---------------------------------------------------------------- i colori: quante varianti ha un oggetto e come si scelgono
 // stoffa = v % 8, legno = v % 5: v da 0 a 39 li combina tutti
 export const mischia = (s, l) => { for (let v = s % 8; v < 40; v += 8) if (v % 5 === l % 5) return v; return s; };
