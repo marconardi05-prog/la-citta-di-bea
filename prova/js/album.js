@@ -15,6 +15,11 @@ async function apri(n, p) { const r = await (await caches.open(CASSETTO)).match(
 // l'immagine di una foto: grande quando serve, piccola già pronta. null se su questo telefono non c'è
 export const grande = n => apri(n).catch(() => null);
 export const piccola = n => PIC.get(n) || null;
+// le foto in viaggio fra due dispositivi: [grande, piccola] come testo
+const inTesto = async b => { const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); }, daTesto = s => new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))], { type: 'image/jpeg' });
+export async function leggiFoto(n) { const c = await caches.open(CASSETTO), a = await c.match(via(n)), b = await c.match(via(n, 1)); return a && b ? [await inTesto(await a.blob()), await inTesto(await b.blob())] : null; }
+export async function scriviFoto(n, a, b) { const c = await caches.open(CASSETTO); await c.put(via(n), new Response(daTesto(a))); await c.put(via(n, 1), new Response(daTesto(b))); PIC.delete(n); }
+export async function scordaFoto(n) { const c = await caches.open(CASSETTO); await c.delete(via(n)); await c.delete(via(n, 1)); PIC.delete(n); }
 let carico = null; export const pronte = () => carico ||= (async () => { for (const f of elenco()) if (!PIC.has(f.n)) PIC.set(f.n, await apri(f.n, 1).catch(() => null)); })().finally(() => { carico = null; });
 export async function butta(n) { const L = elenco(), i = L.findIndex(f => f.n === n); if (i >= 0) L.splice(i, 1); PIC.delete(n); save(true); try { const c = await caches.open(CASSETTO); await c.delete(via(n)); await c.delete(via(n, 1)); } catch { /* pazienza */ } }
 // ---------------------------------------------------------------- le cornici: si comprano in Libreria, si appendono con «Arreda» e poi ci si mette una foto.
