@@ -1,5 +1,6 @@
 // Via Monte Napoleone: le dieci botteghe una di fronte all'altra, dai piedi della Torre verso l'isola di cioccolata.
 // Qui c'è tutto quello che sta fra le facciate: il pavimento, i due archi d'ingresso, i ciliegi nelle fioriere, i lampioni, il cielo di lucine, i pergolati dei passaggi.
+import { STRADE, MEZZA, POSTO } from './tracciato.js';
 import { CASE_B } from './borgo.js';
 import { INGOMBRI } from './retricase.js';
 import * as T from 'three';
@@ -25,6 +26,10 @@ export function lastrico(k, S3) {
   for (const e of [-1, 1]) { const a = X0 + e * 12.3, b = X0 + e * 13.7; r(V, Math.min(a, b), VIALE.z0 - .6, Math.max(a, b), VIALE.z1 + .8); for (const [z, w] of VUOTI_V) r(C, Math.min(X0 + e * F0, b), z - w / 2 - .1, Math.max(X0 + e * F0, b), z + w / 2 + .1); }
   r(C, X0 - 2.9, 58.6, X0 + 2.9, 118); linea([[-66, 114], [-66, 118], [-72, 114.4]], 5.2, C);
   for (let z = 71.2; z < 105; z += 3.80) r(V, X0 - 2.9, z, X0 + 2.9, z + .42); for (const [p, w] of NUOVI) linea(p, w, B);
+  // sotto l'asfalto della Panoramica: pietra, così non ci cresce l'erba
+  for (const r of STRADE) { const p = []; for (let i = 0; i <= r.N; i += 3) p.push([r.X[i], r.Z[i]]); linea(p, MEZZA * 2 + .34, V); }
+  // il posto auto di Bea e il vialetto fino alla strada
+  { const c = Math.cos(POSTO.ry), n = Math.sin(POSTO.ry), q = (a, b) => [POSTO.x + a * c + b * n, POSTO.z - a * n + b * c], F = (col, w, b0, b1) => { g.fillStyle = col; g.beginPath(); [[-w, b0], [w, b0], [w, b1], [-w, b1]].forEach((p, i) => { const [x, z] = q(...p); g[i ? 'lineTo' : 'moveTo'](X(x), X(z)); }); g.closePath(); g.fill(); }; F(V, POSTO.w, -POSTO.l, POSTO.l + 3.2); F(C, POSTO.w - .42, -POSTO.l + .4, POSTO.l + 3.2); }
   // la tana del capitano: terra sotto la sabbia, e il sentiero che ci arriva dal giardino
   { const c = Math.cos(TANA.ry), n = Math.sin(TANA.ry), q = (a, b) => [TANA.x + a * c + b * n, TANA.z - a * n + b * c]; g.fillStyle = B; g.beginPath(); g.ellipse(X(q(0, -2.6)[0]), X(q(0, -2.6)[1]), 6.7 * s, 4.1 * s, -TANA.ry, 0, Math.PI * 2); g.fill(); linea([q(3.4, -21.5), q(1.2, -18), q(-.6, -14), q(.2, -10), q(.9, -5)], 1.5, B); }
 }

@@ -2,6 +2,7 @@
 // Sei cifre = un colore; un numero solo = uguale a quel pallino là, quindi non si mostra due volte. Una riga che manca = quella scelta non cambia niente.
 import { mischia } from './catalogo.js';
 const VERI = {
+  portafoto: { s: 'fffaf2 ff9fc4 c98a4e 9fd4ff c9b0ff 8fdcb4 ffb52e ff7d8c' }, istantanea: { s: 'ff9fc4 c98a4e 9fd4ff c9b0ff 8fdcb4 ffb52e ff7d8c fffaf2' },
   sgabellozoppo: { s: 'ff7996 4ecad2 ffc536 a27cf2 60d283 ff9862 689dfa fe7081' },
   zerbino: { s: 'f57b85 50bec4 f5b338 9d77e9 c7a261 f58f59 6995e9 f06268' },
   poltronatoppe: { s: 'ff9f9c 98c1b8 ffc477 c0a4d5 a8cd97 ffac83 a6add7 f49187' },

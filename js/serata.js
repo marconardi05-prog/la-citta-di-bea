@@ -125,5 +125,5 @@ export function serata(g, r, n, { anna, vladi, enzo, fine }) {
 }
 // i regali: arrivano sommando le stelle delle serate
 const PREMI = [[6, 'tarta:cuoco', 'Cappello da cuoco'], [15, 'basco:chianti', 'Basco Chianti'], [24, 'cappotto:chianti', 'Cappottino Chianti']];
-export function premi() { const s = stelline(), L = []; for (const [q, id, n] of PREMI) if (s >= q && !S.own.includes(id)) { S.own.push(id); L.push(n); } if (L.length) save(); return L; }
+export function premi() { const s = stelline(), L = []; for (const [q, id, n] of PREMI) if (s >= q && !S.own.includes(id)) { S.own.push(id); const ta = id.startsWith('tarta:'); if (ta) S.tn?.push(id); L.push(n + (ta ? ': è in «Vestila»' : ': è nel tuo armadio')); } if (L.length) save(); return L; }
 export const prossimoPremio = () => { const s = stelline(), p = PREMI.find(([q, id]) => !S.own.includes(id)); return p ? [p[2], max(0, p[0] - s)] : null; };

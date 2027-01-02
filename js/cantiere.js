@@ -5,7 +5,7 @@ import { S, save } from './save.js';
 import { sfx, note, seq, galop, mood } from './audio.js';
 import { CASE } from './crescendo.js';
 import { Abitante } from './abitanti.js';
-import { villa, nelBox, inMondo, scatola } from './mobilia.js';
+import { villa, nelBox, arriva, inMondo, scatola } from './mobilia.js';
 import { stanze } from './pianta.js';
 import { XG, ZG, VARCO } from './giardino.js';
 import { CASA } from './villa.js';
@@ -42,7 +42,7 @@ const PAROLE = ['TOC!', 'ZAC!', 'BAM!', 'SVISH!', 'TOC TOC!', 'OPLÀ!', 'PIF!', 
 // ---------------------------------------------------------------- che cosa dice
 const PRIMA = ['Mastro Martello, costruttore. Ho il casco, quindi è tutto ufficiale.', 'Ho già disegnato la tua casa in cinque misure. Tu porti le stelline, io il martello.'];
 const FRASI = [null, ['Ho misurato la tua casetta. È piccola il giusto per cominciare.', 'Le fondamenta sono buone. Le ho assaggiate.', 'Io costruisco velocissimo. Una volta ho finito prima di cominciare.'], ['Adesso hai una camera. Una casa con una camera è già una casa che dorme.', 'Il segreto di un buon muro? Salutarlo la mattina.', 'Ho un progetto nuovo. L’ho disegnato stanotte, al buio. È venuto bene lo stesso.'], ['Ho sentito il profumo della tua cucina fin qui. Il martello mi è caduto di mano.', 'Un piano di sopra… ci ho pensato tanto. Il cielo è libero, tanto vale usarlo.', 'I chiodi li conto sempre. Oggi ne avanza uno. Non chiedere da dove viene.'], ['La piscina a forma di cuore l’ho scavata a occhio. L’occhio era innamorato.', 'Una torre. Una torre vera! Ho già lucidato il casco.', 'Ogni tanto salgo sul tuo balcone. Solo per controllare la vista. È ancora lì.'], ['Mi manca un progetto solo. È il più grande. Lo tengo sotto il cuscino.', 'La serra è tutta di vetro: per pulirla ho usato un gatto. Era d’accordo.', 'Quando avrai la villa, io dirò a tutti: l’ho fatta io. E tu dirai: l’ho sognata io.'], ['La villa è finita. Io non piango: è la segatura.', 'Ogni mattina passo a salutare i muri. Stanno bene, chiedono di te.', 'Adesso mi riposo. Cioè, resto qui col casco in testa, pronto. Non si sa mai.']];
-const FINE = [null, null, [['m', 'Fatto! Ho sentito il muro dire «ahh». È un buon segno.'], ['pet', 'Bea, abbiamo un’altalena! E la terra per l’orto!']], [['m', 'Cucina finita. Ho provato il forno: funziona, e anche i biscotti.'], ['pet', 'Un melo tutto nostro. Io sto sotto e aspetto.']], [['m', 'C’è una scala. Se sali, di sopra trovi altra casa. L’ho messa apposta.'], ['pet', 'La piscina è a forma di cuore. Bea. Un CUORE.']], [['m', 'La torre è dritta. L’ho controllata con una biglia e con tanta fiducia.'], ['pet', 'Nella serra fa sempre primavera. E in piscina c’è una ciambella che non si mangia. Ho controllato.']], [['m', 'Signorina Bea… era il progetto sotto il mio cuscino. Adesso è la tua villa.'], ['pet', 'Ti ricordi la casetta vuota? È ancora qui dentro. È solo cresciuta intorno a noi.']]];
+const FINE = [null, null, [['m', 'Fatto! Ho sentito il muro dire «ahh». È un buon segno.'], ['pet', 'Bea, abbiamo un’altalena! La prima spinta è mia!']], [['m', 'Cucina finita. Ho provato il forno: funziona, e anche i biscotti.'], ['pet', 'Un melo tutto nostro. Io sto sotto e aspetto.']], [['m', 'C’è una scala. Se sali, di sopra trovi altra casa. L’ho messa apposta.'], ['pet', 'La piscina è a forma di cuore. Bea. Un CUORE.']], [['m', 'La torre è dritta. L’ho controllata con una biglia e con tanta fiducia.'], ['pet', 'Nella serra fa sempre primavera. E in piscina c’è una ciambella che non si mangia. Ho controllato.']], [['m', 'Signorina Bea… era il progetto sotto il mio cuscino. Adesso è la tua villa.'], ['pet', 'Ti ricordi la casetta vuota? È ancora qui dentro. È solo cresciuta intorno a noi.']]];
 
 export function setup(g) {
   const W = g.W, mo = W.motore, pod = W.podere, k0 = mo.k0 || 0, C = g.C; let IN = 0, U = [];
@@ -56,15 +56,16 @@ export function setup(g) {
   const QUI = f => { const x = XG + (f < 4 ? .45 : 2.05); return { x, z: 9.0, mx: x - 1.0, mz: 7.4 }; };
   // ---------------------------------------------------------------- il prossimo progetto: uno solo alla volta. n: quello che si aspetta la missione
   g.progetto = n => { const lv = villa().lv, q = lv + 1, c = CASE[q]; return !c || n && n <= lv ? null : { id: 'casa:' + q, lv: q, n: c.n, p: c.p, d: c.d, ic: 'giraCasa', c: '#b48cf5', foto: 'casa' + q, fn: () => carta() }; };
-  const carta = () => { const q = g.progetto(); if (q) g.carta(q, { verbo: 'Costruisci', compra: () => costruisci(q.lv) }); };
-  g.cantiere = carta;
+  const carta = () => { const q = g.progetto(); if (q && !g.progetti?.('casa', q.lv)) g.carta(q, { verbo: 'Costruisci', compra: () => costruisci(q.lv) }); };
+  // il banco e lui si fanno da parte mentre si guardano i progetti
+  g.costruisci = n => costruisci(n); g.cantiere = { via: si => { tav.visible = !si; via0 = si; M.o.visible = !si; mo.pr = 0; } }; let via0 = 0; g.ups.push(() => { if (via0) M.o.visible = false; });
   function parla(a, n) { const q = g.progetto(), L = FRASI[villa().lv]; a.dici(n ? L[n % L.length] : PRIMA, null, q ? carta : undefined); }
   // ---------------------------------------------------------------- si paga e si comincia. «paga» resta scritto finché la casa non è su: se si chiude il gioco a metà, si ritrova finita
   async function costruisci(n) {
     const q = g.progetto(); if (IN || !q || q.lv !== n || g.arredo?.on || !g.spendi(q.p, 'casa:' + n)) return; IN = 1; const V = villa(); V.paga = n; if (S.meta === q.id) S.meta = ''; save(1); let via = [];
     try { const o = QUI(n), [X, Z] = inMondo(o.x, o.z); if (g.inside || hypot(g.p.x - X, g.p.z - Z) > 26) await g.viaggia({ x: X, z: Z, ry: -PI / 2 }); via = await film(n); }
     catch (e) { console.error(e); if (villa().lv < n) via = cambia(n); g.cine = null; g.shot = null; mood.zitto = 0; g.ui.bars(false); }
-    IN = 0; g.aggVoglia?.(1); const L = FINE[n].map(([c, t]) => [c === 'm' ? M.chi : 'pet', t]); if (via.length) L.push(['pet', via.length > 1 ? 'Qualche mobile non ci stava più: l’ho rimesso negli scatoloni.' : `${CAT[via[0].id].n}: l’ho rimesso negli scatoloni.`]);
+    IN = 0; g.aggVoglia?.(1); const L = FINE[n].map(([c, t]) => [c === 'm' ? M.chi : 'pet', t]); if (via.length) L.push(['pet', via.length > 1 ? 'Qualche mobile non ci stava più: lo ritrovi in «Arreda».' : `${CAT[via[0].id].n}: non ci stava più, è in «Arreda».`]);
     g.ui.talk(L, null, () => { torna(); g.emit('fase', n); });
   }
   // finito il discorso, di corsa al suo banco
@@ -72,7 +73,7 @@ export function setup(g) {
   function torna() { basta(); const f = villa().lv, [x, z] = posto(f), P = [[M.x, M.z], ...f < 4 ? [] : [inMondo(XG - 2.1, 8.6)], inMondo(XG - .2, ZG + .4), inMondo(x + 1.22, z + .30)], l = P.slice(1).map((q, i) => hypot(q[0] - P[i][0], q[1] - P[i][1])); let s = 0, i = 0; sfx.fischio(); const via = dt => { s += dt * 7.5; while (s > l[i] && i < l.length - 1) s -= l[i++]; const k = clamp(s / l[i]), X = lerp(P[i][0], P[i + 1][0], k), Z = lerp(P[i][1], P[i + 1][1], k); M.sposta(X, 0, Z); M.guida = atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); M.m.rotation.x = .3; M.hop = abs(sin((s + i) * 3)) * .12; if (random() < dt * 30) g.fx.add(X, .12, Z, (random() - .5), .7, (random() - .5), '#ffffff', .24, .6, .3); if (i === l.length - 1 && s >= l[i] || g.inside) { basta(); alBanco(); } }; g.ups.push(corsa = via); }
   // la casa passa di livello: fuori, dentro, giardino, e i regali già al loro posto
   function cambia(n) { const V = villa(), r = g.cambiaFase(n); delete V.paga; tavolo(); regali(n); save(1); return r.via || []; }
-  function regali(n, soloBox) { const L = CASE[n]?.doni || [], m = g.mobilia; if (soloBox) { for (const [id, v] of L) nelBox(id, v); return; } for (const [id, v, x, z, ry] of L) { const o = { id, a: CAT[id], v, x, z, ry, p: 2, y: 0 }, q = m.vicino(o, x, z, ry, 2, 0, 3.6); if (q) { o.x = q[0]; o.z = q[1]; m.L.push(o); } else nelBox(id, v); } m.scrivi(1); m.fuori(); }
+  function regali(n, soloBox) { const L = CASE[n]?.doni || [], m = g.mobilia; if (soloBox) { for (const [id, v] of L) arriva(id, v); return; } for (const [id, v, x, z, ry] of L) { const o = { id, a: CAT[id], v, x, z, ry, p: 2, y: 0 }, q = m.vicino(o, x, z, ry, 2, 0, 3.6); if (q) { o.x = q[0]; o.z = q[1]; m.L.push(o); } else nelBox(id, v); } m.scrivi(1); m.fuori(); }
   if (villa().regali) { const n = villa().regali; delete villa().regali; regali(n, 1); save(1); }
 
   // ================================================================ il film

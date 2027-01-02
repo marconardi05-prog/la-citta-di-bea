@@ -2,7 +2,7 @@
 import { IC, el } from './ui.js';
 import { S } from './save.js';
 import { MOLO } from './idrovolo.js';
-import { P, PONTILI, CIO, VENEZIA, SLURP, riva } from './map.js';
+import { P, PONTILI, CIO, VENEZIA, SLURP, GUSCIONE, riva } from './map.js';
 import { sagrato } from './bilbo.js';
 import { POSTI } from './pista.js';
 import { PLACES } from './acts.js';
@@ -11,6 +11,8 @@ import { BOTTEGHE } from './negozi.js';
 import { casa, elenco } from './vicini.js';
 import { bea } from './disegno.js';
 import { VOCI, aperto } from './crescendo.js';
+import { luogoDi } from './adesso.js';
+import { Con } from './nomi.js';
 import { sfx } from './audio.js';
 const PI = Math.PI, B = 1000, sin = Math.sin, cos = Math.cos, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const UV = (x, z, y = 0) => [(.5 + x * .0026698 - .055) / .9, (.42847 + z * .0021323 - y * .0016705 - .045) / .9];
@@ -19,7 +21,7 @@ const cuore = i => S.hearts[i] ? 'Sfida vinta' : 'Sfida: ' + PLACES[i].game;
 const CHIAVI = { museo: 'museo', cine: 'cinema', caro: 'giostra', wheel: 'ruota', mill: 'bilbo', cima: 'monte', canale: 'baita', barca: 'barca', troc: 'cannocchiale', kart: 'kart', chianti: 'chianti', slurp: 'slurp', isola: 'isola', maldive: 'maldive' }, chiusa = id => id && VOCI[id] && !aperto(id) ? VOCI[id] : null, chiuso1 = o => chiusa(o.i ? PLACES[o.i].k : o.k ? CHIAVI[o.k] : o.v);
 // i posti della città: dove si atterra, e da che parte si guarda
 export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doors.find(d => d.spec?.seed === 77), k = g.W.canale, da = (d, n = 2.2) => ({ x: d.x + sin(d.ry) * n, z: d.z + cos(d.ry) * n, ry: d.ry }); return [
-  { k: 'casa', n: 'Casa di Bea', d: 'La tua casa e il giardino', ic: 'casa', c: '#ff7fb0', p: [h.x - 2.4, h.z, 3], ...da(h), g: 1 },
+  { k: 'casa', n: 'Casa di Bea', d: 'La tua casa e il giardino', ic: 'casa', c: '#ff7fb0', p: [h.x - 2.4, h.z, 3], ...da(h, 1.75), g: 1 },
   { k: 'via', n: 'Via Monte Napoleone', d: 'Le dieci botteghe, una di fronte all’altra', ic: 'borsa', c: '#c9264e', p: [-66, 86.4, 3], x: -66, z: 70.4, ry: PI, pt: .10, g: 1 },
   { k: 'piazza', n: 'Piazza della Fontana', d: 'La fontana della tartarughina, i fiori e le panchine', ic: 'tarta', c: '#19b8a0', p: [P.piazza.x, P.piazza.z, 3], x: P.piazza.x - 8.2, z: P.piazza.z, ry: -PI / 2, pt: .10, g: 1 },
   { k: 'museo', n: 'Museo dei Ricordi', d: 'Tutte le foto, sotto la piramide di vetro', ic: 'foto', c: '#e0455f', p: [P.louvre.x, P.louvre.z, 3], ...da(m, 2.6), g: 1 },
@@ -31,6 +33,7 @@ export const LUOGHI = g => { const m = g.W.doors.find(d => d.museo), h = g.W.doo
   { k: 'arc', n: 'Arco delle Stelle', i: 4, ic: 'stella', c: '#f0a52e', p: [P.arc.x, P.arc.z, 7], x: -73.2, z: -53.8, ry: Math.atan2(-73.2 - P.arc.x, -53.8 - P.arc.z), pt: .10, g: 1 },
   { k: 'cafe', n: 'Piazza del Dolce', i: 5, ic: 'tazza', c: '#ff8a5a', p: [P.cafe.x, P.cafe.z, 1], x: 90, z: -34.5, ry: 0, g: 1 },
   { k: 'lux', n: 'Giardino delle Lucciole', i: 6, ic: 'fiore', c: '#3fb86a', p: [P.lux.x, P.lux.z, 1], x: 56, z: 72.5, ry: PI, g: 1 },
+  { k: 'guscio', n: 'La Bottega della Tartarughina', d: 'Gusci nuovi, cappellini e uno scivolo tutto suo', ic: 'tarta', c: '#ff8f7a', p: [GUSCIONE.x, GUSCIONE.z, 3], x: GUSCIONE.x + 6.8, z: GUSCIONE.z, ry: PI / 2, g: 1 },
   { k: 'caro', n: 'La giostra', d: 'I cavalli volano sopra i tetti', ic: 'giostra', c: '#ff6f9a', p: [P.caro.x, P.caro.z, 5], x: P.caro.x + 1, z: P.caro.z - 9.5, ry: PI, g: 1 },
   { k: 'kart', n: 'Kartodromo di Bea', d: 'Tredici curve, un ponte e cinque avversari', ic: 'kart', c: '#7a5cf0', p: [POSTI.cancello[0] + 1, POSTI.cancello[1] + 1.5, 3], x: -41.4, z: 60.2, ry: PI, pt: .16, g: 1 },
   { k: 'chianti', n: 'Al Chianti', d: 'La sala di Anna Rita, i piatti di Enzo e una gondola', ic: 'posate', c: '#c9264e', p: [VENEZIA.x, VENEZIA.z - 4.5, 7], x: VENEZIA.x + .9, z: VENEZIA.z + 7.3, y: .48, ry: 0, pt: .12, g: 1 },
@@ -71,13 +74,13 @@ export function apriMappa(g, { su, tipo, bottega: b0 } = {}) {
     if (tab === 'botteghe') { NEGOZI.forEach((N, k) => { const b = el('button', kb === k ? 'sel' : '', '<i></i><span></span>', () => { sfx.pop(); kb = kb === k ? -1 : k; riempi(); vicina(); }), B2 = BOTT(k); b.querySelector('i').innerHTML = ico(B2.ic); b.style.setProperty('--c', B2.t); b.querySelector('span').textContent = N.n; lista.append(b); }); const q = lista.children[kb]; if (q) requestAnimationFrame(() => q.scrollIntoView?.({ block: 'nearest', inline: 'center' }));
       for (const d of g.W.doors) { const k = d.spec?.neg; if (k == null || kb >= 0 && k !== kb) continue; const B2 = BOTT(k), [u, v] = UV(d.x, d.z, 1.5); spillo({ n: NEGOZI[k].n, d: B2.so, e: B2.e, ic: B2.ic, c: B2.t, door: d, x: d.x + sin(d.ry) * 2, z: d.z + cos(d.ry) * 2, ry: d.ry }, 'bott', `<i>${ico(B2.ic)}</i>`, u, v); } }
     if (tab === 'case') { const C = elenco(g.W); let n = 0; C.forEach((d, j) => { const q = casa(j), st = S.visti['cs' + j], vi = S.stanze['c' + j]; if (st) n++; const [u, v] = UV(d.x, d.z, 1.5); spillo({ v: 'v' + j, n: q.nome, d: vi ? st ? 'La stellina nascosta l’hai già trovata' : 'C’è ancora una stellina nascosta' : aperto('v' + j) ? 'Bussa: ti aspettano' : 'Un vicino da conoscere', ic: st ? 'stella' : 'porta', c: st ? '#ffb52e' : vi ? '#ff7fb0' : '#9a86c8', x: d.x + sin(d.ry) * 2, z: d.z + cos(d.ry) * 2, ry: d.ry }, 'punto' + (st ? ' oro' : vi ? ' visto' : ''), '', u, v); }); mostra({ n: `${n} stelline su ${C.n}`, d: 'Ogni casa ne nasconde una. Tocca un puntino.' }, true); }
-    const CV = { '#ff4f86': ['La tua missione', g.missioni?.corrente().t || '', 'stella'], '#ff8a2a': 1, '#ffb52e': ['La caccia al tesoro', 'La tartarughina dice che si comincia da qui', 'pergamena'] }; for (const q of g.pins2?.() || []) { const n = CV[q.c]; if (!n) continue; const M = q.c === '#ff8a2a' ? [q.n, q.d, 'parla'] : n; const [u, v] = UV(q.x, q.z, 1); spillo({ n: M[0], d: M[1], ic: M[2], c: q.c, x: q.x, z: q.z, g: 2 }, 'luogo sfida', `<i>${ico(M[2])}</i><b></b>`, u, v).querySelector('b').textContent = M[0]; }
+    const CV = { '#ff4f86': ['La tua missione', g.missioni?.iniziata()?.t || '', 'stella'], '#ffb52e': ['La caccia al tesoro', 'La tartarughina dice che si comincia da qui', 'pergamena'] }; for (const q of g.pins2?.() || []) { const M = CV[q.c] || (q.premio ? [q.n, `${Con('', q.chi)} ti aspetta ${luogoDi(q.v)}. Se ce la fai, vinci ${q.premio} stelline.`, 'stella'] : q.ic && [q.n, q.d, q.ic]); if (!M) continue; const [u, v] = UV(q.x, q.z, 1); spillo({ n: M[0], d: M[1], ic: M[2], c: q.premio ? '#ffe3ad' : q.c, x: q.x, z: q.z, g: 2 }, 'luogo sfida' + (q.premio ? ' premio' : ''), `<i>${ico(M[2])}${q.premio || ''}</i><b></b>`, u, v).querySelector('b').textContent = M[0]; }
     const [u, v] = io(), me = el('div', 'mio', '<i></i>'); me.style.cssText = `left:calc(${u}*var(--w));top:calc(${v}*var(--w))`; me.append(faccia()); me.firstChild.style.transform = `rotate(${g.inside ? 0 : PI - g.head}rad)`; if (!g.inside) L.append(me); scala();
   }
   const dist = o => Math.hypot(o.x - (g.inside?.torna?.x ?? g.p.x), o.z - (g.inside?.torna?.z ?? g.p.z)), vicina = () => { const o = SP.filter(o => o.door).sort((a, b) => dist(a) - dist(b))[0]; if (o) scegli(o); };
   function mostra(o, soloTesto) { scheda.replaceChildren(); const t = el('div', '', '<h3></h3><p></p>'); t.querySelector('h3').textContent = o.n; t.querySelector('p').textContent = o.d || cuore(o.i); const ch = !soloTesto && chiuso1(o); if (ch) t.append(el('p', 'me', `Si apre con ${ch.p} stelline`)); else if (o.e) t.append(el('p', 'me', o.e)); if (!soloTesto) { const i = el('i', 'mico', ico(o.ic)); i.style.setProperty('--c', o.c); scheda.append(i); } scheda.append(t); if (!soloTesto) scheda.append(el('button', 'bt', 'Portami qui', () => { sfx.pop(); via(() => parti(o)); })); scheda.classList.toggle('testo', !!soloTesto); scheda.classList.add('on'); }
   function scegli(o) { sfx.tick?.(); sel?.b.classList.remove('sel'); sel = o; o.b.classList.add('sel'); etichette(); mostra(o); vola(o.uv[0], o.uv[1], Math.max(s, tab === 'posti' ? .95 : 1.25), Wd() > 560 ? .56 : .5, Wd() > 560 ? .46 : .40); }
-  const parti = o => { if (o.isola && !g.isola && !S.seen.isola) { /* la prima volta si arriva dal ponte, come nelle favole */ return g.viaggia({ x: CIO.x, z: 130, ry: 0 + PI, nome: 'Il ponte di cialda', sotto: 'Di là c’è l’isola di cioccolata' }); } g.viaggia({ x: o.x, y: o.y, z: o.z, ry: o.ry, pt: o.pt, nome: o.n, sotto: o.i && !chiuso1(o) ? cuore(o.i) : '' }); };
+  const parti = o => { if (o.isola && !g.isola && !S.seen.isola) { /* la prima volta si arriva dal ponte, come nelle favole */ return g.viaggia({ x: CIO.x, z: 130, ry: 0 + PI, nome: 'Il ponte di cialda', sotto: 'Di là c’è l’isola di cioccolata' }); } if (o.ic === 'auto' && g.auto?.car) { const a = g.auto.accanto(); return g.viaggia({ x: a.x, y: a.qui, z: a.z, ry: a.ry, nome: o.n }); } g.viaggia({ x: o.x, y: o.y, z: o.z, ry: o.ry, pt: o.pt, nome: o.n, sotto: o.i && !chiuso1(o) ? cuore(o.i) : '' }); };
   // le dita
   const pt = new Map(); let mosso = 0, d0 = 0, lt = 0, doppio = 0; const R = e => { const r = campo.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   campo.addEventListener('pointerdown', e => { cancelAnimationFrame(an); cancelAnimationFrame(giro); pt.set(e.pointerId, R(e)); try { campo.setPointerCapture(e.pointerId); } catch { /* niente */ } if (pt.size === 1) mosso = 0; d0 = 0; vx = vy = 0; lt = performance.now(); });

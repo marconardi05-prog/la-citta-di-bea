@@ -1,13 +1,14 @@
 // L'interno della casa di Bea, ricavato dalla stessa pianta dell'esterno (pianta.js): muri con lo spessore vero, archi fra le stanze,
 // finestre dove si vedono da fuori, la scala, i pavimenti. Ogni pezzo di muro porta scritto il suo numero, così lo schermo può abbassarlo da solo.
 import { Geo, lerp, mixc, col } from './core.js';
-import { MURO, H0, H1, Y1, SCALA, stanze, muri, anello, giri, scatola } from './pianta.js';
+import { MURO, H0, H1, Y1, SCALA, stanze, muri, anello, giri, scatola, NUOVA } from './pianta.js';
 import { TINTA, tela } from './villa.js';
 import { CARTE, PAVI, NASCE, TENDE, parete, pavimento } from './carte.js';
 import { piatto } from './interni.js';
+import { soffitto } from './soffitti.js';
 const PI = Math.PI, W0 = '#fffaf0', GOLD = '#ffc83d', O = MURO / 2, CIMA = '#fff1df';
 // quota dei due pavimenti, quanto sono alti i muri da lì in su, quanto ne resta quando si abbassano, e il numero da cui cominciano i pezzi sopra le porte
-export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80;
+export const PIANO = [.07, 2.83], ALTO = [H0 - .07, Y1 + H1 - 2.83], BASSO = .13, PORTE = 80; PIANO[-1] = 0; ALTO[-1] = NUOVA.h;
 export const stileDi = (s, S) => { const q = S.villa?.st?.[s.id] || {}, n = NASCE[s.id] || ['rosa', 'miele']; return { c: CARTE[q.c] ? q.c : n[0], p: PAVI[q.p] ? q.p : n[1], t: TENDE[q.t] ? q.t : null }; };
 
 // una forma in costruzione che ricorda quali vertici sono di quale muro
@@ -17,7 +18,7 @@ export const fine = ({ G, R }) => { const g = G.build({ k1: 0, tieni: false }), 
 // ---------------------------------------------------------------- le facce di una stanza: ogni parete dritta, vista da dentro.
 // o centro, ry verso, x0..x1 lungo il muro, B i buchi, T i tratti {a, b, i: numero, w: muro}
 export function facce(f, p, s) {
-  const M = muri(f, p), R = [], ugu = (a, b) => a[0] * b[0] + a[1] * b[1] > .999, off = PIANO[p] - (p ? Y1 : 0);
+  const M = muri(f, p), R = [], ugu = (a, b) => a[0] * b[0] + a[1] * b[1] > .999, off = PIANO[p] - (p > 0 ? Y1 : 0);
   for (const q of anello(f, p, s)) { const g = R.at(-1), l = g?.at(-1); if (l && ugu(l.n, q.n)) g.push(q); else R.push([q]); }
   if (R.length > 1 && ugu(R.at(-1).at(-1).n, R[0][0].n)) R[0].unshift(...R.pop());
   return R.map(g => {
@@ -61,7 +62,7 @@ export function guscio(f, s, stile) {
   for (const w of F) { G.at(w.o[0], y, w.o[1], w.ry); if (w.vetro) vetri(q, w); else { parete(G, { x0: w.x0, x1: w.x1, h: w.h, B: w.B, st, bois: p ? .62 : .70, ang: w.ang, T: w.T, segna }); for (const b of w.B) apertura(q, b, st, stile.t); } G.up(); }
   const lati = F.map(w => [w.o[0], w.o[1], w.n[0], w.n[1], w.L / 2]), ao = (x, z) => { let d = 9; for (const [a, b, n, m, l] of lati) { const u = Math.max(0, Math.abs((x - a) * m - (z - b) * n) - l), v = (x - a) * n + (z - b) * m; d = Math.min(d, Math.hypot(u, Math.max(0, v))); } return 1 - .24 * Math.exp(-d / .20) - .10 * Math.exp(-d / .9); }, B = scatola(s), box = [[B.x0, B.z0], [B.x1, B.z1]];
   const parti = s.id === 'ballatoio' ? [[[-3.1, -2.6], [3.1, -2.6], [3.1, SCALA.z1], [-3.1, SCALA.z1]], [[-3.1, SCALA.z1], [SCALA.x1, SCALA.z1], [SCALA.x1, -6.6], [-3.1, -6.6]]] : s.parti; for (const P of parti) pavimento(G, P, pv, ao, y, 7, box);
-  return fine(q);
+  segna(254, () => soffitto(G, s, F, st, y, ALTO[p])); return fine(q);
 }
 // la serra: un muretto e i telai bianchi, il resto è vetro
 function vetri({ G, segna }, w) { for (const t of w.T) segna(t.i, () => { const n = Math.max(1, Math.round((t.b - t.a) / .72)), m = (t.a + t.b) / 2, L = t.b - t.a; G.box(m, 0, -O, L, .40, MURO, '#f3ead9', { skip: 'kb', ao: .8 }); G.box(m, .40, -O, L + .04, .06, MURO + .08, W0, { b: .014 }); G.box(m, w.h - .16, -O, L, .16, .16, W0, { b: .014 }); for (let i = 0; i <= n; i++) { const x = lerp(t.a, t.b, i / n); G.box(x, .46, -O, .07, w.h - .5, .08, W0, { skip: 'bt' }); if (i < n) { const l = L / n, P = []; for (let k = 0; k <= 6; k++) { const a = PI * k / 6; P.push([x + l / 2 + Math.cos(a) * (l / 2 - .03), w.h - .52 + Math.sin(a) * .30, -O]); } G.pipe(P, .020, W0, 5); G.box(x + l / 2, 1.16, -O, l, .032, .035, W0); } } }); }

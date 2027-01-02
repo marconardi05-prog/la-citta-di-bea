@@ -1,9 +1,10 @@
-// 32 battute, 126 BPM. Pista e figure leggono il tempo del disco anche
+// 32 battute, 122 BPM: house calda. Lo stesso lettore suona al Bilbò e in macchina. Pista e figure leggono il tempo del disco anche
 // se il telefono disegna meno fotogrammi o l'app passa in secondo piano.
 import { banco, mood } from './audio.js';
 
-const hz=126/60, durata=128/hz;
-export function disco(r){
+const hz=122/60;
+export const durata=128/hz;
+export function disco(r,pezzo=()=>'bilbo',forte=.84){
   let attivo, lettore, filtro, uscita, volume, zero, prova, prossimo, i;
   const volumeMusica=()=>{
     const a=banco();if(!a)return;
@@ -14,7 +15,7 @@ export function disco(r){
     }
     if(v!==volume){
       volume=v;
-      uscita.gain.setTargetAtTime(v*.84,a.C.currentTime,.037);
+      uscita.gain.setTargetAtTime(v*forte,a.C.currentTime,.037);
     }
     // Se il browser non riesce a decodificare il disco, la ritmica
     // del sintetizzatore della città tiene comunque il passo.
@@ -38,7 +39,7 @@ export function disco(r){
     filtro.connect(uscita);
     volume=-1;volumeMusica();
     try{
-      const resp=await fetch(new URL('../musica/bilbo.mp3',import.meta.url),{signal:segnale});
+      const resp=await fetch(new URL('../musica/'+pezzo()+'.mp3',import.meta.url),{signal:segnale});
       if(!resp.ok)throw Error('Disco non disponibile');
       const buf=await C.decodeAudioData(await resp.arrayBuffer());
       if(segnale.aborted)return;
@@ -52,7 +53,7 @@ export function disco(r){
     } catch(e) {
       if(segnale.aborted)return;
       zero=C.currentTime+.045;prossimo=zero;i=0;prova=true;
-      console.warn('Bilbò: ritmica di riserva',e);
+      console.warn('Disco: ritmica di riserva',e);
     }
   }
   r.suona=()=>{

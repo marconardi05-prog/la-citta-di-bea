@@ -19,8 +19,8 @@ export const NEGOZI = [
 export const SIGNS = Array.from({ length: 19 }, (_, k) => (NEGOZI.find(q => q.r.includes(k)) || { n: '' }).n), diChi = k => NEGOZI.findIndex(q => q.r.includes(k));
 // come si chiama ogni reparto, quando una bottega ne ha più di uno
 export const REPARTI = { 0: 'Il forno', 8: 'Crêperie', 15: 'Torte', 3: 'Macaron', 5: 'Cioccolatini', 2: 'Caffè', 14: 'Sala da tè', 12: 'Gelati', 7: 'Cappelli', 9: 'Gemme', 10: 'Profumi', 4: 'Libri', 11: 'Giocattoli' };
-// le botteghe ancora da aprire: dentro si sta lavorando
-export const PRESTO = { 18: ['C’è un cartello: «Stiamo lucidando le macchine. Si apre presto!»', 'Ho sentito un clacson. Faceva «pèpè».'] };
+// le botteghe ancora da aprire: dentro si sta lavorando (adesso sono aperte tutte)
+export const PRESTO = {};
 // ---------------------------------------------------------------- pezzi piccoli
 export const fan = (G, x, y, z, r, c, n = 8, sy = 1) => { c = col(c); const i0 = G.I.length, o = G.v(x, y, z, 0, 0, 1, c), p = []; for (let i = 0; i <= n; i++) { const a = PI * i / n; p.push(G.v(x + r * Math.cos(a), y + r * sy * Math.sin(a), z, 0, 0, 1, c)); } for (let i = 0; i < n; i++) G.tri(o, p[i], p[i + 1]); G.seg(4, o, 2, n, i0); };
 export const bow = (G, x, y, z, r, t, c, n = 8, sy = 1, s = 4) => { let p; for (let i = 0; i <= n; i++) { const a = PI * i / n, q = [x + r * Math.cos(a), y + r * sy * Math.sin(a), z]; if (p) G.rod(p, q, t, c, s); p = q; } };

@@ -4,9 +4,11 @@
 // t colori che si scelgono ('s' stoffa, 'l' legno, 'sl' tutti e due, '' nessuno), v0 colore di partenza, premio: non si compra, si vince
 import { MOB } from './mobili.js';
 import { MOB2, QUADRI } from './mobili2.js';
+import { CORNICI } from './album.js';
 import { MOB3 } from './mobili3.js';
 import { MOB4 } from './mobili4.js';
 import { MOB5 } from './cucine.js';
+import { sale } from './crescendo.js';
 import { RARI, VOCIRARE } from './rari.js';
 import { PUFMAGGIO, FONTANA, TORRE } from './compra.js';
 export const CATEG = [['tutto', 'Tutto'], ['notte', 'Camera'], ['salotto', 'Salotto'], ['cucina', 'Cucina'], ['bagno', 'Bagno'], ['studio', 'Studio'], ['giochi', 'Giochi'], ['musica', 'Musica'], ['luci', 'Luci'], ['tappeti', 'Tappeti'], ['muro', 'Alle pareti'], ['piccole', 'Cose piccole'], ['verde', 'Piante'], ['giardino', 'Giardino']];
@@ -21,7 +23,8 @@ const A = 17, Q = {
   vasocrepato: ['Il vaso crepato', 4, 1, 'piccole', 'Ha un cerotto. Il fiore dice che va benissimo così.', { t: '' }],
   cassetta: ['La cassetta della frutta', 5, 6, 'notte', 'A testa in giù è un comodino. Profuma di mele.', { t: '' }],
   bottiglia: ['La bottiglia con la candela', 5, 6, 'piccole', 'Ha visto tante cene e se le ricorda tutte.', { t: '' }],
-  pilalibri: ['La pila di libri', 8, 4, 'notte', 'Un comodino da leggere, partendo da sopra.', { t: '' }],
+  pilalibri: ['La pila di libri', 8, 4, 'notte', 'Un comodino da leggere, partendo da sopra.', { t: '', az: 'libreria' }],
+  armadietto: ['L’armadietto storto', 15, 7, 'notte', 'Ha un’anta sola, ma i vestiti ci stanno tutti.', { t: '', az: 'guardaroba' }],
   // ---- camera
   lettino: ['Il lettino', 30, A, 'notte', 'Coperta a stelle e un cuscino tutto per te.', { az: 'letto' }],
   letto: ['Il letto grande', 90, A, 'notte', 'Largo abbastanza per te, la tartarughina e tre sogni.', { az: 'letto' }],
@@ -30,8 +33,12 @@ const A = 17, Q = {
   nuvoletto: ['Il letto di nuvola', 260, A, 'notte', 'È venuto via dal cielo intero, con le sue stelle.', { az: 'letto', liv: 3 }],
   conchiglia: ['Il letto a conchiglia', 280, A, 'notte', 'Se appoggi l’orecchio al cuscino, si sente il mare.', { az: 'letto', liv: 4 }],
   comodino: ['Il comodino', 25, A, 'notte', 'Con la sua lucina e un cassetto pieno di niente. Per ora.', { t: 'l', piano: 0, luce: [.62, .6, 1.8] }],
-  como: ['Il comò coi cuori', 45, A, 'notte', 'Tre cassetti e tre cuori.', { t: 'l', piano: .81, az: 'cassetti' }],
+  como: ['Il comò coi cuori', 45, A, 'notte', 'Tre cassetti e tre cuori.', { t: 'l', piano: .81, az: 'niente' }],
   armadio: ['L’armadio', 80, 7, 'notte', 'Ci stanno tutti i tuoi vestiti. E anche quelli della tartarughina.', { t: 'l', az: 'guardaroba' }],
+  fiorito: ['L’armadio di campagna', 160, 7, 'notte', 'I fiori sulle ante li ha dipinti qualcuno che era molto felice.', { t: 'c3', az: 'guardaroba' }],
+  parigino: ['L’armadio parigino', 270, 7, 'notte', 'Riccioli d’oro, gambe curve e due vetri a specchio. Si dà un sacco di arie.', { t: 'c3', az: 'guardaroba', liv: 2 }],
+  armadione: ['Il guardaroba da sogno', 420, 7, 'notte', 'Tre ante, lo specchio in mezzo e le lucine per scegliere con calma.', { t: 'c3', az: 'guardaroba', liv: 2, luce: [1.1, .9, 2.0] }],
+  cabina: ['La cabina armadio', 850, 7, 'notte', 'Vestiti, scarpe, cappelli e lo specchio grande. Uscire di casa sarà lunghissimo.', { t: 'c3', az: 'guardaroba', liv: 3, luce: [1.3, 1.1, 2.2] }],
   toletta: ['La toeletta delle luci', 75, 7, 'notte', 'Dice sempre la verità: sei bellissima.', { az: 'specchio', piano: 0 }],
   specchio: ['Lo specchio in piedi', 40, 7, 'notte', 'Per vedersi dalla testa ai piedi.', { t: '' }],
   appendi: ['L’appendiabiti', 35, 7, 'notte', 'Cappotti sempre in vista.', { t: 'l', az: 'guardaroba' }],
@@ -56,11 +63,11 @@ const A = 17, Q = {
   natale: ['L’albero di Natale', 70, A, 'salotto', 'Tutto l’anno, se vuoi. Decidi tu.', { t: '', luce: [1.0, .7, 2.6] }],
   // ---- cucina
   cucinetta: ['L’angolo cottura', 60, A, 'cucina', 'Due fuochi, un forno e il lavello: c’è tutto.', { az: 'cucina', t: 's', piano: 0 }],
-  cucina: ['La cucina lunga', 130, A, 'cucina', 'Pentole, mestoli e un forno che capisce i dolci.', { t: 's', liv: 2 }],
-  campagna: ['La cucina di campagna', 260, A, 'cucina', 'Rame, piastrelle, l’impastatrice e il frullatore.', { az: 'cucina', t: 's', liv: 2 }],
-  chef: ['L’isola dello chef', 520, A, 'cucina', 'Marmo, quattro fuochi e una fila di pentole appese.', { az: 'cucina', t: 's', liv: 3 }],
-  reale: ['La cucina reale', 950, A, 'cucina', 'Marmo e oro. La cappa porta la corona.', { az: 'cucina', t: 's', liv: 4, luce: [1.3, .6, 2.4] }],
-  spaziale: ['La cucina spaziale', 1800, A, 'cucina', 'Le pentole volano e il forno viene da un altro pianeta.', { az: 'cucina', t: 's', liv: 5, luce: [1.2, .6, 2.6, '#bfe0ff'] }],
+  cucina: ['La cucina lunga', 130, A, 'cucina', 'Con il forno arrivano piatti nuovi.', { t: 's', liv: 2 }],
+  campagna: ['La cucina di campagna', 260, A, 'cucina', 'Rame e piastrelle. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 2 }],
+  chef: ['L’isola dello chef', 520, A, 'cucina', 'Marmo e quattro fuochi. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 3 }],
+  reale: ['La cucina reale', 950, A, 'cucina', 'Marmo, oro e una corona. Con questa arrivano piatti nuovi.', { az: 'cucina', t: 's', liv: 4, luce: [1.3, .6, 2.4] }],
+  spaziale: ['La cucina spaziale', 1800, A, 'cucina', 'Viene da un altro pianeta. Anche i piatti che ci si cucinano.', { az: 'cucina', t: 's', liv: 5, luce: [1.2, .6, 2.6, '#bfe0ff'] }],
   lavello: ['Il lavello', 50, A, 'cucina', 'Schiuma sì, piatti da lavare no.', { t: 's', az: 'acqua' }],
   isola: ['L’isola della cucina', 110, A, 'cucina', 'Un’isola dove si impasta.', { piano: .74, az: 'cucina', liv: 3 }],
   credenza: ['La credenza', 95, A, 'cucina', 'Piatti col cuore e barattoli di ogni colore.', { az: 'niente' }],
@@ -69,12 +76,12 @@ const A = 17, Q = {
   tondo: ['Il tavolino rotondo', 40, 14, 'cucina', 'La tovaglia bella e due tazze.', { az: 'niente' }],
   sedia: ['La sedia', 10, A, 'cucina', 'Fa il suo dovere, con un cuscinetto.', { az: 'siedi' }],
   sgabello: ['Lo sgabello', 12, A, 'cucina', 'Piccolo, ma si crede alto.', { az: 'siedi' }],
-  scaffale: ['La dispensa del pane', 45, 0, 'cucina', 'Baguette calde e cestini, sempre pieni.', { t: 'l', az: 'mangia' }],
+  scaffale: ['La dispensa del pane', 45, 0, 'cucina', 'Baguette calde e cestini, sempre pieni.', { t: 'l', az: 'niente' }],
   forno: ['Il forno a legna', 160, 0, 'cucina', 'Una pizza, due pizze… quante ne vuoi?', { t: '', luce: [.7, .8, 2.4, '#ffb070'], liv: 3, az: 'cucina' }],
   sacchi: ['I sacchi di farina', 18, 0, 'cucina', 'Danno subito un’aria seria alla cucina.', { t: '', az: 'niente' }],
   macina: ['Il macinino', 20, 2, 'cucina', 'Si gira la manovella e si sveglia la casa.', { t: '' }],
   caffe: ['La macchina del caffè', 65, 2, 'cucina', 'Un sorso, e per un minuto corri come il vento.', { t: '' }],
-  carrello: ['Il carrello delle torte', 55, 15, 'cucina', 'Ha le ruote: ti segue con lo sguardo e con la crema.', { t: 's', az: 'mangia' }],
+  carrello: ['Il carrello delle torte', 55, 15, 'cucina', 'Ha le ruote: ti segue con lo sguardo e con la crema.', { t: 's', az: 'niente' }],
   // ---- bagno
   tinozza: ['La tinozza', 35, A, 'bagno', 'Di legno, con le bolle e la paperella.', { az: 'vasca', t: 'l' }],
   vasca: ['La vasca', 70, A, 'bagno', 'Bolle fino al naso.', { t: 's' }],
@@ -87,7 +94,7 @@ const A = 17, Q = {
   libreria: ['La libreria a muro', 75, 4, 'studio', 'Con dentro tutti i libri che non esistono.', { t: 'l' }],
   lavagna: ['La lavagna', 30, 4, 'studio', 'Cambia idea ogni giorno.', { t: 'l' }],
   mappamondo: ['Il mappamondo', 45, 11, 'studio', 'Gira, gira, e dove ti fermi andiamo.', { t: '' }],
-  telescopio: ['Il telescopio', 90, 11, 'studio', 'Le stelle, da vicino, hanno le lentiggini.', { t: '' }],
+  telescopio: ['Il telescopio', 90, 11, 'studio', 'Le stelle, da vicino, hanno le lentiggini.', { t: '', az: 'telescopio' }],
   cavalletto: ['Il cavalletto', 40, 4, 'studio', 'Oggi ti senti artista? Allora lo sei.', { t: '' }],
   cucire: ['La macchina da cucire', 60, 7, 'studio', 'Fa ta-ta-ta-ta e viene fuori un vestito.', { t: 'l' }],
   manichino: ['Il manichino', 40, 7, 'studio', 'Sta fermo benissimo. È il suo mestiere.', { t: 's' }],
@@ -95,7 +102,7 @@ const A = 17, Q = {
   cavallino: ['Il cavallino a dondolo', 55, 11, 'giochi', 'Galoppa senza andare da nessuna parte.', { t: 's' }],
   trenino: ['Il trenino', 60, 11, 'giochi', 'Ciuf ciuf. Prossima fermata: il tappeto.', { t: '' }],
   orso: ['L’orso gigante', 70, 11, 'giochi', 'Abbraccia benissimo. È il suo unico lavoro.', { t: 's' }],
-  casadibambole: ['La casa delle bambole', 85, 11, 'giochi', 'Dentro c’è una casa delle bambole ancora più piccola.', { t: 's', az: 'casetta' }],
+  casadibambole: ['La casa delle bambole', 85, 11, 'giochi', 'Dentro c’è una casa delle bambole ancora più piccola.', { t: 's', az: 'niente' }],
   tenda: ['La tenda dei segreti', 95, 11, 'giochi', 'Dentro si parla sottovoce.', { t: 's', az: 'siedi', liv: 2 }],
   popcorn: ['La macchina dei popcorn', 130, 12, 'giochi', 'Pop. Pop. Pop pop pop. POP.', { t: '', az: 'popcorn', liv: 2 }],
   distributore: ['Il distributore di caramelle', 75, 5, 'giochi', 'Metti, gira, spera nella rosa.', { t: 's', az: 'caramelle' }],
@@ -106,8 +113,8 @@ const A = 17, Q = {
   cuccia: ['La cuccia della tartarughina', 40, 11, 'giochi', 'Il suo posto. Ha già scelto il cuscino.', { t: '' }],
   gomitoli: ['Il cestino dei gomitoli', 15, 7, 'giochi', 'Rotolano sempre dove non devono.', { t: '' }],
   pufmaggio: ['Il puf a forma di formaggio', 35, 6, 'salotto', 'Comodissimo. I buchi sono finti.', { t: '', az: 'siedi' }],
-  fontana: ['La fontana di cioccolato', 120, 5, 'giochi', 'Sì. In salotto. Davvero.', { t: '', az: 'cioccolato', liv: 2 }],
-  torre: ['La torre di macaron', 45, 3, 'giochi', 'Venticinque macaron in equilibrio. Vietato starnutire.', { t: '', az: 'mangia' }],
+  fontana: ['La fontana di cioccolato', 120, 5, 'giochi', 'Sì. In salotto. Davvero.', { t: '', az: 'niente', liv: 2 }],
+  torre: ['La torre di macaron', 45, 3, 'giochi', 'Venticinque macaron in equilibrio. Vietato starnutire.', { t: '', az: 'niente' }],
   // ---- musica
   xilofono: ['Lo xilofono', 45, 13, 'musica', 'Otto tasti, otto colori, infinite canzoni.', { t: 'l', az: 'suona' }],
   microfono: ['Il microfono', 50, 13, 'musica', 'Il pubblico è già seduto. È una tartarughina.', { t: 's', az: 'suona' }],
@@ -166,8 +173,8 @@ const A = 17, Q = {
   candelapic: null,
   vasetto: ['Il vasetto di fiori', 8, 1, 'piccole', 'Otto fiori che vanno d’accordo.', { t: 's' }],
   rosa: ['La rosa', 10, 1, 'piccole', 'Una sola, ma quella giusta.', { t: 's' }],
-  librini: ['La pila di libri', 8, 4, 'piccole', 'Il terzo è il più bello.', { t: 's' }],
-  tortina: ['La torta', 10, 15, 'piccole', 'Non si mangia. Quasi mai.', { t: 's' }],
+  librini: ['La pila di libri', 8, 4, 'piccole', 'Il terzo è il più bello.', { t: 's', az: 'libreria' }],
+  tortina: ['La torta di porcellana', 10, 15, 'piccole', 'Non si mangia. Quasi mai.', { t: 's' }],
   fruttiera: ['La fruttiera', 10, 6, 'piccole', 'Mela, arancia, banana e buone intenzioni.', { t: '' }],
   biscotti: ['Il barattolo dei biscotti', 10, 0, 'piccole', 'Ne mancano due. Chissà chi è stato.', { t: 's' }],
   cactus: ['Il cactus', 12, 1, 'piccole', 'Affettuoso, a modo suo.', { t: 's' }],
@@ -182,7 +189,7 @@ const A = 17, Q = {
   carillon: ['Il carillon', 30, 9, 'piccole', 'La ballerina non si stanca mai.', { t: 's', az: 'carillon' }],
   trofeo: ['La coppa', 0, A, 'piccole', 'L’hai vinta. Con merito.', { t: 'c3', premio: 1 }],
   // ---- piante da casa
-  pianta: ['La pianta', 20, 1, 'verde', 'Si innaffia, si chiacchiera, e intanto cresce.', { t: 's' }],
+  pianta: ['La pianta', 20, 1, 'verde', 'Le racconti la giornata, e intanto cresce.', { t: 's' }],
   monstera: ['La pianta a cuori', 28, 1, 'verde', 'Ogni foglia, un cuore.', { t: 's', az: 'pianta' }],
   palma: ['La palma', 35, 1, 'verde', 'Un’isola deserta in un vaso.', { t: 's', az: 'pianta' }],
   limone: ['L’alberello di limoni', 40, 1, 'verde', 'Profuma di vacanza.', { t: 's', az: 'pianta' }],
@@ -192,12 +199,12 @@ const A = 17, Q = {
   g_girandola: ['La girandola', 14, 1, 'giardino', 'Basta un soffio.', { t: '', az: 'girandola' }],
   g_lanternino: ['La lanterna', 18, 1, 'giardino', 'Fa strada quando scende la sera.', { t: 's' }],
   g_casetta: ['La casetta degli uccellini', 22, 1, 'giardino', 'In affitto. Si paga in canzoni.', { t: '', az: 'uccellini' }],
-  g_spaventa: ['Lo spaventapasseri', 25, 1, 'giardino', 'Non spaventa nessuno. Anzi, fa amicizia.', { t: '', az: 'inchino' }],
+  g_spaventa: ['Lo spaventapasseri', 25, 1, 'giardino', 'Non spaventa nessuno. Anzi, fa amicizia.', { t: '', az: 'niente' }],
   g_stendino: ['I panni stesi', 28, 1, 'giardino', 'Sventolano come bandiere.', { t: '' }],
   g_picnic: ['La coperta del picnic', 28, 1, 'giardino', 'Torta, frutta e formiche educate.', { t: 's', az: 'picnic' }],
   g_carriola: ['La carriola fiorita', 30, 1, 'giardino', 'Ha smesso di lavorare e ha messo su i fiori.', { t: '' }],
   g_sdraio: ['La sdraio', 30, 1, 'giardino', 'Occhiali da sole non inclusi.', { t: 's', az: 'sdraio' }],
-  g_cassone: ['Il cassone dell’orto', 30, 1, 'giardino', 'Carote, insalata, pomodori, zucche o fragole.', { t: 'v5' }],
+  g_cassone: ['La cassetta delle verdure', 30, 1, 'giardino', 'Sempre piena e sempre in ordine: è fatta per abbellire.', { t: 'v5' }],
   g_palla: ['La siepe a palla', 30, 1, 'giardino', 'Potata con pazienza infinita.', { t: 's' }],
   g_panca: ['La panchina coi cuori', 35, 1, 'giardino', 'Cinque cuori e due posti.', { t: '', az: 'siedi2' }],
   g_ombrellone: ['L’ombrellone', 35, 1, 'giardino', 'Un cerchio d’ombra tutto tuo.', { t: 's' }],
@@ -205,7 +212,7 @@ const A = 17, Q = {
   g_spirale: ['La siepe a spirale', 38, 1, 'giardino', 'Sale, sale, e in cima c’è una stella.', { t: 's' }],
   g_vaschetta: ['La vaschetta degli uccellini', 40, 1, 'giardino', 'Bagno pubblico, solo per piccoli.', { t: '', az: 'uccellini' }],
   g_barca: ['La barca fiorita', 40, 1, 'giardino', 'Naviga nel prato.', { t: 's' }],
-  g_tavolino: ['Il tavolino da giardino', 45, 1, 'giardino', 'Con due sedie e la teiera.', { t: '', piano: .74, az: 'mangia' }],
+  g_tavolino: ['Il tavolino da giardino', 45, 1, 'giardino', 'Con due sedie e la teiera.', { t: '', piano: .74, az: 'niente' }],
   g_lampione: ['Il lampioncino', 45, 1, 'giardino', 'Come quelli della piazza, ma solo per te.', { t: 'c2' }],
   g_cuoresiepe: ['La siepe a cuore', 45, 1, 'giardino', 'Si capisce subito chi abita qui.', { t: 's' }],
   g_coniglio: ['Il coniglio di siepe', 48, 1, 'giardino', 'Fermo da anni. Bravissimo.', { t: 's' }],
@@ -229,12 +236,13 @@ delete Q.candelapic; Object.assign(Q, VOCIRARE);
 const AI = ['tulipani rossi', 'tulipani gialli', 'tulipani rosa', 'margherite', 'lavanda', 'girasoli', 'papaveri', 'roselline', 'giacinti', 'tulipani arancioni']; AI.forEach((n, i) => { Q['g_aiuola' + i] = ['L’aiuola di ' + n, 12, 1, 'giardino', 'Da mettere dove manca un colore.', { t: '' }]; });
 const NQ = { torre: ['La Torre', 'Rosa, come la vedi tu.'], tarta: ['Ritratto di tartarughina', 'Ha posato per ore. Quattro minuti.'], mare: ['Il mare al tramonto', 'Se lo guardi a lungo, si muove.'], fiori: ['Vaso di fiori', 'Non appassiscono mai.'], notte: ['Notte sulle nuvole', 'Luna, stelle e silenzio.'], mongolfiera: ['La mongolfiera', 'Dentro c’è qualcuno che saluta.'], gelato: ['Il gelato perfetto', 'Tre gusti e una ciliegina.'], casetta: ['La casetta', 'Tutto è cominciato da qui.'] };
 QUADRI.forEach((k, i) => { Q['q_' + k] = ['Quadro: ' + NQ[k][0], [20, 25, 25, 20, 30, 25, 20, 25][i], 4, 'muro', NQ[k][1], { t: 'c8' }]; });
-export const MODELLI = { ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
+Object.assign(Q, { portafoto: ['La cornice', 15, 4, 'muro', 'Ci metti una foto fatta da te.', { t: 's', az: 'portafoto' }], istantanea: ['La fotina col nastro', 20, 4, 'muro', 'Attaccata al muro con un pezzo di nastro.', { t: 's', az: 'portafoto' }], fotodoro: ['La cornice d’oro', 45, 4, 'muro', 'Per la foto più bella di tutte.', { t: '', az: 'portafoto' }] });
+export const MODELLI = { ...CORNICI, ...MOB, ...MOB2, ...MOB3, ...MOB4, ...MOB5, ...RARI, cucu: { ...MOB.cucu, muro: 1, s: [.34, .17], h: .5 }, pufmaggio: { s: [.35, .35], h: .37, f: PUFMAGGIO }, fontana: { s: [.42, .42], h: .8, f: G => FONTANA(G, 1.15) }, torre: { s: [.32, .32], h: .9, f: TORRE } };
 // ---------------------------------------------------------------- il catalogo vero e proprio
 export const CAT = {};
-for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p, k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
+for (const [id, [n, p, k, r, d, o = {}]] of Object.entries(Q)) { const M = MODELLI[o.m || id]; if (!M) { console.warn('manca il modello', id); continue; } CAT[id] = { id, n, p: sale(p), k, r, d, t: 'sl', ...M, ...o, f: M.f, fg: M.fg, luce: o.luce || M.luce, su: M.su, muro: M.muro, tap: M.tap, soffitto: M.soffitto, giard: M.giard, liv: o.liv || 1, dove: M.giard ? 'fuori' : M.muro ? 'muro' : M.soffitto ? 'soffitto' : M.tap ? 'tappeto' : M.su ? 'su' : 'terra' }; if (o.t != null) CAT[id].t = o.t; }
 // quello che Bea possiede dal primo giorno: l'indispensabile per vivere, già negli scatoloni
-export const DOTE = [['lettino', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
+export const DOTE = [['lettino', 0], ['armadietto', 0], ['cucinetta', 0], ['tondo', 0], ['sedia', 0], ['sedia', 0], ['tinozza', 2], ['lampada', 2]];
 // ---------------------------------------------------------------- i colori: quante varianti ha un oggetto e come si scelgono
 // stoffa = v % 8, legno = v % 5: v da 0 a 39 li combina tutti
 export const mischia = (s, l) => { for (let v = s % 8; v < 40; v += 8) if (v % 5 === l % 5) return v; return s; };

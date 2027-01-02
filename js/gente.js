@@ -24,7 +24,7 @@ class Gente {
   arriva() {
     const R = this.rete, F = this.liberi(); if (!F.length) return; const a = F[random() * F.length | 0], prima = !this.L.length;
     // qualcuno esce da una bottega con la spesa già fatta, gli altri spuntano da dietro un angolo
-    if (random() < .4 && U.uNight.value < .6) { const D = [...R.porte].filter(([d, n]) => d.spec.neg != null && d.spec.neg !== 9 && n.v.length && this.lontano(n) < 42 && this.lontano(n) > 5 && this.sgombra(d)); if (D.length) { const [d, n] = D[random() * D.length | 0]; this.dentro(a); a.o.visible = false; a.sposta(n.x, n.y, n.z); a.soglia = [d, n]; a.st = 'dentro'; a.att = .5 + random() * 2; return; } }
+    if (random() < .4 && U.uNight.value < .6) { const D = [...R.porte].filter(([d, n]) => d.spec.neg != null && n.v.length && this.lontano(n) < 42 && this.lontano(n) > 5 && this.sgombra(d)); if (D.length) { const [d, n] = D[random() * D.length | 0]; this.dentro(a); a.o.visible = false; a.sposta(n.x, n.y, n.z); a.soglia = [d, n]; a.st = 'dentro'; a.att = .5 + random() * 2; return; } }
     const L = R.N.filter(n => n.v.length && !n.ponte && !n.porta && this.lontano(n) > (prima ? 9 : 16) && this.lontano(n) < 44 && !this.visto(n.x, n.z)); if (!L.length) return; const n = L[random() * L.length | 0]; this.dentro(a); a.sposta(n.x, n.y, n.z); a.o.visible = true; a.qui = n; this.decide(a);
   }
   dentro(a) { a.giro = this; a.via = null; a.att = 0; a.asp = 0; a.hop = 0; a.guida = undefined; a.quiete = 6; a.con = null; this.mano(a, null); this.L.push(a); }
@@ -35,7 +35,7 @@ class Gente {
   // ---------------------------------------------------------------- dove andare
   decide(a) {
     const R = this.rete, L = [], met = (n, p, q) => n && n.v.length && L.push([n, p, q]);
-    for (const [d, n] of R.porte) { const sp = d.spec, e = hypot(n.x - a.x, n.z - a.z); if (sp.neg != null) { if (sp.neg !== 9 && a.sp == null && e < 85 && this.lontano(n) < 60 && a.ultima !== d && U.uNight.value < .7) met(n, 2.2, d); } else if (sp.j === a.j && a.sp != null && e < 120) met(n, 7, d); }
+    for (const [d, n] of R.porte) { const sp = d.spec, e = hypot(n.x - a.x, n.z - a.z); if (sp.neg != null) { if (a.sp == null && e < 85 && this.lontano(n) < 60 && a.ultima !== d && U.uNight.value < .7) met(n, 2.2, d); } else if (sp.j === a.j && a.sp != null && e < 120) met(n, 7, d); }
     for (let i = 0; i < 3; i++) { const n = R.N[random() * R.N.length | 0]; if (!n.porta && !n.ponte && this.lontano(n) < 48 && this.lontano(n) > 6 && hypot(n.x - a.x, n.z - a.z) > 12) met(n, 1.6); }
     for (let q = 0; L.length && q < 3; q++) { let r = random() * L.reduce((s, l) => s + l[1], 0), i = 0; while (i < L.length - 1 && (r -= L[i][1]) > 0) i++; const [n, , d] = L.splice(i, 1)[0]; if (this.verso(a, n, d)) return true; } a.via = null; a.st = 'via'; a.att = 1; return false;
   }
@@ -49,6 +49,8 @@ class Gente {
     if (a.st === 'soglia') { const [d, n] = a.soglia, P = a.P; a.att += dt; const s = sin(d.ry), c = cos(d.ry); a.guida = d.ry + PI; if (a.att < .45) { a.hop = 0; return; } const v = 1.25 * dt; a.sposta(a.x - s * v, a.y, a.z - c * v); this.passetto(a, v); if ((a.x - d.fx) * s + (a.z - d.fz) * c < .02) { a.o.visible = false; P.meta = 0; a.st = 'dentro'; a.att = d.spec.j != null ? 1e9 : 5 + random() * 7; if (a.att > 1e8) this.via(a); } return; }
     if (a.st === 'dentro') { a.att -= dt; const [d, n] = a.soglia; if (a.att > 0) return; if (!this.sgombra2(a, d)) { a.att = 1; return; } a.P = this.porta(d); a.P.meta = 1; a.st = 'esce'; a.att = 0; const s = sin(d.ry), c = cos(d.ry); a.sposta(d.fx - s * .1, n.y, d.fz - c * .1); a.o.rotation.y = a.ry0 = d.ry; this.mano(a, d.spec.neg); a.ultima = d; if (a.d < 9) sfx.cigola?.(); return; }
     if (a.st === 'esce') { const [d, n] = a.soglia; a.att += dt; a.guida = d.ry; if (a.att < .4) return; a.o.visible = true; const v = 1.2 * dt, dx = n.x - a.x, dz = n.z - a.z, L = hypot(dx, dz); this.passetto(a, v); a.sposta(a.x + dx / (L || 1) * min(L, v), n.y, a.z + dz / (L || 1) * min(L, v)); if (L < .12) { a.P.meta = 0; a.soglia = null; a.qui = n; a.guida = undefined; if (a.d < 11 && !parlaOra(a)) { const f = SPESA[d.spec.neg]?.find(q => !sentita(q)); if (f) fumetto(g, a, f, undefined, v => v && segna(f)); } this.decide(a); } return; }
+    // arriva una macchina: due passi di lato, e poi si riparte
+    if (a.scansa?.t > 0) { a.scansa.t -= dt; const v = 3.6 * dt; V.set(a.x + a.scansa.x * v, 0, a.z + a.scansa.z * v); g.W.solids.push(V, a.y, .24, .9, .4); const y = g.W.solids.top(V.x, V.z, a.y, .5, .08).h; if (abs(y - a.y) < .5) a.sposta(V.x, y, V.z); this.passetto(a, v); return; }
     // chi parla con Bea si gira e la guarda; poi riprende la sua strada
     if (parlaOra(a) && a.d < 6) { a.hop = 0; a.guida = undefined; return; }
     if (a.st === 'aspetta') { a.hop = 0; a.att -= dt; a.guida = undefined; if (a.att <= 0) this.decide(a); return; }

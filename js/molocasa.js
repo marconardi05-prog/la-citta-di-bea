@@ -5,9 +5,10 @@ import { suolo } from './map.js';
 import { rampicante, PIANTE } from './flora.js';
 import { scritta } from './isola.js';
 import { TINTA } from './villa.js';
+import { zattera } from './parcheggio.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, W0 = '#fffaf0', GOLD = '#ffc83d', ROSE = ['#ff5f8f', '#ff8fb4', '#ffffff', '#ff3f66', '#ffc2d8'], ASSI = ['#f0d3b4', '#e8c6a4', '#f6dfc4'];
-// x del molo, da z0 (terra) a z1 (acqua), il piano, e dove sta l'aereo: col muso al mare aperto
-export const CASAMOLO = { x: 125, z0: 20.5, z1: 10.5, y: -.35, ax: 124.72, az: 7.4, ry: PI / 2 };
+// x del molo, da z0 (terra) a z1 (acqua), il piano, e la zattera che va verso il mare aperto: da x0 a x1, e il punto px davanti a cui si ferma l'aereo
+export const CASAMOLO = { x: 125, z0: 20.5, z1: 10.5, y: -.35, x0: 123.9, x1: 134.4, pz: 8.5, px: 131.6 };
 const K = CASAMOLO;
 export function moloCasa(g) {
   const { W } = g, mo = W.motore, C = W.solids, w = g.world, G = new Geo(), D = new Geo(), r = rng(125), Y = K.y, X = K.x, L = K.z0 - K.z1, verde = (f, q) => { const o = mo.mobile(f, 'foglie', w); o.position.set(q.x, q.y, q.z); o.rotation.y = q.ry; o.scale.setScalar(q.s); o.updateMatrixWorld(true); o.castShadow = true; };
@@ -28,12 +29,11 @@ export function moloCasa(g) {
     G.box(X, 1.80, z, 2.34, .46, .09, W0, { b: .035, skip: '' }); G.kind(4, () => G.box(X, 1.845, z, 2.24, .37, .115, TINTA.tetto, { b: .03, skip: '' })); for (const s of [-1, 1]) { G.rod([X + s * .86, 2.24, z], [X + s * .86, 2.36, z], .014, GOLD, 6); G.kind(10, () => G.shape('cuore', { rosa: '#ff7fa8' }, X + s * 1.20, 2.03, z, .26)); }
     const X1 = { root: w, Q: g.Q, scene: w }; scritta(X1, 'Maldive Ampezzane', { x: X, y: 2.03, z: z + .066, ry: 0, w: 2.0, h: .34, px: 200, c: '#fffaf2', o: 'rgba(60,20,110,.45)' }); scritta(X1, 'Casa di Bea', { x: X, y: 2.03, z: z - .066, ry: PI, w: 2.0, h: .34, px: 220, c: '#fffaf2', o: 'rgba(60,20,110,.45)' });
     for (const s of [-1, 1]) { const via = []; for (let j = 0; j < 5; j++) via.push([s * R + (r() - .5) * .05, j * .42, .10 + (r() - .5) * .10, .15]); for (let i = 1; i <= 7; i++) { const a = i / 7 * PI * .46; via.push([s * cos(a) * R, yc + sin(a) * 1.02, .05 + (r() - .5) * .12, .13 - i * .006]); } verde(rampicante(via, 300 + s, ROSE), { x: X, y: 0, z, ry: 0, s: 1 }); } }
-  // la zattera d'imbarco, il gradino, le bitte e la cima
-  G.kind(4, () => { for (let i = 0; i < 10; i++) G.box(X, MARE + .34, 8.16 + i * .237, 2.0, .07, .217, ASSI[(i * 5 + 1) % 3], { b: .012, skip: '' }); G.box(X, MARE + .41, K.z1 - .30, .95, .24, .30, ASSI[2], { b: .014, skip: '' }); }); for (const s of [-1, 1]) G.kind(10, () => G.pipe([[X + s * .74, MARE + .16, 8.1], [X + s * .74, MARE + .16, 10.4]], .17, s > 0 ? '#ff8fb4' : '#a98bff', 12)); C.box(X, 9.24, 1.0, 1.2, -4, MARE + .41); C.box(X, K.z1 - .30, .48, .17, -4, MARE + .65);
-  G.pipe([[K.ax + 2.0, MARE + .55, K.az + .35], [K.ax + 2.0, MARE + .34, K.az + 1.5], [X + 1.05, Y + .05, K.z1 + .3]], .020, '#fff0d8', 6);
+  // la zattera d'imbarco, che dal fondo del molo va verso il mare, il gradino per scenderci e un lampioncino in punta
+  zattera(G, C, { x0: K.x0, x1: K.x1, z0: K.pz, z1: K.z1 - .02, y: MARE + .41, pelo: MARE, assi: ASSI, punte: ['#ff8fb4', '#a98bff'] }); G.kind(4, () => G.box(X, MARE + .41, K.z1 - .20, 1.5, .24, .34, ASSI[2], { b: .014, skip: '' })); C.box(X, K.z1 - .20, .75, .17, -4, MARE + .65); lume(K.x1 - .22, MARE + .41, K.z1 - .26); C.cyl(K.x1 - .22, K.z1 - .26, .10, -4, MARE + 1.4);
   // la strada di sassi: dal viale del ponte, lungo la riva, fino al molo
   { const P = [[108.8, 24.6], [112.0, 22.9], [115.2, 21.0], [118.6, 20.4], [121.8, 21.0], [124.6, 21.9]], cam = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .56); for (let k = 0; k < m; k++) cam.push([lerp(a[0], b[0], k / m), lerp(a[1], b[1], k / m), Math.atan2(b[0] - a[0], b[1] - a[1])]); } cam.forEach(([x0, z0, a], i) => { const s = i % 2 ? .17 : -.17, x = x0 + cos(a) * s, z = z0 - sin(a) * s; sasso(G, r, x, Math.max(suolo(x, z), -.3), z, .27 + r() * .06); }); sasso(G, r, X, -.02, 21.7, .34); }
   for (const H of [G, D]) { const o = mo.mobile(H.build(), 'both', w); o.castShadow = o.receiveShadow = true; }
-  return { ...K, qui: { x: X, y: Y, z: K.z1 + .55 }, giu: 0 };
+  return { ...K, qui: { x: K.px - 1.1, y: MARE + .41, z: K.pz + .85 }, assi: ASSI };
 }
 function sasso(G, r, x, y, z, q) { const n = 9, k = [], v = r(), c = v < .33 ? '#ffe9d2' : v < .66 ? '#f3d8d4' : '#e6cfe0'; for (let i = 0; i < n; i++) k.push(q * (.88 + r() * .22)); const p = (i, h, s = 1) => { const a = -i / n * TAU, j = (i + n) % n; return [x + sin(a) * k[j] * s, y + h, z + cos(a) * k[j] * s * .92]; }; G.kind(2, () => { for (let i = 0; i < n; i++) { G.quad(p(i + 1, -.04), p(i, -.04), p(i, .040, .95), p(i + 1, .040, .95), c, [.72, .72, .95, .95]); G.quad(p(i, .040, .95), [x, y + .046, z], [x, y + .046, z], p(i + 1, .040, .95), c); } }); }

@@ -30,7 +30,6 @@ A('vernici', 'casa', 'pennello', 'Dipingi la casa fuori', '# colori per la casa 
 A('nomi', 'casa', 'matita', 'Dai un nome a una stanza', 'Dai un nome a # stanze', () => Object.values(V().st || {}).filter(q => q?.n).length, [1, 3, 5, 8], 1);
 A('sonni', 'casa', 'letto', 'Dormi nel tuo letto', 'Dormi # volte nel tuo letto', n('dormite'), [1, 5, 15, 30, 60], 2);
 A('libri', 'casa', 'libro', 'Leggi un libro', 'Leggi # libri', n('libri'), [1, 5, 15, 30], 2);
-A('piante', 'casa', 'goccia', 'Innaffia una pianta', 'Innaffia # piante', n('piante'), [1, 10, 30, 60, 100], 2);
 A('dondola', 'casa', 'altalena', 'Un giro in altalena', '# giri in altalena', n('dondola'), [1, 10, 30], 1);
 A('siede', 'casa', 'panca', 'Siediti a guardare il mondo', 'Siediti # volte a guardare il mondo', n('siede'), [1, 10, 30, 60], 2);
 A('picnic', 'casa', 'gnam', 'Fai un picnic', 'Fai # picnic', n('picnic'), [1, 5, 15], 2);
@@ -57,11 +56,11 @@ A('lancette', 'vicini', 'orologio', 'Ferma le lancette di Mastro Tictac', 'Ferma
 A('magie', 'vicini', 'bacchetta', 'Una magia con il Mago Sim', '# magie con il Mago Sim', n('volamago'), [1, 3, 8], 2, 'v19');
 A('timone', 'vicini', 'timone', 'Tieni la rotta con Capitan Tempesta', 'Tieni la rotta # volte con Capitan Tempesta', n('timone'), [1, 5], 2, 'v20');
 // ---------------------------------------------------------------- città: quello che si apre con le stelline, e quello che ci si fa
-for (const [id, o] of Object.entries(VOCI)) if (o.k !== 'magie') A('n:' + id, o.k === 'vicini' ? 'vicini' : 'citta', 'lucchetto', `${o.k === 'vicini' ? 'Fai amicizia con ' : 'Taglia il nastro: '}${o.n}`, '', () => aperto(id) ? 1 : 0, [1], o.p > 200 ? 3 : o.p > 90 ? 2 : o.p > 30 ? 1 : 0);
+for (const [id, o] of Object.entries(VOCI)) if (o.k !== 'magie') A('n:' + id, o.k === 'vicini' ? 'vicini' : 'citta', 'lucchetto', `${o.k === 'vicini' ? 'Fai amicizia con ' : 'Taglia il nastro: '}${o.n}`, '', () => aperto(id) ? 1 : 0, [1], o.p > 300 ? 2 : o.p > 60 ? 1 : 0);
 A('incanti', 'vicini', 'bacchetta', 'La prima magia', 'Impara # magie', () => Object.entries(VOCI).filter(([id, o]) => o.k === 'magie' && aperto(id)).length, [1, 3, 5, 8, 11, 14, 17, 20], 3, 'v19');
 for (const [i, k, t] of [[1, 'louvre', 'Il raggio di luna'], [2, 'notre', 'La melodia delle campane'], [3, 'mont', 'Il volo della collina'], [4, 'arc', 'La stella birichina'], [5, 'cafe', 'Colazione al volo'], [6, 'lux', 'Il labirinto delle lucciole'], [7, 'caro', 'Le lanterne sulla Senna'], [8, 'tower', 'In cima al mondo']]) A('v:' + k, 'citta', 'stella', `Vinci «${t}»`, '', () => S.hearts[i] ? 1 : 0, [1], i === 8 ? 3 : 2, k);
 A('venduti', 'citta', 'stella', 'Vendi la prima cosa alla tua bancarella', 'Vendi # cose alla tua bancarella', n('venduti'), [1, 5, 15, 30, 60, 100, 160, 250], 1, 'piazza');
-A('incassi', 'citta', 'stella', '', 'Incassa # stelline da Matteo', n('incassi'), [50, 200, 500, 1000, 2500, 5000], 2, 'piazza');
+A('incassi', 'citta', 'stella', '', 'Guadagna # stelline con la bancarella', n('incassi'), [50, 200, 500, 1000, 2500, 5000], 2, 'piazza');
 A('chieste', 'citta', 'parla', 'Porta a Matteo quello che cercano', 'Accontenta # richieste al mercato', n('richieste'), [1, 3, 7, 15, 30, 60], 2, 'piazza');
 A('abitanti', 'citta', 'parla', '', 'Conosci # abitanti', () => chiacchiere().length, [3, 6, 9, 12, 15], 2);
 A('parole', 'citta', 'parla', '', 'Fai # chiacchierate', () => chiacchiere().reduce((a, k) => a + S.n[k], 0), [10, 30, 60, 100, 200], 2);
@@ -73,8 +72,7 @@ A('vola', 'citta', 'tarta', 'Una stella alla tartaruga volante', '# stelle alla 
 A('popcorn', 'citta', 'popcorn', 'Popcorn al cinema', 'Popcorn # volte', () => (S.n.popcorn || 0) + (S.n.pop2 || 0), [1, 5, 15], 1, 'cinema');
 A('ciak', 'citta', 'ciak', 'Ciak, si gira!', '# ciak davanti al cinema', n('ciak'), [1, 3, 8], 1, 'cinema');
 A('quadri', 'citta', 'foto', 'Guarda da vicino un quadro', 'Guarda da vicino # quadri', quadri, [1, 5, 10, 20, 30, 40], 2, 'museo');
-for (const [k, t, dove = 'museo'] of [['puzzle', 'il puzzle'], ['memory', 'il memory'], ['mosaico', 'il mosaico'], ['bolle', 'le bolle di sapone', 'v3'], ['stelle', 'le costellazioni', 'v6']]) A('m:' + k, 'citta', 'puzzle', `Una stella con ${t}`, `# stelle con ${t}`, () => Math.max(0, ...Object.entries(S.gst || {}).filter(([q]) => q === k || q.startsWith(k + ':')).map(q => q[1])), [1, 2, 3], 2, dove);
-A('costella', 'citta', 'stella', 'Disegna una costellazione', 'Disegna # costellazioni', lun(() => S.cost), [1, 3, 6, 9, 12], 3, 'v6');
+for (const [k, t, dove = 'museo'] of [['puzzle', 'il puzzle'], ['memory', 'il memory'], ['mosaico', 'il mosaico'], ['bolle', 'le bolle di sapone', 'v3']]) A('m:' + k, 'citta', 'puzzle', `Una stella con ${t}`, `# stelle con ${t}`, () => Math.max(0, ...Object.entries(S.gst || {}).filter(([q]) => q === k || q.startsWith(k + ':')).map(q => q[1])), [1, 2, 3], 2, dove);
 A('pesci', 'citta', 'pesce', 'Pesca un pesce', '# pesci diversi', lun(() => S.fish), [1, 3, 5, 7, 9, 11, 12, 13, 14], 3, 'maldive');
 A('pescati', 'citta', 'pesce', 'Tira su un pesce', 'Tira su # pesci', n('pescati'), [1, 5, 10, 20, 35, 50, 75, 100], 2, 'maldive');
 A('amo', 'citta', 'pesce', 'Porta a Zio Amo il pesce che cerca', 'Porta a Zio Amo # pesci che cerca', n('zio'), [1, 3, 7, 15, 30], 3, 'maldive');
@@ -86,12 +84,19 @@ A('papere', 'citta', 'papera', 'Riporta a casa un anatroccolo', 'Riporta a casa 
 A('smarriti', 'citta', 'pala', 'Ritrova una cosa persa da Capitan Baffetto', 'Ritrova # cose perse da Capitan Baffetto', () => S.tes?.rit?.length || 0, [1, 3, 5, 7, 10], 4, 'lux');
 A('ciocc', 'citta', 'tazza', 'Una cioccolata in baita', '# cioccolate in baita', n('ciocc'), [1, 5, 15], 2, 'baita');
 A('enrosa', 'citta', 'cuore', 'Guarda le montagne diventare rosa', 'Guarda # volte le montagne diventare rosa', n('enrosa'), [1, 5], 2, 'baita');
-A('pupazzo', 'citta', 'neve', 'Fai un pupazzo di neve', 'Fai # pupazzi di neve', n('pupazzo'), [1, 5], 1, 'baita');
+A('pupazzo', 'citta', 'neve', 'Fai un pupazzo di neve', 'Fai # pupazzi di neve', n('pupazzi'), [1, 5], 1, 'v12');
 A('ballo', 'citta', 'nota', 'Una serata in pista da Bilbò', '# serate in pista da Bilbò', n('pista'), [1, 5, 15], 2, 'bilbo');
 A('piatti', 'citta', 'gnam', 'Assaggia un piatto Al Chianti', 'Assaggia # piatti Al Chianti', lun(() => S.chianti?.gus), [1, 3, 6, 9, 13], 3, 'chianti');
 A('sere', 'citta', 'tazza', 'Una stella ai tavoli Al Chianti', '# stelle ai tavoli Al Chianti', () => som(S.chianti?.sere), [1, 3, 6, 10, 15, 20, 25, 30], 3, 'chianti');
 A('gusti', 'citta', 'tazza', 'Assaggia una specialità da Slurp', 'Assaggia # specialità da Slurp', lun(() => S.slurp?.gus), [1, 3, 5, 7], 2, 'slurp');
 A('turni', 'citta', 'tazza', 'Una stella al bancone di Slurp', '# stelle al bancone di Slurp', () => som(S.slurp?.turni), [1, 3, 6, 10, 15, 20, 25, 30], 3, 'slurp');
+// in macchina
+const conAuto = () => Object.keys(S.auto?.own || {}).length > 0;
+A('auto', 'imprese', 'auto', 'Compra una macchina', 'Compra # macchine', lun(() => S.auto?.own), FINO(8), 3);
+A('giri', 'citta', 'auto', 'Fai il giro dell’isola in macchina', 'Fai # giri dell’isola in macchina', n('giri'), [1, 5, 10, 25, 50], 2, conAuto);
+A('palloncini', 'citta', 'cuore', '', 'Prendi # palloncini in macchina', n('palloncini'), [10, 50, 100, 200, 400, 800], 3, conAuto);
+A('unGiro', 'citta', 'cuore', '', 'Prendi # palloncini in un giro solo', () => S.best.palloncini || 0, [8, 12, 16, 20, 24], 3, conAuto);
+A('trombe', 'citta', 'clacson', 'Compra un clacson nuovo', 'Compra # clacson nuovi', lun(() => S.auto?.tr), [1, 3, 6], 2, conAuto);
 A('gare', 'citta', 'bandiera', 'Finisci una gara ai kart', 'Finisci # gare ai kart', n('kart'), [1, 3, 6, 10, 20, 30, 50], 3, 'kart');
 A('vinte', 'citta', 'bandiera', 'Vinci una gara ai kart', 'Vinci # gare ai kart', n('kartv'), [1, 3, 6, 10, 20], 3, 'kart');
 A('discese', 'citta', 'scia', 'Una discesa con gli sci', '# discese con gli sci', n('sci'), [1, 3, 6, 10, 20, 30], 3, 'monte');
@@ -109,7 +114,8 @@ A('coccole', 'tarta', 'cuore', 'Una coccola', '# coccole', n('coccole'), [1, 10,
 A('abbracci', 'tarta', 'cuore', 'Un abbraccio', '# abbracci', n('abbracci'), [1, 10, 30, 60, 100], 2);
 A('trucchi', 'tarta', 'stella', 'Un trucco della tartarughina', '# trucchi della tartarughina', n('trucchi'), [1, 5, 15, 30], 2);
 A('palleggi', 'tarta', 'palla', '', '# palleggi di fila', () => S.best.palleggi || 0, [5, 10, 15, 20, 30], 3);
-A('cappellini', 'tarta', 'tarta', 'Un cappellino per la tartarughina', '# cappellini per la tartarughina', () => roba('tarta:')() + roba('lana:')(), [1, 3, 5, 8], 2);
+A('cappellini', 'tarta', 'tarta', 'Un accessorio per la tartarughina', '# accessori per la tartarughina', roba('tarta:'), [1, 3, 5, 8, 12], 2);
+A('gusci', 'tarta', 'tarta', 'Un guscio nuovo per la tartarughina', '# gusci nuovi per la tartarughina', roba('guscio:'), [1, 3, 5, 8], 3);
 // ---------------------------------------------------------------- imprese
 A('baschi', 'imprese', 'abito', 'Un cappello nuovo per Bea', '# cappelli per Bea', () => roba('basco:')() + roba('pom:')(), [1, 3, 6, 10], 2);
 A('cappotti', 'imprese', 'abito', 'Un cappotto nuovo', '# cappotti', roba('cappotto:'), [1, 3, 5, 8, 11], 2);

@@ -65,10 +65,10 @@ export const CASE = {
     { t: 'Fai un altro bagno alle paperelle', p: 20, d: ['Si sono già sporcati.', '*In dieci minuti?', 'In cinque.'], ev: 'bagnetto', via: 'fai', f: 'Speriamo che duri almeno fino a cena.' },
   ],
   5: [
-    { t: 'Annaffia il fiore 2 volte', p: 10, d: ['Ho piantato un seme e non mi ricordo di che cosa.', '*Basta annaffiarlo e lo scopriamo.'], ev: 'fiore', n: 2, via: 'fai', f: 'Guarda com’è cresciuto. Ha buon carattere.' },
+    { t: 'Canta al fiore 2 volte', p: 10, d: ['Ho piantato un seme e non mi ricordo di che cosa.', '*Gli canto qualcosa, così cresce e lo scopriamo.'], ev: 'fiore', n: 2, via: 'fai', f: 'Guarda com’è cresciuto. Ha buon carattere.' },
     { t: 'Porta la piantina alla Signora Teiera', p: 15, d: ['Signora Teiera mi ha chiesto un po’ di verde per il locale.', '*Gliela porto io, tanto passo di lì.'], a: 'k14', o: [1, 1, 'la piantina'], r: 'Che bella. La metto vicino alla finestra.' },
     { t: 'Porta il miele a Madame Glicine', p: 20, d: ['Quest’anno le mie api hanno fatto poco miele.', '*Te ne porto un barattolo.'], ch: ['miele', 'il miele'], va: 'b4', f: 'Buono. Quasi come il loro, ma non glielo dico.' },
-    { t: 'Annaffia il fiore 4 volte', p: 25, d: ['Se lo segui bene, arriva fino al soffitto.', '*Quanta acqua ci vuole?', 'Quattro annaffiate, senza fretta.'], ev: 'fiore', n: 4, via: 'fai', f: 'Adesso serve una scala. Bellissimo.' },
+    { t: 'Canta al fiore 4 volte', p: 25, d: ['Se lo segui bene, arriva fino al soffitto.', '*Quante canzoni ci vogliono?', 'Quattro, senza fretta.'], ev: 'fiore', n: 4, via: 'fai', f: 'Adesso serve una scala. Bellissimo.' },
   ],
   4: [
     { t: 'Suona una canzone con i piedi', p: 15, d: ['Ho scritto una canzone per il pavimento. Si suona camminando.', '*Fammi provare.'], ev: 'brano', via: 'fai', f: 'La lascio così. Non tocco più niente.' },
@@ -117,14 +117,14 @@ export const ANCORA = {
   10: [['Prova 2 abbinamenti', 'camerino', 0, 2, 12], ['Sfila 2 volte sulla passerella', 'sfilata', 0, 2, 14]], 8: [['Prendi le 3 stelle sopra il letto', 'lettone', 0, 1, 10], ['Fai strike', 'strike', 0, 1, 14]],
   14: [['Risolvi un caso', 'caso', 0, 1, 15]], 18: [['Salta la lancetta 12 volte di fila', 'lancetta', almeno(12), 1, 16], ['Acchiappa la sveglia che scappa', 'sveglia', 0, 1, 12], ['Salta la lancetta 25 volte di fila', 'lancetta', almeno(25), 1, 30]],
   20: [['Fai 12 punti al timone', 'timone', almeno(12), 1, 18], ['Fai 20 punti al timone', 'timone', almeno(20), 1, 30]], 3: [['Fai il bagno alle 3 paperelle', 'bagnetto', 0, 1, 12]],
-  5: [['Annaffia il fiore 3 volte', 'fiore', 0, 3, 14]], 4: [['Suona una canzone con i piedi', 'brano', 0, 1, 14]], 12: [['Fai un pupazzo di neve', 'pupazzo', 0, 1, 12], ['Suona le luci dell’albero', 'albero', 0, 1, 12]],
+  5: [['Canta al fiore 3 volte', 'fiore', 0, 3, 14]], 4: [['Suona una canzone con i piedi', 'brano', 0, 1, 14]], 12: [['Fai un pupazzo di neve', 'pupazzo', 0, 1, 12], ['Suona le luci dell’albero', 'albero', 0, 1, 12]],
   17: [['Tira la leva 3 volte', 'leva', 0, 3, 12], ['Guida Bip in meno di 25 secondi', 'bip', v => v < 25, 1, 24]], 0: [['Mettiti in posa per un ritratto', 'ritratto', 0, 1, 12], ['Disegna sulla parete', 'disegna', 0, 1, 10]], 6: [['Collauda il razzo', 'razzo', 0, 1, 14], ['Prova il planetario', 'planetario', 0, 1, 12]],
 };
 // quale tasto si tocca, in casa, per fare quella cosa (con = davanti: non è un tasto, è proprio la frase)
 export const FARE = { volamago: 'Entra nel cerchio magico', sfilata: 'Mettiti in posa', strike: '=Spingi la palla contro i birilli', sveglia: '=Rincorri la sveglia e prendila', gioco: 'Gioca con le bolle', albero: ['Canta con l’albero', 'Accendi l’albero'], bip: 'Sali su Bip', disegna: 'Disegna sul muro', planetario: ['Spegni la luce', 'Accendi la luce'], razzo: 'Sali sul razzo' };
 // mentre Bea è in groppa, a letto o sul lettone: che cosa si fa
 export const CORSO = { lettone: 'Salta e prendi le tre stelle', pecore: 'Conta le pecore che saltano', razzo: 'Si parte!', camerino: 'Si prova un vestito…' };
-export const NOMI = { 0: 'Zia Michetta', 8: 'Signor Giravolta', 6: 'Monsieur Brie', 15: 'Madame Ciliegina', 3: 'Monsieur Lampone', 5: 'Madame Gianduia', 2: 'Signor Schiumetta', 14: 'Signora Teiera', 12: 'Signor Stracciatella', 1: 'Mademoiselle Petunia', 13: 'Signor Diesis', 7: 'Madame Chapeau', 9: 'Madame Perla', 10: 'Mademoiselle Essenza', 4: 'Madame Parentesi', 11: 'Madame Bottoncino', 17: 'Madame Trapunta' };
+export const NOMI = { 0: 'Zia Michetta', 8: 'Signor Giravolta', 6: 'Monsieur Brie', 15: 'Madame Ciliegina', 3: 'Monsieur Lampone', 5: 'Madame Gianduia', 2: 'Signor Schiumetta', 14: 'Signora Teiera', 12: 'Signor Stracciatella', 1: 'Mademoiselle Petunia', 13: 'Signor Diesis', 7: 'Madame Chapeau', 9: 'Madame Perla', 10: 'Mademoiselle Essenza', 4: 'Madame Parentesi', 11: 'Madame Bottoncino', 17: 'Madame Trapunta', 18: 'Signora Marmitta' };
 // ================================================================ i banchi dei negozi
 // g il gioco · u che cosa si conta ('fatti' i pezzi fatti, 'punti' il risultato del gioco) · m 1 = meno è meglio · L gli obiettivi, dal più facile · t il titolo · d le parole delle prime volte · f come chiude
 const min = s => s >= 60 ? `${s / 60 | 0} minut${s < 120 ? 'o' : 'i'}${s % 60 ? ' e ' + s % 60 : ''}` : s + ' secondi';

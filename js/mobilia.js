@@ -13,9 +13,13 @@ import { VASCHE, dentroV } from './vasca.js';
 import { S, save } from './save.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos } = Math, r3 = n => Math.round(n * 1000) / 1000;
 // ---------------------------------------------------------------- quello che si ricorda
-export const nascita = () => ({ v: 1, lv: 1, col: {}, st: {}, m: [], box: DOTE.reduce((b, [id, v]) => { const k = id + ':' + v; b[k] = (b[k] || 0) + 1; return b; }, {}), carte: [], pavi: [], tende: [], vernici: [] });
-export const villa = () => { const n = nascita(); if (!S.villa || typeof S.villa !== 'object') S.villa = n; else for (const k in n) S.villa[k] ??= Array.isArray(n[k]) ? [] : k === 'box' ? {} : n[k]; return S.villa; };
+export const nascita = () => ({ v: 1, arm: 1, lv: 1, col: {}, st: {}, m: [], box: DOTE.reduce((b, [id, v]) => { const k = id + ':' + v; b[k] = (b[k] || 0) + 1; return b; }, {}), carte: [], pavi: [], tende: [], vernici: [] });
+// chi aveva già cominciato trova l'armadietto fra gli scatoloni, se in casa non ha niente dove tenere i vestiti
+const armadi = V => { V.arm = 1; const L = [...(V.m || []).map(q => q[0]), ...Object.keys(V.box || {}).map(k => k.split(':')[0])]; if (!L.some(id => id === 'armadio' || CAT[id]?.az === 'guardaroba')) { V.box ||= {}; V.box['armadietto:0'] = 1; } };
+export const villa = () => { const n = nascita(); if (!S.villa || typeof S.villa !== 'object') S.villa = n; else { if (!S.villa.arm) armadi(S.villa); for (const k in n) S.villa[k] ??= Array.isArray(n[k]) ? [] : k === 'box' ? {} : n[k]; } return S.villa; };
 export const nelBox = (id, v = 0, n = 1) => { const b = villa().box, k = id + ':' + v; b[k] = (b[k] || 0) + n; if (b[k] <= 0) delete b[k]; };
+// una cosa appena arrivata: va fra le sue, e in «Arreda» è la prima della fila finché Bea non l'ha vista
+export const arriva = (id, v = 0) => { nelBox(id, v, 1); const V = villa(), k = id + ':' + v; V.nu = [k, ...(V.nu || []).filter(q => q !== k)].slice(0, 60); V.nv = [k, ...(V.nv || []).filter(q => q !== k)].slice(0, 60); };
 export const scatoloni = () => Object.entries(villa().box).map(([k, n]) => { const [id, v] = k.split(':'); return { id, v: +v || 0, n, a: CAT[id] }; }).filter(q => q.a && q.n > 0);
 // quante ne ha in tutto, fra casa, giardino e scatoloni
 export const possiede = id => { const V = villa(); let n = 0; for (const q of V.m) if (q[0] === id) n++; for (const k in V.box) if (k.split(':')[0] === id) n += V.box[k]; return n; };
@@ -54,7 +58,7 @@ export function ostacoli(f, p) {
     const ry = Math.atan2(-m.u[1], m.u[0]); if (m.aria && m.st[1]) continue; M.push(rett(m.m[0], m.m[1], m.L / 2, m.aria ? .10 : MURO / 2, ry));
     for (const a of m.ap) if (a.k !== 'fin') { const x = m.m[0] + m.u[0] * a.u, z = m.m[1] + m.u[1] * a.u; if (a.k === 'porta') V.push(rett(x - m.n[0] * .72, z - m.n[1] * .72, a.w / 2 - .06, .66, ry)); else V.push(rett(x, z, a.w / 2 - .08, MURO / 2 + .52, ry)); }
   }
-  if (f >= SCALA.f) { const { x0, x1, z0, z1, buco: b } = SCALA, R = (a, c, d, e) => rett((a + d) / 2, (c + e) / 2, (d - a) / 2, (e - c) / 2); if (!p) { V.push(R(x1, z0, b[2], z1)); V.push(R(x0 + .1, z0, b[2], z1 + .5)); } else { V.push(R(b[0], b[1], b[2], b[3])); V.push(R(x1 - .8, z0, x1, z1 + .5)); } }
+  if (f >= SCALA.f && p >= 0) { const { x0, x1, z0, z1, buco: b } = SCALA, R = (a, c, d, e) => rett((a + d) / 2, (c + e) / 2, (d - a) / 2, (e - c) / 2); if (!p) { V.push(R(x1, z0, b[2], z1)); V.push(R(x0 + .1, z0, b[2], z1 + .5)); } else { V.push(R(b[0], b[1], b[2], b[3])); V.push(R(x1 - .8, z0, x1, z1 + .5)); } }
   const o = { M, V }; OS.set(id, o); return o;
 }
 const FA = new Map(); export const pareti = (f, p, s) => { const k = f + '/' + s.id; let q = FA.get(k); if (!q) FA.set(k, q = facce(f, p, s)); return q; };
@@ -65,9 +69,9 @@ const SEDIE = new Set(['sedia', 'sgabello', 'puf']), stretta = (a, b) => (SEDIE.
 
 export class Mobilia {
   constructor(g) { this.g = g; this.L = []; this.U = []; this.pz = []; this.cambiate = new Set(); K0 = g.W.motore.k0 || 0; this.leggi(); }
-  get f() { return villa().lv; }
-  leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0 })); return this; }
-  scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y) q.push(r3(o.y)); return q; }); save(ora); }
+  get f() { return this.finto || villa().lv; } /* finto: il progetto che si sta solo guardando (js/progetti.js) */
+  leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y, n]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0, n: n || 0 })); return this; }
+  scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y || o.n) q.push(r3(o.y)); if (o.n) q.push(o.n); /* la foto nella cornice */ return q; }); save(ora); }
   qui(p) { return this.L.filter(o => o.p === p); }
   // in che stanza sta (le cose appese guardano verso la loro)
   stanza(o) { const k = o.a.muro ? .12 : 0, x = o.x + sin(o.ry) * k, z = o.z + cos(o.ry) * k; return stanzaIn(this.f, o.p, x, z, 0) || stanzaIn(this.f, o.p, x, z, -.2); }
@@ -87,7 +91,7 @@ export class Mobilia {
     for (const w of this.L) { if (w === o || !w.a.muro || w.p !== p || salta?.includes(w)) continue; const Q = this.parete(w); if (!Q || Q.q !== q) continue; const c = forma(w.id, w.v).boundingBox; if (x1 > Q.u + c.min.x + .01 && x0 < Q.u + c.max.x - .01 && y1 > w.y + c.min.y + .01 && y0 < w.y + (w.a.piano ? Math.max(c.max.y, w.a.piano + .42) : c.max.y) - .01 && !(o.a.piano && y + o.a.piano + .42 < w.y + c.min.y)) return false; if (o.a.piano && x1 > Q.u + c.min.x + .01 && x0 < Q.u + c.max.x - .01 && w.y > y && y + o.a.piano + .42 > w.y + c.min.y + .01) return false; } return true;
   }
   // quello che nel giardino c'è da prima: casa, alberi, siepi, fontana
-  fissiG() { const pod = this.g.W.podere; if (this._fg?.k === pod.ms + '/' + pod.f && this._fg.n === pod.urti.length) return this._fg.L; const L = pod.urti.map(u => { const [x, z] = inCasa(u.x, u.z), basso = u.y1 < .12; return u.r != null ? { x, z, r: u.r, basso } : { ...rett(x, z, u.hx, u.hz, (u.ry ?? Math.atan2(u.s, u.c)) - CASA.ry), basso }; }); this._fg = { k: pod.ms + '/' + pod.f, n: pod.urti.length, L }; return L; }
+  fissiG() { const pod = this.g.W.podere; if (this._fg?.k === pod.ms + '/' + pod.f && this._fg.n === pod.urti.length + (pod.angU || []).length && this._fg.a === pod.angU) return this._fg.L; const L = [...pod.urti, ...(pod.angU || [])].map(u => { const [x, z] = inCasa(u.x, u.z), basso = u.y1 < .12; return u.r != null ? { x, z, r: u.r, basso } : { ...rett(x, z, u.hx, u.hz, (u.ry ?? Math.atan2(u.s, u.c)) - CASA.ry), basso }; }); this._fg = { k: pod.ms + '/' + pod.f, n: pod.urti.length + (pod.angU || []).length, a: pod.angU, L }; return L; }
   // il punto libero più vicino a quello chiesto
   vicino(o, x, z, ry, p = o.p, y = o.y, R = .6, salta) { if (this.va(o, x, z, ry, p, y, salta)) return [x, z]; for (let r = .05; r <= R; r += r < .3 ? .05 : .11) { const n = r < .2 ? 8 : 14; for (let i = 0; i < n; i++) { const a = i / n * TAU + r * 7, X = x + sin(a) * r, Z = z + cos(a) * r; if (this.va(o, X, Z, ry, p, y, salta)) return [X, Z]; } } return null; }
   // vicino a un muro il pezzo ci si appoggia con la schiena; libero: l'ha girato lei, si accosta soltanto
@@ -133,7 +137,7 @@ export class Mobilia {
   // la forma unica di una stanza: una per quello che sta per terra, una per quello che è appeso
   rifai(p, s) {
     const { casa } = this, q = casa.piani[p], v = q.ch.get(s.id); if (v) for (const o of v) { o.geometry.dispose(); o.removeFromParent(); } const L = this.L.filter(o => o.p === p && !o.vivo && this.stanza(o) === s), A = [], B = [], y0 = PIANO[p]; for (const o of L) { const e = { g: forma(o.id, o.v), x: o.x, y: y0 + o.y, z: o.z, ry: o.ry }; if (o.a.muro) { const w = this.parete(o); if (w) { e.w = w.w + PORTE + 1; B.push(e); continue; } } A.push(e); }
-    const M = []; for (const [l, m] of [[A, casa.mats.both], [B, casa.appesi[p]]]) if (l.length) { const o = conLivelli(casa.mesh(fondi(l, 0, 3), m, q.gr)); if (!p && s.id === 'scala') o.userData.pozzo = 1; if (m !== casa.mats.both) { o.castShadow = false; } M.push(o); } q.ch.set(s.id, M); for (const o of M) o.visible = !casa.piano || p === 1 || !!o.userData.pozzo;
+    const M = []; for (const [l, m] of [[A, casa.mats.both], [B, casa.appesi[p]]]) if (l.length) { const o = conLivelli(casa.mesh(fondi(l, 0, 3), m, q.gr)); if (!p && s.id === 'scala') o.userData.pozzo = 1; if (m !== casa.mats.both) { o.castShadow = false; } M.push(o); } q.ch.set(s.id, M); for (const o of M) o.visible = !casa.aperta || !casa.piano || p === 1 || !!o.userData.pozzo;
   }
   // quello che ferma, quello che si può fare e le luci: si rifà tutto insieme, costa pochissimo
   luci() { this.casa.finestre(this.L.filter(o => o.p < 2 && o.a.luce).map(o => ({ p: o.p, x: o.x, z: o.z, r: o.a.luce[2], f: o.a.luce[1] }))); }
@@ -147,7 +151,7 @@ export class Mobilia {
   }
   azione(o, r, y) {
     const a = o.a, k = a.az || o.id, A = AZIONI[k]; if (!A || k === 'niente') return; const [X, Z] = inMondo(o.x, o.z), ry = CASA.ry + o.ry, g = this.g, w = a.muro ? .1 : 0;
-    r.things.push({ mob: 1, x: X, z: Z, y: y + (a.soffitto ? 0 : Math.min(1, a.muro ? 0 : o.y)), box: [X, Z, ry, Math.max(.05, a.s[0] - .04), a.muro ? .05 : Math.max(.05, a.s[1] - .04)], vx: X + sin(ry) * w, vz: Z + cos(ry) * w, r: A.box ?? .62, pr: A.pr || 0, icon: A.icon, label: A.label, fn: () => A.fn(g, r, { n: o.id, x: X, z: Z, ry, v: o.v, y, h: o.y || 0, px: g.p.x, pz: g.p.z, o }) });
+    r.things.push({ mob: 1, x: X, z: Z, y: y + (a.soffitto ? 0 : Math.min(1, a.muro ? 0 : o.y)), box: [X, Z, ry, Math.max(.05, a.s[0] - .04), a.muro ? .05 : Math.max(.05, a.s[1] - .04)], vx: X + sin(ry) * w, vz: Z + cos(ry) * w, r: A.box ?? .62, pr: A.pr || 0, icon: A.icon, label: typeof A.label === 'function' ? () => A.label(o) : A.label, when: A.when && (() => A.when(o)), fn: () => A.fn(g, r, { n: o.id, x: X, z: Z, ry, v: o.v, y, h: o.y || 0, px: g.p.x, pz: g.p.z, o }) });
   }
   // ================================================================ in giardino: riquadri di otto metri
   fuori() {

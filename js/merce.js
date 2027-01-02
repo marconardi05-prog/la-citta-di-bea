@@ -1,10 +1,10 @@
-// Quello che Bea ha con sé, a caselle: i pesci, i piatti, i braccialetti (S.merce), gli ingredienti (S.disp), le merende e i fiori (S.food).
+// Quello che Bea ha con sé, a caselle: i pesci, i piatti, i braccialetti, le cose fatte nei giochi (S.merce), le scatole da cucinare (S.disp), le merende e i fiori (S.food).
 // q: quanto è venuto bene (1, 2 o 3 stelle). v: quanto vale. Niente disegno qui: lo leggono la pesca, la cucina, le botteghe e la bancarella.
 import { S, save } from './save.js';
 import { posti } from './zainetto.js';
 export const cesto = () => S.merce ||= [];
 // le cose uguali stanno in una casella sola: i pesci per specie, i braccialetti insieme; ogni piatto è un pezzo unico
-export const pila = m => m.t === 'pesce' ? 'p' + m.i : m.t === 'conch' ? 'c' : null;
+export const pila = m => m.t === 'pesce' ? 'p' + m.i : m.t === 'conch' ? 'c' : m.t === 'fatto' ? 'o' + m.k : m.t === 'orto' ? 'r' + m.k : null;
 export const occupate = () => { const P = new Set(); let n = 0; for (const m of cesto()) { const k = pila(m); if (k) P.add(k); else n++; } for (const L of [S.disp, S.food, S.esche]) for (const k in L || {}) if (L[k] > 0) n++; return n + P.size; };
 // c'è posto per questa cosa? Sì se ne ha già una uguale, o se resta una casella vuota
 export const cista = m => { const k = m && pila(m); return !!k && cesto().some(q => pila(q) === k) || occupate() < posti(); };
