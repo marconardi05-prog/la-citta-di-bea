@@ -26,7 +26,7 @@ export function riva(g) {
 }
 export function setup(g) {
   let fuori = 0, o = null, chi = null, su = 0, posto = null, tp = 0; const cose = [];
-  const via = () => { fuori = 0; posto = null; }, tira = () => { if (isola(g) && laCanna()) { fuori = 1; tp = 0; posto = riva(g); sfx.whoosh?.(); } };
+  const via = () => { fuori = 0; posto = null; }, tira = () => { if (isola(g) && laCanna()) { g.macchina?.via(); fuori = 1; tp = 0; posto = riva(g); sfx.whoosh?.(); } };
   const pesca = () => { const q = posto = riva(g), p = g.p; if (!q) return; const s = sin(q.ry), c = cos(q.ry); pescare(g, { root: g.inside.root, x: p.x, y: p.y, z: p.z, ry: q.ry, lv: 0, min: q.min, max: q.max, qui: q.qui, ang: .6, pet: { x: p.x - c * .62 - s * .1, y: max(p.y, .05), z: p.z + s * .62 - c * .1, ry: q.ry } }); };
   cose.push({ x: 0, z: 0, y: 0, r: 1, pr: .4, icon: 'pesce', label: 'Pesca', when: () => fuori && !!posto, fn: pesca }, { x: 0, z: 0, y: 0, r: 1, sola: 1, icon: 'zaino', label: 'Metti via la canna', when: () => fuori > 0, fn: () => { via(); sfx.velluto?.(); } });
   // la canna in mano: dritta davanti a lei, con il filo agganciato

@@ -104,7 +104,7 @@ export class Game {
     const giro = this._gf = (this._gf || 0) + 1; if (libera) for (const q of this.things) {
       if (q.off || (this.act && !q.act) || Math.abs(q.y - p.y) > 2.6) continue; const ch = q.serra && !aperto(q.serra), o = ch ? this.chiave(q.serra) : q, d = (q.box ? daQui(q.box, p) : Math.hypot(q.x - p.x, q.z - p.z)) - q.r; if (d >= dentro + (mani.some(m => m.o === o) ? .5 : 0) || q.when && !q.when()) continue;
       let v = .15; if (q.vx != null) { const vx = q.vx - p.x, vz = q.vz - p.z, l = Math.hypot(vx, vz); v = l < .12 ? .3 : .3 * (vx * sh + vz * ch2) / l; } const w = d - (q.pr || 0) - v; if (ch && o.giro === giro) { o.w = Math.min(o.w, w); continue; } o.giro = giro; o.w = w; L.push(o); }
-    L.sort((a, b) => a.w - b.w); const altro = L.some(o => !o.sola); for (const o of L) { if (o.sola && altro) continue; /* sola: un tasto che si vede solo se lì non c'è nient'altro da fare */ const n = nome(o); if (!E.has(n)) E.set(n, o); }
+    L.sort((a, b) => a.w - b.w); const altro = L.some(o => !o.sola && !o.mia); /* mia: una cosa che ha in mano, non un posto */ for (const o of L) { if (o.sola && altro) continue; /* sola: un tasto che si vede solo se lì non c'è nient'altro da fare */ const n = nome(o); if (!E.has(n)) E.set(n, o); }
     for (const m of mani) { if (L.includes(m.o)) { const n = nome(m.o); if (n !== m.n && !mani.some(q => q.n === n)) m.n = n; } const o = E.get(m.n); if (o) { m.o = o; m.t = t; } }
     for (let i = mani.length; i--;) if (!libera || !E.has(mani[i].n) && (t - mani[i].t > .4 || (mani[i].o.chiave ? aperto(mani[i].o.chiave) : !this.things.includes(mani[i].o)) || mani[i].o.off || mani[i].o.when && !mani[i].o.when())) mani.splice(i, 1);
     for (const n of att.keys()) if (!E.has(n)) att.delete(n);
