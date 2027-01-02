@@ -8,7 +8,7 @@ import { giro, resta } from './frasi.js';
 import { S, save, today } from './save.js';
 import { sfx, seq, note } from './audio.js';
 
-import { LIBRI, FRIGO, SPECCHIO, MONDO, CASSETTO, LAVAGNA, BAULE, PESCE, SOGNI, MACCHINA, PIANTA, ARMADIO, GOMITOLI, SCACCHI, ORSO } from './rime.js';
+import { LIBRI, FRIGO, SPECCHIO, MONDO, CASSETTO, LAVAGNA, BAULE, PESCE, SOGNI, MACCHINA, ARMADIO, GOMITOLI, SCACCHI, ORSO } from './rime.js';
 const PI = Math.PI, TAU = PI * 2;
 // scorre una lista senza ripetersi, e si ricorda dov'era rimasta
 export { giro };
@@ -56,7 +56,6 @@ export function setup(g) {
     natale: { icon: 'stella', label: 'Accendi le lucine', r: 1.2, fn: (g, r, q) => { seq([76, 76, 76, 0, 76, 76, 76, 0, 76, 79, 72, 74, 76].filter(Boolean), .17, .2); for (let i = 0; i < 26; i++) { const a = i * 2.4, h = .4 + i * .07, R = .55 * (1 - i / 30); g.fx.add(q.x + Math.sin(a) * R, h, q.z + Math.cos(a) * R, 0, .1, 0, ['#ff5f7a', '#ffe27a', '#7fd68a', '#8fc4ff'][i % 4], .16, 1.8, 0); } gioia(g, 2); pet(g, giro('natale', ['È Natale quando lo decidiamo noi.', 'Sotto l’albero c’è il mio posto preferito. Dopo il tuo.', 'Ho scosso un pacco: faceva «toc». Speriamo sia un sasso.'])); } },
     regali: { icon: 'dono', label: 'Scarta un pacchetto', r: 1.0, fn: (g, r, q) => { sfx.pop(); if (unaAlGiorno('reg' + (r.id || ''))) { bur(g, q, .8, 22, cuo, 1.6); g.hero.joy = 2; S.food.cioccolatino = (S.food.cioccolatino || 0) + 1; save(); g.nelloZaino('Una scatolina di cioccolatini'); } else pet(g, 'Gli altri pacchetti sono per domani. C’è scritto «domani».'); } },
     palloncini: { icon: 'mano', label: 'Fai volare un palloncino', r: 1.0, fn: (g, r, q) => { sfx.boing(); for (let i = 0; i < 12; i++) g.fx.add(q.x + (Math.random() - .5) * .5, 1.2, q.z, (Math.random() - .5) * .4, 1.2 + Math.random(), 0, ['#ff5f8a', '#ffc21f', '#4fc0a0', '#5a9cff', '#b07fff'][i % 5], .18, 1.8, -.6); g.hero.joy = 1.2; pet(g, giro('pallo', ['Se ne lego sei al guscio, volo?', 'Ciao palloncino! Scrivici!', 'Quello rosa assomiglia a te quando ridi.'])); } },
-    pianta: { icon: 'goccia', label: 'Innaffia', r: .85, fn: (g, r, q) => { sfx.acqua(1); for (let i = 0; i < 12; i++) g.fx.add(q.x + (Math.random() - .5) * .3, 1.2, q.z + (Math.random() - .5) * .3, 0, -.4, 0, '#9fdcff', .08, .6, 3); S.n.piante = (S.n.piante || 0) + 1; g.emit('innaffia'); pet(g, giro('pianta', PIANTA)); } }, serra: { icon: 'goccia', label: 'Innaffia le piantine', r: 1.0, fn: (g, r, q) => A.pianta.fn(g, r, q) },
     acquario: { icon: 'gnam', label: 'Dai da mangiare ai pesci', r: .95, fn: (g, r, q) => { sfx.pop(); for (let i = 0; i < 12; i++) g.fx.add(q.x + (Math.random() - .5) * .6, .7, q.z, 0, .5, 0, '#bfeaff', .07, 1, -.2); g.ui.talk([[viso('<path d="M10 32q14-18 34 0l12-10v20L44 32Q24 50 10 32z" fill="#ff9a4a"/><circle cx="21" cy="29" r="3.500" fill="#3b2a4a"/><path d="M14 36q3 2 6 1" stroke="#b5562a" stroke-width="2" fill="none"/>', 'Il pesce rosso'), giro('pesce', PESCE)]]); } },
     vasca: { icon: 'goccia', label: 'Fai le bolle', r: 1.05, fn: () => { sfx.splash(); g.giochi?.bolle?.(); } },
     mappamondo: { nuovo: () => resta(MONDO), icon: 'mano', label: 'Gira il mappamondo', r: .95, fn: (g, r, q) => { sfx.whoosh(); setTimeout(() => sfx.tick(), 500); bur(g, q, .8, 10); g.ui.talk([[GLOBO, giro('mondo', MONDO)]]); } },

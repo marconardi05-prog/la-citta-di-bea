@@ -36,7 +36,7 @@ const ARRIVA = ['Una parete di pane! Ho deciso: stanotte dormo lì.', 'Piantine!
 const assaggia = (g, r, q, k, chi, L) => { sfx.eat(); g.hero.joy = 1.5; g.pet.joy = 1.5; scoppio(g, q.x, 1.1, q.z + .2, 12, ['#ffd9a0', '#ffffff', '#ffb3c8']); if (unaAlGiorno('bea' + q.i)) { S.food[k] = (S.food[k] || 0) + 1; save(); g.ui.toast(chi, 'gnam', 2800); } else g.say('pet', giro('bea' + q.i, L)); };
 const FARE = [
   { icon: 'gnam', label: 'Prendi una baguette', fn: (g, r, q) => assaggia(g, r, q, 'baguette', 'Una baguette calda nel cestino', ['Il pane è come le coccole: ne basta un pezzo ogni giorno. Grande.', 'Ho nascosto un croissant dietro la terza baguette. Shh.']) },
-  { icon: 'goccia', label: 'Innaffia le piantine', fn: (g, r, q) => AZIONI.serra.fn(g, r, q) },
+  null, /* le piantine: si guardano e basta */
   { icon: 'gnam', label: 'Un caffè al volo', fn: (g, r, q) => AZIONI.caffe.fn(g, r, q) },
   { icon: 'gnam', label: 'Ruba un macaron', fn: (g, r, q) => assaggia(g, r, q, 'macaron', 'Un macaron nel cestino. Nessuno ha visto niente', ['Ne manca uno. Non guardare me. Guarda… il piccione.', 'La torre traballa! Ah no. Sono io.']) },
   { icon: 'libro', label: 'Prendi un libro', fn: (g, r, q) => AZIONI.libreria.fn(g, r, q) },
@@ -62,7 +62,7 @@ function pacco(r, q) {
   q.box = [corpo, su]; q.colp = r.C.obox(q.x, q.z, q.ry, 0, 0, .36, .36, -.5, .6); let w = 1.2 + q.i * .23 % 2, e = 0; q.vivo = dt => { if ((w -= dt) < 0) { w = 2.6 + Math.random() * 1.6; e = 1; g.fx.add(q.x + (Math.random() - .5) * .6, .95, q.z + .2, 0, .3, 0, '#fff0a8', .13, 1.0, -.05); } e = Math.max(0, e - dt * 1.8); const a = sin(e * 26) * e * .05; for (const m of q.box) m.rotation.z = a; su.position.y = .50 + e * .035 * Math.abs(sin(e * 13)); }; r.upd.push(q.vivo);
 }
 function mobile(r, q) { // la cosa vera, al suo posto
-  const A = ARREDI[q.i], F = FARE[q.i]; q.m = oggetto(r, G => { G.at(0, 0, 0, 0, q.k || 1); (q.forma || A.f)(G, rng(q.i * 7 + 3)); G.up(); }, q.x, q.y || 0, q.z, q.ry); if (q.h) q.tondo ? r.C.cyl(q.x, q.z, q.s[0], -.5, q.h) : r.C.obox(q.x, q.z, q.ry, 0, 0, q.s[0], q.s[1], -.5, q.h); Object.assign(q.t, { icon: F.icon, label: F.label, pr: q.pr || 0, fn: () => F.fn(r.g, r, q) });
+  const A = ARREDI[q.i], F = FARE[q.i]; q.m = oggetto(r, G => { G.at(0, 0, 0, 0, q.k || 1); (q.forma || A.f)(G, rng(q.i * 7 + 3)); G.up(); }, q.x, q.y || 0, q.z, q.ry); if (q.h) q.tondo ? r.C.cyl(q.x, q.z, q.s[0], -.5, q.h) : r.C.obox(q.x, q.z, q.ry, 0, 0, q.s[0], q.s[1], -.5, q.h); if (!F) q.t.off = 1; else Object.assign(q.t, { icon: F.icon, label: F.label, pr: q.pr || 0, fn: () => F.fn(r.g, r, q) });
 }
 function scarta(r, q) {
   const g = r.g; if (q.via) return; q.via = 1; q.t.off = true; const [a, b] = q.box; r.upd.splice(r.upd.indexOf(q.vivo), 1); g.head = Math.atan2(q.x - g.p.x, q.z - g.p.z); sfx.tick(); for (let i = 1; i < 5; i++) tra(r, i * 130, () => sfx.tick());

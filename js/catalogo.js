@@ -189,7 +189,7 @@ const A = 17, Q = {
   carillon: ['Il carillon', 30, 9, 'piccole', 'La ballerina non si stanca mai.', { t: 's', az: 'carillon' }],
   trofeo: ['La coppa', 0, A, 'piccole', 'L’hai vinta. Con merito.', { t: 'c3', premio: 1 }],
   // ---- piante da casa
-  pianta: ['La pianta', 20, 1, 'verde', 'Si innaffia, si chiacchiera, e intanto cresce.', { t: 's' }],
+  pianta: ['La pianta', 20, 1, 'verde', 'Le racconti la giornata, e intanto cresce.', { t: 's' }],
   monstera: ['La pianta a cuori', 28, 1, 'verde', 'Ogni foglia, un cuore.', { t: 's', az: 'pianta' }],
   palma: ['La palma', 35, 1, 'verde', 'Un’isola deserta in un vaso.', { t: 's', az: 'pianta' }],
   limone: ['L’alberello di limoni', 40, 1, 'verde', 'Profuma di vacanza.', { t: 's', az: 'pianta' }],
