@@ -41,7 +41,7 @@ const quale = q => { const qui = IL[CHI], la = IL[chiE(q.chi)] || 'l’altro', s
 // confronta con quella online. Torna 1 se la partita di qui è stata cambiata con l'altra
 async function confronta(q) {
   if (!Z || !q || q.u === Z.u) return 0; if (q.chi === Z.m) { Z.u = q.u; Z.h = impronta(q.o); scrivi(); return 0; } /* l'avevamo mandata noi: non ci era tornata la risposta */
-  const io = impronta(S); if (io === impronta(q.o)) { Z.u = q.u; Z.h = io; scrivi(); return 0; } if (io === Z.h) { await adotta(q); return 1; }
+  const io = impronta(S); if (io === impronta(q.o)) { Z.u = q.u; Z.h = io; scrivi(); return 0; } if (io === Z.h) { if ((+q.o.tot || 0) < (+S.tot || 0)) daParte(); /* di là si è ricominciato: questa non si butta */ await adotta(q); return 1; }
   const r = await quale(q); if (r === 'la') { daParte(); await adotta(q); return 1; } try { localStorage.setItem(PARTE, JSON.stringify(q.o)); } catch { /* pieno o vietato */ } Z.u = q.u; Z.h = ''; Z.f = []; scrivi(); return 0;
 }
 // appena si apre il gioco, prima di costruire la città
