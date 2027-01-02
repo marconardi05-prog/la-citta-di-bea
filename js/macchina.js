@@ -1,6 +1,6 @@
 // La macchina fotografica di Bea: si compra in Libreria, sta nello zainetto e si usa dovunque. La si prende in mano e si cammina; «Fotografa» la porta agli occhi.
 // Si fotografa quello che Bea ha davanti, oppure un selfie con la tartarughina.
-// Le foto finiscono nell'album, e dall'album si appendono in casa: la cornice va negli scatoloni e si mette al muro con «Arreda».
+// Le foto finiscono nell'album, che si sfoglia con la macchina in mano. In casa si appendono le cornici (js/album.js), e ognuna tiene una foto.
 import * as T from 'three';
 import { clamp, lerp, Geo } from './core.js';
 import { el, IC } from './ui.js';
@@ -9,16 +9,17 @@ import { sfx, note, seq } from './audio.js';
 import { AZIONI } from './interni.js';
 import { PLACES } from './acts.js';
 import { PIANO, PORTE } from './interno.js';
-import { nelBox, villa } from './mobilia.js';
-import { elenco, una, piena, riponi, grande, piccola, pronte, butta, misure, GRANDE, POSTI, ARTICOLO } from './album.js';
+import { villa } from './mobilia.js';
+import { inCasa } from './villa.js';
+import { elenco, una, piena, riponi, grande, piccola, pronte, butta, GRANDE, POSTI, ARTICOLO } from './album.js';
 const PI = Math.PI, { sin, cos, min, max, hypot } = Math, GIRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.500" r="3.400"/><path d="M5.500 20c.6-4 3.200-6 6.500-6s5.900 2 6.500 6"/></svg>', FUORI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l5.500-7 4 5 2.500-3 6 5z"/><circle cx="16.500" cy="7.500" r="1.900"/></svg>', MESI = 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
-const quando = t => { const d = new Date(t); return d.getDate() + ' ' + MESI[d.getMonth()]; }, appesa = n => { const V = villa(); return V.m.some(q => q[0] === 'cornice' && q[1] === n) ? 2 : V.box['cornice:' + n] ? 1 : 0; };
+const quando = t => { const d = new Date(t); return d.getDate() + ' ' + MESI[d.getMonth()]; }, appesa = n => villa().m.some(q => q[7] === n);
 // dove si è: il nome della stanza, o il posto più vicino
 const dove = g => g.inside ? g.inside.nome || (g.inside === g.casa ? 'A casa' : '') : PLACES.filter(Boolean).map(q => [hypot(q.x - g.p.x, q.z - g.p.z), q.name]).filter(q => q[0] < 46).sort((a, b) => a[0] - b[0])[0]?.[1] || 'In giro per la città';
 export function setup(g) {
   let M = null; const D = new T.Vector3(), E = new T.Vector3(), D4 = new T.Quaternion();
   // ---------------------------------------------------------------- in mano: si cammina con la macchina di fianco, e si vede
-  let fuori = 0, o = null, vista = 0; const MA = new T.Vector3(), cose = [{ x: 0, z: 0, y: 0, r: 1, pr: .5, mia: 1, icon: 'macchina', label: 'Fotografa', when: () => fuori && libera(), fn: () => apri() }, { x: 0, z: 0, y: 0, r: 1, sola: 1, icon: 'zaino', label: 'Metti via la macchina', when: () => fuori > 0, fn: () => { via(); sfx.velluto?.(); } }];
+  let fuori = 0, o = null, vista = 0; const MA = new T.Vector3(), cose = [{ x: 0, z: 0, y: 0, r: 1, pr: .5, mia: 1, icon: 'macchina', label: 'Fotografa', when: () => fuori && libera(), fn: () => apri() }, { x: 0, z: 0, y: 0, r: 1, sola: 1, icon: 'foto', label: 'Le tue foto', when: () => fuori && libera() && elenco().length > 0, fn: () => album() }, { x: 0, z: 0, y: 0, r: 1, sola: 1, icon: 'zaino', label: 'Metti via la macchina', when: () => fuori > 0, fn: () => { via(); sfx.velluto?.(); } }];
   const libera = () => !g.nuota && !g.ride && !g.act && !(g.glide > .05), via = () => { fuori = 0; }, tira = () => { if (!S.own.includes(ARTICOLO.id)) return; g.canna?.via(); fuori = 1; sfx.pop(); };
   const modello = () => { if (o) return o; const G = new Geo(); ARTICOLO.f(G); o = new T.Group(); g.W.motore.mobile(G.build(), 'both', o); o.scale.setScalar(.92); return o; };
   g.ups.push(() => {
@@ -54,22 +55,30 @@ export function setup(g) {
     v.esci = esci; v.scatta = scatta; v.noiSi = () => noi.click();
   }
   // ---------------------------------------------------------------- l'album
+  const quadro = (f, fn) => { const q = el('button', 'albq', '', fn), i = piccola(f.n), k = document.createElement('canvas'), m = min(i.width, i.height); k.width = k.height = 240; k.getContext('2d').drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, 240, 240); q.append(k); if (appesa(f.n)) q.append(el('i', '', IC.casa)); q.setAttribute('aria-label', f.d + ', ' + quando(f.t)); return q; }, tutte = () => elenco().filter(f => piccola(f.n)).reverse();
   async function album() {
-    await pronte(); const b = el('div', 'albf'), P = g.ui.panel('Le tue foto', b, { wide: true }), dis = () => { const L = elenco().filter(f => piccola(f.n)).reverse(); b.replaceChildren(); if (!L.length) return b.append(el('p', 'albv', 'Ancora nessuna foto. Prendi la macchina e scatta.')); for (const f of L) { const q = el('button', 'albq', '', () => vedi(f.n, dis)), i = piccola(f.n), k = document.createElement('canvas'), m = min(i.width, i.height); k.width = k.height = 240; k.getContext('2d').drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, 240, 240); q.append(k); if (appesa(f.n) === 2) q.append(el('i', '', IC.casa)); q.setAttribute('aria-label', f.d + ', ' + quando(f.t)); b.append(q); } }; dis(); return P;
+    await pronte(); const b = el('div', 'albf'), dis = () => { const L = tutte(); b.replaceChildren(); if (!L.length) return b.append(el('p', 'albv', 'Ancora nessuna foto. Prendi la macchina e scatta.')); for (const f of L) b.append(quadro(f, () => vedi(f.n, dis))); }; dis(); return g.ui.panel('Le tue foto', b, { wide: true });
   }
-  // una foto da vicino, con i suoi due tasti
-  async function vedi(n, dopo) {
-    const f = una(n); if (!f) return; const i = await grande(n) || piccola(n); if (!i) return g.ui.toast('Questa foto è su un altro telefono', 'occhio'); const w = el('div', 'velo fotv'), c = el('section', 'fotc'), t = el('div', 'fott'), B = el('div', 'fotb'), x = el('button', 'tondo', IC.chiudi, () => off()); x.setAttribute('aria-label', 'Chiudi'); let viva = 1; c.style.setProperty('--r', f.r); c.append(i, t, x); t.append(el('b', '', f.d), el('small', '', quando(f.t)), B); w.append(c); document.querySelector('#pannelli').append(w); g.modal++; requestAnimationFrame(() => w.classList.add('on')); sfx.pop();
+  // la foto da mettere in una cornice appesa. prima: quello che serve fare un attimo prima di cambiarla
+  async function scegli(o, dopo, prima) {
+    await pronte(); const b = el('div', 'albf'), L = tutte(); if (!L.length) b.append(el('p', 'albv', 'Ancora nessuna foto. Scattane una, poi torna qui.')); const P = g.ui.panel('Quale foto ci metti?', b, { wide: true }); for (const f of L) b.append(quadro(f, () => { prima?.(); mettici(o, f.n); seq([72, 76, 79, 84], .08, .16); P.off(); dopo?.(); })); return P;
+  }
+  const mettici = (o, n) => { o.n = n; g.mobilia.scrivi(true); };
+  // una foto da vicino, con i suoi tasti. o: la cornice in cui sta, se la si guarda al muro
+  async function vedi(n, dopo, o) {
+    const f = una(n), i = f && (await grande(n) || piccola(n)); if (!i) return g.ui.toast('Questa foto è su un altro telefono', 'occhio'); const w = el('div', 'velo fotv'), c = el('section', 'fotc'), t = el('div', 'fott'), B = el('div', 'fotb'), x = el('button', 'tondo', IC.chiudi, () => off()); x.setAttribute('aria-label', 'Chiudi'); let viva = 1; c.style.setProperty('--r', f.r); c.append(i, t, x); t.append(el('b', '', f.d), el('small', '', quando(f.t) + (!o && appesa(n) ? ' · è in cornice, a casa' : '')), B); w.append(c); document.querySelector('#pannelli').append(w); g.modal++; requestAnimationFrame(() => w.classList.add('on')); sfx.pop();
     const off = () => { if (!viva) return; viva = 0; w.classList.remove('on'); setTimeout(() => { w.remove(); g.modal = max(0, g.modal - 1); }, 170); dopo?.(); }; w.addEventListener('pointerdown', e => { if (e.target === w) off(); });
-    const tasti = () => { B.replaceChildren(); const a = appesa(n); t.querySelector('small').textContent = quando(f.t) + (a === 2 ? ' · è appesa in casa' : a ? '. È in cornice, negli scatoloni: appendila con «Arreda», a casa' : ''); if (a === 2) return; if (a) return void B.append(el('button', 'bt lieve', 'Togli la cornice', () => { nelBox('cornice', n, -1); save(true); sfx.velluto?.(); tasti(); })); B.append(el('button', 'bt', 'Mettila in cornice', () => { nelBox('cornice', n, 1); save(true); seq([72, 76, 79, 84], .08, .16); tasti(); })); let sic = 0; const q = el('button', 'bt lieve', 'Togli dall’album', () => { if (!sic) { sic = 1; q.textContent = 'Sicura? Sparisce'; return; } butta(n); sfx.velluto?.(); off(); }); B.append(q); }; tasti();
+    if (o) return B.append(el('button', 'bt', 'Cambia foto', () => { off(); scegli(o); }), el('button', 'bt lieve', 'Togli dalla cornice', () => { mettici(o, 0); sfx.velluto?.(); off(); }));
+    let sic = 0; const q = el('button', 'bt lieve', 'Togli dall’album', () => { if (!sic) { sic = 1; q.textContent = appesa(n) ? 'Sicura? Sparisce anche dalla cornice' : 'Sicura? Sparisce'; return; } for (const r of villa().m) if (r[7] === n) r.length = 7; for (const r of g.mobilia.L || []) if (r.n === n) r.n = 0; butta(n); sfx.velluto?.(); off(); }); B.append(q);
   }
   // ---------------------------------------------------------------- le foto appese: ognuna è un foglio suo, sopra la sua cornice. Si caricano entrando in casa e si lasciano uscendo
   const SU = new Map(), F1 = new T.PlaneGeometry(1, 1), togli = o => { const q = SU.get(o); if (!q) return; SU.delete(o); q.m.removeFromParent(); q.m.material.map?.dispose(); q.m.material.dispose(); };
-  function metti(o) { const [l, h] = misure(o.v), m = new T.Mesh(F1, new T.MeshBasicMaterial({ color: '#fff4ea', toneMapped: false, fog: false })); m.scale.set(l, h, 1); m.visible = false; const q = { m, v: o.v }; SU.set(o, q); grande(o.v).then(i => { if (SU.get(o) !== q || !i) return; const s = min(1, 560 / max(i.width, i.height)), k = document.createElement('canvas'); k.width = Math.round(i.width * s); k.height = Math.round(i.height * s); const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, k.width, k.height); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; m.material.map = t; m.material.color.set('#ffffff'); m.material.needsUpdate = true; }); return q; }
+  function metti(o) { const l = o.a.scatto[0], m = new T.Mesh(F1, new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, fog: false })); m.scale.set(l, l, 1); m.visible = false; const q = { m, n: o.n, ok: 0 }; SU.set(o, q); grande(o.n).then(i => { if (SU.get(o) !== q || !i) return; const s = min(i.width, i.height), k = document.createElement('canvas'); k.width = k.height = min(512, s); const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, (i.width - s) / 2, (i.height - s) / 2, s, s, 0, 0, k.width, k.width); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; m.material.map = t; m.material.needsUpdate = true; q.ok = 1; }); return q; }
   let era = null; g.ups.push(() => {
-    const C = g.casa, si = C && g.inside === C; if (!si) { if (SU.size) for (const o of [...SU.keys()]) togli(o); era = null; return; } const L = g.mobilia.L; if (era !== C) { era = C; pronte(); } for (const o of [...SU.keys()]) if (!L.includes(o) || o.p > 1) togli(o);
-    for (const o of L) { if (o.id !== 'cornice' || o.p > 1) continue; const q = SU.get(o) || metti(o), P = C.piani[o.p]; if (!P) continue; if (q.m.parent !== P.gr) P.gr.add(q.m); const s = sin(o.ry) * .0175, k = cos(o.ry) * .0175, a = o.m?.parent ? o.m.position : null; q.m.position.set((a ? a.x : o.x) + s, a ? a.y : PIANO[o.p] + o.y, (a ? a.z : o.z) + k); q.m.rotation.y = o.ry; let giu = 0; if (C.aperta) { const u = (o.par || g.mobilia.parete(o)); if (u) { giu = C.giu[o.p][u.w + PORTE] || 0; } } q.m.visible = giu < .08 && (!C.aperta || C.piano === o.p); }
+    const C = g.casa, si = C && g.inside === C; if (!si) { if (SU.size) for (const o of [...SU.keys()]) togli(o); era = null; return; } const L = g.mobilia.L; if (era !== C) { era = C; pronte(); } for (const o of [...SU.keys()]) if (!L.includes(o) || SU.get(o).n !== o.n) togli(o);
+    for (const o of L) { if (!o.n || !o.a.scatto || o.p > 1) continue; const q = SU.get(o) || metti(o), P = C.piani[o.p]; if (!P) continue; if (q.m.parent !== P.gr) P.gr.add(q.m); const s = sin(o.ry) * .0175, k = cos(o.ry) * .0175, a = o.m?.parent ? o.m.position : null; q.m.position.set((a ? a.x : o.x) + s, (a ? a.y : PIANO[o.p] + o.y) + o.a.scatto[1], (a ? a.z : o.z) + k); q.m.rotation.y = o.ry; let giu = 0; if (C.aperta) { const u = (o.par || g.mobilia.parete(o)); if (u) { giu = C.giu[o.p][u.w + PORTE] || 0; } } q.m.visible = !!q.ok && giu < .08 && (!C.aperta || C.piano === o.p); }
   });
-  AZIONI.cornice = { icon: 'occhio', label: 'Guarda la foto', box: .5, fn: (g, r, q) => vedi(q.v) };
-  g.macchina = { apri, tira, via, album, vedi, get fuori() { return fuori; }, get viva() { return M; } };
+  const lon = (o, [x, z]) => hypot(o.x - x, o.z - z); /* due cornici vicine: risponde quella davanti a Bea */
+  AZIONI.portafoto = { icon: 'foto', when: o => { const q = inCasa(g.p.x, g.p.z), d = lon(o, q); return !g.mobilia.L.some(r => r !== o && r.a.scatto && r.p === o.p && lon(r, q) < d); }, label: o => o.n ? 'Guarda la foto' : 'Metti una foto', box: .95, fn: (g, r, q) => q.o.n && una(q.o.n) ? vedi(q.o.n, null, q.o) : scegli(q.o) };
+  g.macchina = { apri, tira, via, album, vedi, scegli, get fuori() { return fuori; }, get viva() { return M; } };
 }

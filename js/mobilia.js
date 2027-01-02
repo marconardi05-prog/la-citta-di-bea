@@ -68,8 +68,8 @@ const SEDIE = new Set(['sedia', 'sgabello', 'puf']), stretta = (a, b) => (SEDIE.
 export class Mobilia {
   constructor(g) { this.g = g; this.L = []; this.U = []; this.pz = []; this.cambiate = new Set(); K0 = g.W.motore.k0 || 0; this.leggi(); }
   get f() { return this.finto || villa().lv; } /* finto: il progetto che si sta solo guardando (js/progetti.js) */
-  leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0 })); return this; }
-  scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y) q.push(r3(o.y)); return q; }); save(ora); }
+  leggi() { this.L = villa().m.filter(q => CAT[q[0]]).map(([id, v, x, z, ry, p, y, n]) => ({ id, a: CAT[id], v: v || 0, x, z, ry: ry || 0, p: p || 0, y: y || 0, n: n || 0 })); return this; }
+  scrivi(ora) { villa().m = this.L.map(o => { const q = [o.id, o.v, r3(o.x), r3(o.z), r3(o.ry), o.p]; if (o.y || o.n) q.push(r3(o.y)); if (o.n) q.push(o.n); /* la foto nella cornice */ return q; }); save(ora); }
   qui(p) { return this.L.filter(o => o.p === p); }
   // in che stanza sta (le cose appese guardano verso la loro)
   stanza(o) { const k = o.a.muro ? .12 : 0, x = o.x + sin(o.ry) * k, z = o.z + cos(o.ry) * k; return stanzaIn(this.f, o.p, x, z, 0) || stanzaIn(this.f, o.p, x, z, -.2); }
@@ -149,7 +149,7 @@ export class Mobilia {
   }
   azione(o, r, y) {
     const a = o.a, k = a.az || o.id, A = AZIONI[k]; if (!A || k === 'niente') return; const [X, Z] = inMondo(o.x, o.z), ry = CASA.ry + o.ry, g = this.g, w = a.muro ? .1 : 0;
-    r.things.push({ mob: 1, x: X, z: Z, y: y + (a.soffitto ? 0 : Math.min(1, a.muro ? 0 : o.y)), box: [X, Z, ry, Math.max(.05, a.s[0] - .04), a.muro ? .05 : Math.max(.05, a.s[1] - .04)], vx: X + sin(ry) * w, vz: Z + cos(ry) * w, r: A.box ?? .62, pr: A.pr || 0, icon: A.icon, label: A.label, fn: () => A.fn(g, r, { n: o.id, x: X, z: Z, ry, v: o.v, y, h: o.y || 0, px: g.p.x, pz: g.p.z, o }) });
+    r.things.push({ mob: 1, x: X, z: Z, y: y + (a.soffitto ? 0 : Math.min(1, a.muro ? 0 : o.y)), box: [X, Z, ry, Math.max(.05, a.s[0] - .04), a.muro ? .05 : Math.max(.05, a.s[1] - .04)], vx: X + sin(ry) * w, vz: Z + cos(ry) * w, r: A.box ?? .62, pr: A.pr || 0, icon: A.icon, label: typeof A.label === 'function' ? () => A.label(o) : A.label, when: A.when && (() => A.when(o)), fn: () => A.fn(g, r, { n: o.id, x: X, z: Z, ry, v: o.v, y, h: o.y || 0, px: g.p.x, pz: g.p.z, o }) });
   }
   // ================================================================ in giardino: riquadri di otto metri
   fuori() {

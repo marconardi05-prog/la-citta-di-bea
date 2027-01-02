@@ -53,7 +53,7 @@ export function apri(g, o = {}) {
     if (v.gen === 'fiori') add('Alla tartarughina', () => mangia(v, 1));
     if (v.gen === 'conch') add(S.look?.polso ? 'Togli dal polso' : 'Metti al polso', () => { S.look = { ...(S.look || {}), polso: S.look?.polso ? 0 : 1 }; save(); sfx.pop(); H.joy = 1.4; g.zainoA.polsino(); carta(v.n, v.d, usi(v)); });
     if (v.gen === 'canna' && isola) { const C = g.canna; if (C.riva()) add('Pesca qui', () => via(() => { C.tira(); C.pesca(); })); else if (!C.fuori) add('Prendila in mano', () => via(C.tira)); if (C.fuori) add('Mettila via', () => via(C.via)); }
-    if (v.gen === 'foto') { const C = g.macchina; add(C.fuori ? 'Mettila via' : 'Prendila in mano', () => via(C.fuori ? C.via : C.tira)); add('Le tue foto', () => via(() => g.macchina.album())); }
+    if (v.gen === 'foto') { const C = g.macchina; add(C.fuori ? 'Mettila via' : 'Prendila in mano', () => via(C.fuori ? C.via : C.tira)); if (C.fuori) add('Le tue foto', () => via(() => g.macchina.album())); }
     if (v.gen === 'bottiglia') add('Leggi il messaggio', () => messaggio(v));
     if (v.gen === 'scarpa') { const j = suola(v.m); if (vic && In.j === j) add('Restituisci la scarpetta', () => via(() => { const m = v.m; v.togli(m); dona(g, In, v, m, forma(v), GR[v.gen] || .18); })); }
     return B;

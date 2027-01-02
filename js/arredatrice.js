@@ -69,7 +69,7 @@ function nuova(g, j, tinta, come) {
 }
 // ---------------------------------------------------------------- le mani di Bea
 const MOBILI = ['notte', 'salotto', 'cucina', 'bagno', 'studio', 'giochi', 'musica'], DETTAGLI = ['luci', 'tappeti', 'muro', 'piccole', 'verde'];
-const VENDE = Object.keys(CAT).filter(id => { const a = CAT[id]; return a.p > 0 && !a.fg && !a.giard && a.r !== 'giardino' && id !== 'scatolone'; }).sort((a, b) => CAT[a].p - CAT[b].p);
+const VENDE = Object.keys(CAT).filter(id => { const a = CAT[id]; return a.p > 0 && !a.fg && !a.giard && a.r !== 'giardino' && id !== 'scatolone' && !a.scatto; }).sort((a, b) => CAT[a].p - CAT[b].p);
 class Mani extends Arreda {
   constructor(g) { super(g); this.G = g; this.rep = {}; }
   ic(x, z) { return [x, z]; } im(x, z) { return [x, z]; } vc(x, y, z) { return [x, y, z]; } get ry0() { return 0; } cassa() { } quota(a) { return a.soffitto ? a.y + H - 2.48 : 0; } battezza() { } vedi() { } prova() { }
