@@ -17,7 +17,7 @@ import { sfx } from './audio.js';
 import { rinnova } from './sfide.js';
 import { SEMI } from './semi.js';
 const TANTE = 99999, ds = document.documentElement.dataset;
-const scorte = () => { trasloca(); S.disp ||= {}; S.semi ||= {}; for (const k in SEMI) S.semi[k] = Math.max(S.semi[k] || 0, 6); S.esche ||= {}; S.food ||= {}; for (const [k, n] of [['frittata', 2], ['pizza', 1], ['torta', 1]]) S.disp[k] = Math.max(S.disp[k] || 0, n); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 2; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
+const scorte = () => { trasloca(); S.disp ||= {}; S.semi ||= {}; for (const k in SEMI) S.semi[k] = Math.max(S.semi[k] || 0, 12); S.esche ||= {}; S.food ||= {}; for (const [k, n] of [['frittata', 2], ['pizza', 1], ['torta', 1]]) S.disp[k] = Math.max(S.disp[k] || 0, n); suo(Object.keys(MONTAGNA).map(k => 'deco:' + k)); S.scat = 2; for (const k in ESCHE) S.esche[k] = Math.max(S.esche[k] || 0, 20); };
 const suo = L => { for (const id of L) if (!S.own.includes(id)) S.own.push(id); };
 // la cucina più bella, già montata nella stanza della cucina: così si provano tutti i piatti
 const fornelli = () => { const V = S.villa; if (V?.lv !== 6 || !(V.box?.['spaziale:0'] > 0) || V.m.some(o => Math.abs(o[2] - 5.2) < 2.2 && Math.abs(o[3] + 1.9) < 1.4 && !o[5])) return; V.m.push(['spaziale', 0, 5.2, -1.95, 0, 0]); V.box['spaziale:0']--; };

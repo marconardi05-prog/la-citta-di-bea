@@ -8,7 +8,7 @@ import { NUOVA, stanze } from './pianta.js';
 import { CARTE, PAVI, parete, pavimento } from './carte.js';
 import { CAT, CATEG } from './catalogo.js';
 import { Mobilia, forma, fondi, conLivelli, strato, pareti } from './mobilia.js';
-import { Arreda, figura, campione, suTela } from './arreda.js';
+import { Arreda, figura, campione, parole } from './arreda.js';
 import { RICHIESTE, PORTE, haStanza, stanza, voglie, piace, comincia, finita } from './lavori.js';
 import { casa, amicizia } from './vicini.js';
 import { sf } from './sfide.js';
@@ -71,6 +71,7 @@ function nuova(g, j, tinta, come) {
 const MOBILI = ['notte', 'salotto', 'cucina', 'bagno', 'studio', 'giochi', 'musica'], DETTAGLI = ['luci', 'tappeti', 'muro', 'piccole', 'verde'];
 const VENDE = Object.keys(CAT).filter(id => { const a = CAT[id]; return a.p > 0 && !a.fg && !a.giard && a.r !== 'giardino' && id !== 'scatolone' && !a.scatto; }).sort((a, b) => CAT[a].p - CAT[b].p);
 class Mani extends Arreda {
+  get modi() { return false; } /* qui la stanza è già una sola */
   constructor(g) { super(g); this.G = g; this.rep = {}; }
   ic(x, z) { return [x, z]; } im(x, z) { return [x, z]; } vc(x, y, z) { return [x, y, z]; } get ry0() { return 0; } cassa() { } quota(a) { return a.soffitto ? a.y + H - 2.48 : 0; } battezza() { } vedi() { } prova() { }
   apri() {
@@ -80,7 +81,7 @@ class Mani extends Arreda {
     this.c = { x: 0, z: 0, yaw: 0, pitch: innerHeight > innerWidth ? 1.13 : .98, dist: 9 }; this.giu = 0; this.te = 1; this.passi = []; this.sel = this.mano = null; this.P = new Map(); this.coda = []; this.scheda = this.l.b >= 0 ? 'voglie' : 'mobili'; this.st = SALA; r.alto(1); r.mob.sciogli(); this.ring(); this.avviso = 0; this.pagina(); this.c.dist = this.giusta(SALA); this.a = { ...this.c }; g.shot = dt => this.tic(dt); g.st.ombre(r);
   }
   chiudi() {
-    if (!this.on) return; const g = this.G, r = this.r; this.molla(); this.scegli(null); this.on = 0; g.shot = null; g.cam.clearViewOffset(); document.body.classList.remove('arredo'); this.ui.remove(); this.ui = null; this.vista?.disconnect(); this.vista = null; this.an?.removeFromParent(); r.mob.raccogli(); r.mob.scrivi(true); r.alto(0); this.g = g; g.nascosta = 0; g.hero.root.visible = g.pet.root.visible = true; g.fuso = 0; g.tele = 1; g.dk = 1; g.stretto = 0; this.posto(); const V = voglie(r.j, CAT), fatta = V.length && V.every(q => q.ok);
+    if (!this.on) return; const g = this.G, r = this.r; this.molla(); this.scegli(null); this.on = 0; g.shot = null; g.cam.clearViewOffset(); document.body.classList.remove('arredo'); this.ui.remove(); this.ui = null; this.an?.removeFromParent(); r.mob.raccogli(); r.mob.scrivi(true); r.alto(0); this.g = g; g.nascosta = 0; g.hero.root.visible = g.pet.root.visible = true; g.fuso = 0; g.tele = 1; g.dk = 1; g.stretto = 0; this.posto(); const V = voglie(r.j, CAT), fatta = V.length && V.every(q => q.ok);
     if (fatta) this.finita(r); else { g.yaw = g.head + PI; g.modal = max(0, g.modal - 1); } g.ui.fade(); sfx.ok();
   }
   // tutto come voleva: chi ci abita entra a vedere
@@ -110,15 +111,15 @@ class Mani extends Arreda {
     for (const c of this.ui.querySelectorAll('.ar-c[data-p]')) c.classList.toggle('no', +c.dataset.p > q);
   }
   lista() {
-    const li = this.ui?.querySelector('.ar-lista'); if (!li) return; const k = this.scheda, l = this.l, rep = this.rep[k] ||= k === 'mobili' ? MOBILI[0] : DETTAGLI[0], id = k + (k === 'mobili' || k === 'dettagli' ? rep : ''), x0 = li.dataset.k === id ? li.scrollLeft : 0; li.dataset.k = id; li.innerHTML = ''; this.coda.length = 0; this.vista?.disconnect(); const q = resta(l);
-    // le figurine si disegnano solo quando si stanno per vedere
-    const O = this.vista = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { O.unobserve(e.target); const f = e.target.disegna; if (f) this.coda.push(f); } }, { root: li, rootMargin: '0px 160px' }), figu = (f, src) => { f.disegna = () => { if (!f.firstChild) f.append(suTela(src())); }; O.observe(f); };
-    if (k === 'colori') { for (const [t, D0, c0] of [['c', CARTE, l.c], ['p', PAVI, l.p]]) for (const n in D0) { const c = el('button', 'ar-c' + (n === c0 ? ' on' : ''), '', () => this.applica(t, n)), f = el('div', 'ar-f'); c.append(f, el('span', '', D0[n].n)); figu(f, () => campione(this.G, t, n)); li.append(c); } li.scrollLeft = x0; return; }
+    const li = this.ui?.querySelector('.ar-lista'); if (!li) return; const k = this.scheda, l = this.l, rep = this.rep[k] ||= k === 'mobili' ? MOBILI[0] : DETTAGLI[0], id = k + (k === 'mobili' || k === 'dettagli' ? rep : ''), x0 = li.dataset.k === id ? li.scrollLeft : 0, y0 = li.dataset.k === id ? li.scrollTop : 0, tutto = this.chiesto; li.dataset.k = id; this.occhio?.disconnect(); this.occhio = null; li.innerHTML = ''; this.coda.length = 0; const q = resta(l), fine = () => { super.filtra(); li.scrollLeft = x0; li.scrollTop = y0; };
+    if (k === 'colori') { for (const [t, D0, c0] of [['c', CARTE, l.c], ['p', PAVI, l.p]]) for (const n in D0) { const c = el('button', 'ar-c' + (n === c0 ? ' on' : ''), '', () => this.applica(t, n)), f = el('div', 'ar-f'); c.append(f, el('span', '', D0[n].n)); this.pigro(f, () => campione(this.G, t, n)); li.append(c); } return fine(); }
     let L; if (k === 'voglie') { const V = voglie(this.r.j, CAT).filter(w => w.q !== 'carta' && w.q !== 'pav'), vi = new Set(); L = []; for (const w of [...V.filter(w => !w.ok), ...V.filter(w => w.ok)]) for (const n of VENDE) if (!vi.has(n) && piace(w, n, CAT[n])) { vi.add(n); L.push(n); } if (!L.length) { li.append(el('p', 'ar-vuoto', 'Guarda in «Colori»: pareti e pavimenti sono lì.')); return; } }
-    else { const R = el('div', 'ar-rep'); for (const n of k === 'mobili' ? MOBILI : DETTAGLI) R.append(el('button', 'chip' + (n === rep ? ' on' : ''), CATEG.find(c => c[0] === n)[1], () => { this.rep[k] = n; sfx.tick(); this.lista(); })); li.append(R); L = VENDE.filter(n => CAT[n].r === rep); }
-    for (const n of L) { const a = CAT[n], c = el('button', 'ar-c' + (a.p > q ? ' no' : '')), f = el('div', 'ar-f'); c.dataset.p = a.p; c.append(f, el('span', '', a.n), el('em', '', IC.stella + a.p)); c.setAttribute('aria-label', a.n); figu(f, () => figura(this.G, n, 0)); this.mani(c, n, 0); li.append(c); } li.scrollLeft = x0;
+    else { const R = el('div', 'ar-rep'); for (const n of k === 'mobili' ? MOBILI : DETTAGLI) R.append(el('button', 'chip' + (n === rep && !tutto ? ' on' : ''), CATEG.find(c => c[0] === n)[1], () => { this.rep[k] = n; this.cercava = false; { const i = this.ui.querySelector('.ar-cerca input'); i.value = ''; } sfx.tick(); this.lista(); })); li.append(R); L = VENDE.filter(n => tutto ? (k === 'mobili' ? MOBILI : DETTAGLI).includes(CAT[n].r) : CAT[n].r === rep); }
+    for (const n of L) { const a = CAT[n], c = el('button', 'ar-c' + (a.p > q ? ' no' : '')), f = el('div', 'ar-f'); c.dataset.p = a.p; c.append(f, el('span', '', a.n), el('em', '', IC.stella + a.p)); c.setAttribute('aria-label', a.n); c.dataset.t = parole(a); this.pigro(f, () => figura(this.G, n, 0)); this.mani(c, n, 0); li.append(c); } fine();
   }
-  applica(t, id) { const l = this.l, k = t === 'c' ? 'c' : 'p'; if (l[k] === id) return; this.foto(); l[k] = id; this.r.veste(); save(); sfx.ok(); this.G.fx.burst(0, 1.2, 0, 26, ['#ffffff', '#ffd0e4', '#ffe9a0'], 3.4, .22, .9, 1.4); this.lista(); this.conto(); }
+  // cercando si guarda in tutti i reparti insieme
+  filtra() { const q = !!this.chiesto; if (q !== !!this.cercava) { this.cercava = q; return this.lista(); } super.filtra(); }
+  applica(t, id) { this.scopri(); const l = this.l, k = t === 'c' ? 'c' : 'p'; if (l[k] === id) return; this.foto(); l[k] = id; this.r.veste(); save(); sfx.ok(); this.G.fx.burst(0, 1.2, 0, 26, ['#ffffff', '#ffd0e4', '#ffe9a0'], 3.4, .22, .9, 1.4); this.lista(); this.conto(); }
 }
 // ---------------------------------------------------------------- nelle case: la porta accanto all'uscita
 export function setup(g) {

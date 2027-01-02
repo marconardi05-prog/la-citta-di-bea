@@ -30,7 +30,6 @@ A('vernici', 'casa', 'pennello', 'Dipingi la casa fuori', '# colori per la casa 
 A('nomi', 'casa', 'matita', 'Dai un nome a una stanza', 'Dai un nome a # stanze', () => Object.values(V().st || {}).filter(q => q?.n).length, [1, 3, 5, 8], 1);
 A('sonni', 'casa', 'letto', 'Dormi nel tuo letto', 'Dormi # volte nel tuo letto', n('dormite'), [1, 5, 15, 30, 60], 2);
 A('libri', 'casa', 'libro', 'Leggi un libro', 'Leggi # libri', n('libri'), [1, 5, 15, 30], 2);
-A('piante', 'casa', 'goccia', 'Innaffia una pianta', 'Innaffia # piante', n('piante'), [1, 10, 30, 60, 100], 2);
 A('dondola', 'casa', 'altalena', 'Un giro in altalena', '# giri in altalena', n('dondola'), [1, 10, 30], 1);
 A('siede', 'casa', 'panca', 'Siediti a guardare il mondo', 'Siediti # volte a guardare il mondo', n('siede'), [1, 10, 30, 60], 2);
 A('picnic', 'casa', 'gnam', 'Fai un picnic', 'Fai # picnic', n('picnic'), [1, 5, 15], 2);

@@ -10,7 +10,6 @@ const TUTTI = [
   { k: 'richiesta', a: () => 0, t: 'Accontentare chi cerca qualcosa', d: 'Poi vai da Matteo, in piazza.', ic: 'cuore', n: 1 }, /* sempre la prima: che cosa e per chi lo dice la richiesta di quel giorno */
   { k: 'libro', t: 'Leggere un libro insieme', d: 'In Libreria, o dove vedi dei libri.', ic: 'libro', n: 1 },
   { k: 'merenda', t: 'Due merende con la tartarughina', d: 'Tocca la faccina in alto a destra.', ic: 'gnam', n: 2 },
-  { k: 'innaffia', a: () => unVicino() || (S.n.piante || 0) > 0, t: 'Innaffiare tre piante', d: 'In casa tua o dai vicini.', ic: 'goccia', n: 3 },
   { k: 'siede', t: 'Sedersi a guardare il mondo', d: 'Su una panchina.', ic: 'panca', n: 1 },
   { k: 'gioco', t: 'Giocare in due botteghe', d: 'In Via Monte Napoleone.', ic: 'borsa', n: 2 },
   { k: 'sfida', t: 'Finire due sfide', d: 'Da chi ha una stella sopra la porta.', ic: 'stella', n: 2 },

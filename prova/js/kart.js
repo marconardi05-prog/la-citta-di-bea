@@ -18,7 +18,7 @@ import { sfx, mood } from './audio.js';
 import { COAT, BASCO, LOOK0 } from './figure.js';
 import { S, save, libera } from './save.js';
 import { aperto } from './crescendo.js';
-import { nelBox } from './mobilia.js';
+import { arriva } from './mobilia.js';
 const { sin, cos, abs, min, max, exp, sign, floor, atan2, hypot, random, PI } = Math, TAU = PI * 2, dA = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 // quello che si ricorda: i colori, le preferenze, i tempi migliori e il giro da battere
 const NUOVO = () => ({ col: 'fragola', cat: 0, modo: 'gara', sorp: 1, linea: 0, rec: [0, 0, 0], set: [0, 0, 0], gara: [0, 0, 0], fant: [0, 0, 0], gare: 0, visti: 0, calma: CALMA0.slice(), coppe: [0, 0, 0], tro: {} });
@@ -152,7 +152,7 @@ export function setup(g) {
   function coppa() {
     const k = K(), c = k.cat, pt = CO.pt, O = [0, 1, 2, 3, 4, 5].sort((a, b) => pt[b] - pt[a] || CO.ult.indexOf(a) - CO.ult.indexOf(b)), p = O.indexOf(0) + 1, b = el('div', 'kris'), sx = el('div', 'ksx2'), L = el('ol', 'kcla'), giu = el('div', 'kgiu'), nuova = p < 4 && !k.tro[p - 1]; CO = null;
     if (p < 4) { const q = el('div', 'kcop'); sx.append(q); import('./mobili2.js').then(m => q.append(ritratto(g, G => m.MOB2.trofeo.f(G, p - 1), { px: 300, ry: -.35, su: .2 }))).catch(() => { q.innerHTML = medaglia(p - 1, 84); }); } else sx.append(el('b', 'ktbig', p + '°'));
-    sx.append(el('p', '', p === 1 ? 'La più forte di tutta la pista!' : p === 2 ? 'Seconda! La coppa d’oro è lì, a un passo.' : p === 3 ? 'Terza: sul podio, e con merito.' : 'Il podio era vicino. Le coppe si corrono ogni giorno.')); if (nuova) { k.tro[p - 1] = 1; nelBox('trofeo', p - 1, 1); S.n.mobili = (S.n.mobili || 0) + 1; g.emit('mobile', 'trofeo'); sx.append(el('p', 'krec', 'La coppa è tua: è a casa, negli scatoloni.')); }
+    sx.append(el('p', '', p === 1 ? 'La più forte di tutta la pista!' : p === 2 ? 'Seconda! La coppa d’oro è lì, a un passo.' : p === 3 ? 'Terza: sul podio, e con merito.' : 'Il podio era vicino. Le coppe si corrono ogni giorno.')); if (nuova) { k.tro[p - 1] = 1; arriva('trofeo', p - 1); S.n.mobili = (S.n.mobili || 0) + 1; g.emit('mobile', 'trofeo'); sx.append(el('p', 'krec', 'La coppa è tua: a casa la trovi in «Arreda».')); }
     O.forEach((n, i) => { const r = el('li', n ? '' : 'io', `<b>${i + 1}</b>`); r.append(faccia(n), el('span', '', n ? RIVALI[n - 1].nome : 'Bea'), el('em', '', pt[n] + ' punti')); L.append(r); }); b.append(sx, L); if (!k.coppe[c] || p < k.coppe[c]) k.coppe[c] = p; if (p < 4) { const pr = g.guadagna('coppa', PCOPPA[c][p - 1]); giu.append(el('span', 'chip', IC.stella + '<b>+' + pr + '</b>')); b.append(giu); sfx.win(); sfx.applausi?.(); } else sfx.ok(); save(true);
     const pan = ui.panel(p === 1 ? 'Hai vinto la coppa!' : p < 4 ? 'Sul podio della coppa!' : 'La coppa è finita', b, { cls: 'fermo kpan', wide: 1, close: () => { if (!NOTO) esci(); NOTO = null; } }), vai = w => { NOTO = 1; sfx.pop(); pan.off(); w(); }, f = el('div', 'gfila'); f.append(el('button', 'bt', 'Un’altra coppa', () => vai(() => da(() => monta('corto')))), el('button', 'bt lieve', 'Cambia', () => vai(() => esci(true))), el('button', 'bt lieve', 'Torna in città', () => vai(() => esci()))); b.append(f);
   }
