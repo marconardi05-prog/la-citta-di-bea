@@ -15,19 +15,19 @@
  "theme_color": "#8f86e0",
  "icons": [
   {
-   "src": "icone/icona-192.png",
+   "src": "icone/icona-192.png?h=2",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icone/icona-512.png",
+   "src": "icone/icona-512.png?h=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icone/icona-maschera.png",
+   "src": "icone/icona-maschera.png?h=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
