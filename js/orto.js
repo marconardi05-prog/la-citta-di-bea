@@ -12,13 +12,13 @@ import { fotina } from './banco.js';
 import { el } from './ui.js';
 import { sfx, note, seq } from './audio.js';
 const PI = Math.PI, { sin, cos, max, min, hypot, random, atan2 } = Math, ADESSO = () => Date.now();
-// lo stato: v la versione, p i posti { s: seme, t: quando, r: secondi guadagnati innaffiando, w: in quali fasi è stata innaffiata }
+// lo stato: v la versione, p i posti { s: seme, t: quando, sec: 1 finché non ha avuto l'acqua: il seme aspetta, e cresce solo da quando si innaffia. Basta una volta. r: secondi guadagnati (partite vecchie) }
 export const stato = () => { const o = S.orto ||= { v: 1, p: {} }; o.p ||= {}; o.v = clamp(o.v || 1, 1, 6); if (!S.semi) S.semi = { ravanello: 3, margherita: 1 }; return o; };
 export const quantiSemi = k => S.semi?.[k] || 0;
-const passati = p => max(0, (ADESSO() - p.t) / 1000) + (p.r || 0), dura = p => SEMI[p.s].m * 60;
+const passati = p => p.sec ? 0 : max(0, (ADESSO() - p.t) / 1000) + (p.r || 0), dura = p => SEMI[p.s].m * 60;
 export const fase = p => { if (p.t > ADESSO()) p.t = ADESSO(); const k = passati(p) / dura(p); return k >= 1 ? 4 : k >= .70 ? 3 : k >= .35 ? 2 : k >= .06 ? 1 : 0; };
 export const manca = p => max(0, dura(p) - passati(p));
-const sete = (p, f = fase(p)) => f < 4 && !((p.w || 0) >> f & 1);
+const sete = p => !!p.sec;
 // ogni forma si costruisce una volta sola, e poi si posa dove serve
 const FORME = new Map(), forma = (k, f) => { const c = f < 1 ? 'seme' : k + f; let G = FORME.get(c); if (!G) { G = new Geo(); pianta(G, k, SEMI[k], f); FORME.set(c, G); } return G; };
 const FR = new Map(), frutto = k => { let g = FR.get(k); if (!g) { const G = new Geo(); FRUTTI[k] ? FRUTTI[k](G, 1.15) : raccolto(G, k, SEMI[k]); FR.set(k, g = G.build()); } return g; };
@@ -28,25 +28,27 @@ export function setup(g) {
   const O = () => pod.orto, mondo = (u, w) => inMondo(O().X + u, O().Z + w), posto = i => { for (const a of O().aiuole) if (i >= a.da && i < a.da + a.P.length) return a.P[i - a.da]; return null; };
   const vicina = () => { const [x, z] = mondo(2.6, 0); return hypot(g.p.x - x, g.p.z - z); };
   // ---------------------------------------------------------------- le piante: un disegno solo per tutto l'orto, rifatto quando qualcosa cambia
-  const scrivi = () => Object.entries(st.p).map(([i, p]) => { const f = fase(p); return i + p.s + f + (sete(p, f) ? '' : 'w'); }).join();
+  const scrivi = () => Object.entries(st.p).map(([i, p]) => { const f = fase(p); return i + p.s + f + (sete(p) ? '' : 'w'); }).join();
   function pianta3(brilla) {
     const q = scrivi(); if (q === firma && verdi) return; const prima = new Set(firma.split(',')); firma = q; if (verdi) { mo.togli(verdi); verdi = null; } const G = new Geo(), L = Object.entries(st.p); if (!L.length) return;
-    for (const [i, p] of L) { const P = posto(+i); if (!P) continue; const f = fase(p), k = O().aiuole.find(a => +i >= a.da && +i < a.da + a.P.length)?.vasi, x = O().X + P[0], z = O().Z + P[1], bagnata = f < 4 && !sete(p, f); G.innesta(forma(p.s, f), x, SUOLO_O - .02, z, (+i * 2.4) % 6.28 * (/uva|mais|stella/.test(p.s) ? 0 : 1) - (/uva|stella/.test(p.s) ? PI / 2 : 0), (k ? .95 : 1.06) + (+i * 7 % 5) * .02); if (bagnata) G.disc(x, SUOLO_O - .010, z, k ? .20 : .235, '#5a3420', 18); if (brilla && !prima.has(i + p.s + f + (bagnata || f > 3 ? 'w' : ''))) { const [X, Z] = inMondo(x, z); g.fx.burst(X, SUOLO_O + alta(p.s, f) * .7, Z, 7, ['#c8f29e', '#ffffff', '#ffe27a'], 1, .13, .7, 1); } }
+    for (const [i, p] of L) { const P = posto(+i); if (!P) continue; const f = fase(p), k = O().aiuole.find(a => +i >= a.da && +i < a.da + a.P.length)?.vasi, x = O().X + P[0], z = O().Z + P[1], bagnata = f < 4 && !sete(p); G.innesta(forma(p.s, f), x, SUOLO_O - .02, z, (+i * 2.4) % 6.28 * (/uva|mais|stella/.test(p.s) ? 0 : 1) - (/uva|stella/.test(p.s) ? PI / 2 : 0), (k ? .95 : 1.06) + (+i * 7 % 5) * .02); if (bagnata) G.disc(x, SUOLO_O - .010, z, k ? .20 : .235, '#5a3420', 18); if (brilla && !prima.has(i + p.s + f + (bagnata || f > 3 ? 'w' : ''))) { const [X, Z] = inMondo(x, z); g.fx.burst(X, SUOLO_O + alta(p.s, f) * .7, Z, 7, ['#c8f29e', '#ffffff', '#ffe27a'], 1, .13, .7, 1); } }
     verdi = mo.mobile(G.build({ k0: mo.k0 || 0 }), 'both', pod.root); verdi.castShadow = true; verdi.updateMatrixWorld(true); mo.pr = 0; mo.P.x = 1e9;
   }
   // ---------------------------------------------------------------- i tasti: uno per innaffiare o raccogliere, uno per seminare
-  const pieni = a => a.P.map((_, k) => a.da + k).filter(i => st.p[i]), vuoti = a => a.P.map((_, k) => a.da + k).filter(i => !st.p[i]), pronti = a => pieni(a).filter(i => fase(st.p[i]) > 3), assetati = a => pieni(a).filter(i => sete(st.p[i]));
+  const pieni = a => a.P.map((_, k) => a.da + k).filter(i => st.p[i]), vuoti = a => a.P.map((_, k) => a.da + k).filter(i => !st.p[i]), pronti = a => pieni(a).filter(i => fase(st.p[i]) > 3), assetati = () => Object.keys(st.p).map(Number).filter(i => sete(st.p[i]) && posto(i)) /* in tutto l'orto */;
+  // i tasti sono solo quelli dell'aiuola più vicina: mai due uguali insieme
+  const raggio = a => max(a.hu, a.hw) + .95, cartello = () => mondo(CART(pod.f) - .1, 1.42), mia = a => { if (st.v < 6) { const [x, z] = cartello(); if (hypot(g.p.x - x, g.p.z - z) < .85) return false; } /* davanti al cartello c'è solo «Ingrandisci» */ let m = 99, r = null; for (const q of O().aiuole) { const [x, z] = mondo(q.u, q.w), d = hypot(g.p.x - x, g.p.z - z) - raggio(q); if (d < m) { m = d; r = q; } } return r === a; };
   function monta() {
     for (const q of cose) g.drop(q); cose = []; const cosa = o => { const q = g.thing(o); if (g.things !== g.fuori) { g.things.splice(g.things.indexOf(q), 1); g.fuori.push(q); } return q; }; const libero = () => !occupato && !g.arredo?.on;
     for (const a of O().aiuole) {
-      const [x, z] = mondo(a.u, a.w), r = max(a.hu, a.hw) + .95, y = .3;
-      const uno = cosa({ x, z, y, r, icon: 'goccia', label: 'Innaffia', when: () => { if (!libero() || !pieni(a).length) return false; const n = pronti(a).length, s = assetati(a).length; if (!n && !s && vuoti(a).length) return false; /* niente da fare: resta solo «Semina» */ uno.label = n ? 'Raccogli' : s ? 'Innaffia' : 'Quanto manca?'; uno.icon = n ? 'mano' : s ? 'goccia' : 'orologio'; return true; }, fn: () => pronti(a).length ? raccogli(a) : assetati(a).length ? innaffia(a) : quanto(a) });
-      const due = cosa({ x: x + .01, z, y, r, icon: 'fiore', label: 'Semina', when: () => libero() && vuoti(a).length > 0, fn: () => semina(a) }); cose.push(uno, due);
+      const [x, z] = mondo(a.u, a.w), r = raggio(a), y = .3;
+      const uno = cosa({ x, z, y, r, icon: 'goccia', label: 'Innaffia', when: () => { if (!libero() || !mia(a)) return false; const n = pronti(a).length; if (!n && !assetati().length) return false; uno.label = n ? 'Raccogli' : 'Innaffia'; uno.icon = n ? 'mano' : 'goccia'; return true; }, fn: () => pronti(a).length ? raccogli(a) : innaffia(a) });
+      const due = cosa({ x: x + .01, z, y, r, icon: 'fiore', label: 'Semina', when: () => libero() && mia(a) && vuoti(a).length > 0, fn: () => semina(a) }); cose.push(uno, due);
     }
-    if (st.v < 6) { const [x, z] = mondo(CART(pod.f) - .1, 1.42); cose.push(cosa({ x, z, y: .3, r: 1.05, icon: 'piu', label: 'Ingrandisci l’orto', when: libero, fn: () => carta() })); }
+    if (st.v < 6) { const [x, z] = cartello(); cose.push(cosa({ x, z, y: .3, r: .85, icon: 'piu', label: 'Ingrandisci l’orto', when: libero, fn: () => carta() })); }
     firma = ''; pianta3();
   }
-  const quanto = a => { const L = pieni(a).map(i => st.p[i]).sort((p, q) => manca(p) - manca(q)), p = L[0]; g.say('pet', `${SEMI[p.s].n}: ${L.length > 1 && manca(L.at(-1)) - manca(p) > 60 ? 'le prime ' : ''}tra ${tempo(manca(p))}.`, 3600); };
+  const quanto = L => { const q = L.map(i => st.p[i]).filter(Boolean).sort((p, q) => manca(p) - manca(q)), p = q[0]; if (p) g.say('pet', `${SEMI[p.s].n}: ${q.length > 1 && manca(q.at(-1)) - manca(p) > 60 ? 'le prime ' : ''}tra ${tempo(manca(p))}.`, 3600); };
   // Bea si gira verso quello che sta facendo
   const verso = (x, z) => { g.head = atan2(x - g.p.x, z - g.p.z); };
   // ---------------------------------------------------------------- raccogliere: una pianta dopo l'altra, e tutto vola nello zainetto
@@ -56,15 +58,15 @@ export function setup(g) {
     for (const i of L) { const p = st.p[i], s = SEMI[p.s], P = posto(i), [x, z] = mondo(...P); if (!cista({ t: 'orto', k: p.s })) { pieno = 1; break; } for (let j = 0; j < s.q; j++) { metti({ t: 'orto', k: p.s, v: s.v }); volo.push({ k: p.s, x: x + (j - (s.q - 1) / 2) * .10, y: SUOLO_O + alta(p.s, 4) * .7, z, t: -n * .09, n: n++ }); } T0[s.n] = (T0[s.n] || 0) + s.q; delete st.p[i]; S.n.orto = (S.n.orto || 0) + 1; g.emit('orto', p.s); }
     save(); firma = '-'; pianta3(); if (n) { g.hero.joy = 1.8; const N = Object.entries(T0); setTimeout(() => g.nelloZaino(N.length > 2 ? N.length + ' raccolti diversi' : N.map(([k, q]) => k + (q > 1 ? ' ×' + q : '')).join(' e ')), 420); } if (pieno) setTimeout(() => g.zainoPieno(), n ? 2200 : 0);
   }
-  // ---------------------------------------------------------------- innaffiare: due secondi con l'annaffiatoio, su tutta l'aiuola
+  // ---------------------------------------------------------------- innaffiare: due secondi con l'annaffiatoio, e si bagna tutto l'orto. Da lì le piante crescono da sole
   let anna = null;
   function innaffia(a) {
-    if (occupato) return; occupato = 1; const H = g.hero, L = assetati(a), [bx, bz] = mondo(a.u, a.w); verso(bx, bz); g.v.set(0, 0, 0); g.modal++; g.ui.action(null); if (!anna) { const G = new Geo(); annaffiatoio(G, .72); anna = G.build(); } const o = mo.mobile(anna, 'both', H.body); o.position.set(.02, .22, .27); o.rotation.set(0, -PI / 2, 0); o.castShadow = true; H.regge = 1; mo.pr = 0; mo.P.x = 1e9; let t = 0, fatto = 0; const DU = .5 + min(2.2, .9 + L.length * .22); sfx.acqua?.(1);
+    if (occupato) return; occupato = 1; const H = g.hero, L = assetati(), qui = L.filter(i => i >= a.da && i < a.da + a.P.length), [bx, bz] = mondo(a.u, a.w); if (!L.length) { occupato = 0; return; } verso(bx, bz); g.v.set(0, 0, 0); g.modal++; g.ui.action(null); if (!anna) { const G = new Geo(); annaffiatoio(G, .72); anna = G.build(); } const o = mo.mobile(anna, 'both', H.body); o.position.set(.02, .22, .27); o.rotation.set(0, -PI / 2, 0); o.castShadow = true; H.regge = 1; mo.pr = 0; mo.P.x = 1e9; let t = 0, fatto = 0; const DU = .5 + min(2.2, .9 + L.length * .22); sfx.acqua?.(1);
     const testa = new T.Vector3(); g.cine = dt => {
       t += dt; H.root.position.copy(g.p); H.root.rotation.set(0, g.head, 0); H.update(dt, 0, 0, 0); H.regge = 1; const k = clamp(t / .35) * clamp((DU + .3 - t) / .3); o.rotation.z = -.62 * k; o.position.y = .22 + .10 * k;
-      if (t > .3 && t < DU) { o.updateWorldMatrix(true, false); testa.set(.19, .19, 0).applyMatrix4(o.matrixWorld); for (let j = 0; j < 3; j++) { const [X, Z] = mondo(...posto(L[random() * L.length | 0])), dx = X - testa.x + (random() - .5) * .3, dz = Z - testa.z + (random() - .5) * .3, T1 = .55; g.fx.add(testa.x, testa.y, testa.z, dx / T1, 1.0, dz / T1, random() < .3 ? '#ffffff' : '#8fdcff', .09, T1, 6.2); } if (random() < dt * 9) note(84 + (random() * 9 | 0), .05, .03); }
-      if (t > DU * .62 && !fatto) { fatto = 1; for (const i of L) { const p = st.p[i], f = fase(p); if (f > 3) continue; p.w = (p.w || 0) | 1 << f; p.r = (p.r || 0) + manca(p) * .18; } save(); firma = '-'; pianta3(1); g.emit('innaffia', L.length); }
-      if (t > DU + .3) { g.cine = null; H.regge = 0; mo.mob.splice(mo.mob.indexOf(o), 1); o.removeFromParent(); g.modal = max(0, g.modal - 1); occupato = 0; H.joy = 1.2; }
+      if (t > .3 && t < DU) { o.updateWorldMatrix(true, false); testa.set(.19, .19, 0).applyMatrix4(o.matrixWorld); for (let j = 0; j < 3; j++) { const [X, Z] = qui.length ? mondo(...posto(qui[random() * qui.length | 0])) : [bx, bz], dx = X - testa.x + (random() - .5) * .3, dz = Z - testa.z + (random() - .5) * .3, T1 = .55; g.fx.add(testa.x, testa.y, testa.z, dx / T1, 1.0, dz / T1, random() < .3 ? '#ffffff' : '#8fdcff', .09, T1, 6.2); } if (L.length > qui.length) for (let j = 0; j < 4; j++) { /* le aiuole più lontane: una pioggerella */ const [X, Z] = mondo(...posto(L[random() * L.length | 0])); g.fx.add(X + (random() - .5) * .4, .95 + random() * .2, Z + (random() - .5) * .4, 0, -.6, 0, random() < .3 ? '#ffffff' : '#8fdcff', .09, .42, 4); } if (random() < dt * 9) note(84 + (random() * 9 | 0), .05, .03); }
+      if (t > DU * .62 && !fatto) { fatto = 1; for (const i of L) { const p = st.p[i]; if (!p) continue; delete p.sec; p.t = ADESSO(); } save(); firma = '-'; pianta3(1); g.emit('innaffia', L.length); }
+      if (t > DU + .3) { g.cine = null; H.regge = 0; mo.mob.splice(mo.mob.indexOf(o), 1); o.removeFromParent(); g.modal = max(0, g.modal - 1); occupato = 0; H.joy = 1.2; quanto(L); }
     };
   }
   // ---------------------------------------------------------------- seminare: si sceglie la bustina in basso, poi si tocca il buchetto. Trascinando ci si sposta fra le aiuole
@@ -88,9 +90,9 @@ export function setup(g) {
     function metti1(i) {
       const p = st.p[i], [X, Z] = mondo(...posto(i));
       if (p && nuovi.has(i)) { const k = p.s; delete st.p[i]; nuovi.delete(i); S.semi[k] = quantiSemi(k) + 1; B1.get(k)?.agg(); for (let n = cade.length; n--;) if (cade[n].i === i) cade.splice(n, 1); save(); sfx.pop(); accendi(); firma = '-'; pianta3(); return di('Seme ripreso'); } /* appena messo: un altro tocco e torna nella bustina */
-      if (p) { sfx.tick?.(); return di(fase(p) > 3 ? `${SEMI[p.s].n}: si può raccogliere` : `${SEMI[p.s].n}: tra ${tempo(manca(p))}`); }
+      if (p) { sfx.tick?.(); return di(sete(p) ? `${SEMI[p.s].n}: aspetta l’acqua` : fase(p) > 3 ? `${SEMI[p.s].n}: si può raccogliere` : `${SEMI[p.s].n}: tra ${tempo(manca(p))}`); }
       if (!scelto) { sfx.no(); return di('Prima scegli un seme'); }
-      const k = scelto, b = B1.get(k); S.semi[k]--; st.p[i] = { s: k, t: ADESSO() }; nuovi.set(i, k); save(); b.agg(); b.classList.remove('si'); void b.offsetWidth; b.classList.add('si'); cade.push({ i, X, Z, t: 0 }); g.hero.joy = .6; verso(X, Z); sfx.dig?.(); accendi(); if (!quantiSemi(k)) scegli(null); else scritte(); if (!liberi() || !miei().length) setTimeout(fine, 1500);
+      const k = scelto, b = B1.get(k); S.semi[k]--; st.p[i] = { s: k, t: ADESSO(), sec: 1 }; nuovi.set(i, k); save(); b.agg(); b.classList.remove('si'); void b.offsetWidth; b.classList.add('si'); cade.push({ i, X, Z, t: 0 }); g.hero.joy = .6; verso(X, Z); sfx.dig?.(); accendi(); if (!quantiSemi(k)) scegli(null); else scritte(); if (!liberi() || !miei().length) setTimeout(fine, 1500);
     }
     w.onpointerdown = e => { if (e.target !== w || dito || chiudo) return; const c = cam.clone(); c.updateMatrixWorld(true); dito = { id: e.pointerId, x: e.clientX, y: e.clientY, c, p: tocca(e, c), u: FU.u, w: FU.w, m: 0 }; w.setPointerCapture?.(e.pointerId); };
     w.onpointermove = e => { if (!dito || e.pointerId !== dito.id) return; if (!dito.m && hypot(e.clientX - dito.x, e.clientY - dito.y) < 11) return; dito.m = 1; const q = dito.p && tocca(e, dito.c); if (!q) return; const um = max(...tutte.map(o => o.u)), wm = max(...tutte.map(o => o.w)), wn = min(...tutte.map(o => o.w)); FU.u = clamp(dito.u + dito.p[0] - q[0], .9, um); FU.w = clamp(dito.w + dito.p[1] - q[1], wn, wm); };
