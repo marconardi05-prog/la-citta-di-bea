@@ -5,13 +5,13 @@ import { steccato, paletto, VO, TERRA_O } from './giardino.js';
 import { spaventapasseri, panca } from './fuori.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, sqrt, abs, min, max, round } = Math, W0 = '#fffaf0', GOLD = '#ffc83d', LE = '#d9a066', LE2 = '#b9743c', TE = '#8a5638', TE2 = '#74452b', V = ['#3f9e44', '#5cbf4f', '#7fd05a', '#2f8a4a'], RO = ['#ff7fa8', '#ffc2d8', '#ffffff', '#ff5f8f'];
 // le aiuole: [centro u, centro w, colonne, file]. L'ordine non cambia mai: il posto numero 7 resta il numero 7
-const LETTI = [[1.02, -1.72, 2, 2], [1.02, 1.72, 2, 2], [1.02, -4.05, 2, 3], [1.02, 4.05, 2, 3], [4.10, -2.55, 2, 3], [4.10, 2.55, 2, 3]], PASSO = .60;
-const VASI = [[4.38, -4.72], [3.62, -4.72], [4.38, 4.72], [3.62, 4.72]], QUANTI = [0, 1, 2, 3, 4, 5, 6];
+const LETTI = [[1.27, -1.72, 3, 2], [1.27, 1.72, 3, 2], [1.27, -4.05, 3, 3], [1.27, 4.05, 3, 3], [4.10, 2.90, 2, 4], [4.10, -2.90, 2, 4]], PASSO = .60;
+const VASI = [[4.38, -4.72], [3.62, -4.72], [4.38, 4.72], [3.62, 4.72]], QUANTI = [0, 2, 3, 4, 5, 6, 6];
 export const aiuole = v => { const L = LETTI.slice(0, QUANTI[v]).map(([u, w, c, r], i) => ({ i, u, w, hu: c * PASSO / 2 + .06, hw: r * PASSO / 2 + .06, P: Array.from({ length: c * r }, (_, k) => [u + (k % c - (c - 1) / 2) * PASSO, w + ((k / c | 0) - (r - 1) / 2) * PASSO]) })); let n = 0; for (const a of L) { a.da = n; n += a.P.length; } if (v === 6) { L.push({ i: 6, u: 4.0, w: -4.72, hu: .72, hw: .34, P: VASI.slice(0, 2), da: n, vasi: 1 }); L.push({ i: 7, u: 4.0, w: 4.72, hu: .72, hw: .34, P: VASI.slice(2), da: n + 2, vasi: 1 }); } return L; };
 export const CART = f => f === 4 || f === 5 ? -1.35 : -.78;
 export const SUOLO_O = .26;
 // quanto terreno prende ogni versione: [u massima, w minima, w massima]
-const CAMPO = [null, [2.45, -2.75, 1.05], [2.45, -2.75, 2.75], [3.7, -5.4, 2.75], [5.2, -5.4, 5.4], [5.2, -5.4, 5.4], [5.2, -5.4, 5.4]];
+const CAMPO = [null, [3.1, -2.75, 2.75], [3.1, -5.4, 2.75], [3.7, -5.4, 5.4], [5.2, -5.4, 5.4], [5.2, -5.4, 5.4], [5.2, -5.4, 5.4]];
 export const campo = v => CAMPO[v];
 export const ciuffo = (G, x, y, z, r, k, c) => { for (let i = 0; i < 5; i++) G.bolla(x + sin(i * 1.3) * r * .8, y + (i % 2) * r * .5, z + cos(i * 1.3) * r * .8, r * .62, V[(k + i) % 4], 7); if (c) for (let i = 0; i < 4; i++) G.bolla(x + sin(i * 1.7 + .5) * r * 1.05, y + r * (.45 + .3 * (i % 2)), z + cos(i * 1.7 + .5) * r * 1.05, r * .34, RO[(k + i) % 4], 7); };
 function letto(G, a, v) {
@@ -78,10 +78,10 @@ export function orto(f, v, { k0 = 0 } = {}) {
   // il cartello di Mastro Martello, accanto all'ingresso: da qui l'orto diventa più grande
   if (v < 6) { G.at(CART(f), 0, 1.42, -PI / 2 - .25); G.kind(4, () => { G.box(0, 0, 0, .075, .92, .06, LE2, { b: .012 }); G.box(0, .52, .04, .62, .40, .045, '#ffe3b8', { b: .016 }); }); G.kind(10, () => { G.at(-.13, .72, .07); G.shape('cuore', { rosa: '#7fcf5a' }, 0, 0, 0, .20); G.up(); G.box(.13, .60, .066, .055, .15, .014, '#ff7fa8', { b: .004 }); for (const s of [-1, 1]) G.rod([.13, .815, .072], [.13 + s * .078, .735, .072], .020, '#ff7fa8', 6); }); G.bolla(0, .955, 0, .050, '#ff8fb4', 9); G.up(); urti.push({ x: CART(f), z: 1.42, r: .14, y0: -1, y1: .9 }); }
   // le cose di ogni versione
-  if (v === 1) { G.at(2.02, 0, .52, -.6); annaffiatoio(G, 1.25); G.up(); }
-  if (v >= 2 && v < 5) { botte(G, 2.10, v === 2 ? 0 : -.10); urti.push({ x: 2.10, z: v === 2 ? 0 : -.10, r: .33, y0: -1, y1: .66 }); }
-  if (v === 3) { G.at(3.10, 0, -2.6, .35 - PI / 2); spaventapasseri(G, G, G); G.up(); urti.push({ x: 3.10, z: -2.6, r: .16, y0: -1, y1: 1.4 }); for (let i = 0; i < 5; i++) ciuffo(G, 3.35, .08, -4.9 + i * .9, .13, i, 1); }
-  if (v === 4) { pergola(G); for (const w of [-4.3, -2.6, -.95]) for (const u of [3.35, 4.85]) urti.push({ x: u, z: w, r: .10, y0: -1, y1: 2 }); G.at(4.62, 0, -2.6, -PI / 2); panca(G, G, 1.5); G.up(); urti.push({ x: 4.62, z: -2.6, hx: .24, hz: .75, y0: -1, y1: .44 }); pozzo(G, 4.05, 1.35); urti.push({ x: 4.05, z: 1.35, r: .52, y0: -1, y1: .5 }); G.at(3.9, 0, 4.15, -2.2); spaventapasseri(G, G, G); G.up(); urti.push({ x: 3.9, z: 4.15, r: .16, y0: -1, y1: 1.4 }); luci.push([4.1, 1.7, -2.6, 3.6, .8]); }
+  if (v === 1) { G.at(2.74, 0, .30, -.6); annaffiatoio(G, 1.25); G.up(); }
+  if (v >= 2 && v < 5) { const bu = v === 2 ? 2.72 : v === 3 ? 3.28 : 3.10, bw = v === 4 ? 4.95 : v === 3 ? .0 : 2.35; botte(G, bu, bw); urti.push({ x: bu, z: bw, r: .33, y0: -1, y1: .66 }); }
+  if (v === 3) { G.at(3.34, 0, 2.6, .35 - PI / 2); spaventapasseri(G, G, G); G.up(); urti.push({ x: 3.34, z: 2.6, r: .16, y0: -1, y1: 1.4 }); for (let i = 0; i < 5; i++) ciuffo(G, 3.35, .08, -4.9 + i * .9, .13, i, 1); }
+  if (v === 4) { pergola(G); for (const w of [-4.3, -2.6, -.95]) for (const u of [3.35, 4.85]) urti.push({ x: u, z: w, r: .10, y0: -1, y1: 2 }); G.at(4.62, 0, -2.6, -PI / 2); panca(G, G, 1.5); G.up(); urti.push({ x: 4.62, z: -2.6, hx: .24, hz: .75, y0: -1, y1: .44 }); pozzo(G, 4.30, .55); urti.push({ x: 4.30, z: .55, r: .52, y0: -1, y1: .5 }); G.at(4.3, 0, 4.78, -2.2); spaventapasseri(G, G, G); G.up(); urti.push({ x: 4.3, z: 4.78, r: .16, y0: -1, y1: 1.4 }); luci.push([4.1, 1.7, -2.6, 3.6, .8]); }
   if (v === 5) { botte(G, 4.7, 0); urti.push({ x: 4.7, z: 0, r: .33, y0: -1, y1: .66 }); }
   G.up();
   // la terra battuta sotto, e la pietra chiara nelle serre
