@@ -39,7 +39,7 @@ function ricettario(g, gr, parti) {
   }
   // ce l'ha, ma questa cucina non basta
   function scheda(R) {
-    turno++; const c = el('div', 'rics2'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), w = el('div', 'ricr'); f.append(ritrattoR(g, R.id, 300)); t.append(el('h2', '', R.n)); t.append(el('p', '', nellaScatola(R.g) ? 'La cucina giusta ce l’hai: è negli scatoloni. Mettila in casa con «Arreda».' : `Ci vuole ${cucinaF(R.g)}.`)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; })); t.append(w); c.append(f, t); box.replaceChildren(c); P.body.scrollTop = 0;
+    turno++; const c = el('div', 'rics2'), f = el('div', 'apfo mag'), t = el('div', 'aptx'), w = el('div', 'ricr'); f.append(ritrattoR(g, R.id, 300)); t.append(el('h2', '', R.n)); t.append(el('p', '', nellaScatola(R.g) ? 'La cucina giusta ce l’hai: mettila in casa con «Arreda».' : `Ci vuole ${cucinaF(R.g)}.`)); w.append(el('button', 'bt lieve', 'Indietro', () => { sfx.tick(); lista(); P.body.scrollTop = 0; })); t.append(w); c.append(f, t); box.replaceChildren(c); P.body.scrollTop = 0;
   }
   lista(); return P;
 }

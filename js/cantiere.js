@@ -5,7 +5,7 @@ import { S, save } from './save.js';
 import { sfx, note, seq, galop, mood } from './audio.js';
 import { CASE } from './crescendo.js';
 import { Abitante } from './abitanti.js';
-import { villa, nelBox, inMondo, scatola } from './mobilia.js';
+import { villa, nelBox, arriva, inMondo, scatola } from './mobilia.js';
 import { stanze } from './pianta.js';
 import { XG, ZG, VARCO } from './giardino.js';
 import { CASA } from './villa.js';
@@ -65,7 +65,7 @@ export function setup(g) {
     const q = g.progetto(); if (IN || !q || q.lv !== n || g.arredo?.on || !g.spendi(q.p, 'casa:' + n)) return; IN = 1; const V = villa(); V.paga = n; if (S.meta === q.id) S.meta = ''; save(1); let via = [];
     try { const o = QUI(n), [X, Z] = inMondo(o.x, o.z); if (g.inside || hypot(g.p.x - X, g.p.z - Z) > 26) await g.viaggia({ x: X, z: Z, ry: -PI / 2 }); via = await film(n); }
     catch (e) { console.error(e); if (villa().lv < n) via = cambia(n); g.cine = null; g.shot = null; mood.zitto = 0; g.ui.bars(false); }
-    IN = 0; g.aggVoglia?.(1); const L = FINE[n].map(([c, t]) => [c === 'm' ? M.chi : 'pet', t]); if (via.length) L.push(['pet', via.length > 1 ? 'Qualche mobile non ci stava più: l’ho rimesso negli scatoloni.' : `${CAT[via[0].id].n}: l’ho rimesso negli scatoloni.`]);
+    IN = 0; g.aggVoglia?.(1); const L = FINE[n].map(([c, t]) => [c === 'm' ? M.chi : 'pet', t]); if (via.length) L.push(['pet', via.length > 1 ? 'Qualche mobile non ci stava più: lo ritrovi in «Arreda».' : `${CAT[via[0].id].n}: non ci stava più, è in «Arreda».`]);
     g.ui.talk(L, null, () => { torna(); g.emit('fase', n); });
   }
   // finito il discorso, di corsa al suo banco
@@ -73,7 +73,7 @@ export function setup(g) {
   function torna() { basta(); const f = villa().lv, [x, z] = posto(f), P = [[M.x, M.z], ...f < 4 ? [] : [inMondo(XG - 2.1, 8.6)], inMondo(XG - .2, ZG + .4), inMondo(x + 1.22, z + .30)], l = P.slice(1).map((q, i) => hypot(q[0] - P[i][0], q[1] - P[i][1])); let s = 0, i = 0; sfx.fischio(); const via = dt => { s += dt * 7.5; while (s > l[i] && i < l.length - 1) s -= l[i++]; const k = clamp(s / l[i]), X = lerp(P[i][0], P[i + 1][0], k), Z = lerp(P[i][1], P[i + 1][1], k); M.sposta(X, 0, Z); M.guida = atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); M.m.rotation.x = .3; M.hop = abs(sin((s + i) * 3)) * .12; if (random() < dt * 30) g.fx.add(X, .12, Z, (random() - .5), .7, (random() - .5), '#ffffff', .24, .6, .3); if (i === l.length - 1 && s >= l[i] || g.inside) { basta(); alBanco(); } }; g.ups.push(corsa = via); }
   // la casa passa di livello: fuori, dentro, giardino, e i regali già al loro posto
   function cambia(n) { const V = villa(), r = g.cambiaFase(n); delete V.paga; tavolo(); regali(n); save(1); return r.via || []; }
-  function regali(n, soloBox) { const L = CASE[n]?.doni || [], m = g.mobilia; if (soloBox) { for (const [id, v] of L) nelBox(id, v); return; } for (const [id, v, x, z, ry] of L) { const o = { id, a: CAT[id], v, x, z, ry, p: 2, y: 0 }, q = m.vicino(o, x, z, ry, 2, 0, 3.6); if (q) { o.x = q[0]; o.z = q[1]; m.L.push(o); } else nelBox(id, v); } m.scrivi(1); m.fuori(); }
+  function regali(n, soloBox) { const L = CASE[n]?.doni || [], m = g.mobilia; if (soloBox) { for (const [id, v] of L) arriva(id, v); return; } for (const [id, v, x, z, ry] of L) { const o = { id, a: CAT[id], v, x, z, ry, p: 2, y: 0 }, q = m.vicino(o, x, z, ry, 2, 0, 3.6); if (q) { o.x = q[0]; o.z = q[1]; m.L.push(o); } else nelBox(id, v); } m.scrivi(1); m.fuori(); }
   if (villa().regali) { const n = villa().regali; delete villa().regali; regali(n, 1); save(1); }
 
   // ================================================================ il film

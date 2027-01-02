@@ -18,6 +18,8 @@ export const nascita = () => ({ v: 1, arm: 1, lv: 1, col: {}, st: {}, m: [], box
 const armadi = V => { V.arm = 1; const L = [...(V.m || []).map(q => q[0]), ...Object.keys(V.box || {}).map(k => k.split(':')[0])]; if (!L.some(id => id === 'armadio' || CAT[id]?.az === 'guardaroba')) { V.box ||= {}; V.box['armadietto:0'] = 1; } };
 export const villa = () => { const n = nascita(); if (!S.villa || typeof S.villa !== 'object') S.villa = n; else { if (!S.villa.arm) armadi(S.villa); for (const k in n) S.villa[k] ??= Array.isArray(n[k]) ? [] : k === 'box' ? {} : n[k]; } return S.villa; };
 export const nelBox = (id, v = 0, n = 1) => { const b = villa().box, k = id + ':' + v; b[k] = (b[k] || 0) + n; if (b[k] <= 0) delete b[k]; };
+// una cosa appena arrivata: va fra le sue, e in «Arreda» è la prima della fila finché Bea non l'ha vista
+export const arriva = (id, v = 0) => { nelBox(id, v, 1); const V = villa(), k = id + ':' + v; V.nu = [k, ...(V.nu || []).filter(q => q !== k)].slice(0, 60); V.nv = [k, ...(V.nv || []).filter(q => q !== k)].slice(0, 60); };
 export const scatoloni = () => Object.entries(villa().box).map(([k, n]) => { const [id, v] = k.split(':'); return { id, v: +v || 0, n, a: CAT[id] }; }).filter(q => q.a && q.n > 0);
 // quante ne ha in tutto, fra casa, giardino e scatoloni
 export const possiede = id => { const V = villa(); let n = 0; for (const q of V.m) if (q[0] === id) n++; for (const k in V.box) if (k.split(':')[0] === id) n += V.box[k]; return n; };

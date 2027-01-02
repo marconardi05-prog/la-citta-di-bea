@@ -9,7 +9,7 @@ import { VOCI, aperto, pronta } from './crescendo.js';
 import { nuove, raccogli, fatte, conStoria, testo } from './attivita.js';
 import { righe, fatti } from './desideri.js';
 import { luoghi } from './fiocchi.js';
-import { nelBox } from './mobilia.js';
+import { arriva } from './mobilia.js';
 import { CAT } from './catalogo.js';
 import * as SF from './sfide.js';
 import { adesso, luogoDi } from './adesso.js';
@@ -83,7 +83,7 @@ export function setup(g) {
     if (m.p) spunta(m.t, m.p); else if (m.poi) { preso = 1; setTimeout(() => aspetta(() => ui.talk(m.poi, null, () => { preso = 0; })), 900); }
   }
   // ogni sette missioni arriva uno scatolone in più
-  function dono() { const o = stato(), k = o.tot / 7 | 0, q = DONI[k - 1]; if (!q || (o.dn || 0) >= k) return; o.dn = k; nelBox(q[0], q[1], 1); save(); setTimeout(() => { sfx.win(); ui.toast('Un regalo negli scatoloni: ' + CAT[q[0]].n.replace(/^(Il|Lo|La|L’|I|Gli|Le|Un|Una|Uno)(?= |(?<=’))/, w => w.toLowerCase()), 'dono', 3800); }, 700); }
+  function dono() { const o = stato(), k = o.tot / 7 | 0, q = DONI[k - 1]; if (!q || (o.dn || 0) >= k) return; o.dn = k; arriva(q[0], q[1]); save(); setTimeout(() => { sfx.win(); ui.toast('Un regalo! In «Arreda» trovi: ' + CAT[q[0]].n.replace(/^(Il|Lo|La|L’|I|Gli|Le|Un|Una|Uno)(?= |(?<=’))/, w => w.toLowerCase()), 'dono', 3800); }, 700); }
   function comincia() { const o = stato(); preso = 1; const via = () => { o.ap = 1; save(true); preso = 0; sfx.star(); }, dopo = () => g.comandi ? g.comandi(via) : via(); inGuida() && !o.g ? ui.talk(S.prima ? [PRIMA, ...APRE] : APRE, null, dopo) : via(); }
   // ---------------------------------------------------------------- nessuna freccia. Sulla mappa si segna solo quella che ha cominciato lei
   g.ups.push(dt => {

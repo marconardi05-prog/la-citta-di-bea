@@ -3,7 +3,7 @@ import { S, save, today } from './save.js';
 import { VOCIRARE, DICOMETA, DIBULLONE } from './rari.js';
 import { figura, suTela } from './arreda.js';
 import { scheda } from './bottega.js';
-import { nelBox } from './mobilia.js';
+import { arriva } from './mobilia.js';
 import { RICETTE, sa } from './ricette.js';
 import { PESCI } from './giochi4.js';
 import { cesto, togli } from './merce.js';
@@ -36,7 +36,7 @@ export function bullone(g, a) {
   const premio = B.k ? cella(suTela(figura(g, B.k, 0, 300), 150), VOCIRARE[B.k][0], VOCIRARE[B.k][4], 'pr') : cella(el('i', 'scs', IC.stella), `${PREMIO} stelline`, 'Gli hai già preso tutto il resto.', 'pr');
   box.append(...B.w.flatMap((w, i) => [...(i ? [el('i', 'scp', '+')] : []), cella(suTela(fotoW(g, w, 200), 110), nomeW(w), H[i] ? 'Ce l’hai' : doveW(w), H[i] ? 'si' : '')]), el('i', 'scp', IC.avanti), premio); const piede = el('div', 'scb'), b = el('button', 'bt' + (ok ? '' : ' lieve'), ok ? 'Scambia' : H.some(Boolean) ? 'Ti manca ' + nomeW(B.w[H.findIndex(x => !x)]).toLowerCase() : 'Ti mancano tutti e due'); b.disabled = !ok; piede.append(b);
   const w = el('div'); w.append(box, piede); const P = g.ui.panel('Il baratto di oggi', w, { wide: 1, cls: 'scw' });
-  b.onclick = () => { if (b.disabled) return; b.disabled = true; H.forEach(togli); B.ok = 1; S.n.baratti = (S.n.baratti || 0) + 1; if (B.k) { nelBox(B.k, 0, 1); S.n.mobili = (S.n.mobili || 0) + 1; avuti().push(B.k); g.emit('mobile', B.k); } save(true); seq([67, 72, 76, 79, 84], .08, .18); g.hero.joy = 2; g.pet.joy = 1.6; P.off(); a.salto = 1; if (B.k) g.ui.toast('È a casa, negli scatoloni', 'scatola', 3000); else g.gain(PREMIO, g.p.x, g.p.y + 1, g.p.z); g.emit('baratto', B.k); setTimeout(() => fumetto(g, a, B.k ? 'Affare fatto. Domani cerco altro.' : 'Il magazzino è vuoto. Ti pago in stelline.', 4), 400); };
+  b.onclick = () => { if (b.disabled) return; b.disabled = true; H.forEach(togli); B.ok = 1; S.n.baratti = (S.n.baratti || 0) + 1; if (B.k) { arriva(B.k, 0); S.n.mobili = (S.n.mobili || 0) + 1; avuti().push(B.k); g.emit('mobile', B.k); } save(true); seq([67, 72, 76, 79, 84], .08, .18); g.hero.joy = 2; g.pet.joy = 1.6; P.off(); a.salto = 1; if (B.k) g.ui.toast('È a casa: la trovi in «Arreda»', 'scatola', 3000); else g.gain(PREMIO, g.p.x, g.p.y + 1, g.p.z); g.emit('baratto', B.k); setTimeout(() => fumetto(g, a, B.k ? 'Affare fatto. Domani cerco altro.' : 'Il magazzino è vuoto. Ti pago in stelline.', 4), 400); };
 }
 // ================================================================ NONNA LANA: si sceglie che cosa e di che colori, e lei lo fa. Finisce nell'armadio di casa
 const FILATI = [['Fragola', 'e8404c'], ['Pesca', 'ff8a5a'], ['Limone', 'ffd23f'], ['Prato', '5fbf5a'], ['Bosco', '2f8f68'], ['Laguna', '2fb8b8'], ['Cielo', '6fb8f5'], ['Notte', '3a4fb0'], ['Glicine', 'a98af0'], ['Rosa', 'ff8fb4'], ['Panna', 'fff4e2'], ['Cioccolato', '8a5238']], COSTO = { lana: 40, pom: 45 };

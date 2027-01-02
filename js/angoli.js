@@ -72,6 +72,6 @@ export function setup(g) {
   });
   pod.dopoAngoli = monta; monta();
   // chi ha già la villa: se dove ora c'è la tartaruga aveva messo qualcosa, la cosa si sposta lì accanto
-  if (!S.cre.visto) { S.cre.visto = 1; setTimeout(() => { if (g.mobilia?.controlla().length) g.ui.toast('Qualcosa del giardino è tornato negli scatoloni', 'scatola', 3600); g.mobilia?.fuori(); save(); }, 0); }
+  if (!S.cre.visto) { S.cre.visto = 1; setTimeout(() => { if (g.mobilia?.controlla().length) g.ui.toast('Qualcosa del giardino non ci stava: è in «Arreda»', 'scatola', 3600); g.mobilia?.fuori(); save(); }, 0); }
   g.angoli = { CRE, prova, rifai, carta, cresce, gioca, prossimo: k => { const q = dopo(k); if (q) figura(k, q.lv); return q && { ...conFigura(q, k), fn: () => carta(k) }; } };
 }

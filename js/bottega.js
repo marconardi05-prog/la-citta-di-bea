@@ -1,10 +1,11 @@
 // Le vetrine: tutto quello che vende un banco, in un pannello solo, dal meno caro al più caro. Si tocca una cosa, si sceglie il colore, si compra.
-// I mobili finiscono negli scatoloni di casa; se le stelline non bastano, quella cosa può diventare la sua voglia.
-import { MERCE, mio, figurina, leggi, Giostrina } from './compra.js';
+// I mobili vanno a casa: in «Arreda» sono i primi della fila; se le stelline non bastano, quella cosa può diventare la sua voglia.
+import { MERCE, mio, figurina, leggi, Giostrina, indossa, addosso } from './compra.js';
+import { perTarta, arrivato } from './cura.js';
 import { CAT, CATEG, varianti, mischia } from './catalogo.js';
 import { pallini } from './tinte.js';
 import { figura, suTela, modello, occhiata } from './arreda.js';
-import { villa, nelBox, possiede } from './mobilia.js';
+import { villa, arriva, possiede } from './mobilia.js';
 import { diChi, SIGNS } from './house.js';
 import { S, save, today } from './save.js';
 import { RICETTE, NOMEG, cucinaF, mioGrado, riponi, quanti } from './ricette.js';
@@ -56,7 +57,7 @@ export function bottega(g, k, titolo, nota) {
       if (/^(scat|deco|esca|canna|foto|cibo|seme)$/.test(a.t)) return chiedi(g, a, figura1, () => { if (a.t === 'scat' && !cistaCibo(a.k, 1) || a.t === 'esca' && !cistaEsca(a.k) || a.t === 'cibo' && !cistaCibo(a.k)) { g.zainoPieno(); return 0; } if (!g.spendi(a.p, a.id)) return 0;
         if (a.t === 'scat') riponi(a.k); else if (a.t === 'esca') prendi(a.k); else if (a.t === 'seme') { S.semi ||= {}; S.semi[a.k] = (S.semi[a.k] || 0) + 1; } else if (a.t === 'cibo') { S.food[a.k] = (S.food[a.k] || 0) + 1; S.n.buone = (S.n.buone || 0) + 1; } else S.own.push(a.id);
         save(); if (a.t === 'deco' || a.t === 'canna' || a.t === 'foto') { seq([67, 72, 76, 79, 84], .08, .18); if (a.t === 'deco') ui.toast('La trovi quando decori un piatto', 'gnam'); else g.nelloZaino(a.n); } else { sfx.ok(); g.nelloZaino(a.n); } salta(q); g.emit('compra', a.id); conta(); return 1; });
-      if (mio(a.id)) { if (a.t === 'storia') { P.off(); return leggi(g, a); } if (a.t === 'disco' || a.t === 'spartito') return ui.toast(DOVE[a.t], 'nota'); return ui.toast('È nel tuo armadio, a casa', 'abito'); }
+      if (mio(a.id)) { if (a.t === 'storia') { P.off(); return leggi(g, a); } if (a.t === 'disco' || a.t === 'spartito') return ui.toast(DOVE[a.t], 'nota'); return perTarta(a) ? g.vestiTarta(a) : ui.toast('È nel tuo armadio, a casa', 'abito'); }
       capo(g, a, conta);
     }; return q;
   }
@@ -91,8 +92,8 @@ export function scheda(g, id, v = 0, { fatto, via, banco, preso } = {}) {
     for (const q of L) { const b = el('button', q.on ? 'on' : '', '', () => { if (b.classList.contains('on')) return; v = q.v; if (S.meta?.startsWith(`art:${id}:`)) S.meta = `art:${id}:${v}`; sfx.tick(); C.gira(id, v); for (const o of D.children) o.classList.toggle('on', o === b); }); if (n) b.append(suTela(figura(g, id, q.i, 90), 40)); else b.style.background = q.c; b.setAttribute('aria-label', 'Colore ' + (q.i + 1)); D.append(b); } C.t.append(D);
   }
   function compra(p) {
-    if (!g.spendi(p, id)) return C.no(); nelBox(id, v, 1); preso?.(); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
-    C.c.classList.remove('sip'); C.c.classList.add('presa'); C.f.append(el('i', 'vzbo', IC.scatola)); C.scrivi('È tuo!', a.giard ? 'Ti aspetta negli scatoloni: va in giardino.' : 'Ti aspetta negli scatoloni, a casa.');
+    if (!g.spendi(p, id)) return C.no(); arriva(id, v); preso?.(); S.n.mobili = (S.n.mobili || 0) + 1; if (S.meta?.startsWith(`art:${id}:`)) { S.meta = ''; g.aggVoglia?.(); } save(true); g.emit('compra', id); g.emit('mobile', id); seq([72, 76, 79, 84], .08, .14); sfx.heart(); g.hero.joy = 2; g.pet.joy = 1.6; fatto?.();
+    C.c.classList.remove('sip'); C.scrivi('È tuo!', `È già a casa tua. ${a.fg ? 'Esci in giardino e tocca' : 'A casa tocca'} «Arreda»: è la prima cosa della fila.`);
     C.t.append(el('button', 'bt apbt', 'Fatto', () => { sfx.pop(); C.off(); }));
   }
   C.gira(id, v); scrivi();
@@ -106,7 +107,11 @@ function chiedi(g, a, figura1, paga) {
 // da indossare: si compra e va da solo nell'armadio di casa. Ci si cambia lì
 function capo(g, a, fatto) {
   const C = carta2(g); C.f.append(figurina(g, a)); C.scrivi(a.n, a.d); const p = a.p, ho = S.pts >= p; if (!ho) C.barra(p); C.c.classList.toggle('sip', ho);
-  C.t.append(el('button', 'bt apbt' + (ho ? '' : ' lieve'), ho ? `Compra per ${p} ${IC.stella}` : `Ti mancano ${p - S.pts} ${IC.stella}`, () => { if (mio(a.id)) return; if (!g.spendi(p, a.id)) return C.no(); S.own.push(a.id); save(true); sfx.ok(); seq([72, 76, 79, 84], .08, .14); g.emit('compra', a.id); g.hero.joy = 1.6; fatto?.(); C.off(() => { if (CAPI.test(a.t)) g.ui.toast('È già nel tuo armadio, a casa', 'abito', 2600); else if (DOVE[a.t]) g.ui.toast(DOVE[a.t], a.t === 'storia' ? 'libro' : 'nota', 2600); }); }));
+  C.t.append(el('button', 'bt apbt' + (ho ? '' : ' lieve'), ho ? `Compra per ${p} ${IC.stella}` : `Ti mancano ${p - S.pts} ${IC.stella}`, () => { if (mio(a.id)) return; if (!g.spendi(p, a.id)) return C.no(); S.own.push(a.id); save(true); sfx.ok(); seq([72, 76, 79, 84], .08, .14); g.emit('compra', a.id); g.hero.joy = 1.6; if (perTarta(a)) arrivato(a); fatto?.(); if (perTarta(a)) { C.off(() => g.vestiTarta(a)); return; } C.off(() => { if (CAPI.test(a.t)) g.ui.toast('È già nel tuo armadio, a casa', 'abito', 2600); else if (DOVE[a.t]) g.ui.toast(DOVE[a.t], a.t === 'storia' ? 'libro' : 'nota', 2600); }); }));
   if (a.t === 'disco') C.t.append(assaggio(() => inciso(a))); if (a.t === 'spartito') C.t.append(assaggio(() => pagina(a)));
 }
-export function setup(g) { g.vetrina = (id, v = 0) => scheda(g, id, v); g.bottega = (k, t) => bottega(g, k, t); }
+// le cose della tartarughina: lei è sempre con Bea, quindi si possono mettere subito. Poi si ritrovano toccando lei
+function vestiTarta(g, a) {
+  const C = carta2(g), su = addosso(a); C.f.append(figurina(g, a)); C.scrivi(a.n, 'Per cambiarla quando vuoi: tocca la tartarughina in alto a destra, poi «Vestila».'); if (!su) C.t.append(el('button', 'bt apbt', 'Mettilo adesso', () => { indossa(g, a); S.tn = (S.tn || []).filter(k => k !== a.id); save(); g.segnaTarta?.(); sfx.velluto?.(); seq([76, 79, 84], .07, .14); C.off(); })); C.t.append(el('button', 'bt lieve', su ? 'Va bene' : 'Dopo', () => { g.segnaTarta?.(); C.off(); }));
+}
+export function setup(g) { g.vestiTarta = a => vestiTarta(g, a); g.vetrina = (id, v = 0) => scheda(g, id, v); g.bottega = (k, t) => bottega(g, k, t); }
