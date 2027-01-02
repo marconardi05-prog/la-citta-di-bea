@@ -14,6 +14,7 @@ import { bea } from './disegno.js';
 import { IC, el } from './ui.js';
 import { S, save } from './save.js';
 import { sfx } from './audio.js';
+import { ARTICOLO } from './album.js';
 import { SCIE } from './azioni.js';
 const PI = Math.PI, TAU = PI * 2, W0 = '#fffaf0', GOLD = '#ffc83d';
 
@@ -72,7 +73,7 @@ export const DALCHIANTI = a => ['basco:chianti', 'cappotto:chianti', 'tarta:cuoc
 export const DASLURP = a => ['pom:slurp', 'cappotto:cioccolata', 'tarta:tazza'].includes(a.id), REGALO = a => DALCHIANTI(a) || DASLURP(a);
 // i vestiti dei livelli: non si comprano, si aprono con le stelle
 export const MAGICI = [CAPPOTTI.find(a => a.k === 'stelle'), { id: 'testa:corona', t: 'testa', k: 'corona', n: 'Coroncina', p: 0, d: 'Una coroncina per Bea, e una piccola per la tartarughina.' }, { id: 'testa:tricorno', t: 'testa', k: 'tricorno', n: 'Tricorno del capitano', p: 0, d: 'Era il cappello di riserva di Baffetto. Adesso è il tuo.' }, { id: 'dorso:ali', t: 'dorso', k: 'ali', n: 'Ali da fatina', p: 0, d: 'Quando plani sbattono davvero.' }, { id: 'dorso:mantello', t: 'dorso', k: 'mantello', n: 'Mantello della regina', p: 0, d: 'Corri, e vola dietro di te.' }];
-export const MERCE = [['baguette', 'croissant', 'brioche'], ['margherita', 'tulipano'], ['caffelatte', 'latte'], ['macaron', 'macaronV'], ['segnalibro'], ['cioccolatino'], ['formaggio', 'fettina', 'mela'], [], ['crepe'], [], [], [], ['cono', 'conoV'], [], ['tisana', 'frolla'], ['tortina', 'fragola']].map((c, k) => [...cibo(...c), ...(k === 4 ? STORIE : k === 7 ? [...BASCHI.slice(1), ...CAPPOTTI.slice(1), ...ZAINI.slice(1)].filter(a => !REGALO(a) && !(a.t === 'cappotto' && a.k === 'stelle')) : k === 9 ? SPILLE.slice(1) : k === 10 ? PROFUMI : k === 13 ? [...DISCHI.filter(a => a.p), ...SPARTITI] : [])]);
+export const MERCE = [['baguette', 'croissant', 'brioche'], ['margherita', 'tulipano'], ['caffelatte', 'latte'], ['macaron', 'macaronV'], ['segnalibro'], ['cioccolatino'], ['formaggio', 'fettina', 'mela'], [], ['crepe'], [], [], [], ['cono', 'conoV'], [], ['tisana', 'frolla'], ['tortina', 'fragola']].map((c, k) => [...cibo(...c), ...(k === 4 ? [ARTICOLO, ...STORIE] : k === 7 ? [...BASCHI.slice(1), ...CAPPOTTI.slice(1), ...ZAINI.slice(1)].filter(a => !REGALO(a) && !(a.t === 'cappotto' && a.k === 'stelle')) : k === 9 ? SPILLE.slice(1) : k === 10 ? PROFUMI : k === 13 ? [...DISCHI.filter(a => a.p), ...SPARTITI] : [])]);
 MERCE[16] = [...BERRETTI.filter(a => !REGALO(a)), ...LANA, ...cibo('carfogn', 'strudel', 'malga', 'cioccobaita')]; // la baita
 // le stelle adesso contano di più: le cose che durano costano più del doppio, da mangiare no
 for (const a of new Set([...BASCHI, ...CAPPOTTI, ...SPILLE, ...PROFUMI, ...BERRETTI, ...LANA, ...PERTARTA, ...Object.values(ARREDI)])) if (a?.p > 15) a.p = Math.round(a.p * 2.4 / 5) * 5;

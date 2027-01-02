@@ -11,10 +11,10 @@ const tinte = () => ['carte', 'pavi', 'tende', 'vernici'].reduce((a, k) => a + l
 const costa = L => L.sort((a, b) => VOCI[a].p - VOCI[b].p), porte = si => costa(Object.keys(VOCI).filter(k => VOCI[k].k === 'vicini' && !!aperto(k) === si)), SF = ['louvre', 'notre', 'mont', 'arc', 'cafe', 'lux', 'caro', 'tower'], unaSfida = () => SF.find((k, i) => aperto(k) && !S.hearts[i + 1]);
 // che cosa c'è in casa sua, montato o ancora negli scatoloni
 const ha = L => L.filter(id => (V().m || []).some(q => q[0] === id) || Object.keys(V().box || {}).some(k => k.split(':')[0] === id && V().box[k] > 0)).length, STRU = ['xilofono', 'microfono', 'chitarra', 'violino', 'sax', 'tastiera', 'piano', 'arpa', 'batteria', 'coda'], GIRA = ['giradischi', 'radio', 'jukebox'], montato = L => (V().m || []).some(q => L.includes(q[0]));
-export const APRE = [['pet', 'Eccoci a casa, Bea. È piccola, ma crescerà.']];
+export const APRE = [['pet', 'Eccoci a casa, Bea. È piccola, ma crescerà.'], ['pet', 'Vai dove vuoi e fai quello che ti piace. Se cerchi un’idea, tocca le stelline in alto.']];
 export const GUIDA = [
   { id: 'scatole', t: 'Apri gli scatoloni', d: 'Metti le tue prime cose dove vuoi. Potrai sempre spostarle.', ora: () => posati() ? 'Tocca «Arreda» e metti le altre cose' : 'Tocca «Apri gli scatoloni»', ic: 'scatola', va: 'dentro', st: fino(posati, 8), p: 10 },
-  { id: 'forno', t: 'Scopri il Panificio', d: 'È in Via Monte Napoleone. Segui la freccia.', ora: 'Tocca «Panificio»', ic: 'gnam', va: 'b0', ev: 'stanza', se: v => v === 'b0', p: 5 },
+  { id: 'forno', t: 'Scopri il Panificio', d: 'È in Via Monte Napoleone.', ora: 'Tocca «Panificio»', ic: 'gnam', va: 'b0', ev: 'stanza', se: v => v === 'b0', p: 5 },
   { id: 'prima', t: 'Dai una mano a Zia Michetta', d: 'È dietro al banco del Panificio.', chi: 'k0', ic: 'stella', va: 'b0', st: fino(() => n('sfide')), p: 0, poi: [['pet', 'Con le stelline si compra tutto: mobili, posti nuovi, anche una casa più grande.']] },
   { id: 'mobile', t: 'Compra un mobile', d: 'Da Arredamenti, in Via Monte Napoleone.', ora: 'Tocca «Cosa vendi?»', ic: 'sedia', va: 'b5', st: fino(() => n('mobili')), p: 10 },
   { id: 'posto', t: 'Mettilo al suo posto', d: 'A casa, tocca «Arreda».', ora: 'Tocca «Arreda», in alto a destra', ic: 'scatola', va: 'casa', st: fino(posati, 9), p: 10 },

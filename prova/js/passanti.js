@@ -9,6 +9,7 @@ import { U } from './core.js';
 import { GENTE, stato, voglia, mancia, vendi, diceSi, diceNo, richiesta, chiede, accontenta, adesso, passa } from './banchetto.js';
 import { fumetto } from './fumetti.js';
 import { CIAO } from './chiacchiere.js';
+import { perStrada } from './ricordi.js';
 const PI = Math.PI, TAU = PI * 2, { sin, cos, hypot, atan2, min, max, abs, random } = Math, dAng = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }, V = new T.Vector3();
 // l'aspetto di un vicino, lo stesso che ha dentro casa sua
 export const aspetto = j => { const A = casa(j), [k, cap, manti] = TUTTE[A.k].chi, mt = manti[A.v % manti.length], c = TUTTE[A.k].pal[A.v % TUTTE[A.k].pal.length][8]; return { nome: A.nome, k, cap, seme: [1, 3, 5, 7, 2, 4][A.v], s: k === 'papera' ? 1.85 : 1.62, opt: { hat: false, coat: mt, scarf: true, scarfC: c, hatC: c }, extra: TUTTE[A.k].extra }; };
@@ -25,14 +26,14 @@ const mazzo = {}, prossimo = k => { const M = mazzo[k]?.length ? mazzo[k] : mazz
 
 export class Passanti {
   constructor(g, M) {
-    this.g = g; this.M = M; this.tutti = Object.keys(GENTE).map(Number).map((j, i) => { const a = new Abitante(g, { ...aspetto(j), id: 'pass' + j, x: PIAZZA.x, y: 0, z: PIAZZA.z, muto: 1 }); g.W.ombrosi.splice(g.W.ombrosi.indexOf(a.o), 1); a.o.visible = false; a.j = j; a.v = .82 + (i * 7 % 5) * .07; a.saluti = CIAO[j]; a.passi = dt => a.giro ? a.giro.muovi(a, dt) : this.muovi(a, dt); return a; });
+    this.g = g; this.M = M; this.tutti = Object.keys(GENTE).map(Number).map((j, i) => { const a = new Abitante(g, { ...aspetto(j), id: 'pass' + j, x: PIAZZA.x, y: 0, z: PIAZZA.z, muto: 1 }); g.W.ombrosi.splice(g.W.ombrosi.indexOf(a.o), 1); a.o.visible = false; a.j = j; a.v = .82 + (i * 7 % 5) * .07; Object.defineProperty(a, 'saluti', { get: () => [...perStrada(), ...CIAO[j]] }); a.passi = dt => a.giro ? a.giro.muovi(a, dt) : this.muovi(a, dt); return a; });
     this.fuori = []; this.t = 0; this.visita = 6; g.ups.push(dt => this.passo(dt));
   }
   // quanti ce ne sono in giro: di giorno di più, la sera pochi
   quanti() { return U.uNight.value > .6 ? 2 : 4; }
   vicina() { const p = this.g.p; return !this.g.inside && hypot(p.x - PIAZZA.x, p.z - PIAZZA.z) < 46; }
   visto(x, z) { const c = this.g.cam; if (hypot(x - c.position.x, z - c.position.z) > 38) return false; V.set(x, .6, z).project(c); return V.z < 1 && abs(V.x) < 1.15 && abs(V.y) < 1.3; }
-  entra(a, giaDentro) { const L = VIE.filter(q => !this.visto(...punto(q, lungo(q)))), q = L[random() * L.length | 0]; if (q == null && !giaDentro) return false; const da = q ?? VIE[random() * 3 | 0], r = giaDentro ? 9 + random() * 13 : lungo(da), [x, z] = punto(da, r, (random() - .5) * 2.4); a.sposta(x, 0, z); a.ry0 = da + PI; a.o.rotation.y = da + PI; a.o.visible = true; a.st = 'via'; a.giri = 1 + (random() * 2.4 | 0); a.visti = []; a.att = 0; a.hop = 0; a.meta = null; this.fuori.push(a); this.decide(a); return true; }
+  entra(a, giaDentro) { const L = VIE.filter(q => !this.visto(...punto(q, lungo(q)))), q = L[random() * L.length | 0]; if (q == null && !giaDentro) return false; const da = q ?? VIE[random() * 3 | 0], r = giaDentro ? 9 + random() * 13 : lungo(da), [x, z] = punto(da, r, (random() - .5) * 2.4); a.sposta(x, 0, z); a.ry0 = da + PI; a.o.rotation.y = da + PI; a.o.visible = true; a.finite = 0; a.st = 'via'; a.giri = 1 + (random() * 2.4 | 0); a.visti = []; a.att = 0; a.hop = 0; a.meta = null; this.fuori.push(a); this.decide(a); return true; }
   // dove va adesso: prima chi ha chiesto qualcosa a Matteo, poi il banco di Bea se c'è roba, poi gli altri
   decide(a) {
     const B = stato(), r = richiesta(), suo = r && r.j === a.j && B.L.some(chiede), occ = k => this.fuori.some(b => b !== a && b.meta === k); let k = null;

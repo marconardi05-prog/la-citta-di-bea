@@ -12,6 +12,7 @@ import { casa, CASE } from './vicini.js';
 import { ESCHE, PESCHERIA, CANNE, laCanna } from './esche.js';
 import { FATTI } from './creazioni.js';
 import { SEMI } from './semi.js';
+import { ARTICOLO } from './album.js';
 import { bustina } from './piante3.js';
 import { DALLORTO } from './ricette.js';
 const suTela = (o, px) => { if (o.width === px) return o; const k = document.createElement('canvas'); k.width = k.height = px; k.getContext('2d').drawImage(o, 0, 0, px, px); return k; };
@@ -33,8 +34,9 @@ export function voci(B) {
   for (const k in Q.esche || {}) if (Q.esche[k] > 0 && ESCHE[k]) L.push({ k: 'e:' + k, gen: 'esca', id: k, n: ESCHE[k].n, d: ESCHE[k].d + ' Si mette all’amo mentre peschi.', q: Q.esche[k], g: 1, p: 1, togli() { Q.esche[k] = Math.max(0, Q.esche[k] - 1); save(); }, key: 'esca:' + k + 'z', f: ESCHE[k].f });
   if (B) return L;
   { const K = laCanna(), a = K && PESCHERIA.find(a => a.t === 'canna' && CANNE[a.k] === K); if (a) L.push({ k: 'canna', gen: 'canna', id: a.k, n: a.n, d: a.d, q: 1, fuori: 1, key: a.id + 'z', f: a.f }); }
+  if (S.own.includes(ARTICOLO.id)) L.push({ k: 'foto', gen: 'foto', id: ARTICOLO.k, n: ARTICOLO.n, d: 'Inquadri, scatti, e la foto resta nell’album.', q: 1, fuori: 1, key: ARTICOLO.id + 'z', f: ARTICOLO.f });
   { const K = Object.keys(S.semi || {}).filter(k => S.semi[k] > 0 && SEMI[k]); if (K.length) L.push({ k: 'semi', gen: 'semi', n: 'Bustine dei semi', d: K.map(k => `${SEMI[k].n} ×${S.semi[k]}`).join(', ') + '. Si piantano nell’orto di casa.', q: K.reduce((n, k) => n + S.semi[k], 0), fuori: 1, key: 'semi:' + K[0] + 'z', f: G => bustina(G, K[0], SEMI[K[0]]) }); }
-  const O = { canna: -2, scat: -1, piatto: 0, pesce: 1, scarpa: 2, bottiglia: 2, conch: 3, merenda: 4, fiori: 5, esca: 6, semi: 6.5 }; return L.map((v, i) => [O[v.gen], i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]);
+  const O = { foto: -3, canna: -2, scat: -1, piatto: 0, pesce: 1, scarpa: 2, bottiglia: 2, conch: 3, merenda: 4, fiori: 5, esca: 6, semi: 6.5 }; return L.map((v, i) => [O[v.gen], i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]);
 }
 export const foto = (g, v, px = 132) => v.foto ? v.foto(g, px) : fotina(g, v.key + px, v.f, px);
 
