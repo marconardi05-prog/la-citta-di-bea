@@ -24,6 +24,16 @@ export const VERNICI = {
 };
 const CHIAVI = { muro: ['muro', 'sopra', 'torre', 'zocc'], tetto: ['tetto', 'tetto2', 'orlo'], porta: ['porta'], pers: ['pers'] };
 export function vernicia(q = S.villa?.col || {}) { for (const k in CHIAVI) { const c = VERNICI[k][q[k] | 0] || VERNICI[k][0]; CHIAVI[k].forEach((n, i) => { TINTA[n] = c[i + 1]; }); } return TINTA; }
+// un rampicante sui muri di casa. Le foglie che entrerebbero nelle stanze si schiacciano contro il muro, da fuori
+function sale(V, f, P, seme, C) {
+  const da = V.P.length, S = [0, 1].map(p => stanze(f, p).filter(s => !s.aria).flatMap(s => s.parti)); N.arrampica(V, P, seme, C);
+  for (let a = V.P.a, i = da; i < V.P.length; i += 3) for (let giro = 0; giro < 4; giro++) {
+    let su = 0; for (const Q of S[a[i + 1] > Y1 - .1 ? 1 : 0]) {
+      let m = 1e9, nx = 0, nz = 0; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, d = ((a[i] - p[0]) * -dz + (a[i + 2] - p[1]) * dx) / l; if (-d < m) { m = -d; nx = -dz / l; nz = dx / l; } }
+      if (m > -OM - .012) { const v = m + OM + .014 + Math.max(0, m + OM) * .10; a[i] += nx * v; a[i + 2] += nz * v; su = 1; }
+    } if (!su) break;
+  }
+}
 // ================================================================ i pezzi della casa, livello per livello. Ognuno: { id, fn(G, D, F, r, V) }, V sono le foglie
 const stile = (s, m, p) => { const t = !!s.tonda, bay = s.parti.length > 1 && m.m[1] > ANGOLO.z + .1; return { c: t || bay ? TINTA.torre : p ? TINTA.sopra : TINTA.muro, k: t || bay ? 3 : 2, fin: finPietra, spig: !t, o: { pers: 1, fio: p ? GLIC.concat(ROSE) : ROSE } }; };
 // il tamburo della torretta d'ingresso, sopra la gronda: finestrelle a cuore e cornice
@@ -56,7 +66,7 @@ export function pezzi(f, K) {
     più('tetto:torre3', (G, D, F) => { const [cx, cz] = T3, R = (T3[2] + OM) / cos(PI / 12); G.lathe(cx, E1 - .10, cz, [[R - .04, -.10], [R + .06, .02], [R + .22, .20], [R + .26, .34], [R - .04, .40]], W0, 36); N.cono(G, D, F, cx, cz, E1 + .38, R + .62, 3.9, { P: N.CAMPANA, cima: 'cuore', coste: 8 }); });
   }
   // ---- rose e glicini
-  più('rose', (G, D, F, r, V) => { const h = su ? E1 - .2 : E0; N.arrampica(V, [[-3.05, .3, 2.86, .30], [-3.12, h * .30, 2.86, .30], [-2.98, h * .55, 2.88, .30], [-3.06, h * .80, 2.88, .30], [-2.86, h, 2.90, .32], [-2.3, h + .12, 2.94, .26]], 3, ROSE); if (f >= 2) N.arrampica(V, [[-7.2, .3, 2.12, .30], [-7.28, 1.0, 2.14, .28], [-7.12, 1.8, 2.14, .30], [-6.9, 2.5, 2.16, .28], [-6.2, 2.62, 2.18, .24]], 7, GLIC); if (tor) { const [cx, cz] = T1; N.arrampica(V, Array.from({ length: 12 }, (_, i) => { const t = (235 + i * 7) * PI / 180, R = 2.62; return [cx + sin(t) * R, .3 + i * .52, cz + cos(t) * R, .36]; }), 11, GLIC); } if (villa) { N.arrampica(V, Array.from({ length: 9 }, (_, i) => { const t = (62 + sin(i * .9) * 7) * PI / 180, R = 2.42; return [T2[0] + sin(t) * R, .3 + i * .50, T2[1] + cos(t) * R, .34]; }), 13, ROSE); N.arrampica(V, [[-7.6, .4, 1.25, .30], [-7.7, 1.2, 1.25, .30], [-7.9, 1.9, 1.25, .30], [-8.4, 2.5, 1.25, .28], [-9.1, 2.62, 1.25, .26], [-9.8, 2.5, 1.25, .24]], 17, ROSE); } });
+  più('rose', (G, D, F, r, V) => { const h = su ? E1 - .2 : E0; sale(V, f, [[-3.05, .3, 2.86, .30], [-3.12, h * .30, 2.86, .30], [-2.98, h * .55, 2.88, .30], [-3.06, h * .80, 2.88, .30], [-2.86, h, 2.90, .32], [-2.3, h + .12, 2.94, .26]], 3, ROSE); if (f >= 2) sale(V, f, [[-7.2, .3, 2.12, .30], [-7.28, 1.0, 2.14, .28], [-7.12, 1.8, 2.14, .30], [-6.9, 2.5, 2.16, .28], [-6.2, 2.62, 2.18, .24]], 7, GLIC); if (tor) { const [cx, cz] = T1; sale(V, f, Array.from({ length: 12 }, (_, i) => { const t = (235 + i * 7) * PI / 180, R = 2.62; return [cx + sin(t) * R, .3 + i * .52, cz + cos(t) * R, .36]; }), 11, GLIC); } if (villa) { sale(V, f, Array.from({ length: 9 }, (_, i) => { const t = (62 + sin(i * .9) * 7) * PI / 180, R = 2.42; return [T2[0] + sin(t) * R, .3 + i * .50, T2[1] + cos(t) * R, .34]; }), 13, ROSE); sale(V, f, [[-7.6, .4, 1.25, .30], [-7.7, 1.2, 1.25, .30], [-7.9, 1.9, 1.25, .30], [-8.4, 2.5, 1.25, .28], [-9.1, 2.62, 1.25, .26], [-9.8, 2.5, 1.25, .24]], 17, ROSE); } });
   return L;
 }
 // ================================================================ la casa in pezzi grandi: da vicino il telefono disegna solo quelli che si vedono
