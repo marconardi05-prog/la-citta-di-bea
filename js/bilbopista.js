@@ -7,7 +7,7 @@ import { compagnia, ballerina } from './bilboballo.js';
 import { disco } from './bilbosuono.js';
 import { S, save } from './save.js';
 export function sala(g) {
-  const r=new Stanza(g,{nome:'Bilbò',sotto:'Mélodie ai dischi  ·  126 BPM',d:8.4,w:10.8,h:5.2,amb:.66,
+  const r=new Stanza(g,{nome:'Bilbò',sotto:'Mélodie ai dischi  ·  122 BPM',d:8.4,w:10.8,h:5.2,amb:.66,
     dist:3.87, pitch:.15, centro:.23, centroz:.21,cz:.5,sp:3.6, salto:5.4,ingresso:[0,0,.81,0,0],
     luci:{cielo:'#ffdcfb',terra:'#d581e8',sole:'#ffe1c9',hi:1.75,si:1.96,bloom:.23},sole:[-34,64,80]});
   // Si alleggeriscono solo i fondali lontani. Insegna e personaggi restano nitidi.

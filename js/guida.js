@@ -5,6 +5,7 @@ import { clamp, lerp, ss } from './core.js';
 import { dStreet, PIAZZA, P } from './map.js';
 import { dStrada } from './tracciato.js';
 import { Vettura } from './vettura.js';
+import { autoradio } from './autoradio.js';
 import * as VO from './autosuono.js';
 import { sfx } from './audio.js';
 import { fumetto } from './fumetti.js';
@@ -98,7 +99,7 @@ export function setup(g) {
   }
   const ricorda = () => { if (!S.auto || !B.car) return; S.auto.p = [+B.x.toFixed(2), +B.z.toFixed(2), +B.h.toFixed(3), +B.y.toFixed(2)]; save(); }; B.ricorda = ricorda;
   // il tasto grande in basso, mentre si guida, è il clacson
-  const js = document.querySelector('#salto'), tasto = on => { if (!js) return; js.innerHTML = on ? IC.clacson : IC.salto; js.setAttribute('aria-label', on ? 'Suona il clacson' : 'Salta, e tieni premuto per planare'); document.body.classList.toggle('inauto', on); };
+  const js = document.querySelector('#salto'), tasto = on => { if (!js) return; js.innerHTML = on ? IC.clacson : IC.salto; js.setAttribute('aria-label', on ? 'Suona il clacson' : 'Salta, e tieni premuto per planare'); document.body.classList.toggle('inauto', on); on ? radio.sali() : radio.scendi(); }, radio = autoradio();
   // ---------------------------------------------------------------- i tasti accanto alla macchina
   const sale = g.thing({ x: 0, y: 0, z: 0, r: 1.9, pr: .3, icon: 'auto', off: 1, label: () => 'Sali: ' + (B.car?.A.nome || ''), when: () => !!B.car && !g.act && !g.ride, fn: () => B.sali() }), baule = g.thing({ x: 0, y: 0, z: 0, r: 1.0, pr: .1, icon: 'pacco', off: 1, label: 'Apri il bagagliaio', when: () => !!B.car && !g.act && !g.ride && !!g.bagagliaio, fn: () => g.bagagliaio() });
   function cose() { sale.off = baule.off = B.car ? 0 : 1; if (!B.car) return; const A = B.car.A; V2.set(0, 0, A.posti.bea[2]).applyMatrix4(B.car.o.matrixWorld); Object.assign(sale, { x: V2.x, y: B.y, z: V2.z }); const s = A.stiva || [0, 0, A.lungo[0]], fu = A.baga?.asse === 'y' ? [sign(A.baga.p[0]) * (A.largo + .4), 0, (s[2] + A.baga.p[2]) / 2] : [s[0], 0, s[2] > .2 ? A.lungo[1] + .4 : A.lungo[0] - .4]; V2.set(...fu).applyMatrix4(B.car.o.matrixWorld); Object.assign(baule, { x: V2.x, y: B.y, z: V2.z }); B.dietro = { x: V2.x, z: V2.z }; }

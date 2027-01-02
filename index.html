@@ -567,6 +567,7 @@ body:not(.dentro) .ar-apri{right:calc(138px + var(--sr))}
 /* la schermata principale: carta crema, bordo chiaro e un filo d'ombra sotto, uguale per tutti i tasti */
 :root{--tasto:0 2px 0 #ecd5d2,0 5px 14px rgba(74,40,96,.20)}
 .chip,.tondo,.azione,#salto{box-shadow:var(--tasto)}
+#bmusica,.inauto #bpet{display:none}.inauto #bmusica{display:grid}#destra #bmusica{color:var(--rosa)}#destra #bmusica.su{background:linear-gradient(#ff8fa9,#ee5f80);color:#fff}
 #destra .tondo,#bliv{background:linear-gradient(#fffdf8,#fff3e6);border:2px solid #fff}
 #mini{box-shadow:0 0 0 4px #fffaf2,0 2px 0 4px #ecd5d2,0 6px 16px rgba(74,40,96,.22)}
 #destra .tondo:active,#bliv:active{transform:translateY(2px);box-shadow:0 0 0 #ecd5d2,0 2px 6px rgba(74,40,96,.20)}
@@ -610,7 +611,7 @@ body:not(.dentro) .ar-apri{right:calc(138px + var(--sr))}
 <body class="inizio">
 <div id="gioco"></div><div id="fumetti" class="hud"></div>
 <div id="alto" class="hud"><button class="chip" id="bliv" aria-label="Le tue stelline e le tue sfide"><span id="ic2"></span><span id="pti">0</span></button><button class="chip" id="btes" aria-label="La mappa del tesoro"></button></div>
-<div id="destra" class="hud"><button id="bmappa" aria-label="Apri la mappa"><canvas id="mini" width="220" height="220"></canvas></button><button id="bzaino" class="tondo" aria-label="Zainetto"></button><button id="bpet" class="tondo" aria-label="La tua tartarughina"></button><button id="bmenu" class="tondo" aria-label="Menu"></button><button id="bfoto" class="tondo" aria-label="Usa la macchina fotografica" hidden></button></div>
+<div id="destra" class="hud"><button id="bmappa" aria-label="Apri la mappa"><canvas id="mini" width="220" height="220"></canvas></button><button id="bzaino" class="tondo" aria-label="Zainetto"></button><button id="bpet" class="tondo" aria-label="La tua tartarughina"></button><button id="bmusica" class="tondo" aria-label="Accendi la musica"></button><button id="bmenu" class="tondo" aria-label="Menu"></button><button id="bfoto" class="tondo" aria-label="Usa la macchina fotografica" hidden></button></div>
 <div id="sfida" class="hud"></div><div id="stick"><i></i></div>
 <div id="azioni" class="hud basso"></div><button id="salto" class="hud basso" aria-label="Salta, e tieni premuto per planare"></button>
 <div id="toasts"></div><div id="grande"></div><div id="guida"></div><div id="detto" class="hud"></div><div id="parla"></div><button id="salta">Salta</button><div id="lampo"></div><div id="pannelli"></div>
